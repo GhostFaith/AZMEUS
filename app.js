@@ -1,7 +1,7 @@
 /**
  * AZMEUS - Multi-Source Desktop Launcher
  * Compiled Modular Bundle (Built from js/ architecture)
- * Generated at: 2026-11-24T04:33:29.799Z
+ * Generated at: 2026-11-24T04:45:44.431Z
  */
 
 // ==========================================================================
@@ -642,6 +642,42 @@ GameLinkerApp.prototype.init = async function() {
     this.initGamepadNavigation();
     this.initBigPicture();
     this.finishSplashScreen();
+  }
+
+  GameLinkerApp.prototype.openExternalUrl = async function(url) {
+    if (!url) return false;
+    console.log('[openExternalUrl] A abrir:', url);
+
+    // 1. Tentar via backend local Node.js (/api/open-external-url)
+    try {
+      const res = await apiFetch('/api/open-external-url', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ url })
+      });
+      const data = await res.json();
+      if (data.success) return true;
+    } catch (e) {
+      console.warn('[openExternalUrl] Falha via /api/open-external-url:', e);
+    }
+
+    // 2. Tentar via Tauri invoke nativo
+    if (window.__TAURI__ && window.__TAURI__.core && typeof window.__TAURI__.core.invoke === 'function') {
+      try {
+        await window.__TAURI__.core.invoke('app_open_url', { url });
+        return true;
+      } catch (e) {
+        console.warn('[openExternalUrl] Falha via Tauri invoke:', e);
+      }
+    }
+
+    // 3. Fallback de navegador web padrão
+    try {
+      const w = window.open(url, '_blank');
+      if (w) return true;
+    } catch (e) {}
+
+    return false;
   }
 
 GameLinkerApp.prototype.initTitlebar = function() {
@@ -1514,7 +1550,7 @@ GameLinkerApp.prototype.bindEvents = function() {
 
       if (e.target.closest('#btn-cf-open-browser')) {
         if (this.activeCloudflareSource && this.activeCloudflareSource.url) {
-          window.open(this.activeCloudflareSource.url, '_blank');
+          this.openExternalUrl(this.activeCloudflareSource.url);
         }
         return;
       }
@@ -1587,7 +1623,7 @@ GameLinkerApp.prototype.bindEvents = function() {
         }
         if (e.target.closest('#btn-cf-reopen-browser')) {
           if (this.activeCloudflareChallenge && this.activeCloudflareChallenge.url) {
-            window.open(this.activeCloudflareChallenge.url, '_blank');
+            this.openExternalUrl(this.activeCloudflareChallenge.url);
           }
           return;
         }
@@ -1600,6 +1636,18 @@ GameLinkerApp.prototype.bindEvents = function() {
         }
       });
     }
+
+    // Interceptar globalmente qualquer link externo (a[target="_blank"] ou [data-action="open-external-url"])
+    document.addEventListener('click', e => {
+      const extLink = e.target.closest('a[target="_blank"], [data-action="open-external-url"]');
+      if (extLink) {
+        const url = extLink.dataset.url || extLink.getAttribute('href');
+        if (url && (url.startsWith('http://') || url.startsWith('https://'))) {
+          e.preventDefault();
+          this.openExternalUrl(url);
+        }
+      }
+    });
 
     if (this.dom.navBtnHome) {
       this.dom.navBtnHome.addEventListener('click', () => {
@@ -8637,7 +8685,7 @@ GameLinkerApp.prototype.handleAddSourceByUrl = async function(url, name, suggest
     const isEn = this.currentLang === 'en-US';
 
     // 1. Abre a URL no navegador externo padrão para o utilizador resolver o desafio
-    window.open(challenge.url, '_blank');
+    this.openExternalUrl(challenge.url);
 
     // 2. Transição visual para a tela de escuta do radar
     const stagePrompt = document.getElementById('cf-prompt-stage');
@@ -8736,7 +8784,7 @@ GameLinkerApp.prototype.showCloudflareAssist = function(url, name, suggestedFile
     const fileName = suggestedFileName || (url.split('/').pop().endsWith('.json') ? url.split('/').pop() : 'source.json');
 
     // Abre o link oficial no navegador externo padrão para o Cloudflare validar
-    window.open(url, '_blank');
+    this.openExternalUrl(url);
 
     this.activeCloudflareSource = { url, name, fileName };
 

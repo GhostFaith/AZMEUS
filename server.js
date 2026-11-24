@@ -5279,6 +5279,43 @@ if ($res -eq [System.Windows.Forms.DialogResult]::OK -and $dialog.SelectedPath) 
   }
 
   // ------------------------------------------------------------------------
+  // Abertura de URLs externas no navegador padrão do sistema (Tauri / Web)
+  // ------------------------------------------------------------------------
+  if (pathname === '/api/open-external-url' && req.method === 'POST') {
+    try {
+      const body = await readBodyJson();
+      const targetUrl = (body.url || '').trim();
+      if (!targetUrl) {
+        return sendJson(400, { success: false, error: 'URL é obrigatória' });
+      }
+
+      if (!targetUrl.startsWith('http://') && !targetUrl.startsWith('https://')) {
+        return sendJson(400, { success: false, error: 'Apenas URLs http e https são permitidas' });
+      }
+
+      console.log(`[Open Browser] A abrir navegador padrão para: ${targetUrl}`);
+      if (process.platform === 'win32') {
+        execFile('cmd.exe', ['/c', 'start', '', targetUrl], (err) => {
+          if (err) console.error('[open-external-url error]', err.message);
+        });
+      } else if (process.platform === 'darwin') {
+        execFile('open', [targetUrl], (err) => {
+          if (err) console.error('[open-external-url error]', err.message);
+        });
+      } else {
+        execFile('xdg-open', [targetUrl], (err) => {
+          if (err) console.error('[open-external-url error]', err.message);
+        });
+      }
+
+      return sendJson(200, { success: true, url: targetUrl });
+    } catch (err) {
+      console.error('[open-external-url exception]', err.message);
+      return sendJson(500, { success: false, error: err.message });
+    }
+  }
+
+  // ------------------------------------------------------------------------
   // Auto-detecção de arquivos .json baixados na pasta Downloads do utilizador
   // ------------------------------------------------------------------------
   if (pathname === '/api/sources/detect-downloads' && req.method === 'POST') {

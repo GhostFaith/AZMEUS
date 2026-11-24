@@ -566,6 +566,30 @@ fn open_folder(path: String) -> Result<bool, String> {
     }
 }
 
+#[tauri::command]
+fn app_open_url(url: String) -> Result<bool, String> {
+    if !url.starts_with("http://") && !url.starts_with("https://") {
+        return Err("Apenas URLs http e https são permitidas".to_string());
+    }
+    #[cfg(target_os = "windows")]
+    {
+        let _ = Command::new("cmd")
+            .args(["/c", "start", "", &url])
+            .spawn();
+        Ok(true)
+    }
+    #[cfg(target_os = "macos")]
+    {
+        let _ = Command::new("open").arg(&url).spawn();
+        Ok(true)
+    }
+    #[cfg(all(not(target_os = "windows"), not(target_os = "macos")))]
+    {
+        let _ = Command::new("xdg-open").arg(&url).spawn();
+        Ok(true)
+    }
+}
+
 // =========================================================================
 // AGENTE 3: MOTOR DE DOWNLOADS & EXTRAÇÃO NATIVO EM RUST
 // =========================================================================
@@ -1511,7 +1535,8 @@ pub fn run() {
             app_toggle_maximize,
             app_set_fullscreen,
             app_close,
-            app_is_maximized
+            app_is_maximized,
+            app_open_url
         ])
         .run(tauri::generate_context!())
         .expect("error while building tauri application");
