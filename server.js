@@ -2,6 +2,7 @@ const http = require('http');
 const https = require('https');
 const fs = require('fs');
 const path = require('path');
+const os = require('os');
 const { exec, execFile } = require('child_process');
 const crypto = require('crypto');
 
@@ -5294,27 +5295,39 @@ if ($res -eq [System.Windows.Forms.DialogResult]::OK -and $dialog.SelectedPath) 
 
       const files = fs.readdirSync(downloadsDir);
       let matchedFile = null;
+      const baseName = targetFileName ? targetFileName.replace(/\.json$/i, '') : '';
+      const now = Date.now();
 
-      // 1. Tentar correspondência exata do nome de arquivo sugerido
-      if (targetFileName && files.some(f => f.toLowerCase() === targetFileName)) {
+      // Obter todos os arquivos .json modificados nos últimos 30 minutos
+      const jsonFiles = files.filter(f => f.toLowerCase().endsWith('.json'));
+      const recentJsonFiles = [];
+      for (const jf of jsonFiles) {
+        try {
+          const stat = fs.statSync(path.join(downloadsDir, jf));
+          if (now - stat.mtimeMs < 30 * 60 * 1000) {
+            recentJsonFiles.push({ name: jf, mtimeMs: stat.mtimeMs, size: stat.size });
+          }
+        } catch {}
+      }
+      recentJsonFiles.sort((a, b) => b.mtimeMs - a.mtimeMs);
+
+      // 1. Prioridade: arquivo recente com nome correspondente (ex: fitgirl.json, fitgirl (1).json)
+      if (baseName && recentJsonFiles.length > 0) {
+        const matchingRecent = recentJsonFiles.find(f => {
+          const lower = f.name.toLowerCase();
+          return lower === targetFileName || lower.startsWith(baseName.toLowerCase());
+        });
+        if (matchingRecent) matchedFile = matchingRecent.name;
+      }
+
+      // 2. Se não houver com nome correspondente, pegar o .json mais recente baixado
+      if (!matchedFile && recentJsonFiles.length > 0) {
+        matchedFile = recentJsonFiles[0].name;
+      }
+
+      // 3. Fallback: qualquer arquivo na pasta que tenha o nome exato
+      if (!matchedFile && targetFileName && files.some(f => f.toLowerCase() === targetFileName)) {
         matchedFile = files.find(f => f.toLowerCase() === targetFileName);
-      } else {
-        // 2. Procurar o arquivo .json mais recente modificado nos últimos 30 minutos
-        const jsonFiles = files.filter(f => f.toLowerCase().endsWith('.json'));
-        const now = Date.now();
-        const recentJsonFiles = [];
-        for (const jf of jsonFiles) {
-          try {
-            const stat = fs.statSync(path.join(downloadsDir, jf));
-            if (now - stat.mtimeMs < 30 * 60 * 1000) {
-              recentJsonFiles.push({ name: jf, mtimeMs: stat.mtimeMs, size: stat.size });
-            }
-          } catch {}
-        }
-        recentJsonFiles.sort((a, b) => b.mtimeMs - a.mtimeMs);
-        if (recentJsonFiles.length > 0) {
-          matchedFile = recentJsonFiles[0].name;
-        }
       }
 
       if (!matchedFile) {
@@ -5335,33 +5348,50 @@ if ($res -eq [System.Windows.Forms.DialogResult]::OK -and $dialog.SelectedPath) 
 
       const items = extractDownloadsFromRawJson(rawJson);
       const sources = loadSources();
-      const sourceId = 'src_' + Date.now();
-      const storedFileName = `${sourceId}.json`;
-      const targetPath = path.join(SOURCES_DIR, storedFileName);
 
-      fs.writeFileSync(targetPath, JSON.stringify(rawJson, null, 2), 'utf8');
+      // Verificar se a fonte já existe (por URL ou nome) para atualizar em vez de duplicar
+      const existingSource = sources.find(s => 
+        (sourceUrl && s.url && s.url.trim().toLowerCase() === sourceUrl.toLowerCase()) ||
+        (s.name && customName && s.name.trim().toLowerCase() === customName.toLowerCase())
+      );
 
-      const sourceName = customName || rawJson.name || path.basename(matchedFile, '.json');
-      const newSource = {
-        id: sourceId,
-        name: sourceName,
-        url: sourceUrl || `local://${matchedFile}`,
-        fileName: storedFileName,
-        enabled: true,
-        addedAt: new Date().toISOString(),
-        itemCount: items.length,
-        gameCount: items.length,
-        lastSync: new Date().toISOString()
-      };
+      let savedSource;
+      if (existingSource) {
+        const filePath = path.join(SOURCES_DIR, existingSource.fileName);
+        fs.writeFileSync(filePath, JSON.stringify(rawJson, null, 2), 'utf8');
+        existingSource.itemCount = items.length;
+        existingSource.gameCount = items.length;
+        existingSource.lastSync = new Date().toISOString();
+        savedSource = existingSource;
+      } else {
+        const sourceId = 'src_' + Date.now();
+        const storedFileName = `${sourceId}.json`;
+        const targetPath = path.join(SOURCES_DIR, storedFileName);
 
-      sources.push(newSource);
+        fs.writeFileSync(targetPath, JSON.stringify(rawJson, null, 2), 'utf8');
+
+        const sourceName = customName || rawJson.name || path.basename(matchedFile, '.json');
+        savedSource = {
+          id: sourceId,
+          name: sourceName,
+          url: sourceUrl || `local://${matchedFile}`,
+          fileName: storedFileName,
+          enabled: true,
+          addedAt: new Date().toISOString(),
+          itemCount: items.length,
+          gameCount: items.length,
+          lastSync: new Date().toISOString()
+        };
+        sources.push(savedSource);
+      }
+
       saveSources(sources);
       const combined = regenerateCombinedData();
 
       return sendJson(200, {
         success: true,
         detectedFile: matchedFile,
-        source: newSource,
+        source: savedSource,
         totalGames: combined.downloads.length
       });
     } catch (err) {
