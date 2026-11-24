@@ -1,7 +1,7 @@
 /**
  * AZMEUS - Multi-Source Desktop Launcher
  * Compiled Modular Bundle (Built from js/ architecture)
- * Generated at: 2026-11-24T04:10:26.497Z
+ * Generated at: 2026-11-24T04:33:29.799Z
  */
 
 // ==========================================================================
@@ -161,6 +161,15 @@ const I18N_DICT = {
     btnDetectDownloads: 'Detetar e Importar do Downloads',
     btnOpenInBrowser: 'Abrir Link Novamente',
     btnPasteClipboard: 'Colar do Clipboard',
+    cfChallengeTitle: 'Verificação Humana Necessária (Cloudflare)',
+    cfChallengeSubtitle: 'Proteção Cloudflare Turnstile detetada',
+    cfChallengePrompt: 'Este link está protegido pelo Cloudflare Turnstile anti-bot. Desejas aceder ao link para passar o desafio? O AZMEUS irá buscar o ficheiro descarregado e fechar tudo automaticamente assim que concluíres.',
+    cfBtnConfirmOpen: 'Sim, Aceder e Passar Desafio',
+    cfListeningTitle: 'A aguardar que passes pelo desafio...',
+    cfListeningDesc: '1. Conclui a verificação no ecrã do navegador.\n2. Assim que o ficheiro for entregue, o AZMEUS irá detetá-lo e fechar tudo sozinho.',
+    cfMonitoringDownloads: 'A monitorizar a pasta Downloads...',
+    cfBtnPasteJson: 'Já Copiei o JSON (Colar)',
+    cfChallengePassed: 'Desafio superado! Fonte adicionada com sucesso.',
     tabUrl: 'Adicionar por URL',
     tabUpload: 'Importar Arquivo .json',
     tabPaste: 'Colar JSON',
@@ -321,6 +330,15 @@ const I18N_DICT = {
     btnDetectDownloads: 'Detect & Import from Downloads',
     btnOpenInBrowser: 'Open Link Again',
     btnPasteClipboard: 'Paste from Clipboard',
+    cfChallengeTitle: 'Human Verification Required (Cloudflare)',
+    cfChallengeSubtitle: 'Cloudflare Turnstile protection detected',
+    cfChallengePrompt: 'This link is protected by Cloudflare Turnstile anti-bot. Would you like to access the link to pass the challenge? AZMEUS will fetch the downloaded file and close everything automatically once complete.',
+    cfBtnConfirmOpen: 'Yes, Access and Pass Challenge',
+    cfListeningTitle: 'Waiting for you to pass the challenge...',
+    cfListeningDesc: '1. Complete the verification on the browser screen.\n2. Once the file is delivered, AZMEUS will detect it and close everything automatically.',
+    cfMonitoringDownloads: 'Monitoring Downloads folder...',
+    cfBtnPasteJson: 'Already Copied JSON (Paste)',
+    cfChallengePassed: 'Challenge passed! Source added successfully.',
     tabUrl: 'Add by URL',
     tabUpload: 'Import .json File',
     tabPaste: 'Paste JSON',
@@ -1552,6 +1570,33 @@ GameLinkerApp.prototype.bindEvents = function() {
           await this.handleDeleteSource(deleteBtn.dataset.id);
           this.renderSourcesInSettings();
           return;
+        }
+      });
+    }
+
+    const cfModal = document.getElementById('cloudflare-challenge-modal');
+    if (cfModal) {
+      cfModal.addEventListener('click', e => {
+        if (e.target.closest('#btn-cf-confirm-open')) {
+          this.startCloudflareChallengeSession();
+          return;
+        }
+        if (e.target.closest('#btn-cf-cancel-prompt') || e.target.closest('#cf-modal-close-btn') || e.target.closest('#btn-cf-abort-listening')) {
+          this.closeCloudflareChallengeModal();
+          return;
+        }
+        if (e.target.closest('#btn-cf-reopen-browser')) {
+          if (this.activeCloudflareChallenge && this.activeCloudflareChallenge.url) {
+            window.open(this.activeCloudflareChallenge.url, '_blank');
+          }
+          return;
+        }
+        if (e.target.closest('#btn-cf-paste-quick')) {
+          this.handlePasteFromClipboard();
+          return;
+        }
+        if (e.target === cfModal) {
+          this.closeCloudflareChallengeModal();
         }
       });
     }
@@ -8523,7 +8568,7 @@ GameLinkerApp.prototype.handleAddSourceByUrl = async function(url, name, suggest
 
       // Caso o Cloudflare Turnstile exija validação pelo navegador
       if (data.cloudflare) {
-        this.showCloudflareAssist(targetUrl, targetName, data.suggestedFileName || suggestedFileName);
+        this.promptCloudflareChallenge(targetUrl, targetName, data.suggestedFileName || suggestedFileName);
         return;
       }
 
@@ -8548,6 +8593,140 @@ GameLinkerApp.prototype.handleAddSourceByUrl = async function(url, name, suggest
         btn.disabled = false;
         btn.innerHTML = originalBtnText;
       }
+    }
+  }
+
+  GameLinkerApp.prototype.promptCloudflareChallenge = function(url, name, suggestedFileName) {
+    const isEn = this.currentLang === 'en-US';
+    const modal = document.getElementById('cloudflare-challenge-modal');
+    const displayName = name || (url.split('/').pop().replace(/\.json$/i, '')) || 'Fonte Externa';
+    const fileName = suggestedFileName || (url.split('/').pop().endsWith('.json') ? url.split('/').pop() : 'source.json');
+
+    this.activeCloudflareChallenge = {
+      url,
+      name: displayName,
+      fileName,
+      startTime: Date.now(),
+      pollInterval: null
+    };
+
+    if (!modal) {
+      return this.showCloudflareAssist(url, displayName, fileName);
+    }
+
+    const nameEl = document.getElementById('cf-source-name-display');
+    if (nameEl) nameEl.textContent = displayName;
+
+    const stagePrompt = document.getElementById('cf-prompt-stage');
+    const stageListening = document.getElementById('cf-listening-stage');
+    if (stagePrompt) stagePrompt.classList.remove('hidden');
+    if (stageListening) stageListening.classList.add('hidden');
+
+    const statusEl = document.getElementById('cf-live-status-text');
+    if (statusEl) {
+      statusEl.style.color = '#38bdf8';
+      statusEl.textContent = isEn ? 'Monitoring Downloads folder... (0s)' : 'A monitorizar a pasta Downloads... (0s)';
+    }
+
+    modal.classList.remove('hidden');
+  }
+
+  GameLinkerApp.prototype.startCloudflareChallengeSession = function() {
+    if (!this.activeCloudflareChallenge) return;
+    const challenge = this.activeCloudflareChallenge;
+    const isEn = this.currentLang === 'en-US';
+
+    // 1. Abre a URL no navegador externo padrão para o utilizador resolver o desafio
+    window.open(challenge.url, '_blank');
+
+    // 2. Transição visual para a tela de escuta do radar
+    const stagePrompt = document.getElementById('cf-prompt-stage');
+    const stageListening = document.getElementById('cf-listening-stage');
+    if (stagePrompt) stagePrompt.classList.add('hidden');
+    if (stageListening) stageListening.classList.remove('hidden');
+
+    this.showToast(
+      isEn
+        ? 'Link opened in browser. Pass the check to import automatically!'
+        : 'Link aberto no navegador. Passa o desafio para importar automaticamente!',
+      'info'
+    );
+
+    // 3. Inicia o loop de auto-detecção em tempo real
+    if (challenge.pollInterval) clearInterval(challenge.pollInterval);
+    challenge.startTime = Date.now();
+    const statusEl = document.getElementById('cf-live-status-text');
+
+    challenge.pollInterval = setInterval(async () => {
+      const elapsedSecs = Math.round((Date.now() - challenge.startTime) / 1000);
+      if (statusEl) {
+        statusEl.textContent = isEn
+          ? `Monitoring Downloads folder... (${elapsedSecs}s)`
+          : `A monitorizar a pasta Downloads... (${elapsedSecs}s)`;
+      }
+
+      try {
+        const resp = await apiFetch('/api/sources/detect-downloads', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            fileName: challenge.fileName,
+            url: challenge.url,
+            name: challenge.name
+          })
+        });
+
+        const data = await resp.json();
+        if (resp.ok && data.success) {
+          clearInterval(challenge.pollInterval);
+          challenge.pollInterval = null;
+
+          if (statusEl) {
+            statusEl.style.color = '#34d399';
+            statusEl.textContent = isEn ? '✓ Source detected and imported!' : '✓ Fonte detetada e importada!';
+          }
+
+          this.showToast(
+            isEn
+              ? `🎉 Cloudflare challenge passed! Source "${challenge.name}" added (${data.totalGames || ''} games).`
+              : `🎉 Desafio superado! Fonte "${challenge.name}" adicionada (${data.totalGames || ''} jogos).`,
+            'success'
+          );
+
+          // Fecha tudo automaticamente após 600ms
+          setTimeout(async () => {
+            this.closeCloudflareChallengeModal();
+            await this.loadSourcesList();
+            await this.loadData();
+            this.renderSourcesListInModal();
+            this.renderSourcesInSettings();
+            this.loadAndRenderHydraSources();
+          }, 600);
+        }
+      } catch (e) {
+        // Ignora erros transitórios
+      }
+
+      // Timeout de 120 segundos
+      if (elapsedSecs >= 120) {
+        clearInterval(challenge.pollInterval);
+        challenge.pollInterval = null;
+        if (statusEl) {
+          statusEl.style.color = '#f59e0b';
+          statusEl.textContent = isEn
+            ? 'Timed out waiting. If you copied the JSON, click "Paste JSON".'
+            : 'Tempo limite atingido. Se copiaste o JSON, clica em "Colar JSON".';
+        }
+      }
+    }, 1200);
+  }
+
+  GameLinkerApp.prototype.closeCloudflareChallengeModal = function() {
+    const modal = document.getElementById('cloudflare-challenge-modal');
+    if (modal) modal.classList.add('hidden');
+    if (this.activeCloudflareChallenge && this.activeCloudflareChallenge.pollInterval) {
+      clearInterval(this.activeCloudflareChallenge.pollInterval);
+      this.activeCloudflareChallenge.pollInterval = null;
     }
   }
 
@@ -8648,8 +8827,9 @@ GameLinkerApp.prototype.handlePasteFromClipboard = async function() {
         this.showToast(isEn ? 'Clipboard does not contain valid JSON.' : 'A área de transferência não contém um JSON de catálogo válido.', 'warning');
         return;
       }
-      const active = this.activeCloudflareSource || {};
+      const active = this.activeCloudflareChallenge || this.activeCloudflareSource || {};
       await this.handleImportJsonText(text, active.name || 'Fonte Importada');
+      this.closeCloudflareChallengeModal();
       const card = document.getElementById('cloudflare-helper-card');
       if (card) card.classList.add('hidden');
     } catch (err) {

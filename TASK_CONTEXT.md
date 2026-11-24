@@ -262,6 +262,29 @@
       - Assistente Cloudflare: Drawer visual inteligente que permite abrir o link no navegador com 1 clique (`[ 🌐 Abrir e Baixar no Navegador ]`) para validar o desafio anti-bot e, com o botão `[ ⚡ Detetar Automático da Pasta Downloads ]`, importar o `.json` salvo sem nenhuma digitação manual de caminhos.
     - **Validação de Compilação**: Bundle JS compilado via `node scripts/build-js.js` (10.277 linhas, 0 erros sintáticos), `node --check server.js` verificado e endpoint `/api/hydra/sources` testado com sucesso com 14 fontes retornadas.
 
+25. **Sincronização do 1º Release Oficial (`v1.0.0-alpha`) em Todos os Repositórios AZMEUS e no Website**:
+    - **Repositório Principal (`Ghost-Faith/AZMEUS`)**: Atualizada a nota oficial do release `v1.0.0-alpha` (Release ID: `456247693`) com descrição jurídica saneada, enfatizando a arquitetura de cliente neutro e o binário `AZMEUS.exe` (24.44 MB) validado com digest SHA-256.
+    - **Repositório do Website (`Ghost-Faith/AZMEUS-website`)**: Criado o release oficial `v1.0.0-alpha` (Release ID: `456301035`) no GitHub e realizado o upload do binário executável `AZMEUS.exe` diretamente nos assets do release.
+    - **Website Local e Espelhos (`website/`)**:
+      - Copiados os executáveis `AZMEUS.exe` e `AZMEUS-v1.0.0-alpha.exe` para a raiz da pasta `website/`.
+      - Atualizado `website/README.md` com emblemas de release e links de download direto para ambos os repositórios oficiais.
+      - Efetuado commit e push limpo das atualizações para a branch `main` de `Ghost-Faith/AZMEUS-website`.
+
+26. **Diálogo Interativo de Desafio Cloudflare (Confirmação Humana, Auto-Detecção em Tempo Real & Auto-Fecho)**:
+    - **Demanda do Utilizador**: Ao adicionar qualquer link protegido por desafio anti-bot (Cloudflare Turnstile), perguntar se o utilizador deseja aceder ao link para passar o desafio; em caso afirmativo, abrir o link, monitorizar a chegada do ficheiro por trás dos panos, importá-lo automaticamente e fechar todas as telas auxiliares ("fechas tudo"), mantendo a ação 100% legítima realizada pelo utilizador.
+    - **Backend (`server.js`)**:
+      - Adicionado import `const os = require('os');` no topo de `server.js`.
+      - Refinamento do endpoint `POST /api/sources/detect-downloads`: ordenação decrescente por data de modificação recente (últimos 30 minutos), correspondência inteligente de prefixo para suportar ficheiros renomeados pelo navegador (ex: `fitgirl (1).json`), e atualização in-place de fontes já cadastradas para prevenir duplicatas.
+    - **Frontend & Modal Interativo (`index.html`, `styles/modals/settings-sources.css`, `js/modals/settings-modal.js`, `js/core/app-core.js`, `js/constants/i18n.js`)**:
+      - Criado o componente `#cloudflare-challenge-modal` com duas etapas fluidas:
+        - **Etapa 1 (Pergunta e Confirmação)**: Apresenta cartão cyber escuro com o nome da fonte, explicação do Turnstile e botões `[ 🚀 Sim, Aceder e Passar Desafio ]` e `[ Cancelar ]`.
+        - **Etapa 2 (Escuta em Tempo Real com Radar)**: Ao confirmar, o link abre no navegador externo e o modal passa ao modo de escuta com animação de radar ciano (`.radar-pulse`), barra pulsante e temporizador ao vivo.
+      - Polling contínuo a cada 1.2s: Assim que o utilizador passa o Turnstile e o ficheiro `.json` é entregue na pasta `Downloads`, o AZMEUS detecta-o instantaneamente, importa para `sources_data/`, regenera o catálogo, dispara o toast comemorativo de sucesso e **fecha automaticamente o modal de verificação**.
+      - Opção de contingência: Botão `[ 📋 Já Copiei o JSON (Colar) ]` para importar do clipboard caso o navegador exiba o JSON em texto em vez de download.
+    - **Validação**:
+      - Bundle compilado via `node scripts/build-js.js` (10.457 linhas, 0 erros).
+      - `node --check server.js` validado e testado com sucesso no servidor ativo na porta 3000.
+
 ---
 
 ## 3. Files Modified & Created

@@ -1168,6 +1168,33 @@ GameLinkerApp.prototype.bindEvents = function() {
       });
     }
 
+    const cfModal = document.getElementById('cloudflare-challenge-modal');
+    if (cfModal) {
+      cfModal.addEventListener('click', e => {
+        if (e.target.closest('#btn-cf-confirm-open')) {
+          this.startCloudflareChallengeSession();
+          return;
+        }
+        if (e.target.closest('#btn-cf-cancel-prompt') || e.target.closest('#cf-modal-close-btn') || e.target.closest('#btn-cf-abort-listening')) {
+          this.closeCloudflareChallengeModal();
+          return;
+        }
+        if (e.target.closest('#btn-cf-reopen-browser')) {
+          if (this.activeCloudflareChallenge && this.activeCloudflareChallenge.url) {
+            window.open(this.activeCloudflareChallenge.url, '_blank');
+          }
+          return;
+        }
+        if (e.target.closest('#btn-cf-paste-quick')) {
+          this.handlePasteFromClipboard();
+          return;
+        }
+        if (e.target === cfModal) {
+          this.closeCloudflareChallengeModal();
+        }
+      });
+    }
+
     if (this.dom.navBtnHome) {
       this.dom.navBtnHome.addEventListener('click', () => {
         this.switchView('home');

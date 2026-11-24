@@ -865,6 +865,84 @@
   </div>
 
   <!-- =========================================================================
+       Modal de Desafio Cloudflare Turnstile (Verificação Humana Automatizada)
+       ========================================================================= -->
+  <div id="cloudflare-challenge-modal" class="modal-backdrop hidden">
+    <div class="modal-dialog challenge-dialog">
+      <div class="modal-header challenge-modal-header">
+        <div class="challenge-header-content">
+          <div class="challenge-shield-badge">🛡️</div>
+          <div class="challenge-header-texts">
+            <h3 class="modal-title" id="cf-modal-title" data-i18n="cfChallengeTitle">Verificação Humana Necessária</h3>
+            <p class="modal-subtitle" id="cf-modal-subtitle" data-i18n="cfChallengeSubtitle">Proteção Cloudflare Turnstile detetada</p>
+          </div>
+        </div>
+        <button id="cf-modal-close-btn" class="modal-close" title="Fechar">&times;</button>
+      </div>
+
+      <div class="modal-body challenge-modal-body">
+        <!-- Fase 1: Pergunta inicial se o utilizador deseja aceder ao link -->
+        <div id="cf-prompt-stage" class="challenge-stage">
+          <div class="challenge-info-box">
+            <div class="challenge-source-meta">
+              <span class="challenge-source-label">Fonte:</span>
+              <span class="challenge-source-name" id="cf-source-name-display">-</span>
+            </div>
+            <p class="challenge-explanation">
+              Este link está protegido pelo <strong>Cloudflare Turnstile</strong> contra acessos automatizados.
+            </p>
+            <p class="challenge-prompt-text" id="cf-prompt-question" data-i18n="cfChallengePrompt">
+              Desejas aceder ao link para passar o desafio? O AZMEUS irá buscar o ficheiro automaticamente assim que concluíres e fechar tudo em seguida.
+            </p>
+          </div>
+
+          <div class="challenge-actions-group">
+            <button id="btn-cf-confirm-open" class="btn btn-primary btn-glow challenge-confirm-btn">
+              <span>🚀</span> <span id="cf-btn-confirm-text" data-i18n="cfBtnConfirmOpen">Sim, Aceder e Passar Desafio</span>
+            </button>
+            <button id="btn-cf-cancel-prompt" class="btn btn-secondary">
+              <span id="cf-btn-cancel-text" data-i18n="btnCancel">Cancelar</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Fase 2: Escuta e deteção em tempo real com radar pulsante -->
+        <div id="cf-listening-stage" class="challenge-stage hidden">
+          <div class="challenge-listening-box">
+            <div class="challenge-radar-animation">
+              <div class="radar-pulse"></div>
+              <div class="radar-icon">⚡</div>
+            </div>
+            <h4 id="cf-listening-title" data-i18n="cfListeningTitle">A aguardar que passes pelo desafio...</h4>
+            <p class="challenge-listening-desc" id="cf-listening-desc">
+              1. Conclui a verificação no ecrã do navegador.<br>
+              2. Assim que o ficheiro for entregue, o AZMEUS irá detetá-lo e fechar tudo sozinho.
+            </p>
+            <div class="challenge-pulse-bar">
+              <div class="pulse-bar-fill"></div>
+            </div>
+            <div class="challenge-status-indicator" id="cf-live-status-text">
+              A monitorizar a pasta Downloads... (0s)
+            </div>
+          </div>
+
+          <div class="challenge-listening-actions">
+            <button id="btn-cf-paste-quick" class="btn btn-outline btn-sm">
+              <span>📋</span> <span id="cf-btn-paste-text" data-i18n="cfBtnPasteJson">Já Copiei o JSON (Colar)</span>
+            </button>
+            <button id="btn-cf-reopen-browser" class="btn btn-secondary btn-sm">
+              <span>🌐</span> <span id="cf-btn-reopen-text" data-i18n="btnOpenInBrowser">Reabrir Navegador</span>
+            </button>
+            <button id="btn-cf-abort-listening" class="btn btn-secondary btn-sm">
+              <span id="cf-btn-abort-text" data-i18n="btnCancel">Cancelar</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================================
        Modal Adicionar / Editar Jogo Local (Fase 1: Biblioteca & Execução)
        ========================================================================= -->
   <div id="add-game-modal" class="modal-backdrop hidden">
