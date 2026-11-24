@@ -14,10 +14,12 @@
   },
   "keywords": [
     "games",
-    "consoles",
-    "magnets",
-    "rutracker",
-    "downloader"
+    "launcher",
+    "gaming-vault",
+    "desktop-app",
+    "recomp",
+    "tauri",
+    "retro-gaming"
   ],
   "author": "",
   "license": "MIT",

@@ -1020,6 +1020,9 @@ GameLinkerApp.prototype.bindEvents = function() {
             pane.classList.remove('active');
           }
         });
+        if (targetTabId === 'tab-hydra') {
+          this.loadAndRenderHydraSources();
+        }
       });
     });
 
@@ -1077,7 +1080,47 @@ GameLinkerApp.prototype.bindEvents = function() {
       if (quickAddBtn) {
         const url = quickAddBtn.dataset.url;
         const name = quickAddBtn.dataset.name;
-        this.handleAddSourceByUrl(url, name);
+        const suggestedFile = quickAddBtn.dataset.suggestedFile;
+        this.handleAddSourceByUrl(url, name, suggestedFile);
+        return;
+      }
+
+      const copyHydraBtn = e.target.closest('[data-action="copy-hydra-url"]');
+      if (copyHydraBtn && copyHydraBtn.dataset.url) {
+        const isEn = this.currentLang === 'en-US';
+        navigator.clipboard.writeText(copyHydraBtn.dataset.url).then(() => {
+          this.showToast(isEn ? 'Source URL copied to clipboard!' : 'URL da fonte copiada para a área de transferência!', 'success');
+        }).catch(() => {
+          this.showToast(copyHydraBtn.dataset.url, 'info');
+        });
+        return;
+      }
+
+      if (e.target.closest('#btn-refresh-hydra')) {
+        this.loadAndRenderHydraSources(true);
+        return;
+      }
+
+      if (e.target.closest('#btn-cf-detect-downloads')) {
+        this.handleDetectFromDownloads();
+        return;
+      }
+
+      if (e.target.closest('#btn-cf-open-browser')) {
+        if (this.activeCloudflareSource && this.activeCloudflareSource.url) {
+          window.open(this.activeCloudflareSource.url, '_blank');
+        }
+        return;
+      }
+
+      if (e.target.closest('#btn-cf-paste-clipboard')) {
+        this.handlePasteFromClipboard();
+        return;
+      }
+
+      if (e.target.closest('#btn-close-cf-helper')) {
+        const card = document.getElementById('cloudflare-helper-card');
+        if (card) card.classList.add('hidden');
         return;
       }
 

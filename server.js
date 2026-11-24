@@ -805,11 +805,11 @@ async function fetchSteamAchievementsSchema(appId, gameDir) {
     }
   }
 
-  // Buscar à API Hydra de conquistas da Steam
+  // Fallback para schema público de conquistas
   try {
     const url = `https://hydra-api-us-east-1.losbroxas.org/games/steam/${appId}/achievements`;
     const fetched = await new Promise((resolve) => {
-      https.get(url, { headers: { 'User-Agent': 'Hydra Launcher v4.1.3' }, timeout: 8000 }, (res) => {
+      https.get(url, { headers: { 'User-Agent': 'AZMEUS/1.0 (Desktop Game Launcher)' }, timeout: 8000 }, (res) => {
         if (res.statusCode !== 200) return resolve(null);
         let data = '';
         res.on('data', chunk => data += chunk);
@@ -5219,8 +5219,157 @@ if ($res -eq [System.Windows.Forms.DialogResult]::OK -and $dialog.SelectedPath) 
   }
 
   // ------------------------------------------------------------------------
-  // API: Fontes
+  // API: Hydra Library (Trusted Sources Only)
   // ------------------------------------------------------------------------
+  if (pathname === '/api/hydra/sources' && req.method === 'GET') {
+    try {
+      const forceRefresh = parsedUrl.searchParams.get('refresh') === 'true';
+      const now = Date.now();
+      if (!forceRefresh && global._hydraTrustedCache && (now - global._hydraTrustedCache.timestamp < 10 * 60 * 1000)) {
+        return sendJson(200, global._hydraTrustedCache.data);
+      }
+
+      console.log('[Hydra Library] Consultando fontes verificadas em https://api.hydralibrary.com/sources?status=Trusted');
+      const fetchRes = await fetch('https://api.hydralibrary.com/sources?status=Trusted', {
+        headers: {
+          'Accept': 'application/json',
+          'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36 AZMEUS/2.0'
+        }
+      });
+
+      if (!fetchRes.ok) {
+        throw new Error(`HTTP ${fetchRes.status} ${fetchRes.statusText}`);
+      }
+
+      const raw = await fetchRes.json();
+      const allSources = raw.sources || raw || [];
+      // Filtrar ESTRITAMENTE apenas fontes com status "Trusted"
+      const trustedOnly = allSources.filter(s => Array.isArray(s.status) && s.status.includes('Trusted'));
+
+      const responsePayload = {
+        success: true,
+        source: 'https://library.hydra.wiki/sources/',
+        count: trustedOnly.length,
+        sources: trustedOnly.map(s => ({
+          id: s.id,
+          title: s.title || s.name,
+          description: s.description || '',
+          url: s.url || s.link || '',
+          gamesCount: s.gamesCount || (s.stats ? s.stats.games : 0) || 0,
+          status: s.status,
+          topDownloadOption: s.topDownloadOption || [],
+          suggestedFileName: (s.url && s.url.split('/').pop().endsWith('.json')) ? s.url.split('/').pop() : `${(s.title || 'source').toLowerCase().replace(/[^a-z0-9]/g, '_')}.json`
+        }))
+      };
+
+      global._hydraTrustedCache = {
+        timestamp: now,
+        data: responsePayload
+      };
+
+      return sendJson(200, responsePayload);
+    } catch (err) {
+      console.error('[Hydra Library Error]', err.message);
+      return sendJson(500, {
+        success: false,
+        error: 'Não foi possível carregar as fontes do library.hydra.wiki: ' + err.message
+      });
+    }
+  }
+
+  // ------------------------------------------------------------------------
+  // Auto-detecção de arquivos .json baixados na pasta Downloads do utilizador
+  // ------------------------------------------------------------------------
+  if (pathname === '/api/sources/detect-downloads' && req.method === 'POST') {
+    try {
+      const body = await readBodyJson();
+      const targetFileName = (body.fileName || '').trim().toLowerCase();
+      const sourceUrl = (body.url || '').trim();
+      const customName = (body.name || '').trim();
+
+      const downloadsDir = path.join(os.homedir(), 'Downloads');
+      if (!fs.existsSync(downloadsDir)) {
+        return sendJson(404, { success: false, error: 'Pasta Downloads não encontrada no sistema.' });
+      }
+
+      const files = fs.readdirSync(downloadsDir);
+      let matchedFile = null;
+
+      // 1. Tentar correspondência exata do nome de arquivo sugerido
+      if (targetFileName && files.some(f => f.toLowerCase() === targetFileName)) {
+        matchedFile = files.find(f => f.toLowerCase() === targetFileName);
+      } else {
+        // 2. Procurar o arquivo .json mais recente modificado nos últimos 30 minutos
+        const jsonFiles = files.filter(f => f.toLowerCase().endsWith('.json'));
+        const now = Date.now();
+        const recentJsonFiles = [];
+        for (const jf of jsonFiles) {
+          try {
+            const stat = fs.statSync(path.join(downloadsDir, jf));
+            if (now - stat.mtimeMs < 30 * 60 * 1000) {
+              recentJsonFiles.push({ name: jf, mtimeMs: stat.mtimeMs, size: stat.size });
+            }
+          } catch {}
+        }
+        recentJsonFiles.sort((a, b) => b.mtimeMs - a.mtimeMs);
+        if (recentJsonFiles.length > 0) {
+          matchedFile = recentJsonFiles[0].name;
+        }
+      }
+
+      if (!matchedFile) {
+        return sendJson(404, {
+          success: false,
+          error: `Nenhum arquivo ${targetFileName ? '"' + targetFileName + '" ' : ''}encontrado na tua pasta Downloads.`
+        });
+      }
+
+      const fullSourcePath = path.join(downloadsDir, matchedFile);
+      const text = fs.readFileSync(fullSourcePath, 'utf8');
+      let rawJson;
+      try {
+        rawJson = JSON.parse(text);
+      } catch (e) {
+        return sendJson(400, { success: false, error: `O arquivo ${matchedFile} não é um JSON válido: ` + e.message });
+      }
+
+      const items = extractDownloadsFromRawJson(rawJson);
+      const sources = loadSources();
+      const sourceId = 'src_' + Date.now();
+      const storedFileName = `${sourceId}.json`;
+      const targetPath = path.join(SOURCES_DIR, storedFileName);
+
+      fs.writeFileSync(targetPath, JSON.stringify(rawJson, null, 2), 'utf8');
+
+      const sourceName = customName || rawJson.name || path.basename(matchedFile, '.json');
+      const newSource = {
+        id: sourceId,
+        name: sourceName,
+        url: sourceUrl || `local://${matchedFile}`,
+        fileName: storedFileName,
+        enabled: true,
+        addedAt: new Date().toISOString(),
+        itemCount: items.length,
+        gameCount: items.length,
+        lastSync: new Date().toISOString()
+      };
+
+      sources.push(newSource);
+      saveSources(sources);
+      const combined = regenerateCombinedData();
+
+      return sendJson(200, {
+        success: true,
+        detectedFile: matchedFile,
+        source: newSource,
+        totalGames: combined.downloads.length
+      });
+    } catch (err) {
+      console.error('[Detect Downloads Error]', err.message);
+      return sendJson(500, { success: false, error: 'Erro ao importar arquivo do Downloads: ' + err.message });
+    }
+  }
+
   if (pathname === '/api/sources' && req.method === 'GET') {
     sendJson(200, loadSources());
     return;
@@ -5240,17 +5389,49 @@ if ($res -eq [System.Windows.Forms.DialogResult]::OK -and $dialog.SelectedPath) 
       }
 
       console.log(`[Add Source] Baixando: ${url}`);
-      const fetchRes = await fetch(url, {
-        headers: {
-          'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36 GameLinker/2.0'
-        }
-      });
+      let fetchRes;
+      try {
+        fetchRes = await fetch(url, {
+          headers: {
+            'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36 GameLinker/2.0'
+          }
+        });
+      } catch (netErr) {
+        return sendJson(400, {
+          success: false,
+          error: `Erro de conexão ao acessar URL: ${netErr.message}`
+        });
+      }
+
+      const suggestedName = (url.split('/').pop().endsWith('.json')) ? url.split('/').pop() : 'source.json';
 
       if (!fetchRes.ok) {
+        if (fetchRes.status === 403 || url.includes('hydralinks.cloud')) {
+          return sendJson(200, {
+            success: false,
+            cloudflare: true,
+            url: url,
+            name: name,
+            suggestedFileName: suggestedName,
+            error: 'Esta fonte está protegida pelo Cloudflare Turnstile anti-bot. Abra no navegador para validar e salvar.'
+          });
+        }
         throw new Error(`Falha ao baixar fonte: HTTP ${fetchRes.status} ${fetchRes.statusText}`);
       }
 
       const text = await fetchRes.text();
+
+      if (text.includes('Just a moment...') || text.includes('challenges.cloudflare.com') || text.includes('cf-mitigated')) {
+        return sendJson(200, {
+          success: false,
+          cloudflare: true,
+          url: url,
+          name: name,
+          suggestedFileName: suggestedName,
+          error: 'Esta fonte está protegida pelo Cloudflare Turnstile anti-bot. Abra no navegador para validar e salvar.'
+        });
+      }
+
       let rawJson;
       try {
         rawJson = JSON.parse(text);

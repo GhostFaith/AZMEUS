@@ -1,37 +1,49 @@
 # 🎮 AZMEUS — Dark Gaming Vault & Multi-Source Desktop Launcher
 
-**AZMEUS** is a modern, high-performance, dark-themed (Pure Dark OLED `#000000`) desktop gaming launcher and multi-source vault built with Tauri v2 (Rust) and Vanilla HTML5/CSS3/JavaScript, inspired by Hydra Launcher, Recomp Launcher, and Epic Games Store.
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+[![Tauri v2](https://img.shields.io/badge/Tauri-v2-cyan.svg)](https://v2.tauri.app/)
+[![JavaScript](https://img.shields.io/badge/Vanilla-JS-yellow.svg)](https://developer.mozilla.org/en-US/docs/Web/JavaScript)
+[![Privacy First](https://img.shields.io/badge/Privacy-100%25%20Local-green.svg)](#-privacy--local-first)
+
+**AZMEUS** is a modern, high-performance, dark-themed (Pure Dark OLED `#000000`) desktop gaming launcher, vault, and library manager built with [Tauri v2](https://v2.tauri.app/) (Rust) and zero-framework Vanilla HTML5/CSS3/JavaScript.
+
+Designed as a **neutral client architecture** (following the Stremio / Hydra / Kodi open-client model), AZMEUS is clean by default with **zero bundled copyrighted game files or unauthorized repositories**. It empowers users to organize their personal gaming libraries, install official open-source native PC recompilations (via RecompLauncher Hub), and optionally connect user-provided external JSON metadata catalogs.
 
 ---
 
-## ✨ Features & Architecture
+## ✨ Features
 
-### 📡 Multi-Source JSON Catalogs
-- Connects to official community sources and custom JSON repositories (Rutracker, No-Intro, Redump, PC Repacks, Recomp PC Hub, and more).
-- Over **114,000+ games** indexed across consoles and PC.
-- Full offline caching and background synchronization.
+### 📡 Neutral Multi-Source JSON Catalogs
+- Operates strictly as a client-side reader for user-added JSON catalogs.
+- Ships 100% clean by default (`sources.json: []`) without pre-loaded third-party repositories.
+- Fast local caching, instant search, and smart canonical title deduplication.
 
-### 🖼️ SteamGridDB Integration & Covers
-- Automatic high-resolution poster artwork retrieval via protected SteamGridDB API proxy with automatic Steam Store fallback.
-- Client and server side caching for instantaneous cover rendering.
+### ⚙️ Native PC Recompilation Hub
+- Seamless integration with community open-source static recompilation projects (such as Zelda 64 Recomp, Star Wars Episode I Racer, Majora's Mask).
+- Clean-room setup wizard: games run natively at 60/120+ FPS with ultrawide support using assets extracted directly from the user's legally dumped game ROM or disc image.
 
-### 🕹️ Multi-Platform & Recomp PC Hub
-- Platforms formatted as `Full Name (ACRONYM)` (e.g., `Nintendo Switch 2 (NS2)`, `Nintendo Switch (NS)`, `PlayStation 1 (PS1)`, `PC / Windows (PC)`, etc.) and ordered alphabetically.
-- Native PC ports and recompilations support (Zelda 64, Majora's Mask, Star Wars Racer, Perfect Dark, Jak & Daxter).
+### 🖼️ SteamGridDB & Metadata Integration
+- Automatic high-resolution poster artwork, banners, and logos via SteamGridDB API proxy.
+- HowLongToBeat completion times and gameplay statistics.
+- Instantaneous client-side memory caching and offline fallback.
 
-### ⚡ Direct In-App Torrent & DDL Downloads
-- Built-in WebTorrent client for direct torrent/magnet downloading right inside the application.
-- Direct download (DDL) mirror link support.
+### 🏆 In-Game Achievement Tracking
+- Local real-time monitoring of in-game player achievements across supported PC emulators and local setups.
+- Steam achievements schema integration with high-resolution trophy icons, level progression, and Web Audio chimes.
 
-### 🌐 Complete Internationalization (i18n)
-- Native bilingual support: **English (`en-US`)** (default) and **Português (`pt-BR`)**.
-- Real-time language switching without page reloads.
+### 📺 Cinematic Big Picture Mode
+- Console-grade 10-foot fullscreen UI (`F11` or Topbar toggle) with full D-Pad spatial navigation.
+- Native controller support (Xbox, PlayStation DualSense, Nintendo Switch Pro Controller) via HTML5 Gamepad API.
+- Integrated on-screen virtual keyboard (OSK) for couch search.
 
-### 📁 Native Windows Explorer Dialogs
-- Interactive folder and file selection dialogs (`OpenFileDialog` / `FolderBrowserDialog`) for executables, working directories, emulator paths, and download directories.
+### ⚡ Dual Download Engine
+- Built-in HTTP/HTTPS direct streaming downloader with redirect resolution, pause, resume, and disk integrity validation.
+- Embedded WebTorrent P2P engine with piece-by-piece verification for open-source distributions and homebrew.
 
-### 🖤 Pure Dark OLED Theme
-- Deep `#000000` aesthetic with sleek cyan neon accents, smooth animations, and zero visual clutter.
+### 🔒 Privacy & Local-First Architecture
+- 100% offline-capable, local-first architecture.
+- Zero analytics, zero tracking, and zero telemetry collection.
+- Encrypted local configuration and optional cloud save backup to user's personal Google Drive or OneDrive.
 
 ---
 
@@ -39,23 +51,36 @@
 
 ### Prerequisites
 - [Node.js](https://nodejs.org/) (v18+)
-- [Rust & Cargo](https://rustup.rs/) (for Tauri desktop app compilation)
+- [Rust & Cargo](https://rustup.rs/) (for Tauri desktop compilation)
 
 ### Development
-1. Start the local server:
+1. Start the auxiliary backend:
    ```bash
    node server.js
    ```
-   Open `http://localhost:3000` in your browser.
+   Open `http://localhost:3000` in your web browser.
 
-2. Run the Tauri Desktop version:
-   ```bash
+2. Compile and run the native desktop version:
+   ```cmd
    build-tauri.bat
    ```
-   The compiled executable will be located at:
-   `src-tauri/target/debug/AZMEUS.exe`
+   The optimized desktop binary is generated at `AZMEUS.exe`.
 
 ---
 
-## 🔒 License & Privacy
-Private repository for personal use. All sources and API integrations are managed locally.
+## ⚖️ Legal Disclaimer & Safe Harbor Compliance
+
+> [!IMPORTANT]
+> **AZMEUS is a neutral desktop client and local library manager.**
+
+1. **Non-Hosting & Client-Only Nature**: AZMEUS does not host, store, cache, upload, scrape, or distribute any copyrighted video game files, ROMs, ISOs, cracks, or unauthorized intellectual property. The application is distributed clean with zero pre-configured infringing content.
+2. **User Responsibility**: Users are solely and exclusively responsible for the legality of any content, local files, or external JSON repositories they choose to connect or download through the software.
+3. **Nominative Fair Use**: All product names, logos, video game titles, and trademarks referenced within this project are the property of their respective trademark holders. Their use is strictly for identification, nominative reference, and editorial compatibility categorization under Fair Use principles.
+4. **Anti-Circumvention (DMCA § 1201)**: AZMEUS does not decrypt, crack, reverse-engineer, or circumvent any Technological Protection Measures (TPM) or Digital Rights Management (DRM) mechanisms.
+5. **Safe Harbor & DMCA Policy**: For complete legal details, compliance notices, and DMCA contact procedures, please consult [`LEGAL.md`](LEGAL.md).
+
+---
+
+## 📄 License
+
+This project is licensed under the **MIT License** — see the [`LICENSE`](LICENSE) file for details.
