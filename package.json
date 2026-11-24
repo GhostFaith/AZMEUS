@@ -1,0 +1,31 @@
+{
+  "name": "azmeus",
+  "version": "2.0.0",
+  "description": "AZMEUS - Dark Gaming Vault & Multi-Source Desktop Launcher",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js --open",
+    "serve": "node server.js",
+    "build": "node scripts/build-js.js",
+    "sync": "node -e \"require('./server.js');\"",
+    "tauri": "tauri",
+    "tauri:dev": "tauri dev",
+    "tauri:build": "tauri build"
+  },
+  "keywords": [
+    "games",
+    "consoles",
+    "magnets",
+    "rutracker",
+    "downloader"
+  ],
+  "author": "",
+  "license": "MIT",
+  "devDependencies": {
+    "@tauri-apps/api": "^2.12.5",
+    "@tauri-apps/cli": "^2.12.6"
+  },
+  "dependencies": {
+    "webtorrent": "^3.0.21"
+  }
+}

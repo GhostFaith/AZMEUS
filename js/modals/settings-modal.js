@@ -1,0 +1,402 @@
+/**
+ * AZMEUS - Settings & Sources Configuration Modal
+ */
+
+GameLinkerApp.prototype.openSettingsModal = function(defaultTab = 'tab-cfg-general') {
+    if (!this.dom.settingsModal) return;
+    if (this.dom.cfgDownloadDir) this.dom.cfgDownloadDir.value = this.settings.downloadDir || '';
+    if (this.dom.cfgCloseOnLaunch) this.dom.cfgCloseOnLaunch.checked = !!this.settings.closeOnLaunch;
+    if (this.dom.cfgLanguage) this.dom.cfgLanguage.value = this.settings.language || 'en-US';
+    if (this.dom.cfgTheme) this.dom.cfgTheme.value = this.settings.theme || 'oled';
+
+    if (this.dom.cfgEmuPs1) this.dom.cfgEmuPs1.value = this.settings.emulators?.ps1 || '';
+    if (this.dom.cfgEmuPs2) this.dom.cfgEmuPs2.value = this.settings.emulators?.ps2 || '';
+    if (this.dom.cfgEmuPs3) this.dom.cfgEmuPs3.value = this.settings.emulators?.ps3 || '';
+    if (this.dom.cfgEmuSwitch) this.dom.cfgEmuSwitch.value = this.settings.emulators?.switch || '';
+    if (this.dom.cfgEmuSnes) this.dom.cfgEmuSnes.value = this.settings.emulators?.snes || '';
+
+    this.renderSourcesInSettings();
+    this.switchSettingsTab(defaultTab);
+
+    const backBtn = document.getElementById('settings-back-btn');
+    if (backBtn) {
+      backBtn.onclick = () => this.closeSettingsModal();
+      const backSpan = backBtn.querySelector('span');
+      if (backSpan) {
+        if (this.bigPictureActive) {
+          backSpan.textContent = this.currentLang === 'en-US' ? 'Back to Big Picture' : 'Voltar ao Big Picture';
+        } else {
+          backSpan.textContent = this.currentLang === 'en-US' ? 'Back' : 'Voltar';
+        }
+      }
+    }
+
+    if (this.bigPictureActive) {
+      this.dom.settingsModal.classList.add('in-bigpicture');
+      const crumbParent = this.dom.settingsModal.querySelector('.crumb-parent');
+      if (crumbParent) crumbParent.textContent = 'Big Picture';
+    } else {
+      this.dom.settingsModal.classList.remove('in-bigpicture');
+      const crumbParent = this.dom.settingsModal.querySelector('.crumb-parent');
+      if (crumbParent) crumbParent.textContent = 'AZMEUS';
+    }
+
+    this.dom.settingsModal.classList.remove('hidden');
+    document.body.style.overflow = 'hidden';
+  }
+
+GameLinkerApp.prototype.closeSettingsModal = function() {
+    if (!this.dom.settingsModal) return;
+    this.dom.settingsModal.classList.add('hidden');
+    this.dom.settingsModal.classList.remove('in-bigpicture');
+    document.body.style.overflow = '';
+    if (!this.bigPictureActive && this.currentView === 'settings') {
+      this.switchView('catalog');
+    }
+  }
+
+GameLinkerApp.prototype.switchSettingsTab = function(tabId) {
+    if (!this.dom.settingsModal) return;
+    if (tabId === 'tab-cfg-sources') this.renderSourcesInSettings();
+    if (tabId === 'tab-cfg-info') {
+      const infoCovers = document.getElementById('info-covers-count');
+      if (infoCovers) {
+        const coverCount = (this.clientCoverCache ? this.clientCoverCache.size : 0) + (this.clientHeroCache ? this.clientHeroCache.size : 0);
+        infoCovers.textContent = `${coverCount} capas e heroes em cache local`;
+      }
+    }
+    const tabBtns = this.dom.settingsModal.querySelectorAll('.tab-btn');
+    tabBtns.forEach(btn => {
+      if (btn.dataset.tab === tabId) btn.classList.add('active');
+      else btn.classList.remove('active');
+    });
+
+    const panes = this.dom.settingsModal.querySelectorAll('.tab-pane');
+    panes.forEach(pane => {
+      if (pane.id === tabId) {
+        pane.classList.remove('hidden');
+        pane.classList.add('active');
+      } else {
+        pane.classList.add('hidden');
+        pane.classList.remove('active');
+      }
+    });
+  }
+
+GameLinkerApp.prototype.saveSettingsFromForm = function() {
+    this.settings.downloadDir = this.dom.cfgDownloadDir ? this.dom.cfgDownloadDir.value.trim() : '';
+    this.settings.closeOnLaunch = this.dom.cfgCloseOnLaunch ? this.dom.cfgCloseOnLaunch.checked : false;
+    this.settings.language = this.dom.cfgLanguage ? this.dom.cfgLanguage.value : 'en-US';
+    this.settings.theme = this.dom.cfgTheme ? this.dom.cfgTheme.value : 'oled';
+
+    this.settings.emulators = {
+      ps1: this.dom.cfgEmuPs1 ? this.dom.cfgEmuPs1.value.trim() : '',
+      ps2: this.dom.cfgEmuPs2 ? this.dom.cfgEmuPs2.value.trim() : '',
+      ps3: this.dom.cfgEmuPs3 ? this.dom.cfgEmuPs3.value.trim() : '',
+      switch: this.dom.cfgEmuSwitch ? this.dom.cfgEmuSwitch.value.trim() : '',
+      snes: this.dom.cfgEmuSnes ? this.dom.cfgEmuSnes.value.trim() : ''
+    };
+
+    this.saveSettings(this.settings);
+    this.showToast('Configurações salvas com sucesso! ⚙️', 'success');
+  }
+
+GameLinkerApp.prototype.openSourcesModal = function(defaultTabId = null) {
+    this.renderSourcesListInModal();
+    this.renderRecommendedSources();
+
+    if (defaultTabId) {
+      const tabBtn = this.dom.sourcesModal.querySelector(`.tab-btn[data-tab="${defaultTabId}"]`);
+      if (tabBtn) tabBtn.click();
+    }
+
+    this.dom.sourcesModal.classList.remove('hidden');
+    document.body.style.overflow = 'hidden';
+  }
+
+GameLinkerApp.prototype.closeSourcesModal = function() {
+    this.dom.sourcesModal.classList.add('hidden');
+    document.body.style.overflow = '';
+  }
+
+GameLinkerApp.prototype.renderSourcesListInModal = function() {
+    if (!this.sources || this.sources.length === 0) {
+      this.dom.sourcesListContainer.innerHTML = `
+        <p style="color: var(--text-muted); font-size: 0.9rem; padding: 1rem 0;">
+          Nenhuma fonte ativa. Adicione uma das fontes recomendadas ou insira uma URL/arquivo acima!
+        </p>
+      `;
+      return;
+    }
+
+    let html = '';
+    const isEn = this.currentLang === 'en-US';
+    this.sources.forEach(src => {
+      const isEnabled = src.enabled !== false;
+      const count = (src.gameCount || src.itemCount || 0).toLocaleString(isEn ? 'en-US' : 'pt-BR');
+      const syncDate = src.lastSync ? this.formatDate(src.lastSync) : (isEn ? 'Pending' : 'Pendente');
+      const isLocal = src.isLocal || src.url === 'Arquivo Local';
+
+      html += `
+        <div class="source-item-card ${isEnabled ? '' : 'disabled'}" data-source-id="${src.id}">
+          <div class="source-info-wrap">
+            <div class="source-switch-toggle" title="${isEnabled ? (isEn ? 'Disable this source' : 'Desativar esta fonte') : (isEn ? 'Enable this source' : 'Ativar esta fonte')}">
+              <input type="checkbox" class="switch-checkbox" data-action="toggle-source" data-id="${src.id}" ${isEnabled ? 'checked' : ''}>
+            </div>
+            <div class="source-details">
+              <div class="source-name-row">
+                <span class="source-title">${this.escapeHtml(src.name)}</span>
+                <span class="source-games-tag">${count} ${isEn ? 'games' : 'jogos'}</span>
+                ${isLocal ? '<span class="tag-badge format">Local</span>' : ''}
+              </div>
+              <span class="source-url-text" title="${this.escapeHtml(src.url)}">${this.escapeHtml(src.url)}</span>
+              <span class="source-sync-time">${isEn ? 'Last synced' : 'Última sincronização'}: ${syncDate}</span>
+            </div>
+          </div>
+          <div class="source-actions">
+            ${!isLocal ? `
+              <button class="btn btn-secondary btn-sm" data-action="sync-source" data-id="${src.id}" title="Sincronizar esta fonte">
+                <span>🔄</span> Atualizar
+              </button>
+            ` : ''}
+            <button class="btn btn-danger btn-sm" data-action="delete-source" data-id="${src.id}" title="Excluir esta fonte">
+              <span>🗑️</span> Excluir
+            </button>
+          </div>
+        </div>
+      `;
+    });
+
+    this.dom.sourcesListContainer.innerHTML = html;
+  }
+
+GameLinkerApp.prototype.renderSourcesInSettings = function() {
+    if (!this.dom.cfgSourcesList) return;
+    const isEn = this.currentLang === 'en-US';
+    if (this.dom.cfgSourcesCount) {
+      this.dom.cfgSourcesCount.textContent = (this.sources || []).length;
+    }
+
+    if (!this.sources || this.sources.length === 0) {
+      this.dom.cfgSourcesList.innerHTML = `
+        <p style="color: var(--text-muted); font-size: 0.85rem; padding: 1.5rem; text-align: center;">
+          ${isEn ? 'No active sources registered. Add a JSON URL above.' : 'Nenhuma fonte cadastrada. Adicione uma URL JSON acima.'}
+        </p>
+      `;
+      return;
+    }
+
+    let html = '';
+    this.sources.forEach(src => {
+      const isEnabled = src.enabled !== false;
+      const count = (src.gameCount || src.itemCount || 0).toLocaleString(isEn ? 'en-US' : 'pt-BR');
+      html += `
+        <div class="source-item ${isEnabled ? 'source-active' : 'source-disabled'}" style="display: flex; align-items: center; justify-content: space-between; padding: 0.85rem 1rem; border-bottom: 1px solid rgba(255, 255, 255, 0.05); gap: 1rem; transition: all 0.2s ease;">
+          <div style="min-width: 0; flex: 1;">
+            <div style="display: flex; align-items: center; gap: 0.6rem; flex-wrap: wrap;">
+              <span style="font-weight: 700; color: ${isEnabled ? 'var(--text-main)' : 'var(--text-muted)'}; font-size: 0.95rem;">${this.escapeHtml(src.name)}</span>
+              <span style="font-size: 0.72rem; padding: 0.15rem 0.5rem; border-radius: 4px; background: rgba(56, 189, 248, 0.12); color: var(--accent-cyan); font-weight: 700;">${count} ${isEn ? 'games' : 'jogos'}</span>
+              ${isEnabled ? '<span class="status-pill status-pill-active">🟢 ' + (isEn ? 'Active' : 'Ativa') + '</span>' : '<span class="status-pill status-pill-disabled">⚪ ' + (isEn ? 'Disabled' : 'Desativada') + '</span>'}
+            </div>
+            <div style="font-size: 0.76rem; font-family: var(--font-mono); color: var(--text-muted); text-overflow: ellipsis; overflow: hidden; white-space: nowrap; margin-top: 0.25rem;" title="${this.escapeHtml(src.url)}">
+              ${this.escapeHtml(src.url)}
+            </div>
+          </div>
+          <div style="display: flex; align-items: center; gap: 0.5rem; flex-shrink: 0;">
+            <button class="btn btn-sm btn-source-toggle ${isEnabled ? 'btn-toggle-on' : 'btn-toggle-off'}" data-action="toggle-source" data-id="${this.escapeHtml(src.id)}" title="${isEnabled ? (isEn ? 'Disable Source' : 'Desativar Fonte') : (isEn ? 'Enable Source' : 'Ativar Fonte')}">
+              <span class="toggle-switch-slider"></span>
+              <span class="toggle-switch-label">${isEnabled ? (isEn ? 'Enabled' : 'Ativa') : (isEn ? 'Disabled' : 'Desativada')}</span>
+            </button>
+            <button class="btn btn-secondary btn-sm" data-action="sync-source" data-id="${this.escapeHtml(src.id)}" title="${isEn ? 'Sync Source' : 'Sincronizar Fonte'}">🔄</button>
+            <button class="btn btn-danger btn-sm" data-action="delete-source" data-id="${this.escapeHtml(src.id)}" title="${isEn ? 'Remove Source' : 'Remover Fonte'}">🗑️</button>
+          </div>
+        </div>
+      `;
+    });
+    this.dom.cfgSourcesList.innerHTML = html;
+  }
+
+GameLinkerApp.prototype.handleAddSourceByUrl = async function(url, name) {
+    const targetUrl = (url || this.dom.newSourceUrl.value || '').trim();
+    let targetName = (name || this.dom.newSourceName.value || '').trim();
+
+    if (!targetUrl) {
+      this.showToast('Por favor, informe a URL do JSON da fonte.', 'error');
+      if (this.dom.newSourceUrl) this.dom.newSourceUrl.focus();
+      return;
+    }
+
+    const btn = this.dom.btnAddSource;
+    const originalBtnText = btn.innerHTML;
+    btn.disabled = true;
+    btn.innerHTML = `<span class="spinner" style="width: 14px; height: 14px; border-width: 2px;"></span> Adicionando...`;
+
+    try {
+      const resp = await apiFetch('/api/sources', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ url: targetUrl, name: targetName })
+      });
+
+      const data = await resp.json();
+
+      if (!resp.ok || !data.success) {
+        throw new Error(data.error || 'Erro ao adicionar fonte.');
+      }
+
+      this.showToast(data.message || 'Fonte adicionada com sucesso!', 'success');
+      if (this.dom.newSourceUrl) this.dom.newSourceUrl.value = '';
+      if (this.dom.newSourceName) this.dom.newSourceName.value = '';
+
+      await this.loadSourcesList();
+      await this.loadData();
+      this.renderSourcesListInModal();
+    } catch (err) {
+      console.error(err);
+      this.showToast(err.message || 'Falha ao adicionar fonte.', 'error');
+    } finally {
+      btn.disabled = false;
+      btn.innerHTML = originalBtnText;
+    }
+  }
+
+GameLinkerApp.prototype.handleImportJsonText = async function(jsonText, name) {
+    try {
+      this.showToast('Importando dados...');
+      const resp = await apiFetch('/api/sources/import', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ jsonText, name })
+      });
+
+      const data = await resp.json();
+      if (!resp.ok || !data.success) throw new Error(data.error || 'Falha ao importar.');
+
+      this.showToast(data.message || 'Fonte importada com sucesso!', 'success');
+      await this.loadSourcesList();
+      await this.loadData();
+      this.renderSourcesListInModal();
+    } catch (err) {
+      console.error(err);
+      this.showToast(err.message || 'Erro ao importar JSON.', 'error');
+    }
+  }
+
+GameLinkerApp.prototype.handleToggleSource = async function(sourceId) {
+    const isEn = this.currentLang === 'en-US';
+    const src = (this.sources || []).find(s => s.id === sourceId);
+    if (src) {
+      src.enabled = src.enabled === false ? true : false;
+      this.renderSourcesInSettings();
+      this.showToast(src.enabled ? (isEn ? `Source "${src.name}" enabled.` : `Fonte "${src.name}" ativada.`) : (isEn ? `Source "${src.name}" disabled.` : `Fonte "${src.name}" desativada.`), 'info');
+    }
+
+    try {
+      const resp = await apiFetch(`/api/sources/${sourceId}/toggle`, { method: 'POST' });
+      const data = await resp.json();
+      if (!resp.ok || !data.success) {
+        if (src) {
+          src.enabled = src.enabled === false ? true : false;
+          this.renderSourcesInSettings();
+        }
+        throw new Error(data.error || 'Falha ao alterar fonte.');
+      }
+
+      await this.loadSourcesList();
+      this.renderSourcesInSettings();
+    } catch (err) {
+      console.error(err);
+      this.showToast(isEn ? 'Error toggling source state.' : 'Erro ao alternar status da fonte.', 'error');
+    }
+  }
+
+GameLinkerApp.prototype.handleSyncSingleSource = async function(sourceId) {
+    this.showToast('Sincronizando fonte...');
+    try {
+      const resp = await apiFetch(`/api/sources/${sourceId}/sync`, { method: 'POST' });
+      const data = await resp.json();
+      if (!resp.ok || !data.success) throw new Error(data.error || 'Falha ao atualizar fonte.');
+
+      await this.loadSourcesList();
+      await this.loadData();
+      this.renderSourcesListInModal();
+      this.renderSourcesInSettings();
+      this.showToast(data.message || 'Fonte sincronizada com sucesso!', 'success');
+    } catch (err) {
+      console.error(err);
+      this.showToast(err.message || 'Erro ao sincronizar fonte.', 'error');
+    }
+  }
+
+GameLinkerApp.prototype.handleDeleteSource = async function(sourceId) {
+    const src = this.sources.find(s => s.id === sourceId);
+    const name = src ? src.name : 'esta fonte';
+    if (!confirm(`Tem certeza que deseja excluir a fonte "${name}"?`)) return;
+
+    try {
+      const resp = await apiFetch(`/api/sources/${sourceId}`, { method: 'DELETE' });
+      const data = await resp.json();
+      if (!resp.ok || !data.success) throw new Error(data.error || 'Falha ao excluir fonte.');
+
+      await this.loadSourcesList();
+      await this.loadData();
+      this.renderSourcesListInModal();
+      this.renderSourcesInSettings();
+      this.showToast(`Fonte "${name}" excluída.`);
+    } catch (err) {
+      console.error(err);
+      this.showToast(err.message || 'Erro ao excluir fonte.', 'error');
+    }
+  }
+
+GameLinkerApp.prototype.handleAddSourceFromSettings = async function() {
+    if (!this.dom.cfgSourceUrlInput) return;
+    const url = this.dom.cfgSourceUrlInput.value.trim();
+    if (!url) {
+      this.showToast(this.currentLang === 'en-US' ? 'Please enter a valid JSON URL.' : 'Por favor insira uma URL JSON válida.', 'warning');
+      return;
+    }
+    await this.handleAddSourceByUrl(url, '');
+    this.dom.cfgSourceUrlInput.value = '';
+    this.renderSourcesInSettings();
+  }
+
+GameLinkerApp.prototype.handleSyncAllSources = async function() {
+    const isEn = this.currentLang === 'en-US';
+    this.showToast(isEn ? 'Syncing all sources...' : 'Sincronizando todas as fontes...', 'info');
+    await this.syncRemoteData();
+    this.renderSourcesInSettings();
+  }
+
+GameLinkerApp.prototype.renderRecommendedSources = function() {
+    let html = '';
+    RECOMMENDED_SOURCES.forEach(src => {
+      const isAlreadyAdded = this.sources.some(s => s.url && s.url.toLowerCase() === src.url.toLowerCase());
+      const isHydra = src.type === 'hydra';
+
+      html += `
+        <div class="suggestion-card">
+          <div class="sugg-header">
+            <span class="sugg-title">${this.escapeHtml(src.name)}</span>
+            <span class="sugg-badge">${this.escapeHtml(src.badge)}</span>
+          </div>
+          <p class="sugg-desc">${this.escapeHtml(src.desc)}</p>
+          <div class="suggestion-actions">
+            ${isAlreadyAdded ? `
+              <span class="tag-badge format">✓ Já Adicionada</span>
+            ` : `
+              <button class="btn btn-primary btn-sm btn-quick-add" data-url="${this.escapeHtml(src.url)}" data-name="${this.escapeHtml(src.name)}">
+                ➕ Adicionar
+              </button>
+            `}
+            ${isHydra ? `
+              <a href="${this.escapeHtml(src.url)}" target="_blank" rel="noopener noreferrer" class="btn btn-outline btn-sm" title="Abrir link no navegador para salvar com Ctrl+S">
+                🌐 Abrir Fonte
+              </a>
+            ` : ''}
+          </div>
+        </div>
+      `;
+    });
+    this.dom.recommendedSourcesGrid.innerHTML = html;
+  }

@@ -1,0 +1,168 @@
+/* ==========================================================================
+   Splash / Intro Screen com Animação Tátil & Cyberpunk
+   ========================================================================== */
+.app-splash-screen {
+  position: fixed;
+  inset: 0;
+  z-index: 99999;
+  background: radial-gradient(circle at center, #130a24 0%, #07050d 55%, #020104 100%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  overflow: hidden;
+  transition: opacity 0.55s cubic-bezier(0.16, 1, 0.3, 1), transform 0.55s cubic-bezier(0.16, 1, 0.3, 1), visibility 0.55s;
+}
+
+.app-splash-screen.fade-out {
+  opacity: 0;
+  transform: scale(1.05);
+  pointer-events: none;
+  visibility: hidden;
+}
+
+.splash-particles {
+  position: absolute;
+  inset: 0;
+  background-image: 
+    linear-gradient(rgba(168, 85, 247, 0.04) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(168, 85, 247, 0.04) 1px, transparent 1px);
+  background-size: 36px 36px;
+  pointer-events: none;
+}
+
+.splash-center-stage {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1.5rem;
+  z-index: 2;
+}
+
+.splash-key-wrapper {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 2.2rem 3.5rem;
+  background: rgba(20, 15, 35, 0.65);
+  border: 1px solid rgba(168, 85, 247, 0.25);
+  border-radius: 24px;
+  box-shadow: 
+    0 20px 50px rgba(0, 0, 0, 0.8),
+    0 0 30px rgba(168, 85, 247, 0.15),
+    inset 0 1px 1px rgba(255, 255, 255, 0.1);
+  backdrop-filter: blur(16px);
+  cursor: pointer;
+  transform: translateY(0);
+  transition: transform 0.22s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.22s ease;
+  user-select: none;
+}
+
+/* Efeito de clique tátil de tecla mecânica */
+.splash-key-wrapper.pressed {
+  transform: scale(0.94) translateY(6px);
+  box-shadow: 
+    0 6px 15px rgba(0, 0, 0, 0.9),
+    0 0 40px rgba(168, 85, 247, 0.4),
+    inset 0 4px 12px rgba(0, 0, 0, 0.7);
+  border-color: rgba(168, 85, 247, 0.7);
+}
+
+.splash-icon-box {
+  position: relative;
+  width: 110px;
+  height: 110px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transform: translateY(18px);
+  transition: transform 0.8s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.splash-icon-box.stage-raised {
+  transform: translateY(-8px);
+}
+
+.splash-icon-img {
+  width: 90px;
+  height: 90px;
+  object-fit: contain;
+  filter: drop-shadow(0 0 20px rgba(168, 85, 247, 0.8)) drop-shadow(0 0 45px rgba(147, 51, 234, 0.5));
+  animation: splashPulse 2s infinite alternate ease-in-out;
+}
+
+@keyframes splashPulse {
+  0% { transform: scale(0.97); filter: drop-shadow(0 0 16px rgba(168, 85, 247, 0.7)); }
+  100% { transform: scale(1.03); filter: drop-shadow(0 0 28px rgba(192, 132, 252, 0.95)) drop-shadow(0 0 50px rgba(168, 85, 247, 0.5)); }
+}
+
+.splash-brand-text {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-family: 'Inter', -apple-system, sans-serif;
+  font-size: 2.2rem;
+  font-weight: 900;
+  letter-spacing: 0.35em;
+  color: #ffffff;
+  opacity: 0;
+  transform: translateY(12px) scale(0.9);
+  transition: opacity 0.7s cubic-bezier(0.16, 1, 0.3, 1), transform 0.7s cubic-bezier(0.16, 1, 0.3, 1);
+  text-shadow: 0 0 20px rgba(168, 85, 247, 0.8), 0 0 35px rgba(0, 240, 255, 0.4);
+  margin-top: 0.25rem;
+}
+
+.splash-brand-text.stage-visible {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+}
+
+.splash-letter {
+  display: inline-block;
+  animation: splashLetterGlow 2.5s infinite alternate ease-in-out calc(var(--i) * 0.1s);
+}
+
+@keyframes splashLetterGlow {
+  0% { color: #f3e8ff; text-shadow: 0 0 12px rgba(168, 85, 247, 0.6); }
+  100% { color: #ffffff; text-shadow: 0 0 25px rgba(192, 132, 252, 1), 0 0 40px rgba(0, 240, 255, 0.6); }
+}
+
+.splash-ripple {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  transform: translate(-50%, -50%) scale(0);
+  background: radial-gradient(circle, rgba(168, 85, 247, 0.7) 0%, rgba(0, 240, 255, 0.3) 60%, transparent 100%);
+  pointer-events: none;
+  opacity: 0;
+}
+
+.splash-ripple.active {
+  animation: ripplePop 0.55s ease-out forwards;
+}
+
+@keyframes ripplePop {
+  0% { transform: translate(-50%, -50%) scale(0); opacity: 1; }
+  100% { transform: translate(-50%, -50%) scale(40); opacity: 0; }
+}
+
+.splash-sub-status {
+  font-size: 0.85rem;
+  font-weight: 500;
+  color: var(--text-muted, #94a3b8);
+  letter-spacing: 0.05em;
+  opacity: 0.8;
+  animation: pulseOpacity 1.5s infinite alternate ease-in-out;
+}
+
+@keyframes pulseOpacity {
+  0% { opacity: 0.4; }
+  100% { opacity: 0.95; }
+}

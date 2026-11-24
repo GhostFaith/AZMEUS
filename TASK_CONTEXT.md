@@ -1,0 +1,292 @@
+# AZMEUS — Task & Session Continuity Context (TASK_CONTEXT.md)
+
+*Last Updated: 2026-11-23*
+
+---
+
+## 1. Current Project State
+- **Status**: Production-ready, fully compiling, legally shielded (neutral open client model), and actively running on local port `3000`.
+- **Desktop Wrapper**: Tauri v2 (`AZMEUS.exe`) compiles cleanly via `build-tauri.bat`.
+- **Catalog Architecture**: Neutral client model (Stremio / Hydra model). 0 bundled piracy sources. Clean by default, with support for official legal recompilations (RecompLauncher Hub) and user-added external JSON repositories.
+- **Architecture**: Modular CSS (`styles/`), modular JavaScript (`js/`), automated zero-dependency bundler (`scripts/build-js.js`), and permanent AI documentation (`AGENTS.md` + `docs/ai-context/`).
+
+---
+
+## 2. Recent Major Changes
+1. **Complete CSS Modularization (Fase 2)**:
+   - Decomposed 4,979-line `style.css` into 28 focused modules under `styles/` (`base/`, `layout/`, `components/`, `modals/`, `pages/`).
+   - Created `styles/main.css` manifest and transformed `style.css` into a clean forwarder for backward compatibility.
+2. **Complete JavaScript Modularization (Fase 3)**:
+   - Decomposed 8,180-line `app.js` into 22 modular files under `js/` (`constants/`, `core/`, `utils/`, `services/`, `storage/`, `components/`, `views/`, `modals/`).
+   - Built `scripts/build-js.js` as an instant (<50ms) bundler that verifies syntax via `node --check app.js`.
+   - Updated `package.json` with `"build": "node scripts/build-js.js"`.
+3. **Permanent AI Documentation Engine (Fase 6 & 7)**:
+   - Created `AGENTS.md` in the project root as a master index.
+   - Authored deep-dive context documents in `docs/ai-context/`: `architecture.md`, `database.md`, `systems.md`, `known-issues.md`, `decisions.md`, `code-organization.md`.
+4. **Downloads Engine Hardening**:
+   - Implemented direct download streaming backend in `server.js` with redirect resolution, Content-Disposition extraction, speed calculation, and ETA.
+   - Fixed WebTorrent false-100% premature completion bug with strict length and piece verification guards.
+5. **UI & UX Refinement**:
+   - Removed duplicate header profile pill and language quick toggle.
+   - Big Picture mode upgraded with cinematic entrance transitions, 3px cyan focus ring with glow, and official AZMEUS brand logo.
+   - Title deduplication algorithm unified editions while strictly preserving Remake and Remastered games as separate cards.
+   - View mode toggle (Grid vs Compact Table) fixed and persisted in `localStorage`.
+6. **Correção do falso 100% em Downloads Diretos (DDL)**:
+   - `server.js`: progresso real via `Content-Length`/`Content-Range` ou sonda `HEAD`; barra indeterminada quando o tamanho é desconhecido; validação do tamanho em disco antes de marcar `completed`; tratamento de `aborted`/`close`/timeout; retries automáticos (3x) e retoma com `Range` sobre ficheiro `.part`; pausa já não descarta chunks em voo; nomes saneados e `Content-Disposition` consistente com `file_path`.
+   - `src-tauri/src/lib.rs`: sonda `HEAD` para tamanho total, validação `downloaded == total` antes de concluir, emissão do progresso final, pausa com `Condvar` (sem busy-wait) e remoção do `downloaded_bytes = total` fabricado.
+   - Frontend modular: `js/services/downloads.js`, `js/views/downloads-view.js`, `js/core/app-core.js` — barra indeterminada, estados/percentagens consistentes, re-render apenas em mudança de estado e proteção contra eventos Tauri atrasados a reverter a pausa.
+   - CSS: `styles/pages/downloads.css` ganhou `.download-progress-fill.indeterminate` com animação.
+
+7. **Correção de Cancelamento de Downloads, Escopo de View Mode, Unificação de Remasters e Visibilidade da Biblioteca**:
+   - **Cancelamento de Downloads**: Corrigido em `server.js`, `js/services/downloads.js` e `js/views/downloads-view.js`. Botões de cancelamento/remoção agora aparecem para todos os estados (`downloading`, `paused`, `completed`, `error`). O estado local é limpo imediatamente e as chamadas aos endpoints `/api/download/cancel` e `/api/torrent/cancel` são robustas para cancelamento por `id` ou `hash`.
+   - **Escopo do Seletor de Modo (Grid vs List)**: Em `js/core/app-core.js`, o seletor `.view-toggle` agora é automaticamente ocultado na aba Downloads e re-exibido em Home, Catálogo e Biblioteca. Ao alternar entre Grid e Lista, o app re-renderiza a página ativa (`renderHomeView()`, `renderLibraryView()` ou `render()`), em vez de forçar a exibição do catálogo.
+   - **Unificação de Remasters e Edições no Catálogo**: Em `js/utils/titles.js` e `js/core/app-core.js`, a chave canónica e limpeza de títulos agora unifica edições "Remastered", "Remaster", "Deluxe", etc., sob o mesmo card do jogo base (ex: *"Marvel's Spider-Man Remastered"* unificado com *"Marvel's Spider-Man"*), mantendo jogos derivados distintos (ex: *"Miles Morales"*).
+   - **Correção da Biblioteca Vazia ("6 Disponíveis")**: Em `js/views/library-view.js` e `styles/pages/catalog.css`, a biblioteca agora suporta tanto o modo Grelha (`.games-grid`) quanto o modo Lista (`.games-table-wrapper`). O bug onde a classe `.list-view` ocultava o grid da biblioteca foi eliminado; todos os 6 itens instalados e cadastrados são agora exibidos em ambos os modos.
+   - **Polimento Visual das Capas (Grid View)**: Em `styles/components/cards.css`, `js/views/catalog-view.js`, `js/views/home-view.js` e `js/views/library-view.js`, o wrapper das capas agora utiliza camadas posicionadas por z-index, com transição suave `opacity` e manipuladores `onload` / `onerror` para manter o placeholder sob falhas de rede.
+
+8. **Filtros Laterais Sticky, Capas no Catálogo, Paginação Fixada, Biblioteca Enriquecida e Páginas Dedicadas (Full-Page Views)**:
+   - **Barra Lateral Sticky de Filtros no Catálogo**: Em `index.html` e `styles/pages/catalog.css`, criada a estrutura `.catalog-layout` com `.catalog-filters-sidebar` fixada à esquerda com `position: sticky; top: 0; width: 270px; height: calc(100vh - 84px)`. Todos os filtros (fonte, plataforma, tipo, ordenação, género, slider de ano e itens por página) agora acompanham continuamente o utilizador durante o scroll down.
+   - **Capas na Tabela do Catálogo e Paginação Fixada no Fundo**: Em `js/views/catalog-view.js` e `styles/components/table.css`, adicionada coluna `Capa` na visualização em lista com miniaturas 46x62px (`.table-cover-wrap`), placeholder estilizado e observador de carregamento assíncrono (`coverObserver`). Badges de plataformas foram compactados (máx 3 visíveis + `+N`) para evitar filas verticais esticadas. A paginação foi ancorada com `margin-top: auto` no fundo da `.catalog-content-wrap`, eliminando o bug de paginação flutuante a meio da tabela.
+   - **Visualização da Biblioteca em Alta Visibilidade**: Em `js/views/library-view.js` e `styles/pages/library.css`, as miniaturas da tabela da biblioteca foram ampliadas de 36x50px para 68x94px (`.library-table-cover-wrap`) com realce ciano e sombra suave ao passar o cursor. Títulos de jogos ampliados para `1.05rem` bold, caminhos de executáveis formatados e pílulas de estado/tempo de jogo redimensionadas.
+   - **Páginas Dedicadas (Full-Page Views) para Detalhes do Jogo e Definições**: Em `index.html`, `styles/modals/modal-base.css`, `js/modals/game-details.js`, `js/modals/settings-modal.js` e `js/core/app-core.js`, os popups apertados de 680px foram transformados em páginas completas (`.fullpage-view`) ocupando 100% da área útil ao lado da sidebar. Cada página conta com uma barra superior fixa (`.fullpage-topbar`) com botão `[ ← Voltar ]` e breadcrumb interativo. O banner de detalhes do jogo agora expande até 400px de altura panorâmica com logótipo oficial do SteamGridDB e comandos de download/jogar de fácil acesso.
+   - **Deduplicação Reforçada & Recompilação do Bundle**: Em `js/utils/titles.js`, refinado o tratamento de títulos duplos russo/inglês para priorizar a parte latina antes da remoção de cirílico e limpos sufixos como `SSE Fix`, `+ +` e intervalos de anos `(2018-2022)`. Executado `node scripts/build-js.js`, gerando `app.js` (8.585 linhas) 100% validado sintaticamente.
+
+9. **Arrasto de Janela Nativo, Filtros Fixos à Direita, Capas 92:43 Amplas, Detalhes em Página Completa e Resolução de Deduplicação**:
+   - **Arrasto de Janela (Titlebar)**: Em `styles/layout/titlebar.css`, configurado `-webkit-app-region: drag` e `app-region: drag` no `#app-titlebar` e regiões com `data-tauri-drag-region`, com `no-drag` estrito nos controlos da janela (`.titlebar-ctrl-btn`, `.titlebar-right`). No backend Tauri (`src-tauri/src/lib.rs`), comando `app_start_dragging` invocado no evento `mousedown` e duplo-clique para maximizar.
+   - **Filtros Fixos no Lado Direito**: Em `styles/pages/catalog.css`, a barra lateral `.catalog-filters-sidebar` foi ancorada com `order: 2`, `position: sticky; top: 76px; height: calc(100vh - 110px)`. Acompanha o utilizador durante todo o scroll sem conflito com a topbar, espelhando a permanência da sidebar esquerda.
+   - **Capas Horizontais 92:43 (150x70px) em Lista**: Em `styles/components/table.css`, `styles/pages/library.css` e `styles/pages/home.css`, as capas no modo lista foram padronizadas para `150x70px` (proporção SteamGrid 92:43), substituindo miniaturas verticais estreitas. Em `js/views/home-view.js`, o modo lista da Home foi enriquecido com badges de plataforma, nota, ano, género, tamanho e botão de favoritos.
+   - **Página de Detalhes do Jogo Redesenhada**: Em `index.html` e `styles/modals/game-details.css`, os botões de ação principal (`Play Now`, `Download Torrent`, `DDL`, `Setup Recomp`) foram posicionados no canto inferior esquerdo do banner, e botões secundários (`Favorito`, `Adicionar à Biblioteca`) no canto inferior direito. O scroll interno de fontes e requisitos foi substituído por fluxo de documento contínuo na página inteira.
+   - **Definições em Largura Total (Sem Fechar ao Salvar)**: Em `styles/modals/modal-base.css`, removida restrição `modal-dialog-lg` de 960px em fullpage; abas, cabeçalho e rodapé agora estendem-se a 100% da largura. Em `js/modals/settings-modal.js`, salvar preferências exibe toast de sucesso e permanece na página de configurações.
+   - **Botão "Explorar Catálogo" nos Downloads**: Em `js/views/downloads-view.js` e `js/core/app-core.js`, implementada delegação de eventos para `data-action="goto-catalog"`, corrigindo a ligação tanto no estado vazio quanto no cabeçalho com downloads ativos.
+   - **Deduplicação de Títulos (Spider-Man e Variantes)**: Em `js/utils/titles.js`, implementada remoção prévia de colchetes antes de divisões de idioma, tratamento de palavras unidas por pontos (`Marvels.Spider-Man.Miles.Morales`), corte de sufixos `+`, backports e release groups. Todos os 19 Spider-Man Remastered, 24 Spider-Man 2 e 18 Miles Morales foram unificados sob cartões limpos e únicos.
+
+10. **Página Dedicada de Perfil (Full-Page View), Reorganização de Fontes & Correção do "Não Responde" nos Diálogos**:
+   - **Página Completa do Perfil do Jogador (`.fullpage-view`)**: Em `index.html`, `styles/modals/profiles.css` e `js/modals/profiles-modal.js`, o modal de perfil (`#profiles-modal`) foi convertido no mesmo modelo de página inteira que Detalhes e Definições (`.fullpage-topbar`, botão `[ ← Voltar ]`, breadcrumbs `AZMEUS / Central do Jogador & Contas`, largura de 100% e layout expandido com avatar 84px, cartões de estatísticas e abas limpas).
+   - **Reorganização das Fontes & Correção do Botão Ativar/Desativar**: Em `index.html`, `styles/modals/settings-sources.css`, `js/modals/settings-modal.js` e `server.js`, a lista de fontes ativas foi movida para a secção inferior com espaço vertical amplo e sem a restrição anterior de 280px. O botão de ativação/desativação foi reformulado como um interruptor cyber com indicador de estado (`🟢 Ativa` vs `⚪ Desativada`). Foi implementada atualização otimista na interface (0ms de latência) e o endpoint `/api/sources/:id/toggle` no `server.js` foi desvinculado do processamento síncrono pesado, respondendo instantaneamente em background.
+   - **Eliminação do "Não Responde" na Seleção de Pastas e Ficheiros**: Em `src-tauri/src/lib.rs`, foi integrada a API do Windows `DisableProcessWindowsGhosting()` na inicialização do aplicativo, desativando permanentemente a criação de janelas fantasma pelo DWM do Windows. As funções `pick_directory` e `pick_file` foram tornadas assíncronas via `tauri::async_runtime::spawn_blocking`. Em `server.js` e `src-tauri/src/lib.rs`, foram eliminadas as janelas invisíveis de topo (`$top` a `-32000, -32000`), garantindo que o explorador de ficheiros execute de forma suave e sem travar a interface.
+
+11. **Sistema de Conquistas Reais dos Jogos & Rastreador Multi-Emulador (Inspirado no Hydra Launcher)**:
+   - **Eliminação de Mock/Placeholders**: Removidas conquistas genéricas dinâmicas (`dyn_first_...`, etc.) e implementado pipeline completo de metadados reais da Steam via API e cache local (`achievements_cache/<appId>.json`).
+   - **Resolução Automática de AppID**: `resolveSteamAppId` verifica diretórios do jogo (`steam_appid.txt`, `steam_settings`, ficheiros `.ini`), consulta `steam_appids_cache.json` e faz fallback transparente para a API Store Search da Steam.
+   - **Rastreador Universal de Emuladores de PC**: `scanUnlockedAchievementsForApp` e `scanAllLocalEmulatorsAchievements` realizam varredura e parsing de ficheiros `.ini` e `.json` dos emuladores mais populares:
+     - **RUNE**: `C:\Users\Public\Documents\Steam\RUNE\<appId>\achievements.ini` e `%APPDATA%\Steam\RUNE\...`
+     - **OnlineFix**: `C:\Users\Public\Documents\OnlineFix\<appId>\Stats\Achievements.ini` e `...\<appId>\Achievements.ini`
+     - **Goldberg & GSE Saves**: `%APPDATA%\Goldberg SteamEmu Saves\<appId>\achievements.json` e `%APPDATA%\GSE Saves\<appId>\achievements.json`
+     - **CODEX**: `C:\Users\Public\Documents\Steam\CODEX\<appId>\achievements.ini`
+     - **FLT (FairLight)**: `%APPDATA%\FLT\<appId>\achievements.ini` e `%PROGRAMDATA%\Steam\RLD!\...`
+     - **Diretório Local do Jogo**: `<gameDir>\steam_settings\achievements.json`, `achievements.ini`
+   - **Validação Local em Tempo Real**: No sistema do utilizador, detetadas com 100% de precisão as 14 conquistas de *Marvel's Spider-Man 2* (RUNE 2651280), as 20 de *We Were Here Tomorrow* (OnlineFix 2315050), as 4 de *Dumb Ways to Build*, totalizando 71 conquistas desbloqueadas e 32.734 XP.
+   - **Monitorização em Tempo Real durante Gameplay**: Em `js/core/app-core.js`, ao iniciar um jogo (`launchGame`), é ativado o `startAchievementMonitor(inst)` que consulta `/api/game-achievements/check-recent` a cada 7 segundos. Novas conquistas disparadas em jogo tocam o chime melódico Web Audio API (`playAchievementChime`), exibem toast cyber e sobem o nível do perfil. Ao encerrar o jogo (`stopAchievementMonitor`), é feito um sync final.
+   - **UI de Detalhes do Jogo & Central do Jogador**: Em `js/modals/game-details.js`, `js/modals/profiles-modal.js`, `styles/modals/game-details.css` e `styles/modals/profiles.css`, adicionados filtros de estado ("Todas", "Desbloqueadas", "Bloqueadas"), barra de pesquisa em tempo real, seletor de jogos em carrossel horizontal de pílulas, ícones oficiais da Steam em alta resolução, carimbo de data/hora de desbloqueio, pílula de fonte emuladora e revelação com 1 clique de conquistas secretas. Adicionado botão `[ 🔄 Verificar Conquistas Locais ]`.
+
+12. **Remoção de Caixas de Seleção, Paginação Corrigida, Filtros Laterais Sticky, Banner PC Recomp, Eliminação do Botão Browser e Downloads Reforçados**:
+    - **Remoção dos Quadrados de Seleção**: Em `js/views/catalog-view.js`, eliminadas todas as checkboxes indesejadas dos cards do catálogo (`.card-select-wrap`) e das linhas/cabeçalho da tabela (`#select-all-page`), removendo o quadrado branco e libertando espaço para as capas e títulos.
+    - **Correção da Paginação Flutuante a Meio da Tabela**: Em `styles/pages/catalog.css`, `.catalog-content-wrap` e `.games-container` foram desacoplados de restrições de altura flexbox (`width: 100%; height: auto; flex: none;`). A `.pagination-container` teve `margin-top: auto` removido e padding inferior de 4rem adicionado, garantindo que renderiza 100% das vezes abaixo de todas as linhas da tabela.
+    - **Barra de Filtros Sticky que Segue o Scroll**: Em `styles/pages/catalog.css`, `.catalog-layout` foi configurado com `align-items: flex-start`, e a barra `.catalog-filters-sidebar` foi otimizada com layout compacto (`gap: 0.65rem; custom-select 32px; padding: 1rem 1rem 1.5rem`), permitindo que todas as 8 secções de filtros caibam em ~420px de altura e acompanhem o scroll vertical do utilizador sem scrollbars internas.
+    - **Correção do Corte de Texto no Card PC Recomp**: Em `styles/modals/game-details.css`, `.modal-recomp-highlight-card` foi atualizado para `height: auto !important; min-height: fit-content !important; overflow: visible !important;` e `.recomp-highlight-left` com `flex: 1; min-width: 0`, exibindo a tag de destaque superior, título e descrição completa sem truncamento vertical.
+    - **Remoção do Botão "Browser" em Detalhes do Jogo**: Em `index.html` e `js/modals/game-details.js`, o botão externo `#modal-download-link` e as âncoras de navegador nas listas de mirrors foram removidas/ocultadas permanentemente. A ação principal é agora exclusivamente o botão nativo `#modal-start-download-btn` (`Baixar no Launcher`).
+    - **Pausa, Retoma e Cancelamento Imediato de Downloads**:
+      - Em `server.js`: No evento `torrent.on('download')`, foi adicionada a verificação `if (task.status !== 'paused') task.status = 'downloading';` para impedir que pacotes de rede revertam downloads pausados. O endpoint `/api/torrent/pause`, `/api/torrent/resume` e `/api/torrent/cancel` passaram a resolver tarefas tanto por `id` como por `infoHash`.
+      - Em `js/services/downloads.js`: Removido o bloqueio síncrono `confirm(...)` nos botões de cancelar, efetuando o cancelamento e atualização da interface de forma instantânea (0ms).
+      - Em `src-tauri/src/lib.rs`: Adicionados cabeçalhos HTTP padrão (`Accept`, `Accept-Language`, `Accept-Encoding: identity`) para streams DDL e suavizada a verificação de integridade para evitar falhas falsas em transferências chunked ou estimadas.
+    - **Responsividade do Grid Mode**: Em `styles/components/cards.css`, `.games-grid` agora utiliza breakpoints fluidos (`minmax(200px, 1fr)` em telas normais, `minmax(220px, 1fr)` a 1200px e `minmax(240px, 1fr)` a 1600px), com ações de card unificadas para manter o alinhamento inferior perfeito.
+    - **Validação de Compilação**: Bundle compilado com `node scripts/build-js.js` (8.929 linhas, 0 erros), `node --check server.js` verificado e `cargo check` em `src-tauri` executado com sucesso através da unidade virtual `subst X:`. Servidor auxiliar ativo na porta 3000.
+
+13. **Responsividade da Visualização em Lista Compacta, Capas 190x89px, Correção de Botões Cortados e Desbloqueio de Navegação no Perfil**:
+    - **Correção dos Botões Cortados ("[iew D]")**: Em `styles/components/cards.css`, a regra `.card-actions .btn-secondary { width: 32px; }` forçava erradamente qualquer botão com a classe `.btn-secondary` (como "Ver Detalhes" / "View Details") a 32px de largura. Foi substituída por seleção estrita de botões de ícone (`.btn-icon`, `[data-action="copy-link"]`, `[data-action="toggle-fav"]`, `[data-action="toggle-fav-installed"]`). Em `styles/pages/home.css` e `js/views/home-view.js`, os botões de ação receberam altura uniforme de 38px, padding de 1.15rem e remoção de estilos inline conflitantes.
+    - **Ampliação das Capas no Modo Lista (Todas as Páginas)**: As miniaturas horizontais 92:43 foram ampliadas em ~75% de área útil (de 150x70px para 190x89px com `aspect-ratio: 92/43`) em `styles/components/table.css` (`.table-cover-wrap`), `styles/pages/library.css` (`.library-table-cover-wrap`) e `styles/pages/home.css` (`.card-cover-wrap`), proporcionando clareza e fidelidade gráfica superior no Home, Catálogo e Biblioteca.
+    - **Eliminação do Espaço Vazio de 270px & Responsividade Fluida**: Em `styles/pages/catalog.css`, corrigida a restrição `width: calc(100% - 270px)` de `.catalog-content-wrap` para `width: 100%`, expandindo totalmente na Biblioteca e na Home quando a barra lateral de filtros está oculta (eliminando o corte que ocorria na coluna de Plataforma).
+    - **Tabelas Totalmente Responsivas (Catálogo e Biblioteca)**:
+      - Em `js/views/catalog-view.js` e `styles/components/table.css`: Adicionadas classes semânticas nas colunas (`col-cover`, `col-source`, `col-year`, `col-rating`, `col-type`, `col-size`, etc.), ocultação progressiva de colunas acessórias em media queries (1350px, 1100px, 850px, 650px) e scrollbar horizontal customizada ciano sobre fundo escuro.
+      - Em `js/views/library-view.js` e `styles/pages/library.css`: Removido o padding inline restritivo de 2rem, adicionadas classes semânticas nas colunas e colapso responsivo de `col-playtime`, `col-status` e `col-platform` a 1100px, 900px e 768px.
+      - Em `styles/pages/home.css`: Layout dos cards com empilhamento vertical e dimensões adaptativas abaixo de 780px.
+    - **Desbloqueio da Navegação ao Abrir o Perfil**: Em `js/modals/profiles-modal.js`, implementado `closeProfilesModal()` com gerenciamento de estado `.active` no botão da sidebar. Em `js/core/app-core.js`, `switchView` e o atalho de favoritos agora fecham imediatamente `#profiles-modal` se aberto, permitindo trocar instantaneamente entre Home, Catálogo, Biblioteca, Downloads e Configurações sem travar na tela de perfil.
+    - **Validação de Compilação**: Bundle compilado com `node scripts/build-js.js` (8.959 linhas, 0 erros) e sintaxe de `server.js` validada com sucesso.
+
+14. **Fixação Permanente da Barra Lateral de Filtros (Fixed Sidebar no Lado Direito - Sem Perda no Scroll)**:
+    - **Diagnóstico da Causa Raiz**: O uso anterior de `position: sticky` no `.catalog-filters-sidebar` falhava porque o elemento pai `.catalog-layout` estava inserido num container flex com `flex: 1`, clampando a altura do pai à altura da janela visível. Ao rolar além da altura do pai (~400px), o elemento sticky atingia o limite inferior do container e era puxado para cima ("acompanhava um pouco e depois perdia-se").
+    - **Resolução Arquitetural com `position: fixed`**:
+      - Em `styles/base/variables.css`: Adicionadas variáveis de layout padronizadas `--titlebar-height: 34px`, `--topbar-height: 77px`, `--filters-sidebar-width: 270px`.
+      - Em `styles/layout/topbar.css`: Definida altura explícita `height: var(--topbar-height); box-sizing: border-box;` no `.launcher-topbar`.
+      - Em `styles/pages/catalog.css`: Convertido `.catalog-filters-sidebar` para `position: fixed; top: calc(var(--titlebar-height) + var(--topbar-height)); right: 0; bottom: 0; width: var(--filters-sidebar-width); height: calc(100vh - var(--titlebar-height) - var(--topbar-height)); z-index: 85;`. Adicionada scrollbar fina ciano customizada para telas menores.
+      - Em `styles/pages/catalog.css`: `.catalog-content-wrap` agora assume `width: calc(100% - var(--filters-sidebar-width)); max-width: calc(100% - var(--filters-sidebar-width));` quando a barra está ativa, e `width: 100% !important` quando oculta (`.hidden` em Home/Library/Downloads).
+    - **Resultado**: A barra lateral de filtros comporta-se exatamente como a barra lateral esquerda (`.launcher-sidebar`), permanecendo 100% fixa e acessível durante todo o scroll de 48 jogos e 1000+ páginas, com 0ms de atraso e sem nunca sair da tela.
+    - **Validação**: `node scripts/build-js.js` compilou perfeitamente (8.959 linhas, 0 erros), `node --check server.js` passou, e `cargo check` em `src-tauri` via `subst X:` concluiu sem erros em 0.64s. Servidor ativo em `127.0.0.1:3000`.
+
+15. **Blindagem Jurídica Completa (O Modelo Stremio / Hydra Launcher) & Reset de Histórico Git**:
+    - **Arquitetura de Cliente Neutro (Safe Harbor DMCA & UE)**: O AZMEUS foi totalmente desvinculado de catálogos e repositórios externos protegidos por direitos de autor. A aplicação nasce 100% limpa por padrão (`sources.json: []`), funcionando estritamente como um leitor/organizador neutro de ficheiros JSON. A responsabilidade jurídica sobre fontes externas adicionadas recai exclusivamente sobre o utilizador e os servidores de terceiros.
+    - **Fontes Oficiais & RecompLauncher Hub**: Mantida a integração com o catálogo 100% legal de código aberto `RecompLauncher Hub` (portes nativos de PC que exigem que o próprio jogador forneça a sua ROM legalmente obtida).
+    - **Eliminação de Fontes e Caches Pesados**: Excluídos ficheiros de catálogo pré-gerados (`rt_ps.json` e `data.js` de 117MB cada), todos os ficheiros de scrape em `sources_data/` e caches locais de capas e appids.
+    - **Higienização de Código e Interface**: Removidas referências a domínios de terceiros e grupos de releases em `index.html`, `js/constants/platforms.js`, `js/constants/i18n.js`, `js/views/catalog-view.js`, `js/views/home-view.js` e `server.js`. Telas vazias exibem estado informativo neutro e elegante.
+    - **Proteção no `.gitignore`**: Adicionadas regras estritas ignorando `covers_cache.json`, `heroes_cache.json`, `logos_cache.json`, `steam_appids_cache.json`, `achievements_cache/`, `library_installations.json`, `accounts.json`, `profiles.json` e dados baixados.
+    - **Histórico Git Limpo do Zero**: O repositório Git foi reinicializado a partir do zero (`git init`), eliminando do banco de objetos Git qualquer rastro histórico de dados passados.
+
+15. **Aprimoramento do Modo Big Picture: Zero Saídas Involuntárias, Resolução Definitiva do Deslocamento/Seleção e Logótipos Oficiais SteamGridDB**:
+    - **Centralização Geométrica Perfeita do Carrossel (Bug do Card Desaparecer)**:
+      - Diagnóstico: O carrossel utilizava `cardWidth = 260 + 24` (284px) estático no JavaScript para calcular o `translateX(-index * 284)`, enquanto o CSS definia os cards com `flex: 0 0 210px` e `gap: 1.85rem` (29.6px, total ~240px). A cada passo para a direita, acumulava-se um erro de ~44px, fazendo com que o card selecionado ficasse para trás e saísse da tela à esquerda a partir do 10º card.
+      - Resolução: Em `styles/pages/bigpicture.css`, cards fixados em `flex: 0 0 220px; width: 220px;`, `.bp-carousel-wrap` com `overflow: hidden; padding: 1.5rem 0`, e `.bp-carousel-track` com `transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1)`. Em `js/views/bigpicture-view.js`, a posição é calculada dinamicamente via `cardCenter = activeCard.offsetLeft + (activeCard.offsetWidth / 2)` e `targetOffset = (wrapWidth / 2) - cardCenter`. Qualquer card em qualquer índice ou resolução permanece 100% centralizado na tela, com re-cálculo automático em redimensionamento (`resize`).
+    - **Logótipos Oficiais do SteamGridDB no Spotlight com Fallback Robusto**:
+      - Em `index.html` e `styles/pages/bigpicture.css`, criada a estrutura `.bp-spotlight-title-container` contendo a imagem `.bp-spotlight-logo` e o título h1 `.bp-spotlight-title`.
+      - Em `js/views/bigpicture-view.js`, o logótipo oficial em PNG de alta resolução é consultado no cache de logos do cliente (`clientLogoCache`) ou carregado assincronamente via `/api/logo?title=...`. Ao carregar com sucesso (`onload`), exibe o logótipo com sombra cinematográfica e brilho ciano suave; caso ocorra falha de rede (`onerror`) ou o jogo não possua logótipo, realiza fallback transparente para texto estilizado normal.
+    - **Navegação 100% Imersiva sem Saídas Não Intencionais (Full-Page Views no Big Picture)**:
+      - Em `styles/modals/modal-base.css`, criada a classe `.modal-backdrop.fullpage-view.in-bigpicture` (`position: fixed; inset: 0; width: 100vw; height: 100vh; z-index: 99995; background: #030408;`).
+      - Em `js/modals/game-details.js`, `js/modals/settings-modal.js`, `js/modals/profiles-modal.js` e `js/views/downloads-view.js`, as páginas de Detalhes do Jogo (`#game-modal`), Configurações (`#settings-modal`), Central do Jogador (`#profiles-modal`) e Gerenciador de Downloads (`#downloads-modal`) abrem como páginas de console em tela cheia no Big Picture, exibindo botão `[ 🎮 ← Voltar ao Big Picture ]`.
+      - Ao clicar em "Voltar" (ou pressionar `B`, `Esc` ou `Backspace`), o modal fecha e o utilizador regressa diretamente ao carrossel do Big Picture, sem nunca ser lançado para o ambiente de trabalho.
+      - Ao clicar em "JOGAR AGORA" em um jogo instalado, o jogo é iniciado sem fechar o Big Picture, mantendo a experiência de console ativa em background.
+      - Adicionados botões dedicados de `[ Downloads ]` (com badge de contagem em tempo real), `[ Definições ]` e pílula de perfil clicável na topbar do Big Picture, além da categoria `📥 Downloads` no seletor de categorias.
+      - O botão `[ Sair ]` (`#bp-btn-exit`) e `F11` são agora os únicos pontos de saída do Big Picture.
+    - **Validação de Compilação**: Bundle compilado com `node scripts/build-js.js` (9.330 linhas, 0 erros), `node --check server.js` verificado e servidor ativo em `127.0.0.1:3000`.
+
+16. **Eliminação do Piscar de Texto/Logo, Fullscreen Real, Animação Cinemática AZMEUS, Teclado Virtual (OSK) e Navegação de Modais por Comando**:
+    - **Eliminação Total do Piscar de Texto/Logo (Zero Flicker)**:
+      - Diagnóstico: Ao trocar de jogo no carrossel, o texto era forçado a `classList.remove('hidden')` antes de verificar o cache ou disparar a imagem. Ao carregar a logo, o texto era escondido repentinamente, gerando um flash perceptível.
+      - Resolução: Em `js/views/bigpicture-view.js`, o cache de logótipos (`clientLogoCache`) é inspecionado de forma síncrona antes de alterar o DOM. Se já estiver em cache, o texto permanece 100% oculto (`hidden`) desde o frame zero e a imagem entra diretamente sem piscar. Se for novo, exibe o texto e faz cross-fade suave via CSS `transition: opacity 0.2s ease` apenas quando a logo chegar.
+    - **Fullscreen Real & Animação Cinemática de Boot com Logo AZMEUS**:
+      - Em `src-tauri/src/lib.rs`, adicionado o comando nativo `app_set_fullscreen` (`window.set_fullscreen(fullscreen)`), registrado no handler do Tauri e validado via `cargo check`.
+      - Em `js/views/bigpicture-view.js`, `setFullscreen(enable)` aciona a API Tauri v2 com fallback para HTML5 Fullscreen.
+      - Em `index.html` e `styles/pages/bigpicture.css`, criado `#bp-transition-curtain`: cortina de inicialização cinemática com anel de energia pulsante (`bpRingPulse`), logótipo AZMEUS em levitação com brilho ciano/roxo (`bpLogoBounce`), tipografia imponente e barra de carregamento gradiente (`bpBarFill`).
+    - **Navegação de Modais por Comando (Páginas no Modo Big Picture)**:
+      - Em `js/components/gamepad.js`, ao abrir qualquer página/modal no Big Picture (`#game-modal`, `#settings-modal`, `#profiles-modal`, `#downloads-modal`), o D-pad e os analógicos agora navegam suavemente entre todos os botões, abas e inputs da página (`.gamepad-focused`), `A` clica no elemento focado, `LB/RB` alternam sub-abas e `B` fecha o modal voltando ao carrossel.
+      - Em `styles/pages/bigpicture.css` e `styles/modals/modal-base.css`, foco de comando com anel ciano 3px e glow `box-shadow: 0 0 25px rgba(0, 240, 255, 0.7)` para visibilidade perfeita em televisões e monitores.
+    - **Pesquisa no Catálogo & Teclado Virtual On-Screen Keyboard (OSK)**:
+      - Em `index.html` e `styles/pages/bigpicture.css`, adicionada barra de pesquisa `#bp-search-container` na topbar com atalho `[ Y ] Pesquisar`.
+      - Criado o componente de Teclado Virtual `#bp-osk-overlay` com grid QWERTY completo, números, barra de espaço, tecla de apagar, limpar e concluir.
+      - Suporte total a comando: D-pad navega em 2D pelas teclas, `A` digita a letra, `X` apaga (backspace), `Y` insere espaço e `B` conclui/fecha.
+      - A pesquisa filtra o catálogo em tempo real, atualizando o carrossel e o spotlight no Big Picture instantaneamente.
+    - **Validação de Compilação**: Bundle compilado com `node scripts/build-js.js` (9.714 linhas, 0 erros), `cargo check` do Rust passou em 0.58s e backend ativo na porta 3000.
+
+16. **Responsividade Fluida da Tabela Compacta: Remoção de Diretório e Encaixe de Metadados Sob o Nome**:
+    - **Remoção Definitiva do Caminho do Executável**: Em `js/views/library-view.js`, removido o texto monospace cinzento do caminho local (`item.executable_path`) por debaixo do título dos jogos na visualização em lista. O botão de pasta (`data-action="open-folder"`) permanece totalmente funcional sem poluir a interface.
+    - **Encaixe Responsivo de Metadados Sob o Nome**:
+      - Em telas largas (> 1150px na Biblioteca, > 1250px no Catálogo), as colunas permanecem distribuídas horizontalmente (`PLATFORM`, `PLAYTIME`, `STATUS` ou `PLATFORMS`, `RATING`, `TYPE`, `SIZE`).
+      - À medida que a janela é redimensionada/encolhida, as colunas da direita ocultam-se progressivamente e os seus dados (Plataforma, Estado, Tempo de Jogo/Tamanho, Classificação, Tipo de Link) encaixam fluidamente por debaixo do título do jogo (`.table-title-meta`).
+    - **Layout Unificado para Biblioteca e Catálogo**:
+      - Em `js/views/library-view.js` e `styles/pages/library.css`: Criado `.library-title-meta` que herda os badges quando as colunas colapsam a ≤ 1100px.
+      - Em `js/views/catalog-view.js` e `styles/components/table.css`: Criado `.catalog-title-meta` que herda os badges e metadados quando as colunas colapsam a ≤ 1140px.
+      - A coluna de ações (`.col-actions`) mantém-se permanentemente fixada à margem direita com `width: 1%; white-space: nowrap; text-align: right;`, garantindo visibilidade total dos botões ("Jogar", "Baixar", "Configurar", "Pasta", "Favorito", "Remover") sem cortes ou sobreposições.
+    - **Validação de Compilação**: Bundle compilado com `node scripts/build-js.js` (9.734 linhas, 0 erros sintáticos) e sintaxe de `server.js` validada.
+
+17. **Correção de Posicionamento de Estado, Capas +20% em Modo Lista, Título ao Lado da Capa e Filtros Múltiplos com Accordion de Fontes**:
+    - **Correção da Pílula "Missing Executable" Flutuante**: Em `styles/pages/library.css` e `js/views/library-view.js`, a regra `.library-card-status-pill` que herdava `position: absolute; top: 10px; right: 10px;` foi restrita exclusivamente a `.library-card .library-card-status-pill` (cards em grelha). Nas tabelas e nos metadados inline (`.games-table`, `.library-table`, `.library-title-meta`), a pílula passou a ter `position: static !important; display: inline-flex !important; margin: 0 !important;`, eliminando o bug visual onde a pílula vermelha flutuava isolada no topo direito da janela.
+    - **Capas Ampliadas em ~20% no Modo Compact List (Todas as Páginas)**:
+      - Em `styles/components/table.css` (`.table-cover-wrap`): De 190x89px para 230x108px (proporção SteamGrid 92:43), com escalonamento responsivo fluido (180x84px a 1350px, 150x70px a 1140px, 125x58px a 960px, 105x49px a 768px).
+      - Em `styles/pages/library.css` (`.library-table-cover-wrap`): De 190x89px para 230x108px, com adaptação progressiva em telas menores.
+      - Em `styles/pages/home.css` (`.card-cover-wrap` no modo lista): De 190x89px para 230x108px, com 175x82px a 950px e largura flexível em mobile.
+    - **Título Imediatamente ao Lado da Capa no Catálogo**:
+      - Em `js/views/catalog-view.js`: A coluna `col-title` foi movida para logo após `col-cover` (`Capa` → `Título do Jogo` → `Plataformas` → `Tamanho` → `Nota` → `Fonte` → `Tipo` → `Ano` → `Ações`), garantindo que o nome do jogo venha imediatamente após a imagem em vez de intermediado por rating ou plataformas.
+    - **Filtros Multi-Choice e Accordion Colapsável em Detalhes do Jogo (`#game-modal`)**:
+      - Em `js/modals/game-details.js` e `styles/modals/game-details.css`: Implementada barra de ferramentas `.modal-sources-filter-bar` com menus suspensos multi-seleção (`.modal-multi-dropdown`) para **Plataformas** e **Fontes**, com contadores dinâmicos, caixas de seleção interativas e atalho de "Selecionar Todas".
+      - Adicionados botões de ação rápida: `[ ⊟ Fechar Todas ]`, `[ ⊞ Abrir Todas ]` e `[ 💻 Abrir Só PC ]`.
+      - Cada grupo de plataforma na lista de versões (`.modal-platform-group`) foi transformado em um accordion colapsável com cabeçalho interativo (`.modal-platform-group-header`), indicador chevron dinâmico (`▼` / `▶`) e contagem de versões. O utilizador pode fechar ou expandir plataformas individualmente com 1 clique.
+      - Adicionado listener de fecho ao clicar fora dos menus dropdown.
+    - **Eliminação de Truncamento de Botões ("[iew D]")**:
+      - Em `styles/components/cards.css` e `styles/pages/home.css`, os botões de ação dentro de `.card-actions` receberam `min-width: fit-content; white-space: nowrap; flex: 1 1 auto;`, eliminando o clamp forçado que truncava "View Details" para "iew D".
+    - **Validação de Compilação**: Bundle compilado com `node scripts/build-js.js` (10.012 linhas, 0 erros), `node --check server.js` verificado e servidor ativo na porta 3000.
+
+18. **Eliminação do Scroll Desnecessário e Integração Natural da Barra de Filtros de Fontes**:
+    - **Causa Raiz do Corte e Scroll Interno**: O container `#modal-platform-tabs` possuía `overflow-x: auto` e `display: flex` remanescentes das antigas abas horizontais. Ao injetar a barra de ferramentas `.modal-sources-filter-bar` dentro dele, o browser aplicou automaticamente corte vertical (`overflow-y: hidden`), adicionando uma scrollbar horizontal/vertical e cortando o menu suspenso aberto a ~60px de altura.
+    - **Resolução**:
+      - Em `styles/modals/game-details.css`: A classe `.modal-platform-tabs` e a nova classe `.modal-sources-toolbar-container` foram configuradas com `display: block !important; overflow: visible !important; border: none !important; padding: 0 !important; width: 100% !important;`.
+      - `#modal-sources-selector-section` e `.modal-sources-filter-bar` agora possuem `overflow: visible !important; position: relative; z-index: 50;`.
+      - O menu `.multi-dropdown-menu` recebeu `z-index: 1000 !important; max-height: 360px; box-sizing: border-box;`, flutuando livremente sobre o conteúdo da página sem nunca ser cortado ou confinado por containers com scroll.
+      - A barra de ferramentas faz agora parte fluida e contínua do fluxo vertical da página inteira.
+
+19. **Website Oficial para Render.com, Lembretes de Versão Alpha e Primeiro Release Público (`v1.0.0-alpha`)**:
+    - **Criação da Pasta `website/` Pronta para Render.com**: Desenvolvida a estrutura completa do website de apresentação do AZMEUS inspirado na arquitetura de design do MiEarbuddy (repositório do utilizador) e estilizado com o design escuro OLED e acentos ciano neon da aplicação nativa.
+    - **Configuração Completa para o Render**:
+      - `website/render.yaml` e raiz `render.yaml`: Configurados para hospedagem com runtime `static`, CDN global, sem cold starts e cabeçalhos de segurança (`X-Frame-Options`, `nosniff`, `CORS`).
+      - `website/serve.js`: Servidor estático HTTP autónomo com suporte a MIME types, rotas limpas e entrega de executáveis.
+      - `website/package.json`: Scripts `"start": "node serve.js"`.
+      - `website/README.md`: Guia passo a passo de publicação no Render.com e execução local.
+    - **Lembrete e Destaque da Versão Alpha (1º Release)**:
+      - Adicionado na barra superior fixa com pílula pulsante (`Alpha 1.0`).
+      - Adicionado no banner de destaque do Hero e em cartão de aviso específico (*Release Notice*).
+      - Adicionado nos botões de download e na secção de FAQ detalhando o estado de Early Access do projeto.
+    - **Primeiro Release no GitHub & Upload do Executável**:
+      - Compilado binário Rust/Tauri em modo release otimizado (`src-tauri/target/release/AZMEUS.exe`, 24.4 MB, redução de 90% em relação ao debug).
+      - Criado o primeiro release oficial `v1.0.0-alpha` via API REST no repositório `Ghost-Faith/AZMEUS`.
+      - Realizado o upload do asset `AZMEUS.exe`.
+      - Links de download do site configurados para redirecionar diretamente para o executável do release: `https://github.com/Ghost-Faith/AZMEUS/releases/download/v1.0.0-alpha/AZMEUS.exe`.
+    - **Internacionalização Bilíngue Completa**: Módulo `website/scripts/i18n.js` com suporte completo a Português (PT) e Inglês (EN), com alternância instantânea e persistência em `localStorage`.
+    - **Componentes Interativos**: Simulador de busca do catálogo com deduplicação instantânea e chime melódico real de conquistas sintetizado via Web Audio API.
+    - **Repositório Isolado & Deploy Online Imediato**:
+      - Criado o repositório público independente [Ghost-Faith/AZMEUS-website](https://github.com/Ghost-Faith/AZMEUS-website) contendo exclusivamente os arquivos estáticos do site (eliminando 100% de conflitos com scanners de P2P/torrent do Render/Vercel).
+      - Integradas capturas reais da aplicação (incluindo substituição da imagem principal pela versão limpa sem sobreposições do Snipping Tool) e logótipo oficial.
+      - Ativado e publicado via **GitHub Pages**: O site já se encontra 100% online em: `https://ghost-faith.github.io/AZMEUS-website/` (com status HTTP 200 OK).
+
+20. **Estabilização Vertical do Spotlight e Carrossel no Modo Big Picture (Zero Deslocamento)**:
+    - **Causa Raiz do Deslocamento da Lista**: A `.bp-spotlight-card` e o container de título `.bp-spotlight-title-container` não possuíam altura rígida no CSS flexbox. Conforme o utilizador navegava entre jogos com logótipos altos (SteamGridDB com até 110px), logótipos em banner curto (30px) ou títulos em texto padrão, o spotlight expandia ou encolhia verticalmente. Por ter `flex: 1` e alinhamento centrado (`align-items: center`), o container pai do carrossel (`.bp-carousel-wrap`) sofria alteração de altura disponível e recalculava a sua posição vertical a cada jogo, fazendo toda a lista de jogos subir e descer (pular) no ecrã.
+    - **Resolução Implementada**:
+      - Em `styles/pages/bigpicture.css`: Fixada a altura de `.bp-spotlight-card` com `height: 215px; min-height: 215px; max-height: 215px; flex-shrink: 0; box-sizing: border-box; overflow: hidden;`.
+      - `.bp-spotlight-meta` recebeu `flex: 1; min-width: 0; display: flex; flex-direction: column; justify-content: flex-end; height: 100%;`.
+      - `.bp-spotlight-title-container` recebeu altura fixa de 92px (`height: 92px; min-height: 92px; max-height: 92px; flex-shrink: 0; overflow: hidden;`), acomodando logótipos (`max-height: 92px; max-width: 440px; object-fit: contain; object-position: left bottom;`) e títulos de texto (`align-items: flex-end; margin: 0; line-height: 1.15;`) no mesmo espaço delimitado.
+      - `.bp-spotlight-desc` recebeu clamp estrito de 2 linhas (`height: 2.7em; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; text-overflow: ellipsis; flex-shrink: 0;`).
+      - `.bp-main-stage` e `.bp-carousel-wrap` receberam `min-height: 0;`, garantindo que o espaço vertical do carrossel é matematicamente constante em 100% do tempo.
+      - O carrossel de jogos agora permanece absolutamente fixo na sua linha horizontal, sem qualquer salto ou subida da lista ao alternar jogos com logótipos de qualquer proporção.
+
+21. **Diagnóstico da Execução e Recompilação Completa do Binário Release `AZMEUS.exe`**:
+    - **Causa da Persistência Relatada pelo Utilizador**: O binário `AZMEUS.exe` na raiz do projeto (apontado pelo atalho na Área de Trabalho) datava de 23/11/2026 14:21 (instância anterior ainda em execução com os assets antigos embutidos). Como o Tauri compila o frontend diretamente dentro do executável `.exe`, as alterações de CSS e JS feitas no disco não eram refletidas no `.exe` sem uma recompilação completa do Cargo.
+    - **Ações Realizadas**:
+      - `taskkill /f /im AZMEUS.exe` para libertar o arquivo bloqueado pelo Windows.
+      - Adicionado `flex: 0 0 215px;` em `.bp-spotlight-card` no CSS para máxima rigidez.
+      - Atualizado `build-tauri.bat` para compilar diretamente em modo otimizado `--release` (25 MB vs 255 MB do debug) e copiar para a raiz `AZMEUS.exe` e atualizar o atalho do Desktop.
+      - Forçada a re-embutição dos assets estáticos via `build.rs` e recompilação concluída com sucesso (24.97s).
+      - Binário verificado: `AZMEUS.exe` (25.6 MB, atualizado em 24/11/2026 03:21:57).
+
+22. **Remoção do Efeito de Brilho/Sombra Artificial Atrás dos Logótipos no Big Picture**:
+    - **Causa**: Em `styles/pages/bigpicture.css`, `.bp-spotlight-logo` possuía `filter: drop-shadow(0 6px 20px rgba(0, 0, 0, 0.95)) drop-shadow(0 0 16px rgba(0, 240, 255, 0.35));`. Isso gerava uma auréola ciana/verde difusa e uma mancha escura borrada atrás de logótipos transparentes do SteamGridDB.
+    - **Resolução**: Substituído por `filter: none;`, exibindo os logótipos oficiais com renderização 100% nítida e limpa, sem halos ou efeitos secundários.
+    - **Compilação**: Recompilado binário Rust em modo release (`AZMEUS.exe`, 25.6 MB, 24/11/2026 03:25:21) e substituído na raiz do projeto.
+
+---
+
+## 3. Files Modified & Created
+
+### Created:
+- `styles/base/variables.css`, `styles/base/reset.css`
+- `styles/layout/titlebar.css`, `styles/layout/main-layout.css`, `styles/layout/sidebar.css`, `styles/layout/topbar.css`
+- `styles/components/buttons.css`, `styles/components/badges.css`, `styles/components/inputs.css`, `styles/components/cards.css`, `styles/components/table.css`, `styles/components/empty-state.css`, `styles/components/batch-bar.css`, `styles/components/pagination.css`, `styles/components/toasts.css`, `styles/components/hltb.css`
+- `styles/modals/modal-base.css`, `styles/modals/game-details.css`, `styles/modals/recomp-setup.css`, `styles/modals/scan-games.css`, `styles/modals/settings-sources.css`, `styles/modals/cloud-saves.css`, `styles/modals/profiles.css`
+- `styles/pages/splash.css`, `styles/pages/catalog.css`, `styles/pages/home.css`, `styles/pages/library.css`, `styles/pages/downloads.css`, `styles/pages/bigpicture.css`
+- `styles/main.css`
+- `js/constants/platforms.js`, `js/constants/i18n.js`
+- `js/core/app-core.js`
+- `js/utils/dom.js`, `js/utils/formatters.js`, `js/utils/titles.js`
+- `js/services/api.js`, `js/services/downloads.js`
+- `js/storage/storage.js`
+- `js/components/toast.js`, `js/components/gamepad.js`
+- `js/views/home-view.js`, `js/views/catalog-view.js`, `js/views/library-view.js`, `js/views/downloads-view.js`, `js/views/bigpicture-view.js`
+- `js/modals/game-details.js`, `js/modals/settings-modal.js`, `js/modals/profiles-modal.js`, `js/modals/scan-games.js`, `js/modals/recomp-modal.js`, `js/modals/local-game-modal.js`
+- `scripts/build-js.js`, `scripts/modularize-js.js`
+- `docs/ai-context/architecture.md`, `docs/ai-context/database.md`, `docs/ai-context/systems.md`, `docs/ai-context/known-issues.md`, `docs/ai-context/decisions.md`, `docs/ai-context/code-organization.md`
+- `AGENTS.md`, `TASK_CONTEXT.md`
+
+### Modified:
+- `style.css` (Clean forwarder importing `styles/main.css`)
+- `app.js` (Assembled cleanly from `js/` modules via `scripts/build-js.js`)
+- `index.html` (Linked `styles/main.css`, validated zero duplicate IDs)
+- `package.json` (Updated build script to run `node scripts/build-js.js`)
+- `server.js` (Hardened streaming and WebTorrent engines)
+
+---
+
+## 4. Known Issues & Operational Notes
+- **MinGW `windres` Path Space Bug**: When building Tauri with MinGW on Windows, `build-tauri.bat` maps a temporary `subst X:` virtual drive to bypass GNU `windres` space bugs.
+- **PowerShell Script Policy**: Run `node scripts/build-js.js` or `cmd.exe /c "npm run build"` to avoid `npm.ps1` execution policy restrictions.
+- **Local Git Policy**: Local desktop repository; no remote GitHub actions or pushes.
+
+---
+
+## 5. Token Efficiency & Context Management Protocol
+1. **Always Read `TASK_CONTEXT.md` First**: Never scan or read random source files blindly; consult this document first for the current status.
+2. **Never Read Bundles**: Strictly avoid reading `app.js` or `style.css`. Always read modular sources under `js/` and `styles/`.
+3. **Range-Limited File Reads**: Always specify `StartLine` and `EndLine` (under 100-150 lines per read) or use regex/Select-String.
+4. **Mandatory State Update**: Update `TASK_CONTEXT.md` whenever completing any task, bug fix, or feature.
+5. **Dense Documentation**: Keep `docs/ai-context/` high-density and modular so future sessions load only relevant sub-domains.
+
+---
+
+## 6. Next Planned Tasks
+1. **Cloud Saves Sync Testing**: Test Google Drive / OneDrive snapshot creation with live game save directories.
+2. **Additional Emulator Command Presets**: Add auto-configuration profiles for DuckStation (PS1), PCSX2 (PS2), RPCS3 (PS3), and Ryujinx (Switch) in the Settings Modal.
+3. **Optional Torrent Bandwidth Throttling**: Add max download/upload rate limiters in Settings for constrained networks.

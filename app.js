@@ -1,0 +1,10004 @@
+/**
+ * AZMEUS - Multi-Source Desktop Launcher
+ * Compiled Modular Bundle (Built from js/ architecture)
+ * Generated at: 2026-11-24T03:26:35.121Z
+ */
+
+// ==========================================================================
+// Module: js/constants/platforms.js
+// ==========================================================================
+/**
+ * AZMEUS - Application Core (Multi-Source, Covers & SteamGridDB Support)
+ * Suporte a Capas Online (SteamGridDB / Steam Store), Multi-Mirrors e Fontes
+ */
+
+const API_BASE = (typeof window !== 'undefined' && window.location.port === '3000') ? '' : 'http://localhost:3000';
+function apiFetch(endpoint, options) {
+  const url = endpoint.startsWith('http') ? endpoint : `${API_BASE}${endpoint}`;
+  return fetch(url, options);
+}
+
+const PLATFORM_CONFIG = {
+  ns: { name: 'Nintendo Switch', badge: 'Nintendo Switch (NS)', color: '#ff2d55', bg: 'rgba(255, 45, 85, 0.15)', icon: '🔴' },
+  ns2: { name: 'Nintendo Switch 2', badge: 'Nintendo Switch 2 (NS2)', color: '#e11d48', bg: 'rgba(225, 29, 72, 0.15)', icon: '🔴' },
+  ps5: { name: 'PlayStation 5', badge: 'PlayStation 5 (PS5)', color: '#38bdf8', bg: 'rgba(56, 189, 248, 0.15)', icon: '⚡' },
+  ps4: { name: 'PlayStation 4', badge: 'PlayStation 4 (PS4)', color: '#0072ce', bg: 'rgba(0, 114, 206, 0.15)', icon: '🟦' },
+  ps3: { name: 'PlayStation 3', badge: 'PlayStation 3 (PS3)', color: '#003791', bg: 'rgba(0, 55, 145, 0.15)', icon: '🎮' },
+  ps2: { name: 'PlayStation 2', badge: 'PlayStation 2 (PS2)', color: '#002060', bg: 'rgba(0, 32, 96, 0.2)', icon: '💿' },
+  ps1: { name: 'PlayStation 1', badge: 'PlayStation 1 (PS1)', color: '#64748b', bg: 'rgba(100, 116, 139, 0.15)', icon: '🕹️' },
+  psp: { name: 'PlayStation Portable', badge: 'PlayStation Portable (PSP)', color: '#3b82f6', bg: 'rgba(59, 130, 246, 0.15)', icon: '📱' },
+  psv: { name: 'PlayStation Vita', badge: 'PlayStation Vita (PSV)', color: '#6366f1', bg: 'rgba(99, 102, 241, 0.15)', icon: '✨' },
+  psx_psp: { name: 'PSX para PSP', badge: 'PSX para PSP (PSX-PSP)', color: '#475569', bg: 'rgba(71, 85, 105, 0.15)', icon: '📼' },
+  x360: { name: 'Xbox 360', badge: 'Xbox 360 (X360)', color: '#107c10', bg: 'rgba(16, 124, 16, 0.15)', icon: '🟢' },
+  xbox: { name: 'Xbox Original', badge: 'Xbox Original (Xbox)', color: '#15803d', bg: 'rgba(21, 128, 61, 0.15)', icon: '🟩' },
+  dc: { name: 'Sega Dreamcast', badge: 'Sega Dreamcast (DC)', color: '#f97316', bg: 'rgba(249, 115, 22, 0.15)', icon: '🌀' },
+  wii: { name: 'Nintendo Wii', badge: 'Nintendo Wii (Wii)', color: '#06b6d4', bg: 'rgba(6, 182, 212, 0.15)', icon: '🎯' },
+  wiiu: { name: 'Nintendo Wii U', badge: 'Nintendo Wii U (Wii U)', color: '#0284c7', bg: 'rgba(2, 132, 199, 0.15)', icon: '📺' },
+  gc: { name: 'Nintendo GameCube', badge: 'Nintendo GameCube (GC)', color: '#8b5cf6', bg: 'rgba(139, 92, 246, 0.15)', icon: '🟣' },
+  '3ds': { name: 'Nintendo 3DS', badge: 'Nintendo 3DS (3DS)', color: '#ef4444', bg: 'rgba(239, 68, 68, 0.15)', icon: '🔴' },
+  nds: { name: 'Nintendo DS', badge: 'Nintendo DS (NDS)', color: '#94a3b8', bg: 'rgba(148, 163, 184, 0.15)', icon: '📱' },
+  GBA: { name: 'Game Boy Advance', badge: 'Game Boy Advance (GBA)', color: '#7c3aed', bg: 'rgba(124, 58, 237, 0.15)', icon: '👾' },
+  N64: { name: 'Nintendo 64', badge: 'Nintendo 64 (N64)', color: '#dc2626', bg: 'rgba(220, 38, 38, 0.15)', icon: '🕹️' },
+  SNES: { name: 'Super Nintendo', badge: 'Super Nintendo (SNES)', color: '#a855f7', bg: 'rgba(168, 85, 247, 0.15)', icon: '🎮' },
+  NES: { name: 'Nintendo NES', badge: 'Nintendo NES (NES)', color: '#b91c1c', bg: 'rgba(185, 28, 28, 0.15)', icon: '🔴' },
+  MAME: { name: 'MAME Arcade', badge: 'MAME Arcade (MAME)', color: '#d97706', bg: 'rgba(217, 119, 6, 0.15)', icon: '🎰' },
+  'Sega Saturn': { name: 'Sega Saturn', badge: 'Sega Saturn (Saturn)', color: '#2563eb', bg: 'rgba(37, 99, 235, 0.15)', icon: '🪐' },
+  'Sega Mega Drive/Genesis': { name: 'Sega Mega Drive / Genesis', badge: 'Sega Mega Drive (MD)', color: '#0d9488', bg: 'rgba(13, 148, 136, 0.15)', icon: '🎮' },
+  pc: { name: 'PC / Windows', badge: 'PC / Windows (PC)', color: '#00a4ef', bg: 'rgba(0, 164, 239, 0.15)', icon: '💻' },
+  windows: { name: 'PC / Windows', badge: 'PC / Windows (PC)', color: '#00a4ef', bg: 'rgba(0, 164, 239, 0.15)', icon: '💻' },
+  recomp: { name: 'Recomp PC Hub', badge: 'Recomp PC Hub (RECOMP)', color: '#a855f7', bg: 'rgba(168, 85, 247, 0.15)', icon: '⚙️' }
+};
+
+const TOP_PILL_PLATFORMS = ['all', 'pc', 'recomp', 'ns', 'ps4', 'ps2', 'ps1', 'ps3', 'x360', 'ps5', 'psp', 'psv', 'dc', 'wii', 'other'];
+
+// Fontes padrão 100% legais (Modelo Stremio / Hydra Launcher)
+// O launcher nasce limpo sem fontes protegidas por direitos de autor incorporadas.
+const RECOMMENDED_SOURCES = [
+  { id: 'recomp', name: 'RecompLauncher Hub', url: 'https://recomplauncher.com/pc-catalog.json', desc: 'Repositório oficial de código aberto com recompilações nativas de PC e portes da comunidade (requer ROM legal do próprio utilizador para extração de assets).', badge: '100% Legal • Recomp', type: 'direct' }
+];
+
+// ==========================================================================
+// Module: js/constants/i18n.js
+// ==========================================================================
+const I18N_DICT = {
+  'pt-BR': {
+    navGroupDiscover: 'DESCOBRIR',
+    navGroupCollection: 'COLEÇÃO',
+    navGroupExplore: 'DESCOBRIR',
+    navGroupLibrary: 'COLEÇÃO',
+    navHome: 'Início',
+    navCatalog: 'Catálogo',
+    navFavorites: 'Favoritos',
+    navLibrary: 'Biblioteca',
+    navDownloads: 'Downloads',
+    navSources: 'Fontes & Repositórios',
+    navSettings: 'Configurações',
+    navSync: 'Sincronizar Tudo',
+    navQuickConsoles: 'CONSOLES POPULARES',
+    tabCfgSources: 'Fontes & Repositórios',
+    btnSyncAllSources: 'Sincronizar Todas as Fontes',
+    homeHeroTitle: 'Descubra Sua Próxima Aventura',
+    homeHeroSubtitle: 'Obras-primas recomendadas, recompilações nativas da comunidade e clássicos lendários.',
+    homeSurpriseMe: '🎲 Me Surpreenda!',
+    homeHotNow: '🔥 Em Alta Agora',
+    homeHotNowSubtitle: 'Títulos mais populares e ativos da comunidade',
+    homeTopWeek: '🏆 Melhores da Semana',
+    homeTopWeekSubtitle: 'Obras-primas com avaliações máximas (★ 4.8 - 5.0)',
+    homeGamesToBeat: '🎯 Desafios Imperdíveis',
+    homeGamesToBeatSubtitle: 'Campanhas lendárias e recompilações nativas para PC',
+    homeViewAll: 'Ver no Catálogo →',
+    searchPlaceholder: 'Pesquisar títulos, consoles, tags ou formatos (ex: Zelda, GTA, Mario, Switch, PC, ISO)...',
+    showingGames: 'Mostrando {count} jogos',
+    totalGamesBadge: '{count} jogos disponíveis',
+    filterSource: 'Fonte:',
+    filterPlatform: 'Plataforma:',
+    filterType: 'Tipo:',
+    filterSort: 'Ordenar:',
+    filterGenre: 'Gênero:',
+    filterYear: 'Lançamento:',
+    itemsPerPage: 'Por pág:',
+    allSources: 'Todas as Fontes',
+    allPlatforms: 'Todas as Plataformas',
+    allTypes: 'Todos os Tipos',
+    allGenres: 'Todos os Gêneros',
+    typeMagnet: 'Torrents / Magnet',
+    typeDirect: 'Download Direto (DDL)',
+    sortPopularityDesc: 'Popularidade: Mais Populares',
+    sortPopularityAsc: 'Popularidade: Menos Populares',
+    sortRatingDesc: 'Avaliação: Mais Bem Avaliados',
+    sortRatingAsc: 'Avaliação: Menor Avaliação',
+    resetFilters: 'Resetar Filtros',
+    sortDateDesc: 'Data: Mais Recentes',
+    sortDateAsc: 'Data: Mais Antigos',
+    sortNameAsc: 'Nome: A → Z',
+    sortNameDesc: 'Nome: Z → A',
+    sortSizeDesc: 'Tamanho: Maior → Menor',
+    sortSizeAsc: 'Tamanho: Menor → Maior',
+    btnDownload: '📥 Baixar',
+    btnMagnet: '⚡ Magnet',
+    btnDetails: 'Detalhes',
+    btnCopyLink: 'Copiar Link',
+    btnInstalled: '✔ Instalado',
+    modalFileSize: 'TAMANHO DO ARQUIVO',
+    modalUploadDate: 'DATA DE UPLOAD',
+    modalPlatform: 'PLATAFORMA',
+    modalForumLink: 'FÓRUM / INFO OFICIAL',
+    modalLinksLabel: 'LINKS DE DOWNLOAD DISPONÍVEIS',
+    modalCopyPrimary: '📋 Copiar Link Principal',
+    modalInfoHash: 'INFO HASH (BTIH)',
+    modalFavBtn: '⭐ Favoritar',
+    modalUnfavBtn: '★ Desfavoritar',
+    modalAddLibrary: '📁 Adicionar à Biblioteca',
+    modalDownloadTorrent: '📥 Baixar Torrent no Launcher',
+    modalDownloadInLauncher: '📥 Baixar no Launcher',
+    modalPlayNow: '▶ Jogar Agora',
+    modalPrimaryDownload: '⚡ Download Principal',
+    installRecompBtn: '⚡ Instalar Recomp com ROM',
+    recompStepRom: 'Selecione a ROM / Ficheiro Original do Jogo',
+    recompStepDest: 'Pasta de Destino da Instalação',
+    recompStartBtn: 'Iniciar Instalação Automatizada do Recomp',
+    batchSelected: '{count} jogos selecionados',
+    batchCopyLinks: '📋 Copiar Links Selecionados',
+    batchExportTxt: '💾 Exportar para .txt',
+    batchClear: '✕ Desmarcar',
+    emptyTitle: 'O Teu Catálogo Está Limpo',
+    emptyDesc: 'O AZMEUS opera como um organizador e navegador neutro. Não inclui conteúdos protegidos por direitos de autor por padrão. Podes adicionar repositórios externos em Definições ou ativar o Recomp Hub oficial.',
+    emptyAddNow: '➕ Ativar Recomp Hub',
+    emptyViewAllSources: '⚙️ Gerir Fontes Externas & Definições',
+    browseBtn: '📁 Procurar...',
+    toastTorrentStarted: 'Download do torrent iniciado no AZMEUS!',
+    toastLinkCopied: 'Link copiado para a área de transferência!',
+    toastFavAdded: 'Jogo adicionado aos favoritos!',
+    toastFavRemoved: 'Jogo removido dos favoritos.',
+    sourcesTitle: 'Fontes de Jogos & Repositórios',
+    sourcesSubtitle: 'Adiciona URLs ou importa ficheiros JSON com catálogos externos para expandir o teu lançador.',
+    tabSuggestions: 'Fontes Oficiais',
+    tabUrl: 'Adicionar por URL',
+    tabUpload: 'Importar Arquivo .json',
+    tabPaste: 'Colar JSON',
+    tabSteamGridDB: 'Capas (SteamGridDB)',
+    sourcesDescCommunity: 'Fontes oficiais de código aberto e 100% legais disponíveis por padrão:',
+    cfNoticeTitle: 'ℹ️ Como Adicionar Fontes Externas da Comunidade',
+    cfNoticeDesc: 'O AZMEUS é um leitor neutro. Podes ligar qualquer repositório JSON fornecido por terceiros ou pela comunidade colando o link público (ex: GitHub raw) na aba "Adicionar por URL" ou arrastando um ficheiro .json para a aba "Importar Arquivo .json".',
+    lblSourceUrl: 'URL do Arquivo JSON:',
+    lblSourceName: 'Nome da Fonte (opcional):',
+    btnAddSource: 'Adicionar Fonte',
+    hintSourceUrl: 'Compatível com qualquer URL direta para repositório JSON público (GitHub raw, GitLab, servidores HTTP, etc.).',
+    dropTitle: 'Arraste e solte o arquivo .json aqui',
+    dropSub: 'ou clique para selecionar do seu computador',
+    btnChooseJson: 'Escolher Arquivo .json',
+    hintDrop: 'Importa qualquer ficheiro .json de catálogo guardado no teu computador.',
+    lblPasteName: 'Nome da Fonte:',
+    lblPasteContent: 'Conteúdo JSON:',
+    btnImportPasted: 'Importar JSON Colado',
+    steamGridTitle: '🖼️ Configuração de Capas dos Jogos (SteamGridDB)',
+    steamGridDesc: 'O AZMEUS utiliza a API do SteamGridDB para obter pôsteres oficiais em alta resolução para jogos de todas as plataformas e consoles.',
+    apiKeyActive: '🟢 Chave Global Ativa & Protegida',
+    btnTestConnection: '🧪 Testar Conexão',
+    keySecurityNotice: '🔒 Proteção de Chave: A chave de API padrão está protegida no servidor backend e nunca é exposta na internet.',
+    lblReplaceKey: 'Substituir Chave de API (Opcional):',
+    btnSaveKey: 'Salvar Nova Chave',
+    btnResetDefault: 'Restaurar Padrão',
+    activeSourcesTitle: 'Fontes Ativas & Cadastradas',
+    btnDone: 'Concluir',
+    addGameTitle: 'Adicionar Jogo Local',
+    addGameSubtitle: 'Cadastre um jogo instalado no seu computador para lançar diretamente pelo AZMEUS.',
+    lblGameTitle: 'Título do Jogo:',
+    lblGamePlatform: 'Plataforma:',
+    lblGameExe: 'Caminho do Executável (.exe / .bat):',
+    btnBrowse: '📁 Procurar...',
+    hintGameExe: 'Informe o caminho completo do executável ou arquivo principal do jogo no seu Windows.',
+    lblGameWorkdir: 'Diretório de Trabalho (Working Directory):',
+    lblGameArgs: 'Argumentos de Inicialização:',
+    lblGameCoverUrl: 'URL da Capa (Opcional):',
+    btnCancel: 'Cancelar',
+    btnSaveLibrary: 'Salvar na Biblioteca',
+    settingsTitle: 'Configurações do Launcher',
+    settingsSubtitle: 'Preferências de diretórios, integração com emuladores, chaves de API e cópias de segurança.',
+    tabCfgGeneral: 'Geral & Diretórios',
+    tabCfgEmulators: 'Emuladores',
+    tabCfgCovers: 'Capas & APIs',
+    tabCfgBackup: 'Backup & Restauração',
+    tabCfgInfo: 'Info & Status',
+    lblDownloadDir: 'Diretório Padrão de Downloads:',
+    hintDownloadDir: 'Pasta onde os downloads efetuados diretamente pelo launcher serão armazenados.',
+    chkMinimizeOnLaunch: 'Minimizar Launcher para a bandeja ao iniciar um jogo',
+    cfgLanguageLabel: 'Idioma da Interface:',
+    lblVisualTheme: 'Tema Visual:',
+    hintEmulators: 'Configure o caminho do executável dos seus emuladores favoritos para lançar ROMs e ISOs diretamente:',
+    lblSteamGridKey: 'Chave de API SteamGridDB:',
+    hintSteamGridKey: 'Por padrão, o AZMEUS já inclui uma chave protegida e fallback oficial da Steam Store.',
+    hintBackup: 'Exporte ou restaure todos os seus dados da biblioteca, favoritos e fontes cadastradas:',
+    btnExportBackup: '💾 Exportar Backup Completo (.json)',
+    btnImportBackup: '📂 Importar / Restaurar Backup',
+    btnSavePreferences: 'Salvar Preferências'
+  },
+  'en-US': {
+    navGroupDiscover: 'DISCOVER',
+    navGroupCollection: 'COLLECTION',
+    navGroupExplore: 'DISCOVER',
+    navGroupLibrary: 'COLLECTION',
+    navHome: 'Home',
+    navCatalog: 'Catalogue',
+    navFavorites: 'Favorites',
+    navLibrary: 'Library',
+    navDownloads: 'Downloads',
+    navSources: 'Sources & Repositories',
+    navSettings: 'Settings',
+    navSync: 'Sync All Sources',
+    navQuickConsoles: 'POPULAR CONSOLES',
+    tabCfgSources: 'Sources & Repositories',
+    btnSyncAllSources: 'Sync All Sources',
+    homeHeroTitle: 'Find Your Next Great Adventure',
+    homeHeroSubtitle: 'Handpicked masterworks, native community recompilations, and timeless classics.',
+    homeSurpriseMe: '🎲 Surprise Me!',
+    homeHotNow: '🔥 Hot Now',
+    homeHotNowSubtitle: 'Most active & trending titles right now',
+    homeTopWeek: '🏆 Top Games of the Week',
+    homeTopWeekSubtitle: 'Critically acclaimed masterworks & highest community ratings (★ 4.8 - 5.0)',
+    homeGamesToBeat: '🎯 Games to Beat',
+    homeGamesToBeatSubtitle: 'Legendary story campaigns & community PC recompilations',
+    homeViewAll: 'View in Catalogue →',
+    searchPlaceholder: 'Search titles, consoles, tags or formats (e.g. Zelda, GTA, Mario, Switch, PC, ISO)...',
+    showingGames: 'Showing {count} games',
+    totalGamesBadge: '{count} games available',
+    filterSource: 'Source:',
+    filterPlatform: 'Platform:',
+    filterType: 'Type:',
+    filterSort: 'Sort by:',
+    filterGenre: 'Genre:',
+    filterYear: 'Release Year:',
+    itemsPerPage: 'Per page:',
+    allSources: 'All Sources',
+    allPlatforms: 'All Platforms',
+    allTypes: 'All Types',
+    allGenres: 'All Genres',
+    typeMagnet: 'Torrents / Magnet',
+    typeDirect: 'Direct Download (DDL)',
+    sortPopularityDesc: 'Popularity: Most Popular',
+    sortPopularityAsc: 'Popularity: Least Popular',
+    sortRatingDesc: 'Rating: Highest Rated',
+    sortRatingAsc: 'Rating: Lowest Rated',
+    resetFilters: 'Reset Filters',
+    sortDateDesc: 'Date: Newest First',
+    sortDateAsc: 'Date: Oldest First',
+    sortNameAsc: 'Name: A → Z',
+    sortNameDesc: 'Name: Z → A',
+    sortSizeDesc: 'Size: Largest → Smallest',
+    sortSizeAsc: 'Size: Smallest → Largest',
+    btnDownload: '📥 Download',
+    btnMagnet: '⚡ Magnet',
+    btnDetails: 'Details',
+    btnCopyLink: 'Copy Link',
+    btnInstalled: '✔ Installed',
+    modalFileSize: 'FILE SIZE',
+    modalUploadDate: 'UPLOAD DATE',
+    modalPlatform: 'PLATFORM',
+    modalForumLink: 'FORUM / OFFICIAL INFO',
+    modalLinksLabel: 'AVAILABLE DOWNLOAD LINKS',
+    modalCopyPrimary: '📋 Copy Primary Link',
+    modalInfoHash: 'INFO HASH (BTIH)',
+    modalFavBtn: '⭐ Favorite',
+    modalUnfavBtn: '★ Unfavorite',
+    modalAddLibrary: '📁 Add to Library',
+    modalDownloadTorrent: '📥 Download Torrent in Launcher',
+    modalDownloadInLauncher: '📥 Download in Launcher',
+    modalPlayNow: '▶ Play Now',
+    modalPrimaryDownload: '⚡ Primary Download',
+    installRecompBtn: '⚡ Install Recomp with ROM',
+    recompStepRom: 'Select Your Original Game ROM / File',
+    recompStepDest: 'Install Destination Folder',
+    recompStartBtn: 'Start Automated Recomp Installation',
+    batchSelected: '{count} games selected',
+    batchCopyLinks: '📋 Copy Selected Links',
+    batchExportTxt: '💾 Export to .txt',
+    batchClear: '✕ Deselect',
+    emptyTitle: 'Your Catalog is Clean',
+    emptyDesc: 'AZMEUS operates as a neutral organizer and launcher. It does not include pre-bundled copyrighted catalogs. Add external community repositories in Settings or enable the official Recomp Hub.',
+    emptyAddNow: '➕ Enable Recomp Hub',
+    emptyViewAllSources: '⚙️ Manage External Sources & Settings',
+    browseBtn: '📁 Browse...',
+    toastTorrentStarted: 'Torrent download started in AZMEUS!',
+    toastLinkCopied: 'Link copied to clipboard!',
+    toastFavAdded: 'Game added to favorites!',
+    toastFavRemoved: 'Game removed from favorites.',
+    sourcesTitle: 'Game Sources & Repositories',
+    sourcesSubtitle: 'Add URLs or import JSON game catalogs to expand your library.',
+    tabSuggestions: 'Official Sources',
+    tabUrl: 'Add by URL',
+    tabUpload: 'Import .json File',
+    tabPaste: 'Paste JSON',
+    tabSteamGridDB: 'Covers (SteamGridDB)',
+    sourcesDescCommunity: 'Official 100% legal open-source repositories available by default:',
+    cfNoticeTitle: 'ℹ️ Adding External Community Repositories',
+    cfNoticeDesc: 'AZMEUS operates as a neutral client reader. You can connect any third-party or community-hosted JSON catalog by pasting the public URL (e.g. GitHub raw) in the "Add by URL" tab or importing a .json file.',
+    lblSourceUrl: 'JSON File URL:',
+    lblSourceName: 'Source Name (optional):',
+    btnAddSource: 'Add Source',
+    hintSourceUrl: 'Compatible with any direct URL to a public JSON repository (GitHub raw, GitLab, HTTP servers, etc.).',
+    dropTitle: 'Drag and drop .json file here',
+    dropSub: 'or click to browse from your computer',
+    btnChooseJson: 'Choose .json File',
+    hintDrop: 'Import any catalog .json file stored on your computer.',
+    lblPasteName: 'Source Name:',
+    lblPasteContent: 'JSON Content:',
+    btnImportPasted: 'Import Pasted JSON',
+    steamGridTitle: '🖼️ Game Covers & Artwork (SteamGridDB)',
+    steamGridDesc: 'AZMEUS uses the SteamGridDB API to fetch high-resolution posters for games across all consoles (with automatic fallback to Steam Store).',
+    apiKeyActive: '🟢 Active & Protected Key',
+    btnTestConnection: '🧪 Test Connection',
+    keySecurityNotice: '🔒 Key Security: The default API key is securely protected on the local backend server and never exposed to the public internet.',
+    lblReplaceKey: 'Override API Key (Optional):',
+    btnSaveKey: 'Save Key',
+    btnResetDefault: 'Restore Default',
+    activeSourcesTitle: 'Active & Registered Sources',
+    btnDone: 'Done',
+    addGameTitle: 'Add Local Game',
+    addGameSubtitle: 'Register an installed game on your PC to launch directly from AZMEUS.',
+    lblGameTitle: 'Game Title:',
+    lblGamePlatform: 'Platform:',
+    lblGameExe: 'Executable Path (.exe / .bat):',
+    btnBrowse: '📁 Browse...',
+    hintGameExe: 'Provide the full path to the game executable or main file on Windows.',
+    lblGameWorkdir: 'Working Directory:',
+    lblGameArgs: 'Launch Arguments:',
+    lblGameCoverUrl: 'Cover URL (Optional):',
+    btnCancel: 'Cancel',
+    btnSaveLibrary: 'Save to Library',
+    settingsTitle: 'Launcher Settings',
+    settingsSubtitle: 'Directory preferences, emulator integration, API keys and backups.',
+    tabCfgGeneral: 'General & Paths',
+    tabCfgEmulators: 'Emulators',
+    tabCfgCovers: 'Covers & APIs',
+    tabCfgBackup: 'Backup & Restore',
+    tabCfgInfo: 'Info & Status',
+    lblDownloadDir: 'Default Download Directory:',
+    hintDownloadDir: 'Folder where in-launcher downloads and torrents will be stored.',
+    chkMinimizeOnLaunch: 'Minimize Launcher to system tray when launching a game',
+    cfgLanguageLabel: 'Interface Language:',
+    lblVisualTheme: 'Visual Theme:',
+    hintEmulators: 'Configure emulator executable paths to launch ROMs and ISOs directly:',
+    lblSteamGridKey: 'SteamGridDB API Key:',
+    hintSteamGridKey: 'By default, AZMEUS includes a protected key and official Steam Store fallback.',
+    hintBackup: 'Export or restore all your library data, favorites, and registered sources:',
+    btnExportBackup: '💾 Export Full Backup (.json)',
+    btnImportBackup: '📂 Import / Restore Backup',
+    btnSavePreferences: 'Save Preferences'
+  }
+};
+
+// ==========================================================================
+// Module: js/core/app-core.js
+// ==========================================================================
+/**
+ * AZMEUS - Application Core Shell
+ */
+
+class GameLinkerApp {
+  constructor() {
+    this.allGames = [];
+    this.filteredGames = [];
+    this.sources = [];
+    this.platformCounts = {};
+    this.selectedGames = new Set();
+    this.favorites = new Set(this.loadFavorites());
+    this.clientCoverCache = new Map();
+    this.clientHeroCache = new Map();
+    this.clientLogoCache = new Map();
+    this.coverObserver = null;
+
+    // Estado da interface
+    this.currentPage = 1;
+    this.itemsPerPage = 48;
+    this.currentSource = 'all';
+    this.currentPlatform = 'all';
+    this.currentType = 'all';
+    this.currentSort = 'popularity-desc';
+    this.currentGenre = 'all';
+    this.minYear = 1980;
+    this.maxYear = 2026;
+    this.yearMin = 1980;
+    this.yearMax = 2026;
+    try { localStorage.removeItem('gamelinker_lang'); } catch {}
+    this.currentLang = localStorage.getItem('azmeus_lang') || 'en-US';
+    this.searchQuery = '';
+    this.viewMode = localStorage.getItem('azmeus_viewmode') || 'grid';
+    this.showOnlyFavorites = false;
+    this.torrentTasks = [];
+    this.torrentPollTimer = null;
+    this.libraryFilter = 'all';
+    this.librarySearch = '';
+    this.downloadsSearchQuery = '';
+
+    // Cache de elementos do DOM
+    this.dom = {
+      container: document.getElementById('games-container'),
+      searchInput: document.getElementById('search-input'),
+      btnClearSearch: document.getElementById('btn-clear-search'),
+      btnResetFilters: document.getElementById('btn-reset-filters'),
+      platformPills: document.getElementById('platform-pills'),
+      sourceSelect: document.getElementById('source-select'),
+      platformSelect: document.getElementById('platform-select'),
+      typeSelect: document.getElementById('type-select'),
+      genreSelect: document.getElementById('genre-select'),
+      sortSelect: document.getElementById('sort-select'),
+      itemsPerPageSelect: document.getElementById('items-per-page'),
+      resultsSummary: document.getElementById('results-summary'),
+      totalCountBadge: document.getElementById('total-games-count'),
+      sourcesBadge: document.getElementById('sources-badge'),
+      favoritesBadge: document.getElementById('favorites-badge'),
+      navBtnHome: document.getElementById('nav-btn-home'),
+      navBtnCatalog: document.getElementById('nav-btn-catalog'),
+      navBtnLibrary: document.getElementById('nav-btn-library'),
+      libraryBadge: document.getElementById('library-badge'),
+      btnManageSources: document.getElementById('btn-manage-sources'),
+      btnSettings: document.getElementById('btn-settings'),
+      btnFavorites: document.getElementById('btn-favorites'),
+      btnSync: document.getElementById('btn-sync'),
+      btnViewGrid: document.getElementById('btn-view-grid'),
+      btnViewList: document.getElementById('btn-view-list'),
+      viewToggle: document.querySelector('.view-toggle'),
+      paginationContainer: document.getElementById('pagination-container'),
+      statusBar: document.getElementById('status-bar'),
+      statusMessage: document.getElementById('status-message'),
+      btnCloseStatus: document.getElementById('btn-close-status'),
+      batchBar: document.getElementById('batch-actions-bar'),
+      batchCount: document.getElementById('batch-count'),
+      btnBatchCopy: document.getElementById('btn-batch-copy'),
+      btnBatchExport: document.getElementById('btn-batch-export'),
+      btnBatchClear: document.getElementById('btn-batch-clear'),
+      toastContainer: document.getElementById('toast-container'),
+      // Modal de Detalhes
+      modal: document.getElementById('game-modal'),
+      modalTitle: document.getElementById('modal-title'),
+      modalPlatformBadge: document.getElementById('modal-platform-badge'),
+      modalSourceBadge: document.getElementById('modal-source-badge'),
+      modalCoverBanner: document.getElementById('modal-cover-banner'),
+      modalCoverImg: document.getElementById('modal-cover-img'),
+      modalCoverPlaceholder: document.getElementById('modal-cover-placeholder'),
+      modalHeroLogoContainer: document.getElementById('modal-hero-logo-container'),
+      modalHeroLogoImg: document.getElementById('modal-hero-logo-img'),
+      modalHeroTitleText: document.getElementById('modal-hero-title-text'),
+      modalInstallDirInput: document.getElementById('modal-install-dir-input'),
+      btnModalChangeInstallDir: document.getElementById('btn-modal-change-install-dir'),
+      modalSize: document.getElementById('modal-size'),
+      modalDate: document.getElementById('modal-date'),
+      modalPlatform: document.getElementById('modal-platform'),
+      modalForumLink: document.getElementById('modal-forum-link'),
+      modalLinksLabel: document.getElementById('modal-links-label'),
+      modalLinksContainer: document.getElementById('modal-links-container'),
+      modalCopyPrimaryLink: document.getElementById('modal-copy-primary-link'),
+      modalHash: document.getElementById('modal-hash'),
+      modalFavBtn: document.getElementById('modal-fav-btn'),
+      modalDownloadLink: document.getElementById('modal-download-link'),
+      modalCloseBtn: document.getElementById('modal-close-btn'),
+      // Modal de Fontes
+      sourcesModal: document.getElementById('sources-modal'),
+      sourcesCloseBtn: document.getElementById('sources-close-btn'),
+      sourcesDoneBtn: document.getElementById('sources-done-btn'),
+      sourcesListContainer: document.getElementById('sources-list-container'),
+      sourcesCountLabel: document.getElementById('sources-count-label'),
+      recommendedSourcesGrid: document.getElementById('recommended-sources-grid'),
+      newSourceUrl: document.getElementById('new-source-url'),
+      newSourceName: document.getElementById('new-source-name'),
+      btnAddSource: document.getElementById('btn-add-source'),
+      // Abas e upload
+      dropZone: document.getElementById('drop-zone'),
+      fileInput: document.getElementById('file-input'),
+      btnChooseFile: document.getElementById('btn-choose-file'),
+      uploadStatus: document.getElementById('upload-status'),
+      uploadStatusText: document.getElementById('upload-status-text'),
+      pasteSourceName: document.getElementById('paste-source-name'),
+      pasteJsonText: document.getElementById('paste-json-text'),
+      btnPasteImport: document.getElementById('btn-paste-import'),
+      // Configurações & API Key
+      steamgridApiKey: document.getElementById('steamgrid-api-key'),
+      btnSaveApiKey: document.getElementById('btn-save-api-key'),
+      btnResetApiKey: document.getElementById('btn-reset-api-key'),
+      btnTestApiKey: document.getElementById('btn-test-api-key'),
+      apiKeyMasked: document.getElementById('api-key-masked'),
+      apiStatusBadge: document.getElementById('api-status-badge'),
+      apiTestResult: document.getElementById('api-test-result'),
+      // Modal Adicionar/Editar Jogo Local (Fase 1)
+      addGameModal: document.getElementById('add-game-modal'),
+      addGameCloseBtn: document.getElementById('add-game-close-btn'),
+      addGameCancelBtn: document.getElementById('add-game-cancel-btn'),
+      addGameSubmitBtn: document.getElementById('add-game-submit-btn'),
+      addGameTitle: document.getElementById('game-local-title'),
+      addGamePlatform: document.getElementById('game-local-platform'),
+      addGameExecutable: document.getElementById('game-local-executable'),
+      addGameWorkdir: document.getElementById('game-local-workdir'),
+      addGameArgs: document.getElementById('game-local-args'),
+      addGameCover: document.getElementById('game-local-cover'),
+      editGameId: document.getElementById('edit-game-id'),
+      // Downloads & Fila (Agente 3)
+      navBtnDownloads: document.getElementById('nav-btn-downloads'),
+      downloadsBadge: document.getElementById('downloads-badge'),
+      modalPlayGameBtn: document.getElementById('modal-play-game-btn'),
+      modalAddLibraryBtn: document.getElementById('modal-add-library-btn'),
+      modalStartDownloadBtn: document.getElementById('modal-start-download-btn'),
+      // Configurações Gerais (Agente 5)
+      navBtnSettings: document.getElementById('nav-btn-settings'),
+      settingsModal: document.getElementById('settings-modal'),
+      settingsCloseBtn: document.getElementById('settings-close-btn'),
+      settingsSaveBtn: document.getElementById('settings-save-btn'),
+      settingsTabsNav: document.getElementById('settings-tabs-nav'),
+      cfgDownloadDir: document.getElementById('cfg-download-dir'),
+      btnBrowseDownloadDir: document.getElementById('btn-browse-download-dir'),
+      cfgCloseOnLaunch: document.getElementById('cfg-close-on-launch'),
+      cfgLanguage: document.getElementById('cfg-language'),
+      cfgTheme: document.getElementById('cfg-theme'),
+      cfgEmuPs1: document.getElementById('cfg-emu-ps1'),
+      cfgEmuPs2: document.getElementById('cfg-emu-ps2'),
+      cfgEmuPs3: document.getElementById('cfg-emu-ps3'),
+      cfgEmuSwitch: document.getElementById('cfg-emu-switch'),
+      cfgEmuSnes: document.getElementById('cfg-emu-snes'),
+      cfgSteamgridApiKey: document.getElementById('cfg-steamgrid-api-key'),
+      btnCfgSaveApiKey: document.getElementById('btn-cfg-save-api-key'),
+      btnCfgTestApiKey: document.getElementById('btn-cfg-test-api-key'),
+      btnExportBackup: document.getElementById('btn-export-backup'),
+      btnImportBackup: document.getElementById('btn-import-backup'),
+      backupFileInput: document.getElementById('backup-file-input'),
+      backupStatusText: document.getElementById('backup-status-text'),
+      // Novos Controles: Idioma, Filtro de Gênero, Slider de Ano e Diálogos
+      // btnLangToggle removido do header - idioma apenas nas Definiu00e7u00f5es
+      genreSelect: document.getElementById('genre-select'),
+      yearMinRange: document.getElementById('year-min-range'),
+      yearMaxRange: document.getElementById('year-max-range'),
+      yearRangeDisplay: document.getElementById('year-range-display'),
+      yearSliderActive: document.getElementById('year-slider-active'),
+      modalBtnDownloadTorrent: document.getElementById('modal-btn-download-torrent'),
+      btnBrowseLocalExe: document.getElementById('btn-browse-local-exe'),
+      btnBrowseLocalWorkdir: document.getElementById('btn-browse-local-workdir'),
+      cfgSourceUrlInput: document.getElementById('cfg-source-url-input'),
+      btnCfgAddSourceUrl: document.getElementById('btn-cfg-add-source-url'),
+      btnCfgSyncAllSources: document.getElementById('btn-cfg-sync-all-sources'),
+      cfgSourcesList: document.getElementById('cfg-sources-list'),
+      cfgSourcesCount: document.getElementById('cfg-sources-count')
+    };
+
+    // Estado da Biblioteca & Downloads (Fases 1, 2, 4)
+    this.currentView = 'home'; // 'home' | 'catalog' | 'library' | 'downloads'
+    this.library = [];
+    this.runningSessions = new Map();
+    this.downloads = [];
+    this.settings = this.loadSettings();
+
+    this.init();
+  }
+}
+
+GameLinkerApp.prototype.init = async function() {
+    this.initSplashScreen();
+    this.initTitlebar();
+    this.setupCoverObserver();
+    this.bindEvents();
+    this.updateFavoritesBadge();
+    this.updateDownloadsBadge();
+    this.renderRecommendedSources();
+    this.initTauriListeners();
+    this.setLanguage(this.currentLang);
+    this.startTorrentPolling();
+    this.startDirectDownloadPolling();
+
+    // Sincronizar botões de modo de visualização (Grelha vs Lista)
+    if (this.viewMode === 'list') {
+      if (this.dom.btnViewList) this.dom.btnViewList.classList.add('active');
+      if (this.dom.btnViewGrid) this.dom.btnViewGrid.classList.remove('active');
+      if (this.dom.container) {
+        this.dom.container.classList.add('list-view');
+        this.dom.container.classList.remove('grid-view');
+      }
+    } else {
+      if (this.dom.btnViewGrid) this.dom.btnViewGrid.classList.add('active');
+      if (this.dom.btnViewList) this.dom.btnViewList.classList.remove('active');
+      if (this.dom.container) {
+        this.dom.container.classList.add('grid-view');
+        this.dom.container.classList.remove('list-view');
+      }
+    }
+
+    this.preloadCoversCache();
+    await this.loadLibrary();
+    await this.loadConfig();
+    await this.loadSourcesList();
+    await this.loadData();
+    await this.initProfilesEngine();
+    this.startRunningSessionsMonitor();
+    this.initGamepadNavigation();
+    this.initBigPicture();
+    this.finishSplashScreen();
+  }
+
+GameLinkerApp.prototype.initTitlebar = function() {
+    const minBtn = document.getElementById('titlebar-btn-minimize');
+    const maxBtn = document.getElementById('titlebar-btn-maximize');
+    const closeBtn = document.getElementById('titlebar-btn-close');
+    const maxIcon = document.getElementById('titlebar-max-icon');
+
+    const updateMaxIcon = (isMax) => {
+      if (!maxIcon) return;
+      if (isMax) {
+        maxIcon.innerHTML = `<path d="M2.5,1.5 H8.5 V7.5 M1.5,3.5 H7.5 V9.5 H1.5 Z" fill="none" stroke="currentColor" stroke-width="1.1"/>`;
+      } else {
+        maxIcon.innerHTML = `<rect x="1" y="1" width="8" height="8" rx="0.5" fill="none" stroke="currentColor" stroke-width="1.2"/>`;
+      }
+    };
+
+    if (minBtn) {
+      minBtn.addEventListener('click', async () => {
+        if (window.__TAURI__ && window.__TAURI__.core) {
+          try {
+            await window.__TAURI__.core.invoke('app_minimize');
+          } catch {
+            const win = window.__TAURI__.window?.getCurrentWindow?.();
+            if (win) win.minimize();
+          }
+        }
+      });
+    }
+
+    if (maxBtn) {
+      maxBtn.addEventListener('click', async () => {
+        if (window.__TAURI__ && window.__TAURI__.core) {
+          try {
+            await window.__TAURI__.core.invoke('app_toggle_maximize');
+            const isMax = await window.__TAURI__.core.invoke('app_is_maximized');
+            updateMaxIcon(isMax);
+          } catch {
+            const win = window.__TAURI__.window?.getCurrentWindow?.();
+            if (win) win.toggleMaximize();
+          }
+        }
+      });
+    }
+
+    if (closeBtn) {
+      closeBtn.addEventListener('click', async () => {
+        if (window.__TAURI__ && window.__TAURI__.core) {
+          try {
+            await window.__TAURI__.core.invoke('app_close');
+          } catch {
+            const win = window.__TAURI__.window?.getCurrentWindow?.();
+            if (win) win.close();
+          }
+        }
+      });
+    }
+
+    const titlebar = document.getElementById('app-titlebar');
+    if (titlebar) {
+      titlebar.addEventListener('mousedown', async (e) => {
+        if (e.button === 0 && !e.target.closest('.titlebar-ctrl-btn') && !e.target.closest('button')) {
+          if (window.__TAURI__) {
+            try {
+              if (window.__TAURI__.core?.invoke) {
+                await window.__TAURI__.core.invoke('app_start_dragging');
+              } else {
+                const win = window.__TAURI__.window?.getCurrentWindow?.();
+                if (win) await win.startDragging();
+              }
+            } catch (err) {
+              console.warn('[Titlebar Drag Error]', err);
+            }
+          }
+        }
+      });
+
+      titlebar.addEventListener('dblclick', (e) => {
+        if (!e.target.closest('.titlebar-ctrl-btn') && !e.target.closest('button')) {
+          if (maxBtn) maxBtn.click();
+        }
+      });
+    }
+  }
+
+GameLinkerApp.prototype.initSplashScreen = function() {
+    const splash = document.getElementById('app-splash-screen');
+    if (!splash) return;
+    this.splashReady = false;
+    this.splashMinTimeReached = false;
+
+    const iconBox = document.getElementById('splash-icon-box');
+    const brandText = document.getElementById('splash-brand-text');
+    const keyWrapper = document.getElementById('splash-key-wrapper');
+    const ripple = document.getElementById('splash-ripple');
+    const statusText = document.getElementById('splash-status-text');
+
+    const isEn = this.currentLang === 'en-US';
+
+    // 1. Ícone sobe suavemente (após 350ms)
+    setTimeout(() => {
+      if (iconBox) iconBox.classList.add('stage-raised');
+    }, 350);
+
+    // 2. Nome AZMEUS surge por trás / embaixo com brilho de neon (após 650ms)
+    setTimeout(() => {
+      if (brandText) brandText.classList.add('stage-visible');
+      if (statusText) statusText.textContent = isEn ? 'Loading masterworks & covers...' : 'Carregando catálogo e capas...';
+    }, 650);
+
+    // 3. Efeito tátil de clique de tecla mecânica com pulso de choque (após 1450ms)
+    setTimeout(() => {
+      if (keyWrapper) keyWrapper.classList.add('pressed');
+      if (ripple) {
+        ripple.classList.remove('active');
+        void ripple.offsetWidth; // Força reflow para disparar animação
+        ripple.classList.add('active');
+      }
+      if (statusText) statusText.textContent = isEn ? 'Welcome to AZMEUS!' : 'Bem-vindo ao AZMEUS!';
+    }, 1450);
+
+    // 4. Retorno / recoil elástico da tecla (após 1750ms)
+    setTimeout(() => {
+      if (keyWrapper) keyWrapper.classList.remove('pressed');
+    }, 1750);
+
+    // Tempo mínimo da animação para visualização cinematográfica (2.1s)
+    setTimeout(() => {
+      this.splashMinTimeReached = true;
+      if (this.splashReady) {
+        this.dismissSplashScreen();
+      }
+    }, 2100);
+
+    // Se o usuário clicar na tela ou pressionar qualquer botão, descarta imediatamente
+    splash.addEventListener('click', () => {
+      this.dismissSplashScreen();
+    });
+  }
+
+GameLinkerApp.prototype.finishSplashScreen = function() {
+    this.splashReady = true;
+    if (this.splashMinTimeReached) {
+      this.dismissSplashScreen();
+    }
+  }
+
+GameLinkerApp.prototype.dismissSplashScreen = function() {
+    const splash = document.getElementById('app-splash-screen');
+    if (!splash || splash.classList.contains('fade-out')) return;
+    splash.classList.add('fade-out');
+    setTimeout(() => {
+      splash.style.display = 'none';
+    }, 600);
+  }
+
+GameLinkerApp.prototype.loadData = async function() {
+    try {
+      const resp = await apiFetch('/rt_ps.json?t=' + Date.now());
+      if (resp.ok) {
+        const data = await resp.json();
+        this.processData(data);
+        return;
+      }
+    } catch (e) {}
+
+    if (window.RT_GAMES_DATA && window.RT_GAMES_DATA.downloads) {
+      this.processData(window.RT_GAMES_DATA);
+      return;
+    }
+
+    this.processData({ sources: [], downloads: [] });
+  }
+
+GameLinkerApp.prototype.processData = function(data) {
+    if (data.sources && Array.isArray(data.sources)) {
+      this.sources = data.sources;
+      this.updateSourcesUI();
+    }
+
+    const rawDownloads = data.downloads || [];
+
+    this.gamesById = new Map();
+    const canonicalMap = new Map();
+
+    for (let index = 0; index < rawDownloads.length; index++) {
+      const item = rawDownloads[index];
+      let uris = [];
+      if (Array.isArray(item.uris)) uris = item.uris;
+      else if (item.uri) uris = [item.uri];
+      else if (item.magnet) uris = [item.magnet];
+      else if (item.link) uris = [item.link];
+      else if (item.url) uris = [item.url];
+      uris = uris.filter(Boolean);
+
+      const primaryUri = uris[0] || '';
+      const hasMagnet = uris.some(u => u.startsWith('magnet:'));
+      const hasDirect = uris.some(u => u.startsWith('http://') || u.startsWith('https://'));
+      const isDirect = !hasMagnet && hasDirect;
+
+      const sizeBytes = this.parseSizeInBytes(item.fileSize);
+      const timestamp = item.uploadDate ? new Date(item.uploadDate).getTime() : 0;
+
+      let platform = (item.platform || '').toLowerCase().trim();
+      const lowerSrc = (item.sourceName || '').toLowerCase();
+      if (!platform || platform === 'undefined' || platform === 'outros') {
+        if (lowerSrc.includes('recomp')) {
+          platform = 'recomp';
+        } else {
+          platform = 'pc';
+        }
+      }
+
+      const isRecomp = !!item.is_recomp || platform === 'recomp';
+      const rawTitle = item.title || 'Sem título';
+      const cleanTitle = this.cleanGameTitle(rawTitle);
+      let canonicalKey = this.canonicalGameKey(rawTitle);
+      if (!canonicalKey) {
+        canonicalKey = (rawTitle || `game_${index}`).toLowerCase().trim();
+      }
+      const normalizedTitle = this.normalizeText(cleanTitle || rawTitle);
+      const forumUrl = this.extractForumUrl(item.descriptionHtml);
+      const tags = this.extractTags(rawTitle);
+      const hash = this.extractInfoHash(primaryUri);
+      const version = this.extractVersion(rawTitle);
+
+      // ID determinístico e estável único por jogo
+      const gameId = item.id || (hash && hash.length >= 16 ? hash : `${item.sourceId || 'src'}_${index}`);
+
+      const year = typeof item.year === 'number' ? item.year : 2020;
+      const genre = item.genre || 'Ação';
+      const popularity = typeof item.popularity === 'number' ? item.popularity : 1000;
+      const rating = typeof item.rating === 'number' ? item.rating : 4.5;
+
+      const sourceEntry = {
+        id: gameId,
+        numericIndex: index,
+        rawTitle,
+        uris,
+        primaryUri,
+        hasMagnet,
+        hasDirect,
+        isDirect,
+        uploadDate: item.uploadDate,
+        timestamp,
+        fileSize: item.fileSize || '0 B',
+        sizeBytes,
+        platform,
+        version,
+        descriptionHtml: item.descriptionHtml,
+        forumUrl,
+        tags,
+        hash,
+        sourceId: item.sourceId || 'source_default',
+        sourceName: item.sourceName || 'Fonte Local',
+        is_recomp: isRecomp
+      };
+
+      if (!canonicalMap.has(canonicalKey)) {
+        const canonicalGame = {
+          id: gameId,
+          canonicalKey,
+          title: cleanTitle || rawTitle,
+          rawTitle,
+          normalizedTitle,
+          coverUrl: item.coverUrl || item.posterUrl || null,
+          bannerUrl: item.bannerUrl || null,
+          uris,
+          primaryUri,
+          hasMagnet,
+          hasDirect,
+          isDirect,
+          uploadDate: item.uploadDate,
+          timestamp,
+          fileSize: item.fileSize || '0 B',
+          sizeBytes,
+          platform,
+          platforms: [platform],
+          year,
+          genre,
+          popularity,
+          rating,
+          descriptionHtml: item.descriptionHtml,
+          forumUrl,
+          tags,
+          hash,
+          sourceId: item.sourceId || 'source_default',
+          sourceName: item.sourceName || 'Fonte Local',
+          is_recomp: isRecomp,
+          hasRecomp: isRecomp,
+          sources: [sourceEntry]
+        };
+        canonicalMap.set(canonicalKey, canonicalGame);
+        this.gamesById.set(String(gameId), canonicalGame);
+      } else {
+        const existing = canonicalMap.get(canonicalKey);
+        existing.sources.push(sourceEntry);
+        if (!existing.platforms.includes(platform)) {
+          existing.platforms.push(platform);
+        }
+        if (isRecomp) {
+          existing.is_recomp = true;
+          existing.hasRecomp = true;
+        }
+        if (popularity > (existing.popularity || 0)) existing.popularity = popularity;
+        if (rating > (existing.rating || 0)) existing.rating = rating;
+        this.gamesById.set(String(gameId), existing);
+      }
+    }
+
+    // Ordenar as fontes de cada jogo canônico (versão mais recente primeiro, recomp nativo, upload mais recente)
+    for (const game of canonicalMap.values()) {
+      if (game.sources.length > 1) {
+        game.sources.sort((a, b) => {
+          // Prioridade de plataforma: PC e Recomp nativos sempre antes de versões de consoles
+          const platScore = (p) => {
+            if (p === 'pc') return 100;
+            if (p === 'recomp') return 95;
+            if (p === 'switch') return 60;
+            if (p === 'ps4') return 50;
+            if (p === 'ps5') return 40;
+            if (p === 'ps3') return 30;
+            return 10;
+          };
+          const pa = platScore(a.platform);
+          const pb = platScore(b.platform);
+          if (pa !== pb) return pb - pa;
+
+          if (a.is_recomp && !b.is_recomp) return -1;
+          if (!a.is_recomp && b.is_recomp) return 1;
+
+          const va = a.version ? a.version.replace(/^v/i, '') : '';
+          const vb = b.version ? b.version.replace(/^v/i, '') : '';
+          if (va && vb && va !== vb) {
+            return vb.localeCompare(va, undefined, { numeric: true, sensitivity: 'base' });
+          }
+          if (va && !vb) return -1;
+          if (!va && vb) return 1;
+
+          if (a.timestamp !== b.timestamp) return b.timestamp - a.timestamp;
+          return b.sizeBytes - a.sizeBytes;
+        });
+
+        const best = game.sources[0];
+        game.primaryUri = best.primaryUri;
+        game.uris = best.uris;
+        game.fileSize = best.fileSize;
+        game.sizeBytes = best.sizeBytes;
+        game.uploadDate = best.uploadDate;
+        game.timestamp = best.timestamp;
+        game.hasMagnet = best.hasMagnet;
+        game.hasDirect = best.hasDirect;
+        game.isDirect = best.isDirect;
+        game.sourceId = best.sourceId;
+        game.sourceName = best.sourceName;
+        game.platform = best.platform;
+        if (best.hash) game.hash = best.hash;
+        if (best.forumUrl) game.forumUrl = best.forumUrl;
+      }
+    }
+
+    const CANONICAL_BLOCKBUSTER_RULES = [
+      { regex: /\b(grand theft auto\s*(v|iv|5|4|san andreas|vice city)|gta\s*(v|iv|5|4|san andreas|vice city))\b/i, score: 99500 },
+      { regex: /\b(cyberpunk\s*2077|phantom liberty)\b/i, score: 98900 },
+      { regex: /\b(red dead redemption|rdr\s*2)\b/i, score: 98400 },
+      { regex: /\b(elden ring|shadow of the erdtree)\b/i, score: 97800 },
+      { regex: /\b(the witcher\s*3|witcher\s*3|wild hunt)\b/i, score: 97200 },
+      { regex: /\b(god of war|ragnarok)\b/i, score: 96800 },
+      { regex: /\b(baldur'?s gate\s*3)\b/i, score: 96400 },
+      { regex: /\b(black myth\s*:\s*wukong|black myth wukong)\b/i, score: 96000 },
+      { regex: /\b(marvel'?s spider-man|spider-man\s*(remastered|miles morales|2))\b/i, score: 95500 },
+      { regex: /\b(the last of us\s*(part\s*(i|1|ii|2))?)\b/i, score: 95000 },
+      { regex: /\b(hogwarts legacy)\b/i, score: 94500 },
+      { regex: /\b(resident evil\s*(4|village|2|7|biohazard|3|remake))\b/i, score: 94000 },
+      { regex: /\b(ghost of tsushima)\b/i, score: 93500 },
+      { regex: /\b(horizon (forbidden west|zero dawn))\b/i, score: 93000 },
+      { regex: /\b(forza horizon\s*(5|4))\b/i, score: 92500 },
+      { regex: /\b(monster hunter\s*(world|wilds|rise))\b/i, score: 92000 },
+      { regex: /\b(dark souls\s*(3|iii|remastered)|bloodborne|sekiro)\b/i, score: 91500 },
+      { regex: /\b(fallout\s*(4|new vegas)|skyrim|starfield)\b/i, score: 91000 },
+      { regex: /\b(call of duty|modern warfare|black ops|warzone)\b/i, score: 90500 },
+      { regex: /\b(doom eternal|doom\s*2016)\b/i, score: 90000 },
+      { regex: /\b(assassin'?s creed\s*(valhalla|odyssey|mirage|origins|black flag))\b/i, score: 89500 },
+      { regex: /\b(minecraft)\b/i, score: 89000 },
+      { regex: /\b(ea sports fc|fifa\s*(23|24|22|21))\b/i, score: 88500 },
+      { regex: /\b(batman\s*(arkham knight|arkham city))\b/i, score: 88000 },
+      { regex: /\b(need for speed\s*(unbound|heat|most wanted))\b/i, score: 87500 },
+      { regex: /\b(final fantasy\s*(vii|remake|rebirth|xvi|xv))\b/i, score: 87000 },
+      { regex: /\b(silent hill\s*2)\b/i, score: 86500 },
+      { regex: /\b(half-life\s*(2|alyx))\b/i, score: 86000 },
+      { regex: /\b(devil may cry\s*5|dmc\s*5)\b/i, score: 85500 },
+      { regex: /\b(tekken\s*8|street fighter\s*6|mortal kombat\s*(1|11))\b/i, score: 85000 },
+      { regex: /\b(persona\s*(5|3 reload))\b/i, score: 84500 },
+      { regex: /\b(helldivers\s*2)\b/i, score: 84000 },
+      { regex: /\b(palworld)\b/i, score: 83500 },
+      { regex: /\b(s\.?t\.?a\.?l\.?k\.?e\.?r\.?\s*2)\b/i, score: 83000 },
+      { regex: /\b(death stranding)\b/i, score: 82500 },
+      { regex: /\b(alan wake\s*2)\b/i, score: 82000 },
+      { regex: /\b(lies of p)\b/i, score: 81500 },
+      { regex: /\b(dragon'?s dogma\s*2)\b/i, score: 81000 },
+      { regex: /\b(kingdom come\s*deliverance)\b/i, score: 80500 },
+      { regex: /\b(mass effect\s*(legendary|andromeda))\b/i, score: 80000 },
+      { regex: /\b(halo\s*(infinite|master chief))\b/i, score: 79500 },
+      { regex: /\b(uncharted\s*legacy of thieves)\b/i, score: 79000 },
+      { regex: /\b(tomb raider|shadow of the tomb raider)\b/i, score: 78500 },
+      { regex: /\b(far cry\s*(6|5|4|3))\b/i, score: 78000 },
+      { regex: /\b(dying light\s*(2|following))\b/i, score: 77500 },
+      { regex: /\b(dead space\s*remake|dead space)\b/i, score: 77000 },
+      { regex: /\b(star wars jedi\s*(survivor|fallen order))\b/i, score: 76500 },
+      { regex: /\b(it takes two)\b/i, score: 76000 },
+      { regex: /\b(hollow knight)\b/i, score: 75500 },
+      { regex: /\b(cuphead)\b/i, score: 75000 }
+    ];
+
+    for (const game of canonicalMap.values()) {
+      const title = game.title || game.rawTitle || '';
+      let matchedBlockbuster = false;
+      for (const b of CANONICAL_BLOCKBUSTER_RULES) {
+        if (b.regex.test(title)) {
+          game.popularity = b.score + (game.sources.length > 1 ? (game.sources.length - 1) * 250 : 0);
+          matchedBlockbuster = true;
+          break;
+        }
+      }
+
+      if (!matchedBlockbuster) {
+        if (game.is_recomp) {
+          game.popularity = Math.min(25000, Math.max(12000, game.popularity || 16000));
+        } else {
+          let pop = game.popularity || 1000;
+          if (game.sources.length > 1) {
+            pop += (game.sources.length - 1) * 3500;
+          }
+          if (game.sizeBytes > 40 * 1024 * 1024 * 1024) {
+            pop += 12000;
+          } else if (game.sizeBytes > 15 * 1024 * 1024 * 1024) {
+            pop += 6000;
+          }
+          game.popularity = pop;
+        }
+      }
+    }
+
+    this.allGames = Array.from(canonicalMap.values());
+
+    this.platformCounts = {};
+    for (const g of this.allGames) {
+      for (const p of g.platforms) {
+        this.platformCounts[p] = (this.platformCounts[p] || 0) + 1;
+      }
+    }
+
+    this.dom.totalCountBadge.textContent = `${this.allGames.length.toLocaleString('pt-BR')} jogos disponíveis`;
+
+    this.renderPlatformSelectors();
+    if (this.currentView === 'home') {
+      this.switchView('home');
+    } else if (this.currentView === 'library') {
+      this.switchView('library');
+    } else if (this.currentView === 'downloads') {
+      this.switchView('downloads');
+    } else {
+      this.applyFiltersAndSort();
+    }
+  }
+
+GameLinkerApp.prototype.getGameById = function(id) {
+    if (id === null || id === undefined) return null;
+    const strId = String(id).trim();
+    if (!strId) return null;
+
+    // 1. Busca direta no cache indexado ou no array do catálogo
+    if (this.gamesById && this.gamesById.has(strId)) {
+      return this.gamesById.get(strId);
+    }
+    const foundInAll = this.allGames?.find(g => String(g.id) === strId);
+    if (foundInAll) return foundInAll;
+
+    // 2. Prefixo 'fav_' de cards de favoritos
+    if (strId.startsWith('fav_')) {
+      const favRawId = strId.slice(4);
+      const favGame = this.getGameById(favRawId);
+      if (favGame) return favGame;
+    }
+
+    // 3. Fallback inteligente para itens da Biblioteca (locais, recomp, escaneados ou adicionados manualmente)
+    if (this.library && this.library.length > 0) {
+      const libItem = this.library.find(i => String(i.id) === strId || (i.game_id && String(i.game_id) === strId));
+      if (libItem) {
+        // Se possui game_id vinculado, tentar encontrar no catálogo
+        if (libItem.game_id) {
+          const catGame = this.gamesById?.get(String(libItem.game_id)) || this.allGames?.find(g => String(g.id) === String(libItem.game_id));
+          if (catGame) return catGame;
+        }
+
+        // Tentar encontrar no catálogo pelo título exato (case-insensitive)
+        const rawTitle = (libItem.title || '').trim().toLowerCase();
+        if (rawTitle && this.allGames) {
+          const exactMatch = this.allGames.find(g => (g.title || '').trim().toLowerCase() === rawTitle);
+          if (exactMatch) return exactMatch;
+        }
+
+        // Tentar encontrar no catálogo pelo título canônico
+        const cleanLibTitle = this.cleanGameTitle(libItem.title || '').toLowerCase().trim();
+        if (cleanLibTitle && this.allGames) {
+          const canonicalMatch = this.allGames.find(g => {
+            const cleanG = this.cleanGameTitle(g.title || '').toLowerCase().trim();
+            return cleanG === cleanLibTitle;
+          });
+          if (canonicalMatch) return canonicalMatch;
+
+          // Se for recomp ou port, tentar combinar o título base
+          const baseMatch = this.allGames.find(g => {
+            const cleanG = this.cleanGameTitle(g.title || '').toLowerCase().trim();
+            return (cleanG.length >= 8 && cleanLibTitle.length >= 8 && (cleanG.includes(cleanLibTitle) || cleanLibTitle.includes(cleanG)));
+          });
+          if (baseMatch) return baseMatch;
+        }
+
+        // Se não existir no catálogo, sintetizar objeto de jogo completo para exibir o perfil
+        const isEn = this.currentLang === 'en-US';
+        const uris = Array.isArray(libItem.uris) ? libItem.uris : [];
+        const hasMagnet = uris.some(u => u.startsWith('magnet:'));
+        const hasDirect = uris.some(u => u.startsWith('http://') || u.startsWith('https://'));
+        const isRecomp = libItem.platform === 'recomp' || !!libItem.is_recomp;
+        const cleanKey = cleanLibTitle || rawTitle || 'game';
+
+        return {
+          id: libItem.id,
+          title: libItem.title || (isEn ? 'Local Game' : 'Jogo Local'),
+          canonicalKey: cleanKey,
+          platform: libItem.platform || 'pc',
+          coverUrl: libItem.cover_url || this.clientCoverCache?.get(cleanKey) || null,
+          bannerUrl: libItem.banner_url || null,
+          executable_path: libItem.executable_path || '',
+          working_dir: libItem.working_dir || '',
+          launch_arguments: libItem.launch_arguments || '',
+          total_play_time_seconds: libItem.total_play_time_seconds || 0,
+          is_recomp: isRecomp,
+          uris,
+          primaryUri: uris[0] || '',
+          hasMagnet,
+          hasDirect,
+          isDirect: !hasMagnet && hasDirect,
+          fileSize: libItem.file_size || (libItem.executable_path ? (isEn ? 'Installed Locally' : 'Instalado no PC') : '0 B'),
+          genre: isRecomp ? 'Recomp Port' : (isEn ? 'Local' : 'Local'),
+          year: new Date().getFullYear(),
+          rating: 5.0,
+          sources: [
+            {
+              id: libItem.id,
+              rawTitle: libItem.title || (isEn ? 'Local Game' : 'Jogo Local'),
+              sourceName: isRecomp ? 'PC Recomp' : (isEn ? 'Local Library' : 'Biblioteca Local'),
+              platform: libItem.platform || 'pc',
+              fileSize: libItem.file_size || (libItem.executable_path ? (isEn ? 'Installed Locally' : 'Instalado no PC') : '0 B'),
+              uploadDate: libItem.added_at || null,
+              uris,
+              primaryUri: uris[0] || '',
+              hasMagnet,
+              hasDirect,
+              isDirect: !hasMagnet && hasDirect,
+              is_recomp: isRecomp
+            }
+          ]
+        };
+      }
+    }
+
+    return null;
+  }
+
+GameLinkerApp.prototype.bindEvents = function() {
+    this.dom.searchInput.addEventListener('input', e => {
+      this.searchQuery = e.target.value.trim();
+      const group = this.dom.searchInput.closest('.search-input-group');
+      if (this.searchQuery) {
+        this.dom.btnClearSearch.classList.remove('hidden');
+        if (group) group.classList.add('has-text');
+      } else {
+        this.dom.btnClearSearch.classList.add('hidden');
+        if (group) group.classList.remove('has-text');
+      }
+
+      if (this.currentView === 'downloads') {
+        this.downloadsSearchQuery = this.searchQuery.toLowerCase();
+        this.renderDownloadsView();
+      } else if (this.currentView === 'library') {
+        this.librarySearch = this.searchQuery;
+        this.renderLibraryView();
+      } else if (this.currentView === 'home' && this.searchQuery) {
+        this.switchView('catalog');
+      } else {
+        this.applyFiltersAndSort();
+      }
+    });
+
+    this.dom.btnClearSearch.addEventListener('click', () => {
+      this.searchQuery = '';
+      this.dom.searchInput.value = '';
+      this.dom.btnClearSearch.classList.add('hidden');
+      const group = this.dom.searchInput.closest('.search-input-group');
+      if (group) group.classList.remove('has-text');
+      this.dom.searchInput.focus();
+
+      if (this.currentView === 'downloads') {
+        this.downloadsSearchQuery = '';
+        this.renderDownloadsView();
+      } else if (this.currentView === 'library') {
+        this.librarySearch = '';
+        this.renderLibraryView();
+      } else {
+        this.applyFiltersAndSort();
+      }
+    });
+
+    window.addEventListener('keydown', e => {
+      if ((e.ctrlKey && e.key.toLowerCase() === 'k') || (e.key === '/' && document.activeElement !== this.dom.searchInput)) {
+        e.preventDefault();
+        this.dom.searchInput.focus();
+        this.dom.searchInput.select();
+      } else if (e.key === 'Escape') {
+        if (!this.dom.sourcesModal.classList.contains('hidden')) {
+          this.closeSourcesModal();
+        } else if (!this.dom.modal.classList.contains('hidden')) {
+          this.closeModal();
+        } else if (this.searchQuery) {
+          this.dom.btnClearSearch.click();
+        }
+      }
+    });
+
+    if (this.dom.platformPills) {
+      this.dom.platformPills.addEventListener('click', e => {
+        const btn = e.target.closest('.pill-btn');
+        if (!btn) return;
+        this.setPlatform(btn.dataset.platform);
+      });
+    }
+
+    this.dom.sourceSelect.addEventListener('change', e => {
+      this.currentSource = e.target.value;
+      this.applyFiltersAndSort();
+    });
+
+    this.dom.platformSelect.addEventListener('change', e => {
+      this.setPlatform(e.target.value);
+    });
+
+    this.dom.typeSelect.addEventListener('change', e => {
+      this.currentType = e.target.value;
+      this.applyFiltersAndSort();
+    });
+
+    this.dom.sortSelect.addEventListener('change', e => {
+      this.currentSort = e.target.value;
+      this.applyFiltersAndSort();
+    });
+
+    if (this.dom.btnResetFilters) {
+      this.dom.btnResetFilters.addEventListener('click', () => this.resetAllFilters());
+    }
+
+    if (this.dom.genreSelect) {
+      this.dom.genreSelect.addEventListener('change', e => {
+        this.currentGenre = e.target.value;
+        this.applyFiltersAndSort();
+      });
+    }
+
+    if (this.dom.yearMinRange && this.dom.yearMaxRange) {
+      const updateYearSlider = () => {
+        let min = parseInt(this.dom.yearMinRange.value, 10);
+        let max = parseInt(this.dom.yearMaxRange.value, 10);
+        if (min > max) {
+          const temp = min;
+          min = max;
+          max = temp;
+        }
+        this.minYear = min;
+        this.maxYear = max;
+        this.yearMin = min;
+        this.yearMax = max;
+
+        const totalSpan = 2026 - 1980;
+        const leftPercent = ((min - 1980) / totalSpan) * 100;
+        const widthPercent = ((max - min) / totalSpan) * 100;
+        if (this.dom.yearSliderActive) {
+          this.dom.yearSliderActive.style.left = `${leftPercent}%`;
+          this.dom.yearSliderActive.style.width = `${widthPercent}%`;
+        }
+        if (this.dom.yearRangeDisplay) {
+          const isEn = this.currentLang === 'en-US';
+          this.dom.yearRangeDisplay.textContent = `${min} ${isEn ? 'to' : 'a'} ${max}`;
+        }
+        this.applyFiltersAndSort();
+      };
+
+      this.dom.yearMinRange.addEventListener('input', updateYearSlider);
+      this.dom.yearMaxRange.addEventListener('input', updateYearSlider);
+    }
+
+    // lang toggle removed from header - only in Settings modal
+    if (this.dom.cfgLanguage) {
+      this.dom.cfgLanguage.addEventListener('change', e => {
+        const next = e.target.value === 'en' ? 'en-US' : 'pt-BR';
+        this.setLanguage(next);
+      });
+    }
+
+    this.dom.itemsPerPageSelect.addEventListener('change', e => {
+      this.itemsPerPage = parseInt(e.target.value, 10);
+      this.applyFiltersAndSort();
+    });
+
+    const setViewMode = (mode) => {
+      this.viewMode = mode;
+      localStorage.setItem('azmeus_viewmode', mode);
+      if (mode === 'grid') {
+        this.dom.btnViewGrid.classList.add('active');
+        this.dom.btnViewList.classList.remove('active');
+        if (this.dom.container) {
+          this.dom.container.classList.remove('list-view');
+          this.dom.container.classList.add('grid-view');
+        }
+      } else {
+        this.dom.btnViewList.classList.add('active');
+        this.dom.btnViewGrid.classList.remove('active');
+        if (this.dom.container) {
+          this.dom.container.classList.remove('grid-view');
+          this.dom.container.classList.add('list-view');
+        }
+      }
+
+      if (this.currentView === 'home') {
+        this.renderHomeView();
+      } else if (this.currentView === 'library') {
+        this.renderLibraryView();
+      } else if (this.currentView === 'downloads') {
+        this.renderDownloadsView();
+      } else {
+        this.render();
+      }
+    };
+
+    this.dom.btnViewGrid.addEventListener('click', () => setViewMode('grid'));
+    this.dom.btnViewList.addEventListener('click', () => setViewMode('list'));
+
+    this.dom.paginationContainer.addEventListener('click', e => {
+      const btn = e.target.closest('.page-btn');
+      if (!btn || btn.disabled) return;
+      const page = parseInt(btn.dataset.page, 10);
+      if (page && page !== this.currentPage) {
+        this.currentPage = page;
+        this.render();
+        window.scrollTo({ top: this.dom.container.offsetTop - 120, behavior: 'smooth' });
+      }
+    });
+
+    if (this.dom.btnManageSources) this.dom.btnManageSources.addEventListener('click', () => this.openSourcesModal('tab-suggestions'));
+    if (this.dom.btnSettings) this.dom.btnSettings.addEventListener('click', () => this.openSourcesModal('tab-settings'));
+    if (this.dom.sourcesCloseBtn) this.dom.sourcesCloseBtn.addEventListener('click', () => this.closeSourcesModal());
+    if (this.dom.sourcesDoneBtn) this.dom.sourcesDoneBtn.addEventListener('click', () => this.closeSourcesModal());
+    if (this.dom.sourcesModal) {
+      this.dom.sourcesModal.addEventListener('click', e => {
+        if (e.target === this.dom.sourcesModal) this.closeSourcesModal();
+      });
+    }
+
+    // Abas do Modal de Fontes
+    const tabButtons = this.dom.sourcesModal.querySelectorAll('.tab-btn');
+    tabButtons.forEach(btn => {
+      btn.addEventListener('click', () => {
+        tabButtons.forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        const targetTabId = btn.dataset.tab;
+        this.dom.sourcesModal.querySelectorAll('.tab-pane').forEach(pane => {
+          if (pane.id === targetTabId) {
+            pane.classList.remove('hidden');
+            pane.classList.add('active');
+          } else {
+            pane.classList.add('hidden');
+            pane.classList.remove('active');
+          }
+        });
+      });
+    });
+
+    this.dom.btnAddSource.addEventListener('click', () => this.handleAddSourceByUrl());
+    this.dom.newSourceUrl.addEventListener('keydown', e => {
+      if (e.key === 'Enter') this.handleAddSourceByUrl();
+    });
+
+    this.dom.btnChooseFile.addEventListener('click', () => this.dom.fileInput.click());
+    this.dom.fileInput.addEventListener('change', e => {
+      const file = e.target.files && e.target.files[0];
+      if (file) this.processUploadedFile(file);
+    });
+
+    this.dom.dropZone.addEventListener('dragover', e => {
+      e.preventDefault();
+      this.dom.dropZone.classList.add('dragover');
+    });
+
+    this.dom.dropZone.addEventListener('dragleave', () => {
+      this.dom.dropZone.classList.remove('dragover');
+    });
+
+    this.dom.dropZone.addEventListener('drop', e => {
+      e.preventDefault();
+      this.dom.dropZone.classList.remove('dragover');
+      const file = e.dataTransfer.files && e.dataTransfer.files[0];
+      if (file) this.processUploadedFile(file);
+    });
+
+    this.dom.btnPasteImport.addEventListener('click', () => {
+      const text = (this.dom.pasteJsonText.value || '').trim();
+      const name = (this.dom.pasteSourceName.value || '').trim();
+      if (!text) {
+        this.showToast('Por favor, cole o conteúdo JSON no campo de texto.', 'error');
+        return;
+      }
+      this.handleImportJsonText(text, name);
+      this.dom.pasteJsonText.value = '';
+      this.dom.pasteSourceName.value = '';
+    });
+
+    if (this.dom.btnSaveApiKey) {
+      this.dom.btnSaveApiKey.addEventListener('click', () => this.saveConfig());
+    }
+    if (this.dom.btnResetApiKey) {
+      this.dom.btnResetApiKey.addEventListener('click', () => this.resetConfig());
+    }
+    if (this.dom.btnTestApiKey) {
+      this.dom.btnTestApiKey.addEventListener('click', () => this.testApiKey());
+    }
+
+    this.dom.sourcesModal.addEventListener('click', e => {
+      const quickAddBtn = e.target.closest('.btn-quick-add');
+      if (quickAddBtn) {
+        const url = quickAddBtn.dataset.url;
+        const name = quickAddBtn.dataset.name;
+        this.handleAddSourceByUrl(url, name);
+        return;
+      }
+
+      const toggle = e.target.closest('[data-action="toggle-source"]');
+      if (toggle) {
+        this.handleToggleSource(toggle.dataset.id);
+        return;
+      }
+
+      const syncBtn = e.target.closest('[data-action="sync-source"]');
+      if (syncBtn) {
+        this.handleSyncSingleSource(syncBtn.dataset.id);
+        return;
+      }
+
+      const deleteBtn = e.target.closest('[data-action="delete-source"]');
+      if (deleteBtn) {
+        this.handleDeleteSource(deleteBtn.dataset.id);
+        return;
+      }
+    });
+
+    if (this.dom.cfgSourcesList) {
+      this.dom.cfgSourcesList.addEventListener('click', async e => {
+        const toggle = e.target.closest('[data-action="toggle-source"]');
+        if (toggle) {
+          await this.handleToggleSource(toggle.dataset.id);
+          this.renderSourcesInSettings();
+          return;
+        }
+
+        const syncBtn = e.target.closest('[data-action="sync-source"]');
+        if (syncBtn) {
+          await this.handleSyncSingleSource(syncBtn.dataset.id);
+          this.renderSourcesInSettings();
+          return;
+        }
+
+        const deleteBtn = e.target.closest('[data-action="delete-source"]');
+        if (deleteBtn) {
+          await this.handleDeleteSource(deleteBtn.dataset.id);
+          this.renderSourcesInSettings();
+          return;
+        }
+      });
+    }
+
+    if (this.dom.navBtnHome) {
+      this.dom.navBtnHome.addEventListener('click', () => {
+        this.switchView('home');
+      });
+    }
+
+    if (this.dom.navBtnCatalog) {
+      this.dom.navBtnCatalog.addEventListener('click', () => {
+        this.showOnlyFavorites = false;
+        if (this.dom.btnFavorites) this.dom.btnFavorites.classList.remove('active');
+        this.switchView('catalog');
+      });
+    }
+
+    if (this.dom.navBtnLibrary) {
+      this.dom.navBtnLibrary.addEventListener('click', () => {
+        this.switchView('library');
+      });
+    }
+
+    if (this.dom.navBtnDownloads) {
+      this.dom.navBtnDownloads.addEventListener('click', () => {
+        this.switchView('downloads');
+      });
+    }
+
+    if (this.dom.btnCfgAddSourceUrl) {
+      this.dom.btnCfgAddSourceUrl.addEventListener('click', () => {
+        this.handleAddSourceFromSettings();
+      });
+    }
+
+    if (this.dom.btnCfgSyncAllSources) {
+      this.dom.btnCfgSyncAllSources.addEventListener('click', () => {
+        this.handleSyncAllSources();
+      });
+    }
+
+    if (this.dom.navBtnSettings) {
+      this.dom.navBtnSettings.addEventListener('click', () => {
+        this.switchView('settings');
+      });
+    }
+
+    if (this.dom.settingsCloseBtn) {
+      this.dom.settingsCloseBtn.addEventListener('click', () => this.closeSettingsModal());
+    }
+
+    if (this.dom.settingsSaveBtn) {
+      this.dom.settingsSaveBtn.addEventListener('click', () => this.saveSettingsFromForm());
+    }
+
+    if (this.dom.settingsModal) {
+      this.dom.settingsModal.addEventListener('click', (e) => {
+        if (e.target === this.dom.settingsModal) this.closeSettingsModal();
+      });
+    }
+
+    if (this.dom.settingsTabsNav) {
+      const sBtns = this.dom.settingsTabsNav.querySelectorAll('.tab-btn');
+      sBtns.forEach(btn => {
+        btn.addEventListener('click', () => {
+          this.switchSettingsTab(btn.dataset.tab);
+        });
+      });
+    }
+
+    // Botões Nativos do Windows Explorer para Selecionar Diretórios e Executáveis
+    if (this.dom.btnBrowseDownloadDir) {
+      this.dom.btnBrowseDownloadDir.addEventListener('click', async () => {
+        const btn = this.dom.btnBrowseDownloadDir;
+        const orig = btn.innerHTML;
+        btn.innerHTML = '⏳ ...';
+        btn.disabled = true;
+        try {
+          const folder = await this.pickFolder(this.currentLang === 'en-US' ? 'Select download folder' : 'Selecione a pasta padrão de downloads');
+          if (folder) {
+            const input = document.getElementById('cfg-download-dir');
+            if (input) input.value = folder;
+            if (this.dom.cfgDownloadDir) this.dom.cfgDownloadDir.value = folder;
+          }
+        } finally {
+          btn.innerHTML = orig;
+          btn.disabled = false;
+        }
+      });
+    }
+
+    if (this.dom.btnBrowseLocalExe) {
+      this.dom.btnBrowseLocalExe.addEventListener('click', async () => {
+        const btn = this.dom.btnBrowseLocalExe;
+        const orig = btn.innerHTML;
+        btn.innerHTML = '⏳ ...';
+        btn.disabled = true;
+        try {
+          const file = await this.pickFile(this.currentLang === 'en-US' ? 'Select game executable' : 'Selecione o executável do jogo');
+          if (file) {
+            const exeInput = document.getElementById('game-local-executable');
+            const titleInput = document.getElementById('game-local-title');
+            const workdirInput = document.getElementById('game-local-workdir');
+            if (exeInput) exeInput.value = file;
+            if (this.dom.addGameExecutable) this.dom.addGameExecutable.value = file;
+            if (titleInput && !titleInput.value) {
+              const fileName = file.split(/[\\/]/).pop().replace(/\.[^.]+$/, '');
+              titleInput.value = fileName;
+              if (this.dom.addGameTitle) this.dom.addGameTitle.value = fileName;
+            }
+            if (workdirInput && !workdirInput.value) {
+              const lastSlash = Math.max(file.lastIndexOf('\\'), file.lastIndexOf('/'));
+              if (lastSlash > 0) {
+                const folder = file.substring(0, lastSlash);
+                workdirInput.value = folder;
+                if (this.dom.addGameWorkdir) this.dom.addGameWorkdir.value = folder;
+              }
+            }
+          }
+        } finally {
+          btn.innerHTML = orig;
+          btn.disabled = false;
+        }
+      });
+    }
+
+    if (this.dom.btnBrowseLocalWorkdir) {
+      this.dom.btnBrowseLocalWorkdir.addEventListener('click', async () => {
+        const btn = this.dom.btnBrowseLocalWorkdir;
+        const orig = btn.innerHTML;
+        btn.innerHTML = '⏳ ...';
+        btn.disabled = true;
+        try {
+          const folder = await this.pickFolder(this.currentLang === 'en-US' ? 'Select game working directory' : 'Selecione o diretório de trabalho do jogo');
+          if (folder) {
+            const workdirInput = document.getElementById('game-local-workdir');
+            if (workdirInput) workdirInput.value = folder;
+            if (this.dom.addGameWorkdir) this.dom.addGameWorkdir.value = folder;
+          }
+        } finally {
+          btn.innerHTML = orig;
+          btn.disabled = false;
+        }
+      });
+    }
+
+    document.querySelectorAll('[data-browse-for]').forEach(btn => {
+      btn.addEventListener('click', async () => {
+        const targetId = btn.dataset.browseFor;
+        const targetInput = document.getElementById(targetId);
+        if (!targetInput) return;
+        const orig = btn.innerHTML;
+        btn.innerHTML = '⏳ ...';
+        btn.disabled = true;
+        try {
+          const file = await this.pickFile(this.currentLang === 'en-US' ? 'Select emulator executable' : 'Selecione o executável do emulador');
+          if (file) targetInput.value = file;
+        } finally {
+          btn.innerHTML = orig;
+          btn.disabled = false;
+        }
+      });
+    });
+
+    if (this.dom.btnCfgSaveApiKey) {
+      this.dom.btnCfgSaveApiKey.addEventListener('click', () => {
+        const key = this.dom.cfgSteamgridApiKey ? this.dom.cfgSteamgridApiKey.value.trim() : '';
+        if (this.dom.steamgridApiKey) this.dom.steamgridApiKey.value = key;
+        this.saveConfig();
+        this.showToast('Chave SteamGridDB salva com sucesso! 🖼️', 'success');
+      });
+    }
+
+    if (this.dom.btnCfgTestApiKey) {
+      this.dom.btnCfgTestApiKey.addEventListener('click', () => {
+        this.testApiKey();
+      });
+    }
+
+    if (this.dom.btnExportBackup) {
+      this.dom.btnExportBackup.addEventListener('click', () => this.exportBackup());
+    }
+
+    if (this.dom.btnImportBackup && this.dom.backupFileInput) {
+      this.dom.btnImportBackup.addEventListener('click', () => this.dom.backupFileInput.click());
+      this.dom.backupFileInput.addEventListener('change', (e) => {
+        const f = e.target.files && e.target.files[0];
+        if (f) this.importBackup(f);
+      });
+    }
+
+    if (this.dom.addGameCloseBtn) {
+      this.dom.addGameCloseBtn.addEventListener('click', () => this.closeAddGameModal());
+    }
+    if (this.dom.addGameCancelBtn) {
+      this.dom.addGameCancelBtn.addEventListener('click', () => this.closeAddGameModal());
+    }
+    if (this.dom.addGameSubmitBtn) {
+      this.dom.addGameSubmitBtn.addEventListener('click', () => this.handleSaveGameForm());
+    }
+
+    const recompCloseBtn = document.getElementById('recomp-modal-close-btn');
+    if (recompCloseBtn) recompCloseBtn.addEventListener('click', () => this.closeRecompSetupModal());
+    const recompCancelBtn = document.getElementById('recomp-modal-cancel-btn');
+    if (recompCancelBtn) recompCancelBtn.addEventListener('click', () => this.closeRecompSetupModal());
+
+    const btnRecompBrowseRom = document.getElementById('btn-recomp-browse-rom');
+    if (btnRecompBrowseRom) {
+      btnRecompBrowseRom.addEventListener('click', async () => {
+        const file = await this.pickFile(this.currentLang === 'en-US' ? 'Select original game ROM or file' : 'Selecione a ROM ou ficheiro original do jogo');
+        if (file) {
+          const input = document.getElementById('recomp-rom-path');
+          if (input) input.value = file;
+        }
+      });
+    }
+
+    const btnRecompBrowseDest = document.getElementById('btn-recomp-browse-dest');
+    if (btnRecompBrowseDest) {
+      btnRecompBrowseDest.addEventListener('click', async () => {
+        const folder = await this.pickFolder(this.currentLang === 'en-US' ? 'Select installation folder' : 'Selecione a pasta de instalação');
+        if (folder) {
+          const input = document.getElementById('recomp-install-path');
+          if (input) input.value = folder;
+        }
+      });
+    }
+
+    const btnToggleLogs = document.getElementById('btn-toggle-recomp-logs');
+    if (btnToggleLogs) {
+      btnToggleLogs.addEventListener('click', () => {
+        const terminalBox = document.getElementById('recomp-terminal-box');
+        const chevron = document.getElementById('recomp-logs-chevron');
+        if (terminalBox) {
+          const isHidden = terminalBox.style.display === 'none';
+          terminalBox.style.display = isHidden ? 'block' : 'none';
+          if (chevron) chevron.textContent = isHidden ? '▼' : '▶';
+        }
+      });
+    }
+
+    const recompStartBtn = document.getElementById('recomp-modal-start-btn');
+    if (recompStartBtn) {
+      recompStartBtn.addEventListener('click', async () => {
+        const game = this.activeRecompGame;
+        if (!game) return;
+        const isEn = this.currentLang === 'en-US';
+
+        const romPath = (document.getElementById('recomp-rom-path')?.value || '').trim();
+        const installPath = (document.getElementById('recomp-install-path')?.value || '').trim();
+
+        if (!romPath) {
+          this.showToast(isEn ? 'Please select your original game ROM / file first.' : 'Por favor selecione a ROM ou ficheiro original do jogo primeiro.', 'error');
+          return;
+        }
+
+        recompStartBtn.disabled = true;
+        recompStartBtn.innerHTML = `<span class="spinner" style="width:14px;height:14px;border-width:2px;"></span> ${isEn ? 'Installing Recomp...' : 'A Instalar Recomp...'}`;
+
+        const progSec = document.getElementById('recomp-progress-section');
+        const phaseEl = document.getElementById('recomp-status-phase');
+        const detailsEl = document.getElementById('recomp-status-details');
+        const pctEl = document.getElementById('recomp-status-percent');
+        const fillEl = document.getElementById('recomp-progress-fill');
+        const etaEl = document.getElementById('recomp-status-eta');
+        const terminalEl = document.getElementById('recomp-terminal-box');
+        const spinnerEl = document.getElementById('recomp-spinner');
+
+        if (progSec) progSec.classList.remove('hidden');
+        if (phaseEl) phaseEl.textContent = isEn ? 'Initializing recompilation...' : 'Iniciando recompilação...';
+        if (detailsEl) detailsEl.textContent = isEn ? 'Setting up build environment...' : 'Configurando ambiente de build...';
+        if (pctEl) pctEl.textContent = '10%';
+        if (fillEl) fillEl.style.width = '10%';
+        if (spinnerEl) {
+          spinnerEl.classList.add('recomp-spinner');
+          spinnerEl.textContent = '⚙️';
+        }
+
+        try {
+          const builderUrl = game.builder_url || (game.uris && game.uris[0]) || '';
+          const res = await apiFetch('/api/recomp/setup', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              gameId: String(game.id),
+              gameTitle: game.title,
+              recompZipUrl: builderUrl,
+              romFilePath: romPath,
+              targetDir: installPath
+            })
+          });
+
+          if (!res.ok) {
+            const errJson = await res.json().catch(() => ({}));
+            throw new Error(errJson.error || `HTTP ${res.status}`);
+          }
+
+          const data = await res.json();
+          if (!data.success) throw new Error(data.error || 'Failed to complete recomp setup');
+
+          if (data.ready || data.status === 'completed') {
+            if (spinnerEl) {
+              spinnerEl.classList.remove('recomp-spinner');
+              spinnerEl.textContent = '✅';
+            }
+            if (phaseEl) phaseEl.textContent = isEn ? 'Recomp ready to play! ⚡' : 'Recomp pronto para jogar! ⚡';
+            if (detailsEl) detailsEl.textContent = isEn ? 'Executable registered and ready.' : 'Executável configurado e pronto.';
+            if (pctEl) pctEl.textContent = '100%';
+            if (fillEl) fillEl.style.width = '100%';
+            if (etaEl) etaEl.textContent = '';
+            if (terminalEl) terminalEl.textContent = isEn ? 'Installation completed successfully!\nReady to play.' : 'Recompilação concluída com sucesso!\nExecutável configurado e pronto para jogar.';
+
+            recompStartBtn.classList.add('hidden');
+            const playBtn = document.getElementById('recomp-modal-play-btn');
+            if (playBtn) {
+              playBtn.classList.remove('hidden');
+              playBtn.onclick = () => {
+                this.closeRecompSetupModal();
+                if (data.installation && data.installation.id) {
+                  this.launchGame(data.installation.id);
+                } else {
+                  const inst = this.library.find(i => i.game_id === String(game.id) || (i.title && i.title.toLowerCase() === (game.title || '').toLowerCase()));
+                  if (inst) this.launchGame(inst.id);
+                }
+              };
+            }
+
+            await this.loadLibrary();
+            this.showToast(isEn ? `"${game.title}" installed successfully!` : `"${game.title}" instalado com sucesso!`, 'success');
+          } else {
+            // Compilação em andamento em segundo plano
+            this.trackRecompProgress(game, installPath);
+          }
+        } catch (err) {
+          console.error('[Recomp Setup Error]', err);
+          if (phaseEl) phaseEl.textContent = isEn ? 'Installation Error' : 'Erro na Instalação';
+          if (detailsEl) detailsEl.textContent = err.message;
+          recompStartBtn.disabled = false;
+          recompStartBtn.innerHTML = `⚡ <span>${isEn ? 'Retry Installation' : 'Tentar Novamente'}</span>`;
+          this.showToast(err.message, 'error');
+        }
+      });
+    }
+
+    const btnModalScan = document.getElementById('btn-modal-scan-games');
+    if (btnModalScan) {
+      btnModalScan.addEventListener('click', () => {
+        this.closeAddGameModal();
+        this.openScanModal();
+      });
+    }
+
+    const scanModal = document.getElementById('scan-games-modal');
+    const scanCloseBtn = document.getElementById('scan-modal-close-btn');
+    const scanCancelBtn = document.getElementById('scan-modal-cancel-btn');
+    const btnImportScanned = document.getElementById('btn-import-scanned-games');
+
+    if (scanCloseBtn) scanCloseBtn.onclick = () => scanModal && scanModal.classList.add('hidden');
+    if (scanCancelBtn) scanCancelBtn.onclick = () => scanModal && scanModal.classList.add('hidden');
+    if (scanModal) {
+      scanModal.addEventListener('click', (e) => {
+        if (e.target === scanModal) scanModal.classList.add('hidden');
+      });
+    }
+    if (btnImportScanned) {
+      btnImportScanned.onclick = () => this.importSelectedScannedGames();
+    }
+
+    if (this.dom.btnFavorites) {
+      this.dom.btnFavorites.addEventListener('click', () => {
+        const profilesModal = document.getElementById('profiles-modal');
+        if (profilesModal && !profilesModal.classList.contains('hidden')) {
+          if (typeof this.closeProfilesModal === 'function') {
+            this.closeProfilesModal();
+          } else {
+            profilesModal.classList.add('hidden');
+          }
+        }
+        const sidebarProfileBtn = document.getElementById('sidebar-profile-btn');
+        if (sidebarProfileBtn) sidebarProfileBtn.classList.remove('active');
+
+        this.showOnlyFavorites = !this.showOnlyFavorites;
+        if (this.showOnlyFavorites) {
+          this.dom.btnFavorites.classList.add('active');
+          if (this.dom.navBtnCatalog) this.dom.navBtnCatalog.classList.remove('active');
+          if (this.dom.navBtnLibrary) this.dom.navBtnLibrary.classList.remove('active');
+          this.currentView = 'catalog';
+        } else {
+          this.dom.btnFavorites.classList.remove('active');
+          if (this.dom.navBtnCatalog) this.dom.navBtnCatalog.classList.add('active');
+        }
+        this.applyFiltersAndSort();
+      });
+    }
+
+    this.dom.btnSync.addEventListener('click', () => this.syncRemoteData());
+
+    // Atalhos de plataforma rápida na sidebar (se presentes)
+    const quickPlatBtns = document.querySelectorAll('.quick-plat-btn');
+    if (quickPlatBtns.length > 0) {
+      quickPlatBtns.forEach(btn => {
+        btn.addEventListener('click', () => {
+          const plat = btn.dataset.platform;
+          this.setPlatform(plat);
+          quickPlatBtns.forEach(b => b.classList.remove('active'));
+          btn.classList.add('active');
+        });
+      });
+    }
+
+    this.dom.container.addEventListener('click', e => {
+      // Ações da Biblioteca Local (Fase 1)
+      const launchBtn = e.target.closest('[data-action="launch-installed"]');
+      if (launchBtn) {
+        e.preventDefault();
+        e.stopPropagation();
+        this.launchGame(launchBtn.dataset.instId);
+        return;
+      }
+
+      const editInstBtn = e.target.closest('[data-action="edit-installed"]');
+      if (editInstBtn) {
+        e.preventDefault();
+        e.stopPropagation();
+        this.openAddGameModal(editInstBtn.dataset.instId);
+        return;
+      }
+
+      const delInstBtn = e.target.closest('[data-action="delete-installed"]');
+      if (delInstBtn) {
+        e.preventDefault();
+        e.stopPropagation();
+        this.handleDeleteInstalled(delInstBtn.dataset.instId);
+        return;
+      }
+
+      const favInstBtn = e.target.closest('[data-action="toggle-fav-installed"]');
+      if (favInstBtn) {
+        e.preventDefault();
+        e.stopPropagation();
+        const favId = favInstBtn.dataset.gameId || favInstBtn.dataset.instId;
+        this.toggleFavorite(favId);
+        if (this.currentView === 'library') {
+          this.renderLibraryView();
+        }
+        return;
+      }
+
+      const openFolderBtn = e.target.closest('[data-action="open-folder"]');
+      if (openFolderBtn) {
+        e.preventDefault();
+        e.stopPropagation();
+        this.openFolder(openFolderBtn.dataset.path);
+        return;
+      }
+
+      const dlLibTorBtn = e.target.closest('[data-action="download-lib-torrent"]');
+      if (dlLibTorBtn) {
+        e.preventDefault();
+        e.stopPropagation();
+        const inst = this.library.find(i => i.id === dlLibTorBtn.dataset.instId);
+        if (inst && inst.uris) {
+          const mag = inst.uris.find(u => u.startsWith('magnet:'));
+          if (mag) {
+            const fakeGame = { id: inst.game_id || inst.id, title: inst.title, platform: inst.platform, uris: inst.uris };
+            this.startTorrentDownload(fakeGame, mag);
+          }
+        }
+        return;
+      }
+
+      const dlLibDirBtn = e.target.closest('[data-action="download-lib-direct"]');
+      if (dlLibDirBtn) {
+        e.preventDefault();
+        e.stopPropagation();
+        const inst = this.library.find(i => i.id === dlLibDirBtn.dataset.instId);
+        if (inst && inst.uris) {
+          const ddl = inst.uris.find(u => !u.startsWith('magnet:'));
+          if (ddl) {
+            const fakeGame = { id: inst.game_id || inst.id, title: inst.title, platform: inst.platform, uris: inst.uris };
+            this.startDownload(fakeGame, ddl);
+          }
+        }
+        return;
+      }
+
+      const quickCatalogAdd = e.target.closest('.btn-quick-catalog-add');
+      if (quickCatalogAdd) {
+        const url = quickCatalogAdd.dataset.url;
+        const name = quickCatalogAdd.dataset.name;
+        this.handleAddSourceByUrl(url, name);
+        return;
+      }
+
+      const emptyOpen = e.target.closest('#btn-empty-open-sources');
+      if (emptyOpen) {
+        this.openSourcesModal();
+        return;
+      }
+
+      const checkbox = e.target.closest('.card-checkbox');
+      if (checkbox) {
+        const id = checkbox.dataset.id;
+        if (checkbox.checked) this.selectedGames.add(id);
+        else this.selectedGames.delete(id);
+        this.updateBatchBar();
+        return;
+      }
+
+      const copyBtn = e.target.closest('[data-action="copy-link"]');
+      if (copyBtn) {
+        e.preventDefault();
+        e.stopPropagation();
+        this.copyToClipboard(copyBtn.dataset.link, 'Link copiado para a área de transferência!');
+        return;
+      }
+
+      const favBtn = e.target.closest('[data-action="toggle-fav"]');
+      if (favBtn) {
+        e.preventDefault();
+        e.stopPropagation();
+        this.toggleFavorite(favBtn.dataset.id);
+        return;
+      }
+
+      const dlTorrentBtn = e.target.closest('[data-action="download-torrent"]');
+      if (dlTorrentBtn) {
+        e.preventDefault();
+        e.stopPropagation();
+        const game = this.getGameById(dlTorrentBtn.dataset.id);
+        if (game) {
+          const mag = game.uris.find(u => u.startsWith('magnet:'));
+          if (mag) this.startTorrentDownload(game, mag);
+        }
+        return;
+      }
+
+      const dlDirectBtn = e.target.closest('[data-action="download-direct"]');
+      if (dlDirectBtn) {
+        e.preventDefault();
+        e.stopPropagation();
+        const game = this.getGameById(dlDirectBtn.dataset.id);
+        if (game) {
+          const ddl = (game.uris || []).find(u => !u.startsWith('magnet:')) || game.primaryUri;
+          if (ddl) this.startDownload(game, ddl);
+        }
+        return;
+      }
+
+      const setupRecompBtn = e.target.closest('[data-action="setup-recomp"]');
+      if (setupRecompBtn) {
+        e.preventDefault();
+        e.stopPropagation();
+        const game = this.getGameById(setupRecompBtn.dataset.id);
+        if (game) this.openRecompSetupModal(game);
+        return;
+      }
+
+      const gotoCatTarget = e.target.closest('[data-action="goto-catalog"], #btn-empty-goto-catalog, #btn-open-catalog-from-dl');
+      if (gotoCatTarget) {
+        e.preventDefault();
+        e.stopPropagation();
+        this.switchView('catalog');
+        return;
+      }
+
+      const detailsTarget = e.target.closest('[data-action="view-details"]');
+      if (detailsTarget) {
+        e.preventDefault();
+        this.openModal(detailsTarget.dataset.id);
+        return;
+      }
+    });
+
+    this.dom.btnBatchClear.addEventListener('click', () => {
+      this.selectedGames.clear();
+      this.render();
+    });
+
+    this.dom.btnBatchCopy.addEventListener('click', () => {
+      const links = Array.from(this.selectedGames).map(id => this.getGameById(id)?.primaryUri).filter(Boolean);
+      if (links.length === 0) return;
+      this.copyToClipboard(links.join('\n\n'), `${links.length} links copiados!`);
+    });
+
+    this.dom.btnBatchExport.addEventListener('click', () => {
+      const selected = Array.from(this.selectedGames).map(id => this.getGameById(id)).filter(Boolean);
+      if (selected.length === 0) return;
+      const textContent = selected
+        .map(g => `[${g.platform.toUpperCase()}] [${g.sourceName}] ${g.title}\nTamanho: ${g.fileSize}\nLink: ${g.primaryUri}\n----------------------------------`)
+        .join('\n\n');
+      this.downloadTextFile(textContent, `GameLinker-Lista-${selected.length}-jogos.txt`);
+      this.showToast(`${selected.length} jogos exportados para arquivo de texto.`);
+    });
+
+    this.dom.modalCloseBtn.addEventListener('click', () => this.closeModal());
+    this.dom.modal.addEventListener('click', e => {
+      if (e.target === this.dom.modal) this.closeModal();
+    });
+
+    this.dom.modalCopyPrimaryLink.addEventListener('click', () => {
+      const game = this.activeModalGame;
+      if (game && game.primaryUri) this.copyToClipboard(game.primaryUri, 'Link copiado!');
+    });
+
+    this.dom.btnCloseStatus.addEventListener('click', () => {
+      this.dom.statusBar.classList.add('hidden');
+    });
+  }
+
+GameLinkerApp.prototype.initTauriListeners = async function() {
+    if (window.__TAURI__ && window.__TAURI__.event) {
+      try {
+        await window.__TAURI__.event.listen('game://session-started', (event) => {
+          const payload = event.payload || {};
+          const { sessionId, installationId } = payload;
+          if (installationId) this.runningSessions.set(installationId, sessionId);
+          this.showToast('Jogo em execução no Windows! 🚀', 'success');
+          if (this.currentView === 'library') this.renderLibraryView();
+        });
+
+        await window.__TAURI__.event.listen('game://session-ended', async (event) => {
+          const payload = event.payload || {};
+          const { installationId, durationSeconds, totalPlayTimeSeconds } = payload;
+          if (installationId) this.runningSessions.delete(installationId);
+          
+          const target = this.library.find(i => i.id === installationId);
+          if (target) {
+            if (typeof totalPlayTimeSeconds === 'number' && totalPlayTimeSeconds > 0) {
+              target.total_play_time_seconds = totalPlayTimeSeconds;
+            } else {
+              target.total_play_time_seconds = (target.total_play_time_seconds || 0) + (durationSeconds || 0);
+            }
+            target.last_played_at = new Date().toISOString();
+            target.status = 'ready';
+            await this.saveInstallation(target);
+          }
+
+          const mins = Math.max(1, Math.round((durationSeconds || 0) / 60));
+          const playtimeLabel = target ? this.formatPlaytime(target.total_play_time_seconds) : '';
+          this.showToast(`Sessão finalizada (+${mins} min jogados). ${playtimeLabel ? 'Tempo total: ' + playtimeLabel : ''}`, 'info');
+          await this.loadLibrary();
+        });
+
+        await window.__TAURI__.event.listen('library://updated', () => {
+          this.loadLibrary();
+        });
+
+        // Eventos do Motor de Downloads Nativo (Agente 3)
+        await window.__TAURI__.event.listen('download://progress', (event) => {
+          const p = event.payload || {};
+          const task = this.downloads.find(t => t.id === p.id);
+          if (task) {
+            task.downloaded_bytes = p.downloadedBytes;
+            task.total_bytes = p.totalBytes;
+            task.speed_bytes_per_sec = p.speedBytesPerSec;
+            task.progress_percent = p.progressPercent;
+            // Não reverter um download pausado quando chega um evento de progresso atrasado.
+            if (task.status !== 'paused') task.status = 'downloading';
+            this.updateDownloadsBadge();
+            if (this.currentView === 'downloads') this.updateDownloadCardDOM(task);
+          }
+        });
+
+        await window.__TAURI__.event.listen('download://completed', (event) => {
+          const p = event.payload || {};
+          const task = this.downloads.find(t => t.id === p.id);
+          if (task) {
+            task.status = 'completed';
+            task.progress_percent = 100;
+            task.speed_bytes_per_sec = 0;
+            this.updateDownloadsBadge();
+            if (this.currentView === 'downloads') this.renderDownloadsView();
+            this.showToast(`Download de "${task.title}" concluído com sucesso! 🎮`, 'success');
+          }
+        });
+
+        await window.__TAURI__.event.listen('download://error', (event) => {
+          const p = event.payload || {};
+          const task = this.downloads.find(t => t.id === p.id);
+          if (task) {
+            task.status = 'error';
+            task.error_message = p.error;
+            this.updateDownloadsBadge();
+            if (this.currentView === 'downloads') this.renderDownloadsView();
+            this.showToast(`Erro no download "${task.title}": ${p.error}`, 'error');
+          }
+        });
+
+        await window.__TAURI__.event.listen('download://cancelled', (event) => {
+          const p = event.payload || {};
+          const idx = this.downloads.findIndex(t => t.id === p.id);
+          if (idx >= 0) {
+            const removed = this.downloads.splice(idx, 1)[0];
+            this.updateDownloadsBadge();
+            if (this.currentView === 'downloads') this.renderDownloadsView();
+            this.showToast(`Download de "${removed.title}" cancelado.`);
+          }
+        });
+      } catch (err) {
+        console.warn('[Tauri IPC Listen Error]', err);
+      }
+    }
+  }
+
+GameLinkerApp.prototype.switchView = function(viewName) {
+    if (viewName !== 'settings' && this.dom.settingsModal && !this.dom.settingsModal.classList.contains('hidden')) {
+      this.closeSettingsModal();
+    }
+    if (this.dom.modal && !this.dom.modal.classList.contains('hidden')) {
+      this.closeModal();
+    }
+    const profilesModal = document.getElementById('profiles-modal');
+    if (profilesModal && !profilesModal.classList.contains('hidden')) {
+      if (typeof this.closeProfilesModal === 'function') {
+        this.closeProfilesModal();
+      } else {
+        profilesModal.classList.add('hidden');
+      }
+    }
+    const sidebarProfileBtn = document.getElementById('sidebar-profile-btn');
+    if (sidebarProfileBtn) sidebarProfileBtn.classList.remove('active');
+
+    this.currentView = viewName;
+    if (this.dom.navBtnHome) this.dom.navBtnHome.classList.remove('active');
+    if (this.dom.navBtnCatalog) this.dom.navBtnCatalog.classList.remove('active');
+    if (this.dom.btnFavorites) this.dom.btnFavorites.classList.remove('active');
+    if (this.dom.navBtnLibrary) this.dom.navBtnLibrary.classList.remove('active');
+    if (this.dom.navBtnDownloads) this.dom.navBtnDownloads.classList.remove('active');
+    if (this.dom.navBtnSettings) this.dom.navBtnSettings.classList.remove('active');
+
+    if (this.dom.viewToggle) {
+      if (viewName === 'downloads') {
+        this.dom.viewToggle.classList.add('hidden');
+      } else {
+        this.dom.viewToggle.classList.remove('hidden');
+      }
+    }
+
+    const filterSec = document.querySelector('.launcher-filter-section');
+    const isEn = this.currentLang === 'en-US';
+
+    if (this.dom.resultsSummary) {
+      if (viewName === 'home') {
+        const total = (this.allGames || []).length;
+        this.dom.resultsSummary.textContent = isEn ? `${total.toLocaleString('en-US')} games available` : `${total.toLocaleString('pt-BR')} jogos disponíveis`;
+      } else if (viewName === 'library') {
+        const total = (this.library || []).length;
+        this.dom.resultsSummary.textContent = isEn ? `${total.toLocaleString('en-US')} items in library` : `${total.toLocaleString('pt-BR')} itens na biblioteca`;
+      } else if (viewName === 'downloads') {
+        const total = (this.torrentTasks || []).length;
+        this.dom.resultsSummary.textContent = isEn ? `${total.toLocaleString('en-US')} downloads in queue` : `${total.toLocaleString('pt-BR')} downloads na fila`;
+      }
+    }
+
+    if (this.dom.searchInput) {
+      if (viewName === 'downloads') {
+        this.dom.searchInput.placeholder = this.currentLang === 'en-US' ? 'Search in downloads & queue...' : 'Pesquisar nos downloads em andamento ou concluídos...';
+        this.dom.searchInput.value = this.downloadsSearchQuery || '';
+      } else if (viewName === 'library') {
+        this.dom.searchInput.placeholder = this.currentLang === 'en-US' ? 'Search in library...' : 'Pesquisar jogos na biblioteca...';
+        this.dom.searchInput.value = this.librarySearch || '';
+      } else {
+        this.dom.searchInput.placeholder = this.t('searchPlaceholder');
+        this.dom.searchInput.value = this.searchQuery || '';
+      }
+      const hasText = !!this.dom.searchInput.value;
+      if (this.dom.btnClearSearch) {
+        this.dom.btnClearSearch.classList.toggle('hidden', !hasText);
+      }
+      const group = this.dom.searchInput.closest('.search-input-group');
+      if (group) group.classList.toggle('has-text', hasText);
+    }
+
+    if (viewName === 'home') {
+      if (this.dom.navBtnHome) this.dom.navBtnHome.classList.add('active');
+      if (filterSec) filterSec.classList.add('hidden');
+      if (this.dom.paginationContainer) this.dom.paginationContainer.innerHTML = '';
+      this.renderHomeView();
+    } else if (viewName === 'library') {
+      if (this.dom.navBtnLibrary) this.dom.navBtnLibrary.classList.add('active');
+      if (filterSec) filterSec.classList.add('hidden');
+      if (this.dom.paginationContainer) this.dom.paginationContainer.innerHTML = '';
+      this.renderLibraryView();
+    } else if (viewName === 'downloads') {
+      if (this.dom.navBtnDownloads) this.dom.navBtnDownloads.classList.add('active');
+      if (filterSec) filterSec.classList.add('hidden');
+      if (this.dom.paginationContainer) this.dom.paginationContainer.innerHTML = '';
+      this.renderDownloadsView();
+    } else if (viewName === 'settings') {
+      if (this.dom.navBtnSettings) this.dom.navBtnSettings.classList.add('active');
+      if (filterSec) filterSec.classList.add('hidden');
+      if (this.dom.paginationContainer) this.dom.paginationContainer.innerHTML = '';
+      this.openSettingsModal();
+    } else {
+      if (this.dom.navBtnCatalog) this.dom.navBtnCatalog.classList.add('active');
+      if (filterSec) filterSec.classList.remove('hidden');
+      this.applyFiltersAndSort();
+    }
+  }
+
+GameLinkerApp.prototype.launchGame = async function(installationId) {
+    const inst = this.library.find(i => i.id === installationId);
+    if (!inst) return;
+
+    if (this.runningSessions.has(installationId)) {
+      // Já está em execução: solicitar encerramento seguro
+      return this.killGame(installationId);
+    }
+
+    if (window.__TAURI__ && window.__TAURI__.core) {
+      try {
+        this.showToast(`Iniciando ${inst.title}... 🚀`, 'info');
+        const session = await window.__TAURI__.core.invoke('launch_game', { id: installationId });
+        this.runningSessions.set(installationId, session.id);
+        this.startAchievementMonitor(inst);
+        if (this.currentView === 'library') this.renderLibraryView();
+      } catch (e) {
+        this.showToast(`Falha ao iniciar jogo: ${e}`, 'error');
+      }
+    } else {
+      try {
+        this.showToast(`Iniciando ${inst.title}... 🚀`, 'info');
+        const res = await apiFetch('/api/library/launch', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ id: installationId })
+        });
+        const data = await res.json();
+        if (data.success) {
+          this.runningSessions.set(installationId, `sess_${data.pid}`);
+          this.startAchievementMonitor(inst);
+          if (this.currentView === 'library') this.renderLibraryView();
+        } else {
+          this.showToast(data.error || 'Falha ao iniciar jogo', 'error');
+        }
+      } catch (e) {
+        this.showToast(`Falha ao iniciar processo: ${e.message}`, 'error');
+      }
+    }
+  }
+
+GameLinkerApp.prototype.killGame = async function(installationId) {
+    const sessionId = this.runningSessions.get(installationId);
+    if (!sessionId) return;
+    const isEn = this.currentLang === 'en-US';
+    this.stopAchievementMonitor();
+    if (window.__TAURI__ && window.__TAURI__.core) {
+      try {
+        await window.__TAURI__.core.invoke('kill_game', { sessionId });
+        this.runningSessions.delete(installationId);
+        this.showToast(isEn ? 'Game process ended successfully.' : 'Processo do jogo encerrado com sucesso.', 'info');
+        if (this.currentView === 'library') this.renderLibraryView();
+      } catch (e) {
+        this.showToast(isEn ? `Failed to end process: ${e}` : `Erro ao encerrar processo: ${e}`, 'error');
+      }
+    } else {
+      try {
+        const pid = sessionId.startsWith('sess_') ? sessionId.replace('sess_', '') : null;
+        const res = await apiFetch('/api/library/kill', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ id: installationId, pid: pid })
+        });
+        const data = await res.json();
+        if (data.success) {
+          this.runningSessions.delete(installationId);
+          this.showToast(isEn ? 'Game process ended successfully.' : 'Processo do jogo encerrado com sucesso.', 'info');
+          if (this.currentView === 'library') this.renderLibraryView();
+        } else {
+          this.showToast(data.error || (isEn ? 'Error ending process' : 'Erro ao encerrar processo'), 'error');
+        }
+      } catch (e) {
+        this.showToast(isEn ? `Error ending process: ${e.message}` : `Erro ao encerrar processo: ${e.message}`, 'error');
+      }
+    }
+  };
+
+  GameLinkerApp.prototype.startAchievementMonitor = function(inst) {
+    this.stopAchievementMonitor();
+    if (!inst) return;
+
+    const poll = async () => {
+      try {
+        const q = new URLSearchParams({
+          appId: inst.steam_appid || inst.appId || '',
+          workingDir: inst.working_dir || ''
+        });
+        const res = await apiFetch(`/api/game-achievements/check-recent?${q.toString()}`);
+        if (res.ok) {
+          const data = await res.json();
+          if (data.hasNew && Array.isArray(data.newlyUnlocked)) {
+            data.newlyUnlocked.forEach(a => {
+              if (typeof this.playAchievementChime === 'function') this.playAchievementChime();
+              this.showToast(`🏆 Conquista Desbloqueada: ${a.displayName || a.name}! (+${a.xp || 50} XP)`, 'success');
+            });
+            if (typeof this.updateProfileTopbarUI === 'function') this.updateProfileTopbarUI();
+            if (this.modalAchievements && inst.title === this.activeModalGame?.title) {
+              this.loadModalGameAchievements(inst);
+            }
+          }
+        }
+      } catch {}
+    };
+
+    this.achievementPollInterval = setInterval(poll, 7000);
+    setTimeout(poll, 2500);
+  };
+
+  GameLinkerApp.prototype.stopAchievementMonitor = async function() {
+    if (this.achievementPollInterval) {
+      clearInterval(this.achievementPollInterval);
+      this.achievementPollInterval = null;
+    }
+    try {
+      const res = await apiFetch('/api/game-achievements/scan', { method: 'POST' });
+      const data = await res.json();
+      if (data.newlyUnlocked && data.newlyUnlocked.length > 0) {
+        if (typeof this.playAchievementChime === 'function') this.playAchievementChime();
+        this.showToast(`🏆 ${data.newlyUnlocked.length} Conquista(s) Sincronizada(s) no encerramento do jogo!`, 'success');
+        if (typeof this.updateProfileTopbarUI === 'function') this.updateProfileTopbarUI();
+      }
+    } catch {}
+  };
+
+GameLinkerApp.prototype.openFolder = async function(path) {
+    if (!path) return;
+    if (window.__TAURI__ && window.__TAURI__.core) {
+      try {
+        await window.__TAURI__.core.invoke('open_folder', { path });
+      } catch (e) {
+        this.showToast(`Erro ao abrir pasta: ${e}`, 'error');
+      }
+    } else {
+      this.showToast(`Caminho da pasta: ${path}`, 'info');
+    }
+  }
+
+GameLinkerApp.prototype.startRunningSessionsMonitor = function() {
+    if (this._runningMonitorInterval) clearInterval(this._runningMonitorInterval);
+    if (!this.runningSessions) this.runningSessions = new Map();
+
+    const checkStatus = async () => {
+      try {
+        const res = await apiFetch('/api/library/running-status');
+        if (!res.ok) return;
+        const data = await res.json();
+        const activeList = data.running || [];
+        
+        const currentActiveIds = new Set(activeList.map(r => r.id));
+        this.runningSessions.clear();
+        for (const item of activeList) {
+          this.runningSessions.set(item.id, item);
+        }
+
+        // Se o modal de detalhes estiver aberto, atualizar botões dinamicamente
+        if (this.activeModalGame) {
+          const gameId = this.activeModalGame.id;
+          const isRunning = this.runningSessions.has(gameId);
+          const playBtn = document.getElementById('modal-play-game-btn');
+          const killBtn = document.getElementById('modal-kill-game-btn');
+          const isEn = this.currentLang === 'en-US';
+
+          if (playBtn) {
+            if (isRunning) {
+              const session = this.runningSessions.get(gameId);
+              const mins = Math.floor(session.elapsedSeconds / 60);
+              const secs = session.elapsedSeconds % 60;
+              const timeStr = `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+              playBtn.innerHTML = `<span>🟢 ${isEn ? 'Running' : 'Em Execução'} (${timeStr})</span>`;
+              playBtn.classList.remove('hidden');
+              playBtn.classList.add('btn-running');
+            } else {
+              playBtn.classList.remove('btn-running');
+              if (this.isGameInstalled(this.activeModalGame)) {
+                playBtn.innerHTML = `<span>▶ ${isEn ? 'Play Now' : 'Jogar Agora'}</span>`;
+                playBtn.classList.remove('hidden');
+              }
+            }
+          }
+
+          if (killBtn) {
+            if (isRunning) {
+              killBtn.classList.remove('hidden');
+              killBtn.onclick = () => this.killGame(gameId);
+            } else {
+              killBtn.classList.add('hidden');
+            }
+          }
+        }
+      } catch (err) {}
+    };
+
+    this._runningMonitorInterval = setInterval(checkStatus, 2500);
+    checkStatus();
+  }
+
+GameLinkerApp.prototype.setLanguage = function(lang) {
+    if (!lang) lang = 'en-US';
+    this.currentLang = lang;
+    localStorage.setItem('azmeus_lang', lang);
+    localStorage.setItem('gamelinker_lang', lang);
+    document.documentElement.lang = lang === 'en-US' ? 'en' : 'pt-BR';
+
+    if (this.settings) {
+      this.settings.language = lang;
+      this.saveSettings(this.settings);
+    }
+
+    if (this.dom.langCurrentLabel) {
+      this.dom.langCurrentLabel.textContent = lang === 'en-US' ? 'EN' : 'PT';
+    }
+    if (this.dom.cfgLanguage) {
+      this.dom.cfgLanguage.value = lang === 'en-US' ? 'en' : 'pt-BR';
+    }
+
+    const dict = I18N_DICT[lang] || I18N_DICT['en-US'];
+
+    if (this.dom.searchInput) {
+      this.dom.searchInput.placeholder = dict.searchPlaceholder;
+    }
+
+    // Traduzir elementos com data-i18n
+    document.querySelectorAll('[data-i18n]').forEach(el => {
+      const key = el.dataset.i18n;
+      if (dict[key]) {
+        el.textContent = dict[key];
+      }
+    });
+
+    // Traduzir elementos com data-i18n-placeholder
+    document.querySelectorAll('[data-i18n-placeholder]').forEach(el => {
+      const key = el.dataset.i18nPlaceholder;
+      if (dict[key]) {
+        el.placeholder = dict[key];
+      }
+    });
+
+    // Traduzir opções de ordenação
+    if (this.dom.sortSelect) {
+      const sortMap = {
+        'popularity-desc': dict.sortPopularityDesc,
+        'popularity-asc': dict.sortPopularityAsc,
+        'rating-desc': dict.sortRatingDesc,
+        'rating-asc': dict.sortRatingAsc,
+        'date-desc': dict.sortDateDesc,
+        'date-asc': dict.sortDateAsc,
+        'name-asc': dict.sortNameAsc,
+        'name-desc': dict.sortNameDesc,
+        'size-desc': dict.sortSizeDesc,
+        'size-asc': dict.sortSizeAsc
+      };
+      Array.from(this.dom.sortSelect.options).forEach(opt => {
+        if (sortMap[opt.value]) opt.textContent = sortMap[opt.value];
+      });
+    }
+
+    // Traduzir opções de tipo
+    if (this.dom.typeSelect) {
+      const typeMap = {
+        'all': dict.allTypes,
+        'magnet': dict.typeMagnet,
+        'direct': dict.typeDirect
+      };
+      Array.from(this.dom.typeSelect.options).forEach(opt => {
+        if (typeMap[opt.value]) opt.textContent = typeMap[opt.value];
+      });
+    }
+
+    // Traduzir primeiro item de gênero
+    if (this.dom.genreSelect && this.dom.genreSelect.options[0]) {
+      this.dom.genreSelect.options[0].textContent = dict.allGenres;
+    }
+
+    // Traduzir badge de ano
+    if (this.dom.yearRangeDisplay) {
+      this.dom.yearRangeDisplay.textContent = `${this.minYear} ${lang === 'en-US' ? 'to' : 'a'} ${this.maxYear}`;
+    }
+
+    // Traduzir Sidebar navigation items
+    const navHome = document.querySelector('#nav-btn-home .nav-label');
+    if (navHome) navHome.textContent = dict.navHome;
+    const navCatalog = document.querySelector('#nav-btn-catalog .nav-label');
+    if (navCatalog) navCatalog.textContent = dict.navCatalog;
+    const navFav = document.querySelector('#btn-favorites .nav-label');
+    if (navFav) navFav.textContent = dict.navFavorites;
+    const navLib = document.querySelector('#nav-btn-library .nav-label');
+    if (navLib) navLib.textContent = dict.navLibrary;
+    const navDl = document.querySelector('#nav-btn-downloads .nav-label');
+    if (navDl) navDl.textContent = dict.navDownloads;
+    const navSet = document.querySelector('#nav-btn-settings .nav-label');
+    if (navSet) navSet.textContent = dict.navSettings;
+    const navSync = document.querySelector('#btn-sync .nav-label');
+    if (navSync) navSync.textContent = dict.navSync;
+
+    const navTitles = document.querySelectorAll('.nav-group-title');
+    if (navTitles[0]) navTitles[0].textContent = dict.navGroupDiscover;
+    if (navTitles[1]) navTitles[1].textContent = dict.navGroupCollection;
+    if (navTitles[2]) navTitles[2].textContent = dict.navQuickConsoles;
+
+    // Atualizar labels dos filtros
+    const lblSource = document.querySelector('label[for="source-select"]');
+    if (lblSource) lblSource.textContent = dict.filterSource;
+    const lblPlat = document.querySelector('label[for="platform-select"]');
+    if (lblPlat) lblPlat.textContent = dict.filterPlatform;
+    const lblType = document.querySelector('label[for="type-select"]');
+    if (lblType) lblType.textContent = dict.filterType;
+    const lblSort = document.querySelector('label[for="sort-select"]');
+    if (lblSort) lblSort.textContent = dict.filterSort;
+    const lblGenre = document.querySelector('label[for="genre-select"]');
+    if (lblGenre) lblGenre.textContent = dict.filterGenre;
+    const lblYear = document.querySelector('label[for="year-min-range"]');
+    if (lblYear) lblYear.textContent = dict.filterYear;
+    const spanReset = document.querySelector('#btn-reset-filters span');
+    if (spanReset) spanReset.textContent = dict.resetFilters;
+
+    // Traduzir tooltips dos botões de visualização e sliders de ano
+    if (this.dom.btnViewGrid) {
+      this.dom.btnViewGrid.title = lang === 'en-US' ? 'Grid View with Covers' : 'Visualização em Grelha com Capas';
+    }
+    if (this.dom.btnViewList) {
+      this.dom.btnViewList.title = lang === 'en-US' ? 'Compact List View' : 'Visualização em Lista Compacta';
+    }
+    if (this.dom.yearMinRange) {
+      this.dom.yearMinRange.title = lang === 'en-US' ? 'Minimum year' : 'Ano mínimo';
+    }
+    if (this.dom.yearMaxRange) {
+      this.dom.yearMaxRange.title = lang === 'en-US' ? 'Maximum year' : 'Ano máximo';
+    }
+
+    // Traduzir contador de jogos no rodapé da sidebar
+    const totalCountEl = document.getElementById('total-games-count');
+    if (totalCountEl) {
+      const count = (this.allGames || []).length;
+      totalCountEl.textContent = lang === 'en-US' 
+        ? `${count.toLocaleString('en-US')} games available`
+        : `${count.toLocaleString('pt-BR')} jogos disponíveis`;
+    }
+
+    // Atualizar seletores de plataforma ordenados
+    this.renderPlatformSelectors();
+
+    // Atualizar resumo e view atual
+    if (this.dom.resultsSummary) {
+      if (this.currentView === 'home') {
+        const total = (this.allGames || []).length;
+        this.dom.resultsSummary.textContent = lang === 'en-US' ? `${total.toLocaleString('en-US')} games available` : `${total.toLocaleString('pt-BR')} jogos disponíveis`;
+      } else if (this.currentView === 'library') {
+        const total = (this.library || []).length;
+        this.dom.resultsSummary.textContent = lang === 'en-US' ? `${total.toLocaleString('en-US')} items in library` : `${total.toLocaleString('pt-BR')} itens na biblioteca`;
+      } else if (this.currentView === 'downloads') {
+        const total = (this.torrentTasks || []).length;
+        this.dom.resultsSummary.textContent = lang === 'en-US' ? `${total.toLocaleString('en-US')} downloads in queue` : `${total.toLocaleString('pt-BR')} downloads na fila`;
+      }
+    }
+
+    if (this.currentView === 'home') {
+      this.renderHomeView();
+    } else if (this.currentView === 'catalog') {
+      this.updateResultsSummary();
+      this.render();
+    } else if (this.currentView === 'library') {
+      this.renderLibraryView();
+    } else if (this.currentView === 'downloads') {
+      this.renderDownloadsView();
+    }
+  }
+
+GameLinkerApp.prototype.t = function(key, params = {}) {
+    const dict = I18N_DICT[this.currentLang] || I18N_DICT['pt-BR'];
+    let str = dict[key] || key;
+    for (const [k, v] of Object.entries(params)) {
+      str = str.replace(new RegExp(`\\{${k}\\}`, 'g'), v);
+    }
+    return str;
+  }
+
+GameLinkerApp.prototype.updateBatchBar = function() {
+    const count = this.selectedGames.size;
+    if (count > 0) {
+      this.dom.batchCount.textContent = `${count} ${count === 1 ? 'jogo selecionado' : 'jogos selecionados'}`;
+      this.dom.batchBar.classList.remove('hidden');
+    } else {
+      this.dom.batchBar.classList.add('hidden');
+    }
+  }
+
+GameLinkerApp.prototype.processUploadedFile = function(file) {
+    if (!file.name.endsWith('.json')) {
+      this.showToast('Por favor, selecione um arquivo com extensão .json', 'error');
+      return;
+    }
+    this.dom.uploadStatus.classList.remove('hidden');
+    this.dom.uploadStatusText.textContent = `Lendo "${file.name}" (${(file.size / (1024 * 1024)).toFixed(2)} MB)...`;
+
+    const reader = new FileReader();
+    reader.onload = async event => {
+      try {
+        const text = event.target.result;
+        const sourceName = file.name.replace(/\.json$/i, '');
+        await this.handleImportJsonText(text, sourceName);
+        this.dom.uploadStatus.classList.add('hidden');
+      } catch (err) {
+        console.error(err);
+        this.showToast('Erro ao processar arquivo: ' + err.message, 'error');
+        this.dom.uploadStatus.classList.add('hidden');
+      }
+    };
+    reader.onerror = () => {
+      this.showToast('Falha ao ler o arquivo local.', 'error');
+      this.dom.uploadStatus.classList.add('hidden');
+    };
+    reader.readAsText(file);
+  }
+
+// ==========================================================================
+// Module: js/utils/dom.js
+// ==========================================================================
+/**
+ * AZMEUS - DOM Utilities & String Sanitization
+ */
+
+GameLinkerApp.prototype.escapeHtml = function(str) {
+    if (!str) return '';
+    return String(str)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+  }
+
+GameLinkerApp.prototype.highlightText = function(text, query) {
+    if (!query) return this.escapeHtml(text);
+    const escapedText = this.escapeHtml(text);
+    const terms = query.trim().split(/\s+/).filter(Boolean);
+    if (terms.length === 0) return escapedText;
+
+    const regex = new RegExp(`(${terms.map(t => t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|')})`, 'gi');
+    return escapedText.replace(regex, '<span class="highlight-match">$1</span>');
+  }
+
+GameLinkerApp.prototype.normalizeText = function(str) {
+    return str
+      .toLowerCase()
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '');
+  }
+
+GameLinkerApp.prototype.extractDomain = function(url) {
+    if (!url) return '';
+    if (url.startsWith('magnet:')) return 'Torrent Magnet';
+    try {
+      const parsed = new URL(url);
+      return parsed.hostname.replace(/^www\./, '');
+    } catch {
+      return 'Link Direto';
+    }
+  }
+
+GameLinkerApp.prototype.extractFileName = function(url, title) {
+    try {
+      const cleanUrl = url.split('?')[0];
+      const part = cleanUrl.split('/').pop();
+      if (part && part.length > 3 && part.includes('.')) return decodeURIComponent(part);
+    } catch {}
+    const safeTitle = (title || 'game_download').replace(/[^a-zA-Z0-9_\-]/g, '_');
+    return `${safeTitle}.zip`;
+  }
+
+GameLinkerApp.prototype.extractInfoHash = function(uri) {
+    if (!uri) return '';
+    const match = uri.match(/urn:btih:([a-fA-F0-9]{32,40})/i);
+    return match ? match[1].toUpperCase() : '';
+  }
+
+GameLinkerApp.prototype.extractVersion = function(title) {
+    if (!title) return '';
+    const m = title.match(/\bv?(\d+(\.\d+)+)\b/i);
+    return m ? m[0] : '';
+  }
+
+GameLinkerApp.prototype.extractForumUrl = function(html) {
+    if (!html) return null;
+    const match = html.match(/href=["']([^"']+)["']/i);
+    return match ? match[1] : null;
+  }
+
+GameLinkerApp.prototype.extractTags = function(title) {
+    const tags = [];
+    const bracketMatches = title.match(/\[(.*?)\]/g);
+    if (bracketMatches) {
+      bracketMatches.forEach(b => {
+        const clean = b.replace(/[\[\]]/g, '').trim();
+        clean.split(/[\/,]/).forEach(t => {
+          const val = t.trim();
+          if (val && val.length <= 15) tags.push(val);
+        });
+      });
+    }
+    return tags.slice(0, 6);
+  }
+
+GameLinkerApp.prototype.copyToClipboard = async function(text, successMessage) {
+    try {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        await navigator.clipboard.writeText(text);
+      } else {
+        const textarea = document.createElement('textarea');
+        textarea.value = text;
+        document.body.appendChild(textarea);
+        textarea.select();
+        document.execCommand('copy');
+        document.body.removeChild(textarea);
+      }
+      this.showToast(successMessage || 'Copiado para a área de transferência!', 'success');
+    } catch (err) {
+      this.showToast('Erro ao copiar', 'error');
+    }
+  }
+
+GameLinkerApp.prototype.downloadTextFile = function(content, fileName) {
+    const blob = new Blob([content], { type: 'text/plain;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = fileName;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+  }
+
+// ==========================================================================
+// Module: js/utils/formatters.js
+// ==========================================================================
+/**
+ * AZMEUS - Formatters & Time/Byte Calculators
+ */
+
+GameLinkerApp.prototype.parseSizeInBytes = function(sizeStr) {
+    if (!sizeStr) return 0;
+    const match = sizeStr.trim().match(/^([\d.,]+)\s*([A-Za-z]+)?$/);
+    if (!match) return 0;
+    const num = parseFloat(match[1].replace(',', ''));
+    const unit = (match[2] || '').toUpperCase();
+    const multipliers = {
+      B: 1,
+      KB: 1024,
+      MB: 1024 * 1024,
+      GB: 1024 * 1024 * 1024,
+      TB: 1024 * 1024 * 1024 * 1024
+    };
+    return num * (multipliers[unit] || 1);
+  }
+
+GameLinkerApp.prototype.formatBytes = function(bytes) {
+    if (!bytes || isNaN(bytes) || bytes <= 0) return '0 MB';
+    const mb = bytes / (1024 * 1024);
+    if (mb >= 1024) return (mb / 1024).toFixed(2) + ' GB';
+    return mb.toFixed(1) + ' MB';
+  }
+
+GameLinkerApp.prototype.formatDate = function(dateStr) {
+    if (!dateStr) return '-';
+    try {
+      let d;
+      const str = String(dateStr).trim();
+      if (/^\d{9,11}$/.test(str)) {
+        d = new Date(Number(str) * 1000);
+      } else if (/^\d{12,14}$/.test(str)) {
+        d = new Date(Number(str));
+      } else {
+        d = new Date(str);
+      }
+      if (isNaN(d.getTime())) return dateStr;
+      const locale = this.currentLang === 'en-US' ? 'en-US' : 'pt-BR';
+      return d.toLocaleDateString(locale, { day: '2-digit', month: '2-digit', year: 'numeric' });
+    } catch {
+      return dateStr;
+    }
+  }
+
+GameLinkerApp.prototype.formatPlaytime = function(seconds) {
+    if (!seconds || seconds <= 0) return this.currentLang === 'en-US' ? 'Never played' : 'Nunca jogado';
+    const hours = Math.floor(seconds / 3600);
+    const mins = Math.floor((seconds % 3600) / 60);
+    if (hours > 0) return `${hours}h ${mins}m`;
+    return `${mins} min`;
+  }
+
+GameLinkerApp.prototype.formatEta = function(ms) {
+    const isEn = this.currentLang === 'en-US';
+    if (!ms || !isFinite(ms) || ms <= 0) return isEn ? 'Calculating...' : 'Calculando...';
+    const totalSec = Math.floor(ms / 1000);
+    const hrs = Math.floor(totalSec / 3600);
+    const mins = Math.floor((totalSec % 3600) / 60);
+    const secs = totalSec % 60;
+    if (hrs > 0) return `${hrs}h ${mins}m ${isEn ? 'left' : 'restantes'}`;
+    if (mins > 0) return `${mins}m ${secs}s ${isEn ? 'left' : 'restantes'}`;
+    return `${secs}s ${isEn ? 'left' : 'restantes'}`;
+  }
+
+// ==========================================================================
+// Module: js/utils/titles.js
+// ==========================================================================
+/**
+ * AZMEUS - Game Title Canonicalization & Smart Deduplication
+ */
+
+GameLinkerApp.prototype.cleanGameTitle = function(title) {
+  if (!title) return '';
+  let cleaned = String(title);
+
+  // 0. Normalização de aspas tipográficas e traços
+  cleaned = cleaned.replace(/[\u2018\u2019\u201A\u201B`]/g, "'");
+  cleaned = cleaned.replace(/[\u2013\u2014\u2015]/g, "-");
+
+  // 1. Remove extensões de arquivo
+  cleaned = cleaned.replace(/\.(iso|bin|cue|rar|zip|7z|nsp|nsz|xci|pkg|cso|chd|wbfs|rvz|torrent|nro|cia)$/i, '');
+
+  // 2. Se palavras estão unidas por pontos ou underscores sem espaços (ex: Marvels.Spider-Man.Miles.Morales.MULTi22.REPACK-KaOs)
+  if (!cleaned.includes(' ') && (cleaned.includes('.') || cleaned.includes('_'))) {
+    cleaned = cleaned.replace(/[._]/g, ' ');
+  }
+
+  // 3. Remove colchetes inteiros [FitGirl Repack], [v1.0], [RUS text / EUR] ANTES de dividir por barra
+  cleaned = cleaned.replace(/\[.*?\]/g, ' ');
+
+  // 4. Divisão de títulos bilíngues russo / inglês (preferir o segmento latino)
+  if (cleaned.includes(' / ')) {
+    const parts = cleaned.split(/\s+\/\s+/).map(p => p.trim()).filter(Boolean);
+    const latin = parts.filter(p => !/[\u0400-\u04FF]/u.test(p));
+    cleaned = (latin.length > 0 ? latin[0] : parts[parts.length - 1]) || cleaned;
+  }
+
+  // 5. Remove parênteses com metadados, anos, etc.
+  cleaned = cleaned.replace(/\(.*?\)/g, ' ');
+
+  // 6. Corta após pipe | (ex: | RePack by xatab, | Лицензия)
+  cleaned = cleaned.replace(/\|.*$/g, ' ');
+
+  // 7. Corta após + com DLCs, patches ou updates (ex: + 2 DLCs, + Update 1.5, + All DLCs)
+  cleaned = cleaned.replace(/\s*\+\s*.*$/g, ' ');
+
+  // 8. Separa palavras unidas por traços (ex: REPACK-KaOs ou MULTi22-ElAmigos)
+  cleaned = cleaned.replace(/(?<=[a-zA-Z0-9])-(?=[a-zA-Z0-9])/g, ' ');
+
+  // 9. Remove tags comuns de download e tipo
+  cleaned = cleaned.replace(/\b(free download|full game|direct play|portable|multiplayer|online-?fix|co-?op)\b/gi, ' ');
+
+  // 10. Edições unificadas (Remastered, Remaster, Deluxe, GOTY, Definitive, etc.)
+  cleaned = cleaned.replace(/\b(deluxe edition|digital deluxe|deluxe|ultimate edition|gold edition|premium edition|collector'?s? edition|special edition|limited edition|launch edition|day one edition|royal edition|legacy edition|legendary edition|enhanced edition|director'?s? cut|definitive edition|anniversary edition|game of the year edition|game of the year|goty edition|goty|complete edition|complete collection|prepare to die edition|standard edition|remastered edition|remastered|remaster|edition|bundle|collection|standard)\b/gi, ' ');
+
+  // 11. Grupos de release, repackers e tags de scene
+  cleaned = cleaned.replace(/\b(repack|rip|dodi|fitgirl|xatab|kaoskrew|kaos|tinyrepack|elamigos|codex|skidrow|reloaded|cpy|empress|goldberg|rune|tenoke|decepticon|fpkg|ampr|exfat|steamrip|rexagames|paradox|golden leon|freeboot|god|backport|unlocker)\b/gi, ' ');
+
+  // 12. Regiões, línguas e identificadores de disco
+  cleaned = cleaned.replace(/\b(portugu[eê]s|pt-br|usa|eur|jpn|rus|eng|update|dlc|steam|direct|crack|multi\d*|pal|ntsc|slus|sles)\b/gi, ' ');
+  cleaned = cleaned.replace(/\b(france|germany|italy|spain|japan|korea|australia|brazil|russia|world|europe)\b/gi, ' ');
+
+  // 13. Versões e números de build
+  cleaned = cleaned.replace(/\b(?:build|update|patch|hotfix|version|v\.?)\s*#?\d+(\.\d+)*\b/gi, ' ');
+  cleaned = cleaned.replace(/\b\d+(\.\d+){1,4}\b/g, ' ');
+
+  // 14. Limpeza de caracteres cirílicos remanescentes
+  cleaned = cleaned.replace(/[\u0400-\u04FF]+/gu, ' ');
+
+  // 15. Limpeza de pontuação solta e caracteres repetidos
+  cleaned = cleaned.replace(/[-+._\s]{2,}/g, ' ');
+  cleaned = cleaned.replace(/^[\s:\-_—–.,'\"\\\/|+[\]()]+|[\s:\-_—–.,'\"\\\/|+[\]()]+$/g, '');
+  cleaned = cleaned.replace(/\s+/g, ' ').trim();
+
+  return cleaned || title;
+};
+
+GameLinkerApp.prototype.canonicalGameTitle = function(title) {
+  return this.cleanGameTitle(title);
+};
+
+GameLinkerApp.prototype.canonicalGameKey = function(title) {
+  const clean = this.cleanGameTitle(title);
+  return clean.toLowerCase()
+    .replace(/\bmarvels\b/g, "marvel s")
+    .replace(/[^a-z0-9]/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+};
+
+// ==========================================================================
+// Module: js/services/api.js
+// ==========================================================================
+/**
+ * AZMEUS - API Client & SteamGridDB Metadata Proxy Services
+ */
+
+GameLinkerApp.prototype.testApiKey = async function() {
+    const customKey = (this.dom.steamgridApiKey.value || '').trim();
+    const resultBox = this.dom.apiTestResult;
+    if (resultBox) {
+      resultBox.style.display = 'block';
+      resultBox.innerHTML = '<span style="color: var(--accent-cyan);"><span class="spinner" style="width: 12px; height: 12px; border-width: 2px;"></span> Testando conexão com SteamGridDB...</span>';
+    }
+
+    try {
+      const resp = await apiFetch('/api/config/test', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ key: customKey })
+      });
+      const data = await resp.json();
+      if (resultBox) {
+        if (resp.ok && data.success) {
+          resultBox.innerHTML = `<span style="color: #10b981; font-weight: 600;">✓ ${data.message}</span>`;
+          this.showToast('SteamGridDB: Conexão bem-sucedida!', 'success');
+        } else {
+          resultBox.innerHTML = `<span style="color: #ef4444; font-weight: 600;">✗ ${data.message || 'Falha ao conectar.'}</span>`;
+          this.showToast('Erro ao testar chave no SteamGridDB.', 'error');
+        }
+      }
+    } catch (e) {
+      if (resultBox) {
+        resultBox.innerHTML = `<span style="color: #ef4444;">Erro ao testar chave: ${e.message}</span>`;
+      }
+    }
+  }
+
+GameLinkerApp.prototype.syncRemoteData = async function() {
+    const originalText = this.dom.btnSync.innerHTML;
+    this.dom.btnSync.disabled = true;
+    this.dom.btnSync.innerHTML = `<span class="spinner" style="width: 14px; height: 14px; border-width: 2px;"></span> Sincronizando...`;
+
+    try {
+      const resp = await apiFetch('/api/refresh', { method: 'POST' });
+      if (resp.ok) {
+        const result = await resp.json();
+        this.showToast(result.message || 'Sincronização concluída!', 'success');
+        await this.loadSourcesList();
+        await this.loadData();
+      } else {
+        throw new Error('Falha no servidor ao sincronizar.');
+      }
+    } catch (err) {
+      console.error(err);
+      this.showToast('Falha na sincronização.', 'error');
+    } finally {
+      this.dom.btnSync.disabled = false;
+      this.dom.btnSync.innerHTML = originalText;
+    }
+  }
+
+GameLinkerApp.prototype.loadCoverForElement = async function(title, imgEl, wrapEl) {
+    if (!title || !imgEl) return;
+    const clean = title.toLowerCase().trim();
+    const cleanGame = this.cleanGameTitle(title).toLowerCase().trim();
+    const placeholder = wrapEl.querySelector('.card-cover-placeholder');
+
+    const applyCover = (url) => {
+      imgEl.src = url;
+      imgEl.onload = () => {
+        imgEl.dataset.loaded = 'true';
+        imgEl.classList.add('loaded');
+        wrapEl.classList.add('has-cover');
+        if (placeholder) {
+          placeholder.style.display = 'none';
+          placeholder.classList.add('hidden');
+        }
+        // Se for um card da biblioteca sem capa salva, persiste no library.json
+        const instId = wrapEl.dataset.instId;
+        if (instId && this.library) {
+          const item = this.library.find(i => i.id === instId);
+          if (item && !item.cover_url) {
+            item.cover_url = url;
+            this.saveInstallation(item);
+          }
+        }
+      };
+      imgEl.onerror = () => {
+        delete imgEl.dataset.loaded;
+        imgEl.classList.remove('loaded');
+        wrapEl.classList.remove('has-cover');
+        if (placeholder) {
+          placeholder.style.display = 'flex';
+          placeholder.classList.remove('hidden');
+        }
+      };
+    };
+
+    if (this.clientCoverCache.has(clean)) {
+      applyCover(this.clientCoverCache.get(clean));
+      return;
+    }
+    if (this.clientCoverCache.has(cleanGame)) {
+      applyCover(this.clientCoverCache.get(cleanGame));
+      return;
+    }
+
+    try {
+      const resp = await apiFetch(`/api/cover?title=${encodeURIComponent(title)}`);
+      if (resp.ok) {
+        const json = await resp.json();
+        const coverUrl = json.url || json.coverUrl || (json.data && json.data.url);
+        if (json.success && coverUrl) {
+          this.clientCoverCache.set(clean, coverUrl);
+          this.clientCoverCache.set(cleanGame, coverUrl);
+          applyCover(coverUrl);
+        }
+      }
+    } catch (e) {
+      // Ignora silenciosamente, mantém o placeholder elegante
+    }
+  }
+
+GameLinkerApp.prototype.preloadCoversCache = async function() {
+    try {
+      const resp = await apiFetch('/api/covers/cache');
+      if (resp.ok) {
+        const json = await resp.json();
+        if (json.success && json.cache) {
+          for (const [k, v] of Object.entries(json.cache)) {
+            const url = typeof v === 'string' ? v : (v && v.url ? v.url : '');
+            if (url) {
+              const rawKey = k.toLowerCase().trim();
+              const cleanKey = this.cleanGameTitle(k).toLowerCase().trim();
+              this.clientCoverCache.set(rawKey, url);
+              if (cleanKey) this.clientCoverCache.set(cleanKey, url);
+            }
+          }
+        }
+      }
+    } catch {}
+
+    try {
+      const respH = await apiFetch('/api/heroes/cache');
+      if (respH.ok) {
+        const jsonH = await respH.json();
+        if (jsonH.success && jsonH.cache) {
+          for (const [k, v] of Object.entries(jsonH.cache)) {
+            const url = typeof v === 'string' ? v : (v && v.url ? v.url : '');
+            if (url) {
+              const rawKey = k.toLowerCase().trim();
+              const cleanKey = this.cleanGameTitle(k).toLowerCase().trim();
+              this.clientHeroCache.set(rawKey, url);
+              if (cleanKey) this.clientHeroCache.set(cleanKey, url);
+            }
+          }
+        }
+      }
+    } catch {}
+  }
+
+GameLinkerApp.prototype.setupCoverObserver = function() {
+    if ('IntersectionObserver' in window) {
+      this.coverObserver = new IntersectionObserver((entries, observer) => {
+        entries.forEach(entry => {
+          if (entry.isIntersecting) {
+            const wrap = entry.target;
+            const title = wrap.dataset.title;
+            const img = wrap.querySelector('.card-cover-img');
+            if (title && img && !img.dataset.loaded) {
+              this.loadCoverForElement(title, img, wrap);
+            }
+            observer.unobserve(wrap);
+          }
+        });
+      }, { rootMargin: '300px' });
+    }
+  }
+
+// ==========================================================================
+// Module: js/services/downloads.js
+// ==========================================================================
+/**
+ * AZMEUS - Direct & Torrent Download Managers
+ */
+
+GameLinkerApp.prototype.startDownload = async function(game, downloadUrl, customDir = null) {
+    if (!downloadUrl) return;
+    await this.autoAddToLibrary(game, downloadUrl);
+    const fileName = this.extractFileName(downloadUrl, game.title);
+    const destDir = customDir || this.settings.downloadDir || '';
+    const cleanTitle = this.cleanGameTitle(game.title || '').toLowerCase().trim();
+    const coverUrl = game.coverUrl || this.clientCoverCache.get(cleanTitle) || (this.library.find(i => this.cleanGameTitle(i.title || '').toLowerCase().trim() === cleanTitle)?.cover_url) || '';
+    const bannerUrl = game.bannerUrl || (this.clientHeroCache && this.clientHeroCache.get(cleanTitle)) || '';
+    const taskId = `dl_${Date.now()}_${Math.random().toString(36).substr(2, 6)}`;
+    const task = {
+      id: taskId,
+      game_id: String(game.id || ''),
+      title: game.title,
+      cover_url: coverUrl,
+      banner_url: bannerUrl,
+      url: downloadUrl,
+      destination_path: destDir,
+      file_name: fileName,
+      target_extract_dir: '',
+      auto_extract: true,
+      auto_add_to_library: true,
+      downloaded_bytes: 0,
+      total_bytes: 0,
+      progress_percent: 0,
+      speed_bytes_per_sec: 0,
+      time_remaining: 0,
+      status: 'downloading'
+    };
+
+    this.downloads.unshift(task);
+    this.updateDownloadsBadge();
+    this.showToast(`Download de "${game.title}" iniciado! 📥`, 'info');
+
+    if (window.__TAURI__ && window.__TAURI__.core) {
+      try {
+        await window.__TAURI__.core.invoke('start_download', { task });
+      } catch (err) {
+        task.status = 'error';
+        task.error_message = String(err);
+        this.showToast(`Falha no download nativo: ${err}`, 'error');
+      }
+    } else {
+      try {
+        const resp = await apiFetch('/api/download/start', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            url: downloadUrl,
+            fileName: fileName,
+            destDir: destDir,
+            taskId: taskId,
+            title: game.title,
+            platform: game.platform || 'pc',
+            cover_url: coverUrl,
+            banner_url: bannerUrl,
+            game_id: String(game.id || '')
+          })
+        });
+        const data = await resp.json().catch(() => ({}));
+        if (!resp.ok || data.success === false) {
+          throw new Error(data.error || `HTTP ${resp.status}`);
+        }
+      } catch (e) {
+        task.status = 'error';
+        task.error_message = String(e && e.message ? e.message : e);
+        this.showToast(`Falha ao iniciar download: ${task.error_message}`, 'error');
+        console.warn('[Direct Download Request Failed]', e);
+      }
+      this.startDirectDownloadPolling();
+    }
+
+    this.closeModal();
+    this.switchView('downloads');
+    this.renderDownloadsView();
+  }
+
+GameLinkerApp.prototype.startDirectDownloadPolling = function() {
+    if (this.directDownloadPollTimer) return;
+    this.directDownloadPollTimer = setInterval(() => {
+      this.pollDirectDownloads();
+    }, 1200);
+  }
+
+GameLinkerApp.prototype.pollDirectDownloads = async function() {
+    try {
+      const resp = await apiFetch('/api/download/list');
+      if (resp.ok) {
+        const data = await resp.json();
+        const serverList = data.downloads || [];
+        let needsFullRender = false;
+
+        serverList.forEach(st => {
+          const local = this.downloads.find(d => d.id === st.id);
+          if (local) {
+            const statusChanged = local.status !== st.status;
+            local.downloaded_bytes = Number(st.downloaded_bytes) || 0;
+            local.total_bytes = Number(st.total_bytes) || 0;
+            local.progress_percent = Number(st.progress_percent) || 0;
+            local.speed_bytes_per_sec = Number(st.speed_bytes_per_sec) || 0;
+            local.time_remaining = Number(st.time_remaining) || 0;
+            local.status = st.status || local.status;
+            local.error_message = st.error_message || null;
+            local.file_name = st.file_name || local.file_name;
+            local.file_path = st.file_path || local.file_path;
+            if (statusChanged) needsFullRender = true;
+          } else {
+            this.downloads.unshift(st);
+            needsFullRender = true;
+          }
+        });
+
+        this.updateDownloadsBadge();
+        if (this.currentView === 'downloads') {
+          if (needsFullRender) this.renderDownloadsView();
+          else this.updateDirectDownloadsViewLive();
+        }
+      }
+    } catch {
+      // Ignora erro de polling
+    }
+  }
+
+GameLinkerApp.prototype.updateDirectDownloadsViewLive = function() {
+    const isModalOpen = !document.getElementById('downloads-modal')?.classList.contains('hidden');
+    if (this.currentView !== 'downloads' && !isModalOpen) return;
+    const isEn = this.currentLang === 'en-US';
+
+    (this.downloads || []).forEach(task => {
+      const card = document.getElementById(`task-card-${task.id}`);
+      if (!card) return;
+
+      const totalKnown = task.total_bytes > 0;
+      const progress = totalKnown ? Math.min(100, Math.round(task.progress_percent || 0)) : 0;
+      const fill = card.querySelector('.download-progress-fill');
+      if (fill) {
+        fill.style.width = `${totalKnown ? progress : 100}%`;
+        fill.classList.toggle('indeterminate', !totalKnown && task.status === 'downloading');
+      }
+
+      const pill = card.querySelector('.download-task-status-pill');
+      if (pill) {
+        if (task.status === 'paused') {
+          pill.className = 'download-task-status-pill paused';
+          pill.textContent = isEn ? 'Paused' : 'Pausado';
+        } else if (task.status === 'completed') {
+          pill.className = 'download-task-status-pill completed';
+          pill.textContent = isEn ? 'Completed' : 'Concluído';
+        } else if (task.status === 'error') {
+          pill.className = 'download-task-status-pill error';
+          pill.textContent = isEn ? 'Error' : 'Erro';
+        } else {
+          pill.className = 'download-task-status-pill downloading';
+          pill.textContent = totalKnown
+            ? `${isEn ? 'Downloading' : 'Baixando'} (${progress}%)`
+            : `${isEn ? 'Downloading' : 'Baixando'} ${this.formatBytes(task.downloaded_bytes)}`;
+        }
+      }
+
+      const meta = card.querySelector('.download-task-meta-row > div:first-child');
+      if (meta && task.status !== 'completed') {
+        const downloadedStr = this.formatBytes(task.downloaded_bytes);
+        const speedMB = ((task.speed_bytes_per_sec || 0) / (1024 * 1024)).toFixed(2);
+        if (totalKnown) {
+          const totalStr = this.formatBytes(task.total_bytes);
+          const eta = this.formatEta(task.time_remaining);
+          meta.textContent = `${downloadedStr} ${isEn ? 'of' : 'de'} ${totalStr} • ${speedMB} MB/s • ⏱️ ${eta}`;
+        } else {
+          meta.textContent = `${downloadedStr} • ${speedMB} MB/s • ${isEn ? 'unknown size' : 'tamanho desconhecido'}`;
+        }
+      }
+    });
+  }
+
+GameLinkerApp.prototype.pauseDownload = async function(id) {
+    const task = this.downloads.find(t => t.id === id);
+    if (!task) return;
+    task.status = 'paused';
+    task.speed_bytes_per_sec = 0;
+    if (this.currentView === 'downloads') this.renderDownloadsView();
+    this.updateDownloadsBadge();
+
+    try {
+      await apiFetch('/api/download/pause', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ id })
+      });
+    } catch {}
+
+    if (window.__TAURI__ && window.__TAURI__.core) {
+      try {
+        await window.__TAURI__.core.invoke('pause_download', { id });
+      } catch (e) {
+        console.warn('Tauri pause_download error:', e);
+      }
+    }
+  }
+
+GameLinkerApp.prototype.resumeDownload = async function(id) {
+    const task = this.downloads.find(t => t.id === id);
+    if (!task) return;
+    task.status = 'downloading';
+    if (this.currentView === 'downloads') this.renderDownloadsView();
+    this.updateDownloadsBadge();
+
+    try {
+      await apiFetch('/api/download/resume', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ id })
+      });
+    } catch {}
+
+    if (window.__TAURI__ && window.__TAURI__.core) {
+      try {
+        await window.__TAURI__.core.invoke('resume_download', { id });
+      } catch (e) {
+        console.warn('Tauri resume_download error:', e);
+      }
+    }
+  }
+
+GameLinkerApp.prototype.cancelDownload = async function(id, skipConfirm = true) {
+    const isEn = this.currentLang === 'en-US';
+    const task = this.downloads.find(t => t.id === id);
+    if (!task) {
+      try {
+        await apiFetch('/api/download/cancel', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ id })
+        });
+      } catch {}
+      return;
+    }
+
+    task.status = 'cancelled';
+    this.downloads = this.downloads.filter(t => t.id !== id);
+    if (this.currentView === 'downloads') this.renderDownloadsView();
+    this.updateDownloadsBadge();
+
+    try {
+      await apiFetch('/api/download/cancel', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ id })
+      });
+    } catch {}
+
+    if (window.__TAURI__ && window.__TAURI__.core) {
+      try {
+        await window.__TAURI__.core.invoke('cancel_download', { id });
+      } catch (e) {
+        console.warn('Tauri cancel_download error:', e);
+      }
+    }
+    this.showToast(isEn ? `Download of "${task.title}" removed.` : `Download de "${task.title}" removido.`, 'info');
+  }
+
+GameLinkerApp.prototype.startTorrentPolling = function() {
+    if (this.torrentPollTimer) clearInterval(this.torrentPollTimer);
+    this.torrentPollTimer = setInterval(() => {
+      this.pollTorrents();
+    }, 1500);
+  }
+
+GameLinkerApp.prototype.pollTorrents = async function() {
+    try {
+      const resp = await apiFetch('/api/torrent/list');
+      if (resp.ok) {
+        const data = await resp.json();
+        this.torrentTasks = data.torrents || [];
+        this.updateDownloadsBadge();
+        if (this.currentView === 'downloads') {
+          this.updateDownloadsViewLive();
+        }
+      }
+    } catch {
+      // Ignora erro de rede periódico
+    }
+  }
+
+GameLinkerApp.prototype.startTorrentDownload = async function(game, magnetUri, customDir = null) {
+    if (!magnetUri) return;
+    try {
+      await this.autoAddToLibrary(game, magnetUri);
+      this.showToast(this.t('toastTorrentStarted'), 'info');
+      const destDir = customDir || this.settings.downloadDir || '';
+      const cleanTitle = this.cleanGameTitle(game.title || '').toLowerCase().trim();
+      const coverUrl = game.coverUrl || this.clientCoverCache.get(cleanTitle) || (this.library.find(i => this.cleanGameTitle(i.title || '').toLowerCase().trim() === cleanTitle)?.cover_url) || '';
+      const bannerUrl = game.bannerUrl || (this.clientHeroCache && this.clientHeroCache.get(cleanTitle)) || '';
+      const resp = await apiFetch('/api/torrent/start', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          uri: magnetUri,
+          title: game.title,
+          platform: game.platform,
+          destination_path: destDir,
+          downloadDir: destDir,
+          cover_url: coverUrl,
+          banner_url: bannerUrl,
+          id: `tor_${game.id}_${Date.now()}`
+        })
+      });
+      const data = await resp.json();
+      if (!resp.ok || !data.success) {
+        throw new Error(data.error || 'Falha ao iniciar torrent');
+      }
+      this.closeModal();
+      this.switchView('downloads');
+      await this.pollTorrents();
+    } catch (e) {
+      this.showToast(`Erro ao iniciar download torrent: ${e.message}`, 'error');
+    }
+  }
+
+GameLinkerApp.prototype.pauseTorrent = async function(hash) {
+    const task = (this.torrentTasks || []).find(t => (t.infoHash && t.infoHash === hash) || (t.id && t.id === hash));
+    if (task) {
+      task.status = 'paused';
+      task.downloadSpeed = 0;
+    }
+    if (this.currentView === 'downloads') this.renderDownloadsView();
+    this.updateDownloadsBadge();
+
+    try {
+      await apiFetch('/api/torrent/pause', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ hash, id: hash })
+      });
+      await this.pollTorrents();
+    } catch (e) {
+      console.warn('Erro ao pausar torrent:', e);
+    }
+  }
+
+GameLinkerApp.prototype.resumeTorrent = async function(hash) {
+    const task = (this.torrentTasks || []).find(t => (t.infoHash && t.infoHash === hash) || (t.id && t.id === hash));
+    if (task) {
+      task.status = 'downloading';
+    }
+    if (this.currentView === 'downloads') this.renderDownloadsView();
+    this.updateDownloadsBadge();
+
+    try {
+      await apiFetch('/api/torrent/resume', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ hash, id: hash })
+      });
+      await this.pollTorrents();
+    } catch (e) {
+      console.warn('Erro ao retomar torrent:', e);
+    }
+  }
+
+GameLinkerApp.prototype.cancelTorrent = async function(hash, skipConfirm = true) {
+    const isEn = this.currentLang === 'en-US';
+    const task = (this.torrentTasks || []).find(t => (t.infoHash && t.infoHash === hash) || (t.id && t.id === hash));
+    const title = task ? task.title : 'Torrent';
+
+    // Immediately remove from local state
+    this.torrentTasks = (this.torrentTasks || []).filter(t => t.infoHash !== hash && t.id !== hash);
+    if (this.currentView === 'downloads') this.renderDownloadsView();
+    this.updateDownloadsBadge();
+
+    try {
+      await apiFetch('/api/torrent/cancel', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ hash, id: hash })
+      });
+      await this.pollTorrents();
+    } catch (e) {
+      console.warn('Erro ao cancelar torrent:', e);
+    }
+    this.showToast(isEn ? `Torrent "${title}" removed.` : `Download torrent "${title}" removido.`, 'info');
+  }
+
+GameLinkerApp.prototype.updateDownloadsBadge = function() {
+    const activeDirect = (this.downloads || []).filter(t => t.status === 'downloading').length;
+    const activeTorrents = (this.torrentTasks || []).filter(t => t.status === 'downloading').length;
+    const totalActive = activeDirect + activeTorrents;
+
+    if (this.dom.downloadsBadge) {
+      if (totalActive > 0) {
+        this.dom.downloadsBadge.textContent = totalActive;
+        this.dom.downloadsBadge.style.display = 'inline-flex';
+        this.dom.downloadsBadge.classList.add('active-glow');
+      } else {
+        this.dom.downloadsBadge.textContent = '0';
+        this.dom.downloadsBadge.style.display = 'none';
+        this.dom.downloadsBadge.classList.remove('active-glow');
+      }
+    }
+
+    const bpBadge = document.getElementById('bp-downloads-badge');
+    if (bpBadge) {
+      if (totalActive > 0) {
+        bpBadge.textContent = totalActive;
+        bpBadge.classList.remove('hidden');
+      } else {
+        bpBadge.textContent = '0';
+        bpBadge.classList.add('hidden');
+      }
+    }
+  }
+
+// ==========================================================================
+// Module: js/storage/storage.js
+// ==========================================================================
+/**
+ * AZMEUS - Local Storage, Settings & Library Persistence
+ */
+
+GameLinkerApp.prototype.loadFavorites = function() {
+    try {
+      const stored = localStorage.getItem('gamelinker_favorites');
+      return stored ? JSON.parse(stored) : [];
+    } catch {
+      return [];
+    }
+  }
+
+GameLinkerApp.prototype.saveFavorites = function() {
+    try {
+      localStorage.setItem('gamelinker_favorites', JSON.stringify(Array.from(this.favorites)));
+    } catch (e) {
+      console.warn('Erro ao salvar favoritos', e);
+    }
+  }
+
+GameLinkerApp.prototype.toggleFavorite = function(id) {
+    let isNowFav = false;
+    if (this.favorites.has(id)) {
+      this.favorites.delete(id);
+      this.showToast('Removido dos favoritos.');
+      isNowFav = false;
+    } else {
+      this.favorites.add(id);
+      this.showToast('Salvo nos favoritos! ⭐');
+      isNowFav = true;
+    }
+    this.saveFavorites();
+    this.updateFavoritesBadge();
+    if (this.currentView === 'library') {
+      this.renderLibraryView();
+    } else if (this.currentView === 'home') {
+      this.renderHomeView();
+    } else if (this.currentView === 'downloads') {
+      this.renderDownloadsView();
+    } else {
+      this.render();
+    }
+    return isNowFav;
+  }
+
+GameLinkerApp.prototype.updateFavoritesBadge = function() {
+    if (this.dom.favoritesBadge) {
+      this.dom.favoritesBadge.textContent = this.favorites.size;
+    }
+  }
+
+GameLinkerApp.prototype.loadSettings = function() {
+    const defaults = {
+      downloadDir: '',
+      closeOnLaunch: false,
+      language: 'en-US',
+      theme: 'oled',
+      emulators: { ps1: '', ps2: '', ps3: '', switch: '', snes: '' },
+      steamgridApiKey: ''
+    };
+    try {
+      const stored = localStorage.getItem('gamelinker_settings');
+      if (stored) return { ...defaults, ...JSON.parse(stored) };
+    } catch {
+      return defaults;
+    }
+    return defaults;
+  }
+
+GameLinkerApp.prototype.saveSettings = function(newSettings) {
+    this.settings = { ...this.settings, ...newSettings };
+    try {
+      localStorage.setItem('gamelinker_settings', JSON.stringify(this.settings));
+    } catch {}
+  }
+
+GameLinkerApp.prototype.loadConfig = async function() {
+    try {
+      const resp = await apiFetch('/api/config');
+      if (resp.ok) {
+        const json = await resp.json();
+        if (this.dom.apiKeyMasked && json.maskedKey) {
+          this.dom.apiKeyMasked.textContent = json.maskedKey;
+        }
+        if (this.dom.apiStatusBadge) {
+          if (json.isCustom) {
+            this.dom.apiStatusBadge.textContent = '🔵 Chave Personalizada Ativa';
+            this.dom.apiStatusBadge.style.color = '#38bdf8';
+            this.dom.apiStatusBadge.style.borderColor = 'rgba(56, 189, 248, 0.4)';
+          } else if (json.hasSteamgridKey) {
+            this.dom.apiStatusBadge.textContent = '🟢 Chave Global Ativa & Protegida';
+            this.dom.apiStatusBadge.style.color = '#10b981';
+            this.dom.apiStatusBadge.style.borderColor = 'rgba(16, 185, 129, 0.4)';
+          } else {
+            this.dom.apiStatusBadge.textContent = '⚪ Chave Inativa (Fallback Steam Store)';
+            this.dom.apiStatusBadge.style.color = '#94a3b8';
+            this.dom.apiStatusBadge.style.borderColor = 'rgba(148, 163, 184, 0.3)';
+          }
+        }
+      }
+    } catch {}
+  }
+
+GameLinkerApp.prototype.saveConfig = async function() {
+    const key = (this.dom.steamgridApiKey.value || '').trim();
+    if (!key) {
+      this.showToast('Digite uma nova chave para salvar ou clique em Restaurar Padrão.', 'info');
+      return;
+    }
+    try {
+      const resp = await apiFetch('/api/config', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ steamgridApiKey: key })
+      });
+      const data = await resp.json();
+      if (resp.ok && data.success) {
+        this.showToast(data.message || 'Configuração salva com sucesso!', 'success');
+        this.dom.steamgridApiKey.value = '';
+        await this.loadConfig();
+      } else {
+        throw new Error(data.error || 'Erro ao salvar.');
+      }
+    } catch (e) {
+      this.showToast('Erro ao salvar configuração: ' + e.message, 'error');
+    }
+  }
+
+GameLinkerApp.prototype.resetConfig = async function() {
+    try {
+      const resp = await apiFetch('/api/config', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ steamgridApiKey: '' })
+      });
+      const data = await resp.json();
+      if (resp.ok) {
+        this.showToast('Chave restaurada para o padrão global do site!', 'success');
+        this.dom.steamgridApiKey.value = '';
+        await this.loadConfig();
+      }
+    } catch {
+      this.showToast('Erro ao restaurar chave padrão.', 'error');
+    }
+  }
+
+GameLinkerApp.prototype.loadSourcesList = async function() {
+    try {
+      const resp = await apiFetch('/api/sources');
+      if (resp.ok) {
+        const json = await resp.json();
+        this.sources = Array.isArray(json) ? json : (json.sources || []);
+      } else {
+        throw new Error('Falha HTTP ao carregar fontes');
+      }
+    } catch {
+      if (window.RT_GAMES_DATA && window.RT_GAMES_DATA.sources) {
+        this.sources = window.RT_GAMES_DATA.sources;
+      } else {
+        this.sources = [];
+      }
+    }
+    this.updateSourcesUI();
+    this.renderRecommendedSources();
+    this.renderSourcesListInModal();
+    this.renderSourcesInSettings();
+  }
+
+GameLinkerApp.prototype.updateSourcesUI = function() {
+    const isEn = this.currentLang === 'en-US';
+    const activeCount = this.sources.filter(s => s.enabled).length;
+    if (this.dom.sourcesBadge) this.dom.sourcesBadge.textContent = activeCount;
+    if (this.dom.sourcesCountLabel) {
+      this.dom.sourcesCountLabel.textContent = `${activeCount} ${isEn ? `of ${this.sources.length} active` : `de ${this.sources.length} ativas`}`;
+    }
+
+    let optionsHtml = `<option value="all">${isEn ? `All Sources (${activeCount} active)` : `Todas as Fontes (${activeCount} ativas)`}</option>`;
+    this.sources.forEach(src => {
+      if (src.enabled) {
+        const count = src.gameCount || src.itemCount || 0;
+        optionsHtml += `<option value="${src.id}">${src.name} (${count.toLocaleString(isEn ? 'en-US' : 'pt-BR')})</option>`;
+      }
+    });
+    this.dom.sourceSelect.innerHTML = optionsHtml;
+    this.dom.sourceSelect.value = this.currentSource;
+  }
+
+GameLinkerApp.prototype.loadLibrary = async function() {
+    let tauriItems = [];
+    if (window.__TAURI__ && window.__TAURI__.core) {
+      try {
+        tauriItems = (await window.__TAURI__.core.invoke('get_library')) || [];
+      } catch (e) {
+        console.warn('Tauri get_library fallback:', e);
+      }
+    }
+
+    let serverItems = [];
+    try {
+      const res = await apiFetch('/api/library');
+      if (res.ok) {
+        serverItems = (await res.json()) || [];
+      }
+    } catch {}
+
+    let localItems = [];
+    try {
+      const stored = localStorage.getItem('gamelinker_local_library');
+      localItems = stored ? JSON.parse(stored) : [];
+    } catch {}
+
+    const merged = [...tauriItems];
+    for (const item of [...serverItems, ...localItems]) {
+      if (!item || !item.title) continue;
+      const exists = merged.some(m => m.id === item.id || (m.title && item.title && m.title.toLowerCase().trim() === item.title.toLowerCase().trim()));
+      if (!exists) {
+        merged.push(item);
+        if (window.__TAURI__ && window.__TAURI__.core) {
+          try {
+            await window.__TAURI__.core.invoke('save_installation', { installation: item });
+          } catch {}
+        }
+      }
+    }
+
+    this.library = merged;
+    try {
+      localStorage.setItem('gamelinker_local_library', JSON.stringify(this.library));
+    } catch {}
+    this.updateLibraryBadge();
+    if (this.currentView === 'library') this.renderLibraryView();
+  }
+
+GameLinkerApp.prototype.saveInstallation = async function(installation, options = {}) {
+    if (!installation) return null;
+    const { silent = false } = options;
+    if (!installation.added_at) {
+      installation.added_at = installation.installed_at || new Date().toISOString();
+    }
+    const isEn = this.currentLang === 'en-US';
+
+    if (window.__TAURI__ && window.__TAURI__.core) {
+      try {
+        const saved = await window.__TAURI__.core.invoke('save_installation', { installation });
+        if (!silent) {
+          this.showToast(isEn ? `"${installation.title}" saved to library!` : `"${installation.title}" salvo na biblioteca!`, 'success');
+          await this.loadLibrary();
+        }
+        return saved;
+      } catch (e) {
+        if (!silent) this.showToast((isEn ? 'Error saving in Tauri: ' : 'Erro ao salvar no Tauri: ') + e, 'error');
+        return null;
+      }
+    }
+
+    // Fallback LocalStorage & Server Sync
+    const idx = this.library.findIndex(i => i.id === installation.id);
+    if (idx >= 0) this.library[idx] = installation;
+    else this.library.push(installation);
+    localStorage.setItem('gamelinker_local_library', JSON.stringify(this.library));
+    try {
+      apiFetch('/api/library/save', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ installation })
+      }).catch(() => {});
+    } catch {}
+    if (!silent) {
+      this.updateLibraryBadge();
+      if (this.currentView === 'library') this.renderLibraryView();
+      this.showToast(isEn ? `"${installation.title}" saved to library!` : `"${installation.title}" salvo na biblioteca!`, 'success');
+    }
+    return installation;
+  }
+
+GameLinkerApp.prototype.handleDeleteInstalled = async function(id) {
+    const item = this.library.find(i => i.id === id);
+    if (!item) return;
+    const isEn = this.currentLang === 'en-US';
+    if (!confirm(isEn ? `Remove "${item.title}" from your library?` : `Deseja remover "${item.title}" da sua biblioteca?`)) return;
+
+    this.library = this.library.filter(i => i.id !== id && i.game_id !== id);
+    try {
+      localStorage.setItem('gamelinker_local_library', JSON.stringify(this.library));
+    } catch {}
+
+    if (window.__TAURI__ && window.__TAURI__.core) {
+      try {
+        await window.__TAURI__.core.invoke('delete_installation', { id });
+      } catch (e) {
+        console.warn('Tauri delete error:', e);
+      }
+    }
+
+    try {
+      await apiFetch('/api/library/' + encodeURIComponent(id), { method: 'DELETE' });
+    } catch (e) {
+      console.warn('Server delete error:', e);
+    }
+
+    this.updateLibraryBadge();
+    if (this.currentView === 'library') this.renderLibraryView();
+    this.showToast(isEn ? `"${item.title}" removed from library.` : `"${item.title}" removido da biblioteca.`);
+  }
+
+GameLinkerApp.prototype.getGameInLibrary = function(game) {
+    if (!game || !this.library || this.library.length === 0) return null;
+    const cleanGame = this.cleanGameTitle(game.title || '').toLowerCase().trim();
+    return this.library.find(item => {
+      if (item.id && String(item.id) === String(game.id)) return true;
+      if (item.game_id && String(item.game_id) === String(game.id)) return true;
+      const cleanItem = this.cleanGameTitle(item.title || '').toLowerCase().trim();
+      if (cleanItem && cleanGame && cleanItem === cleanGame) return true;
+      if (cleanItem && cleanGame && cleanItem.length >= 8 && cleanGame.length >= 8 && (cleanItem.includes(cleanGame) || cleanGame.includes(cleanItem))) {
+        return true;
+      }
+      return false;
+    }) || null;
+  }
+
+GameLinkerApp.prototype.isGameInstalled = function(game) {
+    const item = this.getGameInLibrary(game);
+    if (!item) return null;
+    if (!item.executable_path || item.executable_path.trim() === '' || item.status === 'not_installed' || item.status === 'missing_executable') {
+      return null;
+    }
+    return item;
+  }
+
+GameLinkerApp.prototype.autoAddToLibrary = async function(game, downloadUri = '') {
+    if (!game) return;
+    const cleanTitle = this.cleanGameTitle(game.title || '').toLowerCase().trim();
+    const existing = this.library.find(i => 
+      String(i.game_id) === String(game.id) || 
+      (i.title && this.cleanGameTitle(i.title).toLowerCase().trim() === cleanTitle)
+    );
+    if (existing) return;
+
+    const coverUrl = game.coverUrl || this.clientCoverCache.get(cleanTitle) || '';
+    const heroUrl = game.bannerUrl || (this.clientHeroCache && this.clientHeroCache.get(cleanTitle)) || '';
+    const uris = game.uris && game.uris.length > 0 ? game.uris : (downloadUri ? [downloadUri] : []);
+
+    const inst = {
+      id: 'inst_' + Date.now() + '_' + Math.floor(Math.random() * 10000),
+      game_id: String(game.id),
+      title: game.title,
+      platform: game.platform || 'pc',
+      executable_path: '',
+      working_dir: '',
+      launch_arguments: '',
+      cover_url: coverUrl,
+      banner_url: heroUrl,
+      added_at: new Date().toISOString(),
+      total_play_time_seconds: 0,
+      last_played_at: null,
+      status: 'not_installed',
+      uris: uris,
+      file_size: game.fileSize || ''
+    };
+
+    await this.saveInstallation(inst);
+    this.updateLibraryBadge();
+
+    // Buscar cover e hero em segundo plano se faltar
+    if (!coverUrl || !heroUrl) {
+      apiFetch(`/api/cover?title=${encodeURIComponent(game.title)}`)
+        .then(r => r.json())
+        .then(async res => {
+          let updated = false;
+          if (res.success) {
+            const fetchedCover = res.coverUrl || res.url;
+            if (fetchedCover && !inst.cover_url) {
+              inst.cover_url = fetchedCover;
+              this.clientCoverCache.set(cleanTitle, fetchedCover);
+              updated = true;
+            }
+            if (res.heroUrl && !inst.banner_url) {
+              inst.banner_url = res.heroUrl;
+              if (this.clientHeroCache) this.clientHeroCache.set(cleanTitle, res.heroUrl);
+              updated = true;
+            }
+            if (updated) await this.saveInstallation(inst);
+          }
+        })
+        .catch(() => {});
+    }
+  }
+
+GameLinkerApp.prototype.exportBackup = function() {
+    const isEn = this.currentLang === 'en-US';
+    const backupData = {
+      app: 'AZMEUS',
+      version: '2.0.0',
+      exportedAt: new Date().toISOString(),
+      settings: this.settings,
+      sources: this.sources,
+      library: this.library,
+      favorites: Array.from(this.favorites)
+    };
+    const jsonStr = JSON.stringify(backupData, null, 2);
+    const blob = new Blob([jsonStr], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `AZMEUS-Backup-${new Date().toISOString().split('T')[0]}.json`;
+    a.click();
+    URL.revokeObjectURL(url);
+    this.showToast(isEn ? 'Full backup exported successfully! 💾' : 'Backup completo exportado com sucesso! 💾', 'success');
+  }
+
+GameLinkerApp.prototype.importBackup = async function(file) {
+    if (!file) return;
+    const isEn = this.currentLang === 'en-US';
+    try {
+      const text = await file.text();
+      const data = JSON.parse(text);
+      if (!data || (data.app !== 'AZMEUS' && data.app !== 'GameLinker')) {
+        const warnMsg = isEn 
+          ? 'This file does not appear to be a standard AZMEUS backup. Do you want to continue anyway?' 
+          : 'Este arquivo não parece ser um backup padrão do AZMEUS. Deseja continuar mesmo assim?';
+        if (!confirm(warnMsg)) return;
+      }
+      if (data.settings) this.saveSettings(data.settings);
+      if (Array.isArray(data.library)) {
+        this.library = data.library;
+        localStorage.setItem('azmeus_local_library', JSON.stringify(this.library));
+        localStorage.setItem('gamelinker_local_library', JSON.stringify(this.library));
+        this.updateLibraryBadge();
+      }
+      if (Array.isArray(data.favorites)) {
+        this.favorites = new Set(data.favorites);
+        this.saveFavorites();
+        this.updateFavoritesBadge();
+      }
+      this.showToast(isEn ? 'Backup restored successfully! 🎉' : 'Backup restaurado com sucesso! 🎉', 'success');
+      if (this.currentView === 'library') this.renderLibraryView();
+      else this.render();
+    } catch (err) {
+      this.showToast((isEn ? 'Error importing backup: ' : 'Erro ao importar arquivo de backup: ') + err.message, 'error');
+    }
+  }
+
+// ==========================================================================
+// Module: js/components/toast.js
+// ==========================================================================
+/**
+ * AZMEUS - Toast Notifications & UI Status Messages
+ */
+
+GameLinkerApp.prototype.showToast = function(message, type = 'default') {
+    const toast = document.createElement('div');
+    toast.className = `toast ${type}`;
+    toast.innerHTML = `<span>${type === 'success' ? '✓' : 'ℹ️'}</span> <span>${this.escapeHtml(message)}</span>`;
+    this.dom.toastContainer.appendChild(toast);
+
+    setTimeout(() => {
+      toast.style.opacity = '0';
+      toast.style.transform = 'translateY(10px)';
+      toast.style.transition = 'all 0.2s ease';
+      setTimeout(() => toast.remove(), 200);
+    }, 2800);
+  }
+
+GameLinkerApp.prototype.showStatus = function(message, type = 'info') {
+    this.dom.statusMessage.textContent = message;
+    this.dom.statusBar.className = `status-bar ${type}`;
+    this.dom.statusBar.classList.remove('hidden');
+  }
+
+// ==========================================================================
+// Module: js/components/gamepad.js
+// ==========================================================================
+/**
+ * AZMEUS - Gamepad Controller & Spatial Navigation Engine
+ */
+
+GameLinkerApp.prototype.initGamepadNavigation = function() {
+    this.gamepadConnected = false;
+    this.gamepadFocusIndex = -1;
+    this._lastGamepadAction = 0;
+
+    window.addEventListener('gamepadconnected', (e) => {
+      this.gamepadConnected = true;
+      const indicator = document.getElementById('gamepad-status-indicator');
+      const nameEl = document.getElementById('gamepad-device-name');
+      const bpIndicator = document.getElementById('bp-gamepad-pill');
+      const bpStatusText = document.getElementById('bp-controller-status-text');
+
+      if (indicator) indicator.classList.remove('hidden');
+      if (nameEl) nameEl.textContent = (e.gamepad.id || 'Gamepad').slice(0, 16);
+      if (bpIndicator) bpIndicator.classList.remove('hidden');
+      if (bpStatusText) bpStatusText.textContent = `🎮 ${(e.gamepad.id || 'Comando').slice(0, 18)}`;
+
+      this.showToast(`🎮 Comando conectado: ${e.gamepad.id.slice(0, 20)}...`, 'success');
+      this.startGamepadLoop();
+    });
+
+    window.addEventListener('gamepaddisconnected', () => {
+      this.gamepadConnected = false;
+      const indicator = document.getElementById('gamepad-status-indicator');
+      const bpIndicator = document.getElementById('bp-gamepad-pill');
+      if (indicator) indicator.classList.add('hidden');
+      if (bpIndicator) bpIndicator.classList.add('hidden');
+      document.querySelectorAll('.gamepad-focused').forEach(el => el.classList.remove('gamepad-focused'));
+    });
+  }
+
+GameLinkerApp.prototype.startGamepadLoop = function() {
+    if (this._gamepadLoopActive) return;
+    this._gamepadLoopActive = true;
+
+    const loop = () => {
+      if (!this.gamepadConnected) {
+        this._gamepadLoopActive = false;
+        return;
+      }
+
+      const gamepads = navigator.getGamepads ? navigator.getGamepads() : [];
+      const gp = gamepads[0] || gamepads[1];
+      const now = Date.now();
+
+      if (gp && now - this._lastGamepadAction > 180) {
+        const dUp = gp.buttons[12]?.pressed || gp.axes[1] < -0.5;
+        const dDown = gp.buttons[13]?.pressed || gp.axes[1] > 0.5;
+        const dLeft = gp.buttons[14]?.pressed || gp.axes[0] < -0.5;
+        const dRight = gp.buttons[15]?.pressed || gp.axes[0] > 0.5;
+
+        const btnA = gp.buttons[0]?.pressed; // Confirm / Play
+        const btnB = gp.buttons[1]?.pressed; // Back / Close modal
+        const btnX = gp.buttons[2]?.pressed; // Favorite
+        const btnY = gp.buttons[3]?.pressed; // Search or Details
+        const btnLB = gp.buttons[4]?.pressed; // Prev Tab
+        const btnRB = gp.buttons[5]?.pressed; // Next Tab
+
+        // SE O MODO BIG PICTURE ESTIVER ATIVO:
+        if (this.bigPictureActive) {
+          // 1. Navegação no Teclado Virtual (OSK):
+          if (this.oskActive) {
+            if (dUp) {
+              this._lastGamepadAction = now;
+              this.navigateOSK('up');
+            } else if (dDown) {
+              this._lastGamepadAction = now;
+              this.navigateOSK('down');
+            } else if (dLeft) {
+              this._lastGamepadAction = now;
+              this.navigateOSK('left');
+            } else if (dRight) {
+              this._lastGamepadAction = now;
+              this.navigateOSK('right');
+            } else if (btnA) {
+              this._lastGamepadAction = now + 150;
+              this.pressCurrentOSKKey();
+            } else if (btnX) {
+              this._lastGamepadAction = now + 150;
+              this.handleOSKKeyInput('backspace');
+            } else if (btnY) {
+              this._lastGamepadAction = now + 150;
+              this.handleOSKKeyInput('space');
+            } else if (btnB) {
+              this._lastGamepadAction = now + 150;
+              this.closeOSK();
+            }
+            requestAnimationFrame(loop);
+            return;
+          }
+
+          // 2. Navegação dentro de Páginas / Modais abertos no Big Picture:
+          if (this.isAnyModalOpenInBigPicture && this.isAnyModalOpenInBigPicture()) {
+            const activeModal = document.querySelector('.modal-backdrop.in-bigpicture:not(.hidden)');
+            if (activeModal) {
+              const focusables = Array.from(activeModal.querySelectorAll(
+                '.btn-back, .btn, .tab-btn, .profile-tab-btn, .platform-tab, button:not([disabled]), .form-input, .custom-select, [tabindex="0"]'
+              )).filter(el => {
+                const r = el.getBoundingClientRect();
+                return r.width > 0 && r.height > 0 && !el.closest('.hidden');
+              });
+
+              if (focusables.length > 0) {
+                if (dDown || dRight) {
+                  this._lastGamepadAction = now;
+                  this.modalFocusIndex = ((this.modalFocusIndex || 0) + 1) % focusables.length;
+                  this.setGamepadFocus(focusables[this.modalFocusIndex]);
+                } else if (dUp || dLeft) {
+                  this._lastGamepadAction = now;
+                  this.modalFocusIndex = ((this.modalFocusIndex || 0) - 1 + focusables.length) % focusables.length;
+                  this.setGamepadFocus(focusables[this.modalFocusIndex]);
+                } else if (btnA) {
+                  this._lastGamepadAction = now + 150;
+                  if (focusables[this.modalFocusIndex]) {
+                    focusables[this.modalFocusIndex].click();
+                  }
+                }
+              }
+
+              if (btnB) {
+                this._lastGamepadAction = now + 150;
+                this.closeAllBigPictureModals();
+              } else if (btnLB || btnRB) {
+                this._lastGamepadAction = now + 200;
+                const tabs = Array.from(activeModal.querySelectorAll('.tab-btn, .profile-tab-btn, .platform-tab')).filter(t => !t.closest('.hidden'));
+                if (tabs.length > 0) {
+                  const activeIdx = tabs.findIndex(t => t.classList.contains('active'));
+                  const nextIdx = btnRB ? (activeIdx + 1) % tabs.length : (activeIdx - 1 + tabs.length) % tabs.length;
+                  tabs[nextIdx].click();
+                  this.setGamepadFocus(tabs[nextIdx]);
+                }
+              }
+
+              requestAnimationFrame(loop);
+              return;
+            }
+          }
+
+          // 3. Navegação normal no Carrossel do Big Picture:
+          if (dLeft) {
+            this._lastGamepadAction = now;
+            this.navigateBigPicture(-1);
+          } else if (dRight) {
+            this._lastGamepadAction = now;
+            this.navigateBigPicture(1);
+          } else if (btnA) {
+            this._lastGamepadAction = now + 150;
+            this.launchBigPictureFocusedGame();
+          } else if (btnB) {
+            this._lastGamepadAction = now + 150;
+            this.closeBigPicture();
+          } else if (btnX) {
+            this._lastGamepadAction = now + 150;
+            this.toggleFavoriteBigPictureFocusedGame();
+          } else if (btnY) {
+            this._lastGamepadAction = now + 150;
+            this.openOSK();
+          } else if (btnLB || btnRB) {
+            this._lastGamepadAction = now + 200;
+            const cats = ['hot', 'library', 'recomp', 'all', 'downloads'];
+            const curIdx = cats.indexOf(this.bigPictureCategory);
+            const nextIdx = btnRB ? (curIdx + 1) % cats.length : (curIdx - 1 + cats.length) % cats.length;
+            const targetBtn = document.querySelector(`.bp-cat-btn[data-cat="${cats[nextIdx]}"]`);
+            if (targetBtn) targetBtn.click();
+          }
+        } else {
+          // NAVEGAÇÃO NORMAL DO LAUNCHER DESKTOP:
+          const interactiveEls = Array.from(document.querySelectorAll(
+            '.game-card, .sidebar-nav-item, #sidebar-profile-btn, #btn-bigpicture-toggle, .modal-close, #modal-play-game-btn, #btn-recomp-highlight-action, .btn-primary'
+          )).filter(el => {
+            const rect = el.getBoundingClientRect();
+            return rect.width > 0 && rect.height > 0 && !el.closest('.hidden');
+          });
+
+          if (dRight || dDown) {
+            this._lastGamepadAction = now;
+            this.gamepadFocusIndex = (this.gamepadFocusIndex + 1) % interactiveEls.length;
+            this.setGamepadFocus(interactiveEls[this.gamepadFocusIndex]);
+          } else if (dLeft || dUp) {
+            this._lastGamepadAction = now;
+            this.gamepadFocusIndex = (this.gamepadFocusIndex - 1 + interactiveEls.length) % interactiveEls.length;
+            this.setGamepadFocus(interactiveEls[this.gamepadFocusIndex]);
+          } else if (btnA) {
+            this._lastGamepadAction = now + 150;
+            if (interactiveEls[this.gamepadFocusIndex]) {
+              interactiveEls[this.gamepadFocusIndex].click();
+            }
+          } else if (btnB) {
+            this._lastGamepadAction = now + 150;
+            this.closeModal();
+            const profilesModal = document.getElementById('profiles-modal');
+            if (profilesModal) profilesModal.classList.add('hidden');
+          } else if (btnY) {
+            this._lastGamepadAction = now + 250;
+            this.dom.searchInput?.focus();
+          } else if (btnLB || btnRB) {
+            this._lastGamepadAction = now + 200;
+            const tabs = ['home', 'catalog', 'library', 'downloads', 'settings'];
+            const curIdx = tabs.indexOf(this.currentView);
+            const nextIdx = btnRB ? (curIdx + 1) % tabs.length : (curIdx - 1 + tabs.length) % tabs.length;
+            this.switchView(tabs[nextIdx]);
+          }
+        }
+      }
+
+      requestAnimationFrame(loop);
+    };
+
+    requestAnimationFrame(loop);
+  }
+
+GameLinkerApp.prototype.setGamepadFocus = function(el) {
+    if (!el) return;
+    document.querySelectorAll('.gamepad-focused').forEach(node => node.classList.remove('gamepad-focused'));
+    el.classList.add('gamepad-focused');
+    el.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'nearest' });
+  }
+
+// ==========================================================================
+// Module: js/views/catalog-view.js
+// ==========================================================================
+/**
+ * AZMEUS - Catalog View (Grid & List Table Rendering)
+ */
+
+GameLinkerApp.prototype.render = function() {
+    this.updateResultsSummary();
+    this.renderGamesList();
+    this.renderPagination();
+    this.updateBatchBar();
+  }
+
+GameLinkerApp.prototype.renderGamesList = function() {
+    const total = this.filteredGames.length;
+
+    // Se o catálogo estiver completamente vazio
+    if (this.allGames.length === 0) {
+      const isEn = this.currentLang === 'en-US';
+      this.dom.container.innerHTML = `
+        <div class="empty-state empty-catalog">
+          <div class="empty-glow"></div>
+          <div class="empty-icon-wrap">🎮</div>
+          <h2 class="empty-title">${isEn ? 'Your Catalog is Clean' : 'O Teu Catálogo Está Limpo'}</h2>
+          <p class="empty-desc">
+            ${isEn
+              ? 'AZMEUS operates as a neutral, open-source media reader and launcher with no pre-bundled copyrighted content. Add community JSON sources in Settings or enable the official legal Recomp Hub below.'
+              : 'O AZMEUS opera como um cliente e navegador neutro de código aberto, sem conteúdos protegidos por direitos de autor incorporados. Adiciona fontes comunitárias JSON nas Definições ou ativa o Recomp Hub oficial abaixo.'}
+          </p>
+          
+          <div class="empty-quick-add-grid">
+            <div class="empty-quick-card">
+              <div class="quick-card-badge">100% LEGAL • RECOMP</div>
+              <h4 class="quick-card-title">⚡ RecompLauncher Hub</h4>
+              <p class="quick-card-desc">${isEn ? 'Native PC recompilations and open-source community ports (Zelda, Sonic, etc.). Requires user-provided ROM.' : 'Portes nativos de PC e recompilações de código aberto (Zelda, Sonic, etc.). Requer a ROM legal do utilizador.'}</p>
+              <button class="btn btn-primary btn-sm btn-quick-catalog-add" data-url="https://recomplauncher.com/pc-catalog.json" data-name="RecompLauncher Hub">
+                ${isEn ? '➕ Enable Recomp Hub' : '➕ Ativar Recomp Hub'}
+              </button>
+            </div>
+
+            <div class="empty-quick-card">
+              <div class="quick-card-badge">EXTERNAL SOURCES</div>
+              <h4 class="quick-card-title">🌐 ${isEn ? 'Add Community Source' : 'Adicionar Fonte Comunitária'}</h4>
+              <p class="quick-card-desc">${isEn ? 'Import or paste external game catalog JSON links in Settings.' : 'Importa ou cola URLs de catálogos externos JSON nas Definições.'}</p>
+              <button class="btn btn-secondary btn-sm" onclick="app.openSettings('sources')">
+                ${isEn ? '⚙️ Open Sources Settings' : '⚙️ Abrir Definições'}
+              </button>
+            </div>
+          </div>
+
+          <button id="btn-empty-open-sources" class="btn btn-secondary btn-lg" style="margin-top: 1.5rem;" onclick="app.openSettings('sources')">
+            <span>⚙️ ${isEn ? 'Manage Sources & Settings' : 'Gerir Fontes Externas & Definições'}</span>
+          </button>
+        </div>
+      `;
+      return;
+    }
+
+    if (total === 0) {
+      this.dom.container.innerHTML = `
+        <div class="empty-state">
+          <div class="empty-icon">🔍🎮</div>
+          <div class="empty-title">Nenhum jogo encontrado com os filtros atuais</div>
+          <p>Tente alterar o termo de busca ou redefinir os filtros de plataforma e tipo de download.</p>
+          <button id="btn-reset-filters" class="btn btn-secondary">Limpar Filtros e Busca</button>
+        </div>
+      `;
+      const btnReset = document.getElementById('btn-reset-filters');
+      if (btnReset) {
+        btnReset.addEventListener('click', () => {
+          this.searchQuery = '';
+          this.dom.searchInput.value = '';
+          this.dom.btnClearSearch.classList.add('hidden');
+          this.currentPlatform = 'all';
+          this.currentSource = 'all';
+          this.currentType = 'all';
+          this.dom.typeSelect.value = 'all';
+          this.showOnlyFavorites = false;
+          if (this.dom.btnFavorites) this.dom.btnFavorites.classList.remove('active');
+          this.renderPlatformSelectors();
+          this.updateSourcesUI();
+          this.applyFiltersAndSort();
+        });
+      }
+      return;
+    }
+
+    const startIndex = (this.currentPage - 1) * this.itemsPerPage;
+    const pageItems = this.filteredGames.slice(startIndex, startIndex + this.itemsPerPage);
+
+    if (this.dom.container) {
+      this.dom.container.classList.toggle('list-view', this.viewMode === 'list');
+      this.dom.container.classList.toggle('grid-view', this.viewMode !== 'list');
+    }
+
+    if (this.viewMode === 'grid') {
+      this.renderGridView(pageItems);
+    } else {
+      this.renderListView(pageItems);
+    }
+  }
+
+GameLinkerApp.prototype.renderGridView = function(items) {
+    let html = '<div class="games-grid">';
+    const showSourceBadge = this.sources.filter(s => s.enabled).length > 1;
+    const isEn = this.currentLang === 'en-US';
+
+    items.forEach(game => {
+      const cfg = PLATFORM_CONFIG[game.platform] || {
+        name: game.platform,
+        badge: (game.platform || 'OUTROS').toUpperCase(),
+        color: '#64748b',
+        bg: 'rgba(100, 116, 139, 0.15)',
+        icon: '🎮'
+      };
+
+      const allPlatforms = (game.platforms && game.platforms.length > 0) ? game.platforms : [game.platform || 'pc'];
+      const platformBadgesHtml = allPlatforms.map(p => {
+        const pCfg = PLATFORM_CONFIG[p] || {
+          name: p,
+          badge: (p || 'OUTROS').toUpperCase(),
+          color: '#64748b',
+          bg: 'rgba(100, 116, 139, 0.15)'
+        };
+        return `<span class="platform-badge" style="background: ${pCfg.bg}; color: ${pCfg.color}; border: 1px solid ${pCfg.color}33;">${pCfg.badge}</span>`;
+      }).join('');
+
+      const inLibrary = this.getGameInLibrary(game);
+      const isInstalled = this.isGameInstalled(game);
+      const isRecomp = game.platform === 'recomp' || game.is_recomp;
+      const isFav = this.favorites.has(game.id);
+      const isSelected = this.selectedGames.has(game.id);
+      const dateFormatted = this.formatDate(game.uploadDate);
+      const highlightedTitle = this.highlightText(game.title, this.searchQuery);
+
+      const libraryBadgeHtml = isInstalled
+        ? `<div class="card-installed-badge">✔ ${isEn ? 'Installed' : 'Instalado'}</div>`
+        : (inLibrary ? `<div class="card-installed-badge in-library" style="background: rgba(192, 132, 252, 0.9); box-shadow: 0 0 10px rgba(192, 132, 252, 0.4);">📥 ${isEn ? 'In Library' : 'Na Biblioteca'}</div>` : '');
+
+      const tagsHtml = game.tags.map(t => {
+        let tagClass = 'format';
+        const upper = t.toUpperCase();
+        if (upper.includes('DLC') || upper.includes('MOD') || upper.includes('UPDATE')) tagClass = 'dlc';
+        else if (upper.includes('RUS') || upper.includes('ENG') || upper.includes('EUR') || upper.includes('USA') || upper.includes('MULTI')) tagClass = 'lang';
+        return `<span class="tag-badge ${tagClass}">${this.escapeHtml(t)}</span>`;
+      }).join('');
+
+      const isDirect = game.isDirect;
+      const downloadBtnClass = isDirect ? 'btn-direct' : 'btn-magnet';
+      const downloadBtnText = isDirect ? (isEn ? '📥 Download' : '📥 Baixar') : (isEn ? '⚡ Magnet' : '⚡ Magnet');
+      const targetAttr = isDirect ? 'target="_blank" rel="noopener noreferrer"' : '';
+      const mirrorsCount = game.uris.length;
+
+      const cleanTitle = this.cleanGameTitle(game.title || '').toLowerCase().trim();
+      const rawTitle = (game.title || '').toLowerCase().trim();
+      const cachedCover = game.coverUrl || this.clientCoverCache.get(cleanTitle) || this.clientCoverCache.get(rawTitle);
+      const hasPreloadedCover = !!cachedCover;
+
+      html += `
+        <article class="game-card ${isSelected ? 'selected' : ''}" style="--card-platform-color: ${cfg.color}">
+          ${libraryBadgeHtml}
+          <!-- Capa do Jogo (Cover) -->
+          <div class="card-cover-wrap ${hasPreloadedCover ? 'has-cover' : ''}" data-title="${this.escapeHtml(game.title)}" data-action="view-details" data-id="${this.escapeHtml(String(game.id))}">
+            <div class="card-cover-placeholder">
+              <span>${cfg.icon || '🎮'}</span>
+            </div>
+            <img class="card-cover-img ${hasPreloadedCover ? 'loaded' : ''}" ${hasPreloadedCover ? `src="${this.escapeHtml(cachedCover)}" data-loaded="true"` : ''} alt="${this.escapeHtml(game.title)}" loading="lazy" onload="this.classList.add('loaded'); this.dataset.loaded='true';" onerror="this.classList.remove('loaded'); delete this.dataset.loaded;">
+          </div>
+
+          <div class="card-content-body">
+            <div class="card-top">
+              <div class="card-badges">
+                ${platformBadgesHtml}
+                <span class="rating-badge" title="Avaliação">★ ${(game.rating || 4.5).toFixed(1)}</span>
+                <span class="genre-badge">${this.escapeHtml(game.genre || 'Ação')}</span>
+                <span class="tag-badge" title="Ano">${game.year || 2020}</span>
+                ${showSourceBadge ? `<span class="source-badge" title="Fonte: ${this.escapeHtml(game.sourceName)}">${this.escapeHtml(game.sourceName)}</span>` : ''}
+                <span class="link-type-badge ${isDirect ? 'direct' : 'magnet'}">
+                  ${isDirect ? 'DDL' : 'MAGNET'}
+                </span>
+                ${game.sources && game.sources.length > 1 ? `<span class="tag-badge sources-count-badge" title="${game.sources.length} ${isEn ? 'sources & versions available' : 'fontes e versões disponíveis'}">📦 ${game.sources.length} ${isEn ? 'sources' : 'fontes'}</span>` : ''}
+                ${mirrorsCount > 1 ? `<span class="tag-badge" title="${mirrorsCount} opções de download">🔗 ${mirrorsCount}</span>` : ''}
+              </div>
+            </div>
+
+            <div class="card-title-wrap">
+              <h3 class="game-title" data-action="view-details" data-id="${this.escapeHtml(String(game.id))}" title="${this.escapeHtml(game.title)}">
+                ${highlightedTitle}
+              </h3>
+              ${tagsHtml ? `<div class="tags-list">${tagsHtml}</div>` : ''}
+            </div>
+
+            <div class="card-meta">
+              <div class="meta-item">
+                <span>💾</span>
+                <span class="meta-size">${game.fileSize}</span>
+              </div>
+              <div class="meta-item" title="Data de Upload">
+                <span>📅</span>
+                <span>${dateFormatted}</span>
+              </div>
+            </div>
+
+            <div class="card-actions">
+              ${isRecomp && !isInstalled ? `
+                <button class="btn btn-primary btn-sm btn-recomp-setup" data-action="setup-recomp" data-id="${this.escapeHtml(String(game.id))}" title="${isEn ? 'Install Recomp with original game ROM' : 'Instalar Recomp com ROM original'}">
+                  <span>⚡ ${isEn ? 'Setup Recomp' : 'Instalar Recomp'}</span>
+                </button>
+              ` : (game.hasMagnet ? `
+                <button class="btn btn-magnet btn-sm" data-action="download-torrent" data-id="${this.escapeHtml(String(game.id))}" title="${isEn ? 'Download torrent in launcher' : 'Baixar torrent direto na aplicação'}">
+                  <span>⚡ ${isEn ? 'Download' : 'Baixar'}</span>
+                </button>
+              ` : `
+                <button class="btn btn-direct btn-sm" data-action="download-direct" data-id="${this.escapeHtml(String(game.id))}" title="${isEn ? 'Download in launcher' : 'Baixar no launcher'}">
+                  <span>📥 ${isEn ? 'Download' : 'Baixar'}</span>
+                </button>
+              `)}
+              <button class="btn btn-secondary btn-sm" data-action="copy-link" data-link="${this.escapeHtml(game.primaryUri)}" title="Copiar link principal">
+                <span>📋</span>
+              </button>
+              <button class="btn btn-secondary btn-sm ${isFav ? 'active' : ''}" data-action="toggle-fav" data-id="${this.escapeHtml(String(game.id))}" title="${isFav ? 'Remover dos favoritos' : 'Salvar nos favoritos'}">
+                <span>${isFav ? '⭐' : '☆'}</span>
+              </button>
+              <button class="btn btn-ghost btn-sm" data-action="view-details" data-id="${this.escapeHtml(String(game.id))}" title="Mais detalhes e links">
+                <span>ℹ️</span>
+              </button>
+            </div>
+          </div>
+        </article>
+      `;
+    });
+
+    html += '</div>';
+    this.dom.container.innerHTML = html;
+
+    // Conectar observador de capas para carregar conforme aparecem na tela
+    if (this.coverObserver) {
+      this.dom.container.querySelectorAll('.card-cover-wrap').forEach(wrap => {
+        this.coverObserver.observe(wrap);
+      });
+    }
+  }
+
+GameLinkerApp.prototype.renderListView = function(items) {
+    const showSourceBadge = this.sources.filter(s => s.enabled).length > 1;
+    const isEn = this.currentLang === 'en-US';
+
+    let html = `
+      <div class="games-table-wrapper">
+      <table class="games-table">
+        <thead>
+          <tr>
+            <th class="col-cover">${isEn ? 'Cover' : 'Capa'}</th>
+            <th class="col-title">${isEn ? 'Game Title' : 'Título do Jogo'}</th>
+            <th class="col-platforms">${isEn ? 'Platforms' : 'Plataformas'}</th>
+            <th class="col-size">${isEn ? 'Size' : 'Tamanho'}</th>
+            <th class="col-rating">${isEn ? 'Rating' : 'Nota'}</th>
+            ${showSourceBadge ? `<th class="col-source">${isEn ? 'Source' : 'Fonte'}</th>` : ''}
+            <th class="col-type">${isEn ? 'Type' : 'Tipo'}</th>
+            <th class="col-year">${isEn ? 'Year' : 'Ano'}</th>
+            <th class="col-actions">${isEn ? 'Actions' : 'Ações'}</th>
+          </tr>
+        </thead>
+        <tbody>
+    `;
+
+    items.forEach(game => {
+      const allPlatforms = (game.platforms && game.platforms.length > 0) ? game.platforms : [game.platform || 'pc'];
+      const visiblePlatforms = allPlatforms.slice(0, 3);
+      let platformBadgesHtml = visiblePlatforms.map(p => {
+        const pCfg = PLATFORM_CONFIG[p] || {
+          name: p,
+          badge: (p || 'OUTROS').toUpperCase(),
+          color: '#64748b',
+          bg: 'rgba(100, 116, 139, 0.15)'
+        };
+        const shortBadge = (pCfg.badge && pCfg.badge.includes('('))
+          ? (pCfg.badge.match(/\(([^)]+)\)/)?.[1] || p.toUpperCase())
+          : (p || 'PC').toUpperCase();
+        return `<span class="platform-badge platform-badge-compact" style="background: ${pCfg.bg}; color: ${pCfg.color};" title="${this.escapeHtml(pCfg.name || p)}">${shortBadge}</span>`;
+      }).join(' ');
+
+      if (allPlatforms.length > 3) {
+        platformBadgesHtml += ` <span class="platform-badge platform-badge-compact" style="background: rgba(100, 116, 139, 0.2); color: #cbd5e1;" title="${allPlatforms.join(', ')}">+${allPlatforms.length - 3}</span>`;
+      }
+
+      const isRecomp = game.platform === 'recomp' || game.is_recomp;
+      const isFav = this.favorites.has(game.id);
+      const isSelected = this.selectedGames.has(game.id);
+      const isInstalled = this.isGameInstalled(game);
+      const dateFormatted = this.formatDate(game.uploadDate);
+      const highlightedTitle = this.highlightText(game.title, this.searchQuery);
+      const isDirect = game.isDirect;
+      const downloadBtnClass = isDirect ? 'btn-direct' : 'btn-magnet';
+      const downloadBtnText = isDirect ? '📥 Baixar' : '⚡ Magnet';
+      const targetAttr = isDirect ? 'target="_blank" rel="noopener noreferrer"' : '';
+
+      const cleanTitle = this.cleanGameTitle(game.title || '').toLowerCase().trim();
+      const rawTitle = (game.title || '').toLowerCase().trim();
+      const heroCached = game.bannerUrl || this.clientHeroCache.get(cleanTitle) || this.clientHeroCache.get(rawTitle);
+      const cachedCover = heroCached || game.coverUrl || this.clientCoverCache.get(cleanTitle) || this.clientCoverCache.get(rawTitle);
+      const hasPreloadedCover = !!cachedCover;
+      const cfg = PLATFORM_CONFIG[game.platform] || { color: '#00f0ff', icon: '🎮' };
+
+      html += `
+        <tr class="${isSelected ? 'selected' : ''}">
+          <td class="col-cover" style="vertical-align: middle;">
+            <div class="card-cover-wrap table-cover-wrap ${hasPreloadedCover ? 'has-cover' : ''}" data-title="${this.escapeHtml(game.title)}" data-action="view-details" data-id="${this.escapeHtml(String(game.id))}">
+              <div class="card-cover-placeholder">
+                <span>${cfg.icon || '🎮'}</span>
+              </div>
+              <img class="card-cover-img ${hasPreloadedCover ? 'loaded' : ''}" ${hasPreloadedCover ? `src="${this.escapeHtml(cachedCover)}" data-loaded="true"` : ''} alt="${this.escapeHtml(game.title)}" loading="lazy" onload="this.classList.add('loaded'); this.dataset.loaded='true';" onerror="this.classList.remove('loaded'); delete this.dataset.loaded;">
+            </div>
+          </td>
+          <td class="col-title" style="vertical-align: middle;">
+            <div class="table-title-main">
+              <span class="table-title" data-action="view-details" data-id="${this.escapeHtml(String(game.id))}">
+                ${highlightedTitle}
+              </span>
+              ${game.sources && game.sources.length > 1 ? `<span class="tag-badge sources-count-badge" style="margin-left: 0.4rem;">📦 ${game.sources.length}</span>` : ''}
+              ${isInstalled ? `<span class="card-installed-badge" style="position: static; margin-left: 0.5rem; padding: 2px 7px; font-size: 0.65rem;">✔ ${isEn ? 'Installed' : 'Instalado'}</span>` : ''}
+            </div>
+            <div class="table-title-meta catalog-title-meta">
+              <span class="table-meta-platforms">${platformBadgesHtml}</span>
+              <span class="rating-badge">★ ${(game.rating || 4.5).toFixed(1)}</span>
+              <span class="link-type-badge ${isDirect ? 'direct' : 'magnet'}">${isDirect ? 'DDL' : 'MAGNET'}</span>
+              <span class="meta-size-badge">${game.fileSize}</span>
+              ${game.year ? `<span class="meta-year-badge">• ${game.year}</span>` : ''}
+            </div>
+          </td>
+          <td class="col-platforms" style="vertical-align: middle;">
+            <div style="display: flex; gap: 2px; flex-wrap: wrap; align-items: center;">
+              ${platformBadgesHtml}
+            </div>
+          </td>
+          <td class="col-size" style="vertical-align: middle;"><strong>${game.fileSize}</strong></td>
+          <td class="col-rating" style="vertical-align: middle;">
+            <span class="rating-badge">★ ${(game.rating || 4.5).toFixed(1)}</span>
+          </td>
+          ${showSourceBadge ? `<td class="col-source" style="vertical-align: middle;"><span class="source-badge">${this.escapeHtml(game.sourceName)}</span></td>` : ''}
+          <td class="col-type" style="vertical-align: middle;">
+            <span class="link-type-badge ${isDirect ? 'direct' : 'magnet'}">
+              ${isDirect ? 'DDL' : 'MAGNET'}
+            </span>
+          </td>
+          <td class="col-year" style="vertical-align: middle;">${game.year || 2020}</td>
+          <td class="col-actions" style="vertical-align: middle;">
+            <div class="table-actions" style="justify-content: flex-end;">
+              ${isRecomp && !isInstalled ? `
+                <button class="btn btn-primary btn-sm btn-recomp-setup" data-action="setup-recomp" data-id="${this.escapeHtml(String(game.id))}" title="${isEn ? 'Install Recomp with original game ROM' : 'Instalar Recomp com ROM original'}">
+                  <span>⚡ ${isEn ? 'Setup Recomp' : 'Instalar Recomp'}</span>
+                </button>
+              ` : (game.hasMagnet ? `
+                <button class="btn btn-magnet btn-sm" data-action="download-torrent" data-id="${this.escapeHtml(String(game.id))}" title="${isEn ? 'Download torrent in launcher' : 'Baixar torrent direto no GameLinker'}">
+                  <span>⚡ Torrent</span>
+                </button>
+              ` : `
+                <button class="btn ${downloadBtnClass} btn-sm" data-action="download-direct" data-id="${this.escapeHtml(String(game.id))}" title="${isEn ? 'Download in launcher' : 'Baixar no launcher'}">
+                  <span>${downloadBtnText}</span>
+                </button>
+              `)}
+              <button class="btn btn-secondary btn-sm" data-action="copy-link" data-link="${this.escapeHtml(game.primaryUri)}" title="Copiar Link">
+                <span>📋</span>
+              </button>
+              <button class="btn btn-secondary btn-sm ${isFav ? 'active' : ''}" data-action="toggle-fav" data-id="${this.escapeHtml(String(game.id))}">
+                <span>${isFav ? '⭐' : '☆'}</span>
+              </button>
+            </div>
+          </td>
+        </tr>
+      `;
+    });
+
+    html += `
+        </tbody>
+      </table>
+      </div>
+    `;
+
+    this.dom.container.innerHTML = html;
+
+    // Observar capas da tabela para lazy-loading
+    if (this.coverObserver) {
+      this.dom.container.querySelectorAll('.card-cover-wrap').forEach(wrap => {
+        this.coverObserver.observe(wrap);
+      });
+    }
+
+    const selectAllCheckbox = document.getElementById('select-all-page');
+    if (selectAllCheckbox) {
+      selectAllCheckbox.addEventListener('change', e => {
+        const checked = e.target.checked;
+        items.forEach(item => {
+          if (checked) this.selectedGames.add(item.id);
+          else this.selectedGames.delete(item.id);
+        });
+        this.render();
+      });
+    }
+  }
+
+GameLinkerApp.prototype.renderPlatformSelectors = function() {
+    const totalAll = this.allGames.length;
+    const isEn = this.currentLang === 'en-US';
+    const allLabel = isEn ? 'All Platforms' : 'Todas as Plataformas';
+
+    // Obter todas as plataformas disponíveis e ordenar alfabeticamente pelo nome/badge
+    const platformKeys = Object.keys(this.platformCounts).filter(k => k && k !== 'all' && (this.platformCounts[k] || 0) > 0);
+    platformKeys.sort((a, b) => {
+      const cfgA = PLATFORM_CONFIG[a];
+      const cfgB = PLATFORM_CONFIG[b];
+      const nameA = cfgA ? (cfgA.badge || cfgA.name) : a.toUpperCase();
+      const nameB = cfgB ? (cfgB.badge || cfgB.name) : b.toUpperCase();
+      return nameA.localeCompare(nameB, undefined, { sensitivity: 'base' });
+    });
+
+    if (this.dom.platformPills) {
+      this.dom.platformPills.innerHTML = '';
+    }
+
+    // Renderizar select dropdown ordenado alfabeticamente
+    let selectHtml = `<option value="all">${allLabel} (${totalAll.toLocaleString(isEn ? 'en-US' : 'pt-BR')})</option>`;
+
+    platformKeys.forEach(key => {
+      const cfg = PLATFORM_CONFIG[key];
+      const name = cfg ? cfg.badge : key.toUpperCase();
+      const cnt = this.platformCounts[key] || 0;
+      selectHtml += `<option value="${key}">${name} — ${cnt.toLocaleString(isEn ? 'en-US' : 'pt-BR')} ${isEn ? 'games' : 'jogos'}</option>`;
+    });
+
+    this.dom.platformSelect.innerHTML = selectHtml;
+    this.dom.platformSelect.value = this.currentPlatform;
+  }
+
+GameLinkerApp.prototype.updateResultsSummary = function() {
+    const total = this.filteredGames.length;
+    const start = total === 0 ? 0 : (this.currentPage - 1) * this.itemsPerPage + 1;
+    const end = Math.min(this.currentPage * this.itemsPerPage, total);
+    const isEn = this.currentLang === 'en-US';
+
+    if (total === 0) {
+      this.dom.resultsSummary.textContent = isEn ? '0 games found' : '0 jogos encontrados';
+    } else {
+      if (isEn) {
+        this.dom.resultsSummary.textContent = `Showing ${start.toLocaleString('en-US')}–${end.toLocaleString('en-US')} of ${total.toLocaleString('en-US')} games`;
+      } else {
+        this.dom.resultsSummary.textContent = `Mostrando ${start.toLocaleString('pt-BR')}–${end.toLocaleString('pt-BR')} de ${total.toLocaleString('pt-BR')} jogos`;
+      }
+    }
+  }
+
+GameLinkerApp.prototype.renderPagination = function() {
+    const totalItems = this.filteredGames.length;
+    const totalPages = Math.ceil(totalItems / this.itemsPerPage);
+
+    if (totalPages <= 1) {
+      this.dom.paginationContainer.innerHTML = '';
+      return;
+    }
+
+    let html = '';
+
+    html += `
+      <button class="page-btn" data-page="${this.currentPage - 1}" ${this.currentPage === 1 ? 'disabled' : ''} title="Página Anterior">
+        ‹
+      </button>
+    `;
+
+    const maxVisible = 7;
+    let startPage = Math.max(1, this.currentPage - 3);
+    let endPage = Math.min(totalPages, this.currentPage + 3);
+
+    if (this.currentPage <= 4) {
+      endPage = Math.min(totalPages, maxVisible);
+    } else if (this.currentPage >= totalPages - 3) {
+      startPage = Math.max(1, totalPages - maxVisible + 1);
+    }
+
+    if (startPage > 1) {
+      html += `<button class="page-btn" data-page="1">1</button>`;
+      if (startPage > 2) html += `<span class="page-ellipsis">…</span>`;
+    }
+
+    for (let p = startPage; p <= endPage; p++) {
+      html += `
+        <button class="page-btn ${p === this.currentPage ? 'active' : ''}" data-page="${p}">
+          ${p}
+        </button>
+      `;
+    }
+
+    if (endPage < totalPages) {
+      if (endPage < totalPages - 1) html += `<span class="page-ellipsis">…</span>`;
+      html += `<button class="page-btn" data-page="${totalPages}">${totalPages}</button>`;
+    }
+
+    html += `
+      <button class="page-btn" data-page="${this.currentPage + 1}" ${this.currentPage === totalPages ? 'disabled' : ''} title="Próxima Página">
+        ›
+      </button>
+    `;
+
+    this.dom.paginationContainer.innerHTML = html;
+  }
+
+GameLinkerApp.prototype.setPlatform = function(platform) {
+    this.currentPlatform = platform;
+    this.dom.platformSelect.value = platform;
+
+    if (this.dom.platformPills) {
+      const pills = this.dom.platformPills.querySelectorAll('.pill-btn');
+      pills.forEach(p => {
+        if (p.dataset.platform === platform) p.classList.add('active');
+        else p.classList.remove('active');
+      });
+    }
+
+    const quickPlatBtns = document.querySelectorAll('.quick-plat-btn');
+    quickPlatBtns.forEach(b => {
+      if (b.dataset.platform === platform) b.classList.add('active');
+      else b.classList.remove('active');
+    });
+
+    this.applyFiltersAndSort();
+  }
+
+GameLinkerApp.prototype.resetAllFilters = function() {
+    this.currentPlatform = 'all';
+    this.currentSource = 'all';
+    this.currentType = 'all';
+    this.currentGenre = 'all';
+    this.currentSort = 'popularity-desc';
+    this.searchQuery = '';
+    this.minYear = 1980;
+    this.maxYear = 2026;
+    this.yearMin = 1980;
+    this.yearMax = 2026;
+    this.currentPage = 1;
+
+    if (this.dom.platformSelect) this.dom.platformSelect.value = 'all';
+    if (this.dom.sourceSelect) this.dom.sourceSelect.value = 'all';
+    if (this.dom.typeSelect) this.dom.typeSelect.value = 'all';
+    if (this.dom.genreSelect) this.dom.genreSelect.value = 'all';
+    if (this.dom.sortSelect) this.dom.sortSelect.value = 'popularity-desc';
+    if (this.dom.searchInput) this.dom.searchInput.value = '';
+    if (this.dom.btnClearSearch) this.dom.btnClearSearch.classList.add('hidden');
+
+    if (this.dom.yearMinRange) this.dom.yearMinRange.value = 1980;
+    if (this.dom.yearMaxRange) this.dom.yearMaxRange.value = 2026;
+    const yearDisp = document.getElementById('year-range-display');
+    if (yearDisp) yearDisp.textContent = '1980 to 2026';
+    const sliderActive = document.getElementById('year-slider-active');
+    if (sliderActive) {
+      sliderActive.style.left = '0%';
+      sliderActive.style.width = '100%';
+    }
+
+    if (this.dom.btnResetFilters) this.dom.btnResetFilters.classList.add('hidden');
+    this.applyFiltersAndSort();
+  }
+
+GameLinkerApp.prototype.applyFiltersAndSort = function(resetPage = true) {
+    if (resetPage) this.currentPage = 1;
+
+    // Clone do array para garantir que a ordenação NUNCA modifique this.allGames in-place
+    let list = this.allGames.slice();
+
+    if (this.showOnlyFavorites) {
+      list = list.filter(g => this.favorites.has(g.id));
+    }
+
+    if (this.currentSource !== 'all') {
+      list = list.filter(g => g.sourceId === this.currentSource || (g.sources && g.sources.some(s => s.sourceId === this.currentSource)));
+    }
+
+    if (this.currentType === 'magnet') {
+      list = list.filter(g => g.hasMagnet || (g.sources && g.sources.some(s => s.hasMagnet)));
+    } else if (this.currentType === 'direct') {
+      list = list.filter(g => g.hasDirect || (g.sources && g.sources.some(s => s.hasDirect)));
+    }
+
+    if (this.currentPlatform !== 'all') {
+      if (this.currentPlatform === 'other') {
+        const topSet = new Set(TOP_PILL_PLATFORMS.filter(p => p !== 'all' && p !== 'other'));
+        list = list.filter(g => {
+          const plats = g.platforms || [g.platform];
+          return plats.some(p => !topSet.has(p));
+        });
+      } else {
+        list = list.filter(g => {
+          const plats = g.platforms || [g.platform];
+          return plats.includes(this.currentPlatform);
+        });
+      }
+    }
+
+    if (this.searchQuery) {
+      const terms = this.normalizeText(this.searchQuery).split(/\s+/).filter(Boolean);
+      list = list.filter(game => {
+        let sourcesText = '';
+        if (game.sources) {
+          sourcesText = game.sources.map(s => `${s.rawTitle} ${s.sourceName} ${s.platform} ${s.version || ''}`).join(' ');
+        }
+        const fullString = `${game.normalizedTitle} ${game.title} ${game.platform} ${(game.platforms || []).join(' ')} ${game.tags.join(' ')} ${this.normalizeText(game.sourceName)} ${sourcesText}`.toLowerCase();
+        return terms.every(term => fullString.includes(term));
+      });
+    }
+
+    if (this.currentGenre && this.currentGenre !== 'all') {
+      const gLower = this.currentGenre.toLowerCase();
+      list = list.filter(g => (g.genre && g.genre.toLowerCase() === gLower) || (g.tags && g.tags.some(t => t.toLowerCase().includes(gLower))));
+    }
+
+    if (this.minYear !== undefined && this.maxYear !== undefined) {
+      list = list.filter(g => {
+        const y = g.year || 2020;
+        return y >= this.minYear && y <= this.maxYear;
+      });
+    }
+
+    switch (this.currentSort) {
+      case 'popularity-desc':
+        list.sort((a, b) => (b.popularity || 0) - (a.popularity || 0));
+        break;
+      case 'popularity-asc':
+        list.sort((a, b) => (a.popularity || 0) - (b.popularity || 0));
+        break;
+      case 'rating-desc':
+        list.sort((a, b) => (b.rating || 0) - (a.rating || 0));
+        break;
+      case 'rating-asc':
+        list.sort((a, b) => (a.rating || 0) - (b.rating || 0));
+        break;
+      case 'date-desc':
+        list.sort((a, b) => b.timestamp - a.timestamp);
+        break;
+      case 'date-asc':
+        list.sort((a, b) => a.timestamp - b.timestamp);
+        break;
+      case 'name-asc':
+        list.sort((a, b) => a.title.localeCompare(b.title));
+        break;
+      case 'name-desc':
+        list.sort((a, b) => b.title.localeCompare(a.title));
+        break;
+      case 'size-desc':
+        list.sort((a, b) => b.sizeBytes - a.sizeBytes);
+        break;
+      case 'size-asc':
+        list.sort((a, b) => a.sizeBytes - b.sizeBytes);
+        break;
+    }
+
+    this.filteredGames = list;
+
+    const isFiltered = (
+      (this.currentPlatform && this.currentPlatform !== 'all') ||
+      (this.currentSource && this.currentSource !== 'all') ||
+      (this.currentType && this.currentType !== 'all') ||
+      (this.currentGenre && this.currentGenre !== 'all') ||
+      (this.currentSort && this.currentSort !== 'popularity-desc') ||
+      (this.searchQuery && this.searchQuery.trim() !== '') ||
+      (this.yearMin && this.yearMin > 1980) ||
+      (this.yearMax && this.yearMax < 2026)
+    );
+    if (this.dom.btnResetFilters) {
+      if (isFiltered) this.dom.btnResetFilters.classList.remove('hidden');
+      else this.dom.btnResetFilters.classList.add('hidden');
+    }
+
+    this.render();
+  }
+
+// ==========================================================================
+// Module: js/views/home-view.js
+// ==========================================================================
+/**
+ * AZMEUS - Home View & Curated Recommendation Shelves
+ */
+
+GameLinkerApp.prototype.renderHomeView = function() {
+    const isEn = this.currentLang === 'en-US';
+    if (this.dom.paginationContainer) {
+      this.dom.paginationContainer.innerHTML = '';
+    }
+
+    // Se o catálogo estiver limpo (zero fontes ativas por padrão no Modelo Legal Neutro)
+    if (!this.allGames || this.allGames.length === 0) {
+      this.dom.container.innerHTML = `
+        <div class="home-view">
+          <div class="home-hero-banner" style="min-height: 380px;">
+            <div class="home-hero-badge">🛡️ AZMEUS • LANÇADOR NEUTRO & PRIVADO</div>
+            <h1 class="home-hero-title">${isEn ? 'Welcome to AZMEUS' : 'Bem-vindo ao AZMEUS'}</h1>
+            <p class="home-hero-desc">
+              ${isEn
+                ? 'Your personal gaming vault and universal desktop launcher. AZMEUS ships 100% clean with zero pre-bundled copyrighted catalogs (DMCA Safe Harbor compliant). Add external community JSON sources in Settings or organize your locally installed games in the Library.'
+                : 'A tua central de jogos e lançador desktop universal. O AZMEUS nasce 100% limpo sem catálogos externos protegidos embutidos (em conformidade estrita com o Safe Harbor). Adiciona repositórios comunitários em Definições ou organiza os teus jogos locais na Biblioteca.'}
+            </p>
+            <div class="home-hero-actions">
+              <button class="btn btn-primary btn-glow" onclick="app.openSettings('sources')">
+                <span>⚙️</span>
+                <span>${isEn ? 'Add External Sources' : 'Adicionar Fontes Externas'}</span>
+              </button>
+              <button class="btn btn-secondary" onclick="app.switchView('library')">
+                <span>📁</span>
+                <span>${isEn ? 'Open Local Library' : 'Abrir Biblioteca Local'}</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      `;
+      return;
+    }
+
+    // 0. Escolher um grande jogo de destaque (Spotlight Game) para o Hero Banner
+    let spotlightGame = null;
+    if (this.allGames && this.allGames.length > 0) {
+      spotlightGame = this.allGames.find(g => g.popularity >= 96000 && (g.bannerUrl || g.coverUrl)) ||
+                      this.allGames.find(g => g.popularity >= 96000) ||
+                      this.allGames.find(g => g.bannerUrl) ||
+                      this.allGames[0];
+    }
+
+    // 1. Hot Now: Top popularidade com títulos únicos (Grandes Blockbusters AAA)
+    const seenHot = new Set();
+    const hotNowGames = [];
+    const sortedByPop = this.allGames.slice().sort((a, b) => (b.popularity || 0) - (a.popularity || 0));
+    for (const g of sortedByPop) {
+      const key = this.canonicalGameKey(g.title || '') || (g.title || '').toLowerCase().trim();
+      if (!key || seenHot.has(key)) continue;
+      seenHot.add(key);
+      hotNowGames.push(g);
+      if (hotNowGames.length >= 8) break;
+    }
+
+    // 2. Top Games of the Week: Alta avaliação (>= 4.8)
+    const seenTop = new Set();
+    const topWeekGames = [];
+    const sortedByRating = this.allGames.slice().sort((a, b) => (b.rating || 0) - (a.rating || 0));
+    for (const g of sortedByRating) {
+      if ((g.rating || 0) < 4.8) continue;
+      const key = this.canonicalGameKey(g.title || '') || (g.title || '').toLowerCase().trim();
+      if (!key || seenTop.has(key)) continue;
+      seenTop.add(key);
+      topWeekGames.push(g);
+      if (topWeekGames.length >= 8) break;
+    }
+
+    // 3. Portes Nativos & Comunidade PC Recomp (Prateleira dedicada exclusivamente a projetos Recomp)
+    const recompKeywords = ['longshot', 'zelda', 'jak and daxter', 'jak ii', 'spider-man 2', 'dino crisis', 'sonic cd', 'racer', 'perfect dark', 'mario 64', 'wipeout'];
+    const seenRecomp = new Set();
+    const recompGames = [];
+    for (const g of this.allGames) {
+      const lower = (g.title || '').toLowerCase();
+      const isRecompMatch = g.is_recomp || g.platform === 'recomp' || recompKeywords.some(kw => lower.includes(kw));
+      if (!isRecompMatch) continue;
+      const key = this.canonicalGameKey(g.title || '') || (g.title || '').toLowerCase().trim();
+      if (!key || seenRecomp.has(key)) continue;
+      seenRecomp.add(key);
+      recompGames.push(g);
+      if (recompGames.length >= 8) break;
+    }
+
+    // 4. Recém-Adicionados & Lançamentos Recentes
+    const seenRecent = new Set();
+    const recentGames = [];
+    const sortedByDate = this.allGames.slice().sort((a, b) => (b.timestamp || 0) - (a.timestamp || 0));
+    for (const g of sortedByDate) {
+      const key = this.canonicalGameKey(g.title || '') || (g.title || '').toLowerCase().trim();
+      if (!key || seenRecent.has(key)) continue;
+      seenRecent.add(key);
+      recentGames.push(g);
+      if (recentGames.length >= 8) break;
+    }
+
+    const spotlightHeroBg = spotlightGame && (spotlightGame.bannerUrl || spotlightGame.coverUrl)
+      ? `background: linear-gradient(90deg, rgba(3, 4, 8, 0.96) 0%, rgba(3, 4, 8, 0.88) 45%, rgba(3, 4, 8, 0.35) 100%), url('${this.escapeHtml(spotlightGame.bannerUrl || spotlightGame.coverUrl)}') right center / cover no-repeat;`
+      : '';
+
+    let html = `
+      <div class="home-view">
+        <!-- Hero Spotlight Banner com Surprise Me & Destaque (Inspirado no Hydra Launcher) -->
+        <div class="home-hero-banner" style="${spotlightHeroBg}">
+          <div class="home-hero-badge">✨ AZMEUS SPOTLIGHT • ${spotlightGame ? this.escapeHtml(spotlightGame.genre || 'DESTAQUE') : 'DESTAQUE'}</div>
+          <h1 class="home-hero-title">${spotlightGame ? this.escapeHtml(spotlightGame.title) : (isEn ? 'Find Your Next Great Adventure' : 'Descubra Sua Próxima Aventura')}</h1>
+          <p class="home-hero-desc">
+            ${spotlightGame 
+              ? `${spotlightGame.year || 2024} • ${this.escapeHtml(spotlightGame.genre || 'Action')} • ★ ${spotlightGame.rating || '4.9'} • ${spotlightGame.fileSize || 'PC Game'}. ${isEn ? 'Explore multi-source downloads, community patches and instant setup.' : 'Disponível em múltiplas fontes com alta velocidade e instalação simplificada.'}`
+              : (isEn ? 'Explore handpicked masterworks, trending community recompilations, and top-rated classics across all platforms.' : 'Explore obras-primas selecionadas, recompilações nativas da comunidade e clássicos lendários.')}
+          </p>
+          <div class="home-hero-actions">
+            ${spotlightGame ? `
+              <button class="btn btn-primary btn-glow" onclick="app.openModal('${this.escapeHtml(String(spotlightGame.id))}')">
+                <span>🎮</span>
+                <span>${isEn ? 'View Game Details' : 'Ver Detalhes do Jogo'}</span>
+              </button>
+            ` : ''}
+            <button class="btn btn-surprise-me" onclick="app.surpriseMe()">
+              <span>🎲</span>
+              <span>${isEn ? 'Surprise Me!' : 'Me Surpreenda!'}</span>
+            </button>
+            <button class="btn btn-secondary" onclick="app.switchView('catalog')">
+              <span>🔍</span>
+              <span>${isEn ? 'Browse Catalogue' : 'Explorar Catálogo'}</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Prateleira 1: Em Alta no AZMEUS / Hot Now -->
+        <section class="home-shelf">
+          <div class="home-shelf-header">
+            <div class="home-shelf-title-wrap">
+              <h2 class="home-shelf-title">🔥 ${isEn ? 'Hot Now • Trending Blockbusters' : 'Em Alta Agora • Grandes Sucessos'}</h2>
+              <p class="home-shelf-subtitle">${isEn ? 'The most played and sought-after blockbusters worldwide' : 'Os maiores sucessos AAA e títulos mais procurados do momento'}</p>
+            </div>
+            <button class="home-shelf-more" onclick="app.switchView('catalog')">
+              <span>${isEn ? 'View all' : 'Ver tudo'}</span> <span>→</span>
+            </button>
+          </div>
+          <div class="home-shelf-grid">
+            ${hotNowGames.map(g => this.renderHomeCard(g)).join('')}
+          </div>
+        </section>
+
+        <!-- Prateleira 2: Aclamados pela Crítica / Top Games of the Week -->
+        <section class="home-shelf">
+          <div class="home-shelf-header">
+            <div class="home-shelf-title-wrap">
+              <h2 class="home-shelf-title">🏆 ${isEn ? 'Critically Acclaimed • Top Rated' : 'Aclamados pela Crítica • Maiores Notas'}</h2>
+              <p class="home-shelf-subtitle">${isEn ? 'Critically acclaimed masterworks & highest community ratings (★ 4.8 - 5.0)' : 'Obras-primas lendárias com notas máximas da comunidade (★ 4.8 - 5.0)'}</p>
+            </div>
+            <button class="home-shelf-more" onclick="app.switchView('catalog')">
+              <span>${isEn ? 'View all' : 'Ver tudo'}</span> <span>→</span>
+            </button>
+          </div>
+          <div class="home-shelf-grid">
+            ${topWeekGames.map(g => this.renderHomeCard(g)).join('')}
+          </div>
+        </section>
+
+        <!-- Prateleira 3: Portes Nativos & Recompilações de PC -->
+        <section class="home-shelf">
+          <div class="home-shelf-header">
+            <div class="home-shelf-title-wrap">
+              <h2 class="home-shelf-title">⚡ ${isEn ? 'Native PC Ports & Recompilations' : 'Portes Nativos & Recompilações de PC'}</h2>
+              <p class="home-shelf-subtitle">${isEn ? 'Native 60+ FPS PC decompilations & community rebuilds (no emulator needed)' : 'Projetos nativos de recompilação para PC a 60+ FPS sem necessidade de emulador'}</p>
+            </div>
+            <button class="home-shelf-more" onclick="app.switchView('catalog')">
+              <span>${isEn ? 'View all' : 'Ver tudo'}</span> <span>→</span>
+            </button>
+          </div>
+          <div class="home-shelf-grid">
+            ${recompGames.map(g => this.renderHomeCard(g)).join('')}
+          </div>
+        </section>
+
+        <!-- Prateleira 4: Recém-Adicionados & Novos Repacks -->
+        <section class="home-shelf">
+          <div class="home-shelf-header">
+            <div class="home-shelf-title-wrap">
+              <h2 class="home-shelf-title">🆕 ${isEn ? 'Recently Added & Fresh Repacks' : 'Recém-Adicionados & Novos Repacks'}</h2>
+              <p class="home-shelf-subtitle">${isEn ? 'Latest game uploads, releases and repack additions' : 'Últimos lançamentos e atualizações disponibilizados no catálogo'}</p>
+            </div>
+            <button class="home-shelf-more" onclick="app.switchView('catalog')">
+              <span>${isEn ? 'View all' : 'Ver tudo'}</span> <span>→</span>
+            </button>
+          </div>
+          <div class="home-shelf-grid">
+            ${recentGames.map(g => this.renderHomeCard(g)).join('')}
+          </div>
+        </section>
+      </div>
+    `;
+
+    this.dom.container.innerHTML = html;
+
+    // Observar capas carregadas dinamicamente
+    if (this.coverObserver) {
+      this.dom.container.querySelectorAll('.card-cover-wrap:not(.has-cover)').forEach(el => {
+        this.coverObserver.observe(el);
+      });
+    }
+
+    // Conectar botões de setup recomp dentro dos cards da Home
+    this.dom.container.querySelectorAll('.btn-recomp-setup-trigger').forEach(btn => {
+      btn.addEventListener('click', e => {
+        e.stopPropagation();
+        const gid = btn.dataset.id;
+        const g = this.allGames.find(x => String(x.id) === String(gid));
+        if (g) this.openRecompSetupModal(g);
+      });
+    });
+
+    // Conectar botões de play dentro dos cards da Home
+    this.dom.container.querySelectorAll('[data-action="play-game"]').forEach(btn => {
+      btn.addEventListener('click', e => {
+        e.stopPropagation();
+        const gid = btn.dataset.id;
+        const g = this.allGames.find(x => String(x.id) === String(gid));
+        if (g) {
+          const item = this.isGameInstalled(g);
+          if (item) this.launchInstalledGame(item);
+        }
+      });
+    });
+
+    // Conectar cliques nos cards e botões 'Ver Detalhes' da Home
+    this.dom.container.querySelectorAll('.game-card, [data-action="view-details"]').forEach(el => {
+      el.addEventListener('click', e => {
+        if (e.target.closest('.btn-recomp-setup-trigger, [data-action="play-game"]')) return;
+        e.preventDefault();
+        e.stopPropagation();
+        const gid = el.dataset.id || el.closest('[data-id]')?.dataset.id;
+        if (gid) this.openModal(gid);
+      });
+    });
+  }
+
+GameLinkerApp.prototype.renderHomeCard = function(game) {
+    if (!game) return '';
+    const isEn = this.currentLang === 'en-US';
+    const cfg = PLATFORM_CONFIG[game.platform] || {
+      name: game.platform,
+      badge: (game.platform || 'PC').toUpperCase(),
+      color: '#00f0ff',
+      bg: 'rgba(0, 240, 255, 0.15)',
+      icon: '🎮'
+    };
+
+    const inLibrary = this.getGameInLibrary(game);
+    const isInstalled = this.isGameInstalled(game);
+    const isRecomp = game.platform === 'recomp' || game.is_recomp;
+    const cleanTitle = this.cleanGameTitle(game.title || '').toLowerCase().trim();
+    const rawTitle = (game.title || '').toLowerCase().trim();
+    const heroCached = game.bannerUrl || this.clientHeroCache.get(cleanTitle) || this.clientHeroCache.get(rawTitle);
+    const cachedCover = (this.viewMode === 'list' && heroCached) ? heroCached : (game.coverUrl || this.clientCoverCache.get(cleanTitle) || this.clientCoverCache.get(rawTitle) || heroCached);
+    const hasPreloadedCover = !!cachedCover;
+
+    const ratingVal = game.rating ? game.rating.toFixed(1) : '4.8';
+
+    const libraryBadgeHtml = isInstalled
+      ? `<div class="card-installed-badge">✔ ${isEn ? 'Installed' : 'Instalado'}</div>`
+      : (inLibrary ? `<div class="card-installed-badge in-library" style="background: rgba(192, 132, 252, 0.9); box-shadow: 0 0 10px rgba(192, 132, 252, 0.4);">📥 ${isEn ? 'In Library' : 'Na Biblioteca'}</div>` : '');
+
+    const isFav = this.favorites.has(game.id);
+    const sourcesCount = (game.sources && game.sources.length > 1) ? game.sources.length : 0;
+
+    let actionBtnHtml = '';
+    if (isRecomp) {
+      actionBtnHtml = `<button class="btn btn-primary btn-sm btn-recomp-setup-trigger" data-id="${this.escapeHtml(String(game.id))}">⚡ ${isEn ? 'Setup Recomp' : 'Instalar Recomp'}</button>`;
+    } else if (isInstalled) {
+      actionBtnHtml = `<button class="btn btn-primary btn-sm" data-action="play-game" data-id="${this.escapeHtml(String(game.id))}">▶ ${isEn ? 'Play Game' : 'Jogar'}</button>`;
+    } else {
+      actionBtnHtml = `<button class="btn btn-secondary btn-sm" data-action="view-details" data-id="${this.escapeHtml(String(game.id))}">🔍 ${isEn ? 'View Details' : 'Ver Detalhes'}</button>`;
+    }
+
+    const favBtnHtml = this.viewMode === 'list'
+      ? `<button class="btn btn-secondary btn-sm btn-icon ${isFav ? 'active' : ''}" data-action="toggle-fav" data-id="${this.escapeHtml(String(game.id))}" title="Favorito"><span>${isFav ? '⭐' : '☆'}</span></button>`
+      : '';
+
+    return `
+      <article class="game-card" style="--card-platform-color: ${cfg.color}; cursor: pointer;" data-action="view-details" data-id="${this.escapeHtml(String(game.id))}">
+        ${libraryBadgeHtml}
+        <div class="card-cover-wrap ${hasPreloadedCover ? 'has-cover' : ''}" data-title="${this.escapeHtml(game.title)}" data-action="view-details" data-id="${this.escapeHtml(String(game.id))}">
+          <div class="card-cover-placeholder">
+            <div class="placeholder-icon">${cfg.icon || '🎮'}</div>
+          </div>
+          <img ${hasPreloadedCover ? `src="${this.escapeHtml(cachedCover)}" data-loaded="true"` : ''} alt="${this.escapeHtml(game.title)}" class="card-cover-img ${hasPreloadedCover ? 'loaded' : ''}" loading="lazy" onload="this.classList.add('loaded'); this.dataset.loaded='true';" onerror="this.classList.remove('loaded'); delete this.dataset.loaded;">
+          <div class="card-badges-overlay">
+            <span class="card-platform-badge ${game.platform}">
+              <span>${cfg.icon || '🎮'}</span>
+              <span>${this.escapeHtml(cfg.badge)}</span>
+            </span>
+            <span class="card-rating-badge">★ ${ratingVal}</span>
+          </div>
+        </div>
+        <div class="card-content">
+          <div class="card-info-main">
+            <h3 class="card-title" title="${this.escapeHtml(game.title)}">
+              ${this.escapeHtml(game.title)}
+            </h3>
+            <div class="card-meta">
+              <span class="platform-badge" style="background: ${cfg.bg}; color: ${cfg.color};">${cfg.badge}</span>
+              <span class="rating-badge">★ ${ratingVal}</span>
+              <span>•</span>
+              <span class="meta-year">${game.year || 2024}</span>
+              <span>•</span>
+              <span class="meta-genre">${this.escapeHtml(game.genre || 'Action')}</span>
+              ${game.fileSize && game.fileSize !== '0 B' ? `<span>•</span><span class="meta-size">${game.fileSize}</span>` : ''}
+              ${sourcesCount > 1 ? `<span class="sources-count-badge">📦 ${sourcesCount} ${isEn ? 'sources' : 'fontes'}</span>` : ''}
+            </div>
+          </div>
+          <div class="card-actions">
+            ${actionBtnHtml}
+            ${favBtnHtml}
+          </div>
+        </div>
+      </article>
+    `;
+  }
+
+GameLinkerApp.prototype.surpriseMe = function() {
+    if (!this.allGames || this.allGames.length === 0) {
+      const isEn = this.currentLang === 'en-US';
+      this.showToast(isEn ? 'No games loaded yet!' : 'Nenhum jogo carregado ainda!', 'warning');
+      return;
+    }
+    const candidates = this.allGames.filter(g => (g.rating && g.rating >= 4.7) || g.is_recomp || (g.popularity && g.popularity > 1500));
+    const pool = candidates.length > 0 ? candidates : this.allGames;
+    const picked = pool[Math.floor(Math.random() * pool.length)];
+
+    const isEn = this.currentLang === 'en-US';
+    this.showToast(`🎲 ${isEn ? 'AZMEUS picked' : 'AZMEUS escolheu'}: "${picked.title}"! 🎮`, 'info');
+    this.openModal(picked.id);
+  }
+
+// ==========================================================================
+// Module: js/views/library-view.js
+// ==========================================================================
+/**
+ * AZMEUS - Library View & Installed Games Management
+ */
+
+GameLinkerApp.prototype.renderLibraryView = function() {
+    const isEn = this.currentLang === 'en-US';
+    if (this.dom.paginationContainer) {
+      this.dom.paginationContainer.innerHTML = '';
+    }
+    if (!this.libraryFilter) this.libraryFilter = 'all';
+    if (this.librarySearch === undefined) this.librarySearch = '';
+
+    const totalCount = this.library.length;
+    const installedCount = this.library.filter(i => i.executable_path && i.executable_path.trim() !== '' && i.status !== 'not_installed').length;
+    const notInstalledCount = totalCount - installedCount;
+
+    // Helper para verificar se um item é favorito
+    const isItemFav = (i) => {
+      if (!i) return false;
+      if (this.favorites.has(i.id)) return true;
+      if (i.game_id && this.favorites.has(i.game_id)) return true;
+      const t = (i.title || '').trim().toLowerCase();
+      const ct = this.cleanGameTitle(i.title || '').trim().toLowerCase();
+      if (this.favorites.has(t) || this.favorites.has(ct)) return true;
+      return false;
+    };
+
+    const libraryFavs = this.library.filter(i => isItemFav(i));
+
+    // Incluir jogos favoritados no catálogo que ainda não foram adicionados à biblioteca
+    const catalogFavs = [];
+    if (this.favorites.size > 0 && Array.isArray(this.allGames)) {
+      const existingIds = new Set(this.library.map(i => String(i.game_id || i.id)));
+      const existingTitles = new Set(this.library.map(i => this.cleanGameTitle(i.title || '').toLowerCase().trim()));
+
+      this.allGames.forEach(g => {
+        if (this.favorites.has(g.id)) {
+          const cTitle = this.cleanGameTitle(g.title || '').toLowerCase().trim();
+          if (!existingIds.has(String(g.id)) && !existingTitles.has(cTitle)) {
+            catalogFavs.push({
+              id: 'fav_' + g.id,
+              game_id: String(g.id),
+              title: g.title,
+              platform: g.platform || 'pc',
+              executable_path: '',
+              working_dir: '',
+              launch_arguments: '',
+              cover_url: g.coverUrl || this.clientCoverCache.get(cTitle) || '',
+              banner_url: g.bannerUrl || '',
+              added_at: new Date().toISOString(),
+              total_play_time_seconds: 0,
+              last_played_at: null,
+              status: 'not_installed',
+              uris: g.uris || [],
+              file_size: g.fileSize || '',
+              is_recomp: g.is_recomp || g.platform === 'recomp'
+            });
+          }
+        }
+      });
+    }
+
+    const allFavItems = [...libraryFavs, ...catalogFavs];
+    const favoritesCount = allFavItems.length;
+
+    let filteredItems = this.library.slice();
+    if (this.libraryFilter === 'installed') {
+      filteredItems = filteredItems.filter(i => i.executable_path && i.executable_path.trim() !== '' && i.status !== 'not_installed');
+    } else if (this.libraryFilter === 'not_installed') {
+      filteredItems = filteredItems.filter(i => !i.executable_path || i.executable_path.trim() === '' || i.status === 'not_installed');
+    } else if (this.libraryFilter === 'favorites') {
+      filteredItems = allFavItems;
+    }
+
+    if (this.librarySearch && this.librarySearch.trim() !== '') {
+      const q = this.librarySearch.toLowerCase().trim();
+      filteredItems = filteredItems.filter(i => (i.title || '').toLowerCase().includes(q));
+    }
+
+    let html = `
+      <div class="library-section-header">
+        <div class="library-header-info">
+          <div class="library-icon-badge">📁</div>
+          <div class="library-header-titles">
+            <h2 class="library-title">${isEn ? 'My Game Library' : 'Minha Biblioteca de Jogos'}</h2>
+            <p class="library-subtitle">${totalCount} ${isEn ? 'titles in collection' : 'títulos na coleção'} (${installedCount} ${isEn ? 'installed' : 'instalados'}, ${notInstalledCount} ${isEn ? 'uninstalled' : 'não instalados'}, ${favoritesCount} ${isEn ? 'favorites' : 'favoritos'})</p>
+          </div>
+        </div>
+        <div class="library-header-actions" style="display:flex; align-items:center; gap:0.6rem;">
+          <button id="btn-scan-pc-games" class="btn btn-secondary" style="display:inline-flex; align-items:center; gap:0.4rem;">
+            <span>🔍</span> <span>${isEn ? 'Scan PC Games' : 'Escanear Jogos no PC'}</span>
+          </button>
+          <button id="btn-open-add-game-modal" class="btn btn-primary btn-glow">
+            <span>➕ ${isEn ? 'Add Local Game' : 'Adicionar Jogo Local'}</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Library Filter Bar -->
+      <div class="library-filter-bar">
+        <div class="library-filter-pills">
+          <button class="library-pill-btn ${this.libraryFilter === 'all' ? 'active' : ''}" data-filter="all">
+            <span>🎮</span> <span>${isEn ? 'All Games' : 'Todos'}</span> (${totalCount})
+          </button>
+          <button class="library-pill-btn ${this.libraryFilter === 'installed' ? 'active' : ''}" data-filter="installed">
+            <span>✔</span> <span>${isEn ? 'Installed' : 'Instalados'}</span> (${installedCount})
+          </button>
+          <button class="library-pill-btn ${this.libraryFilter === 'not_installed' ? 'active' : ''}" data-filter="not_installed">
+            <span>📥</span> <span>${isEn ? 'Not Installed' : 'Não Instalados'}</span> (${notInstalledCount})
+          </button>
+          <button class="library-pill-btn ${this.libraryFilter === 'favorites' ? 'active' : ''}" data-filter="favorites">
+            <span>⭐</span> <span>${isEn ? 'Favorites' : 'Favoritos'}</span> (${favoritesCount})
+          </button>
+        </div>
+      </div>
+    `;
+
+    if (totalCount === 0 && this.libraryFilter !== 'favorites' && favoritesCount === 0) {
+      html += `
+        <div class="empty-state">
+          <div class="empty-glow"></div>
+          <div class="empty-icon-wrap">🎮</div>
+          <h2 class="empty-title">${isEn ? 'Your Library is Empty' : 'Sua Biblioteca Está Vazia'}</h2>
+          <p class="empty-desc">
+            ${isEn
+              ? 'Scan your PC to automatically detect installed games, add custom executables, or add games from the Catalog directly to your library.'
+              : 'Escaneie seu PC para detectar jogos instalados automaticamente, adicione executáveis manuais ou adicione jogos do Catálogo diretamente à sua biblioteca.'}
+          </p>
+          <div style="display:flex; gap:0.75rem; justify-content:center; margin-top:1.25rem;">
+            <button id="btn-empty-scan-games" class="btn btn-primary btn-glow" style="display:inline-flex; align-items:center; gap:0.4rem;">
+              <span>🔍</span> <span>${isEn ? 'Scan Games on PC' : 'Escanear Jogos no PC'}</span>
+            </button>
+            <button id="btn-empty-add-game" class="btn btn-secondary">
+              ➕ ${isEn ? 'Add Manually' : 'Cadastrar Manualmente'}
+            </button>
+          </div>
+        </div>
+      `;
+      this.dom.container.innerHTML = html;
+      this.attachLibraryHeaderEvents();
+      return;
+    }
+
+    if (this.libraryFilter === 'favorites' && filteredItems.length === 0) {
+      html += `
+        <div class="empty-state" style="padding: 3rem 1rem;">
+          <div class="empty-icon-wrap">⭐</div>
+          <h2 class="empty-title" style="font-size: 1.15rem;">${isEn ? 'No Favorite Games' : 'Nenhum Jogo Favorito'}</h2>
+          <p class="empty-desc" style="font-size: 0.88rem;">${isEn ? 'Click the star icon on any game in the Catalog or Library to save it here.' : 'Clique no ícone de estrela em qualquer jogo do Catálogo ou Biblioteca para salvá-lo aqui.'}</p>
+        </div>
+      `;
+      this.dom.container.innerHTML = html;
+      this.attachLibraryHeaderEvents();
+      return;
+    }
+
+    if (filteredItems.length === 0) {
+      html += `
+        <div class="empty-state" style="padding: 3rem 1rem;">
+          <div class="empty-icon-wrap">🔍</div>
+          <h2 class="empty-title" style="font-size: 1.15rem;">${isEn ? 'No games matched the filter' : 'Nenhum jogo encontrado com esse filtro'}</h2>
+          <p class="empty-desc" style="font-size: 0.88rem;">${isEn ? 'Try selecting "All Games" or clearing the search box.' : 'Tente selecionar "Todos os Jogos" ou limpar a busca.'}</p>
+        </div>
+      `;
+      this.dom.container.innerHTML = html;
+      this.attachLibraryHeaderEvents();
+      return;
+    }
+
+    if (this.viewMode === 'list') {
+      html += `
+        <div class="games-table-wrapper library-table-wrapper">
+          <table class="games-table library-table">
+            <thead>
+              <tr>
+                <th class="col-cover">${isEn ? 'Cover' : 'Capa'}</th>
+                <th class="col-title">${isEn ? 'Game Title' : 'Título do Jogo'}</th>
+                <th class="col-platform">${isEn ? 'Platform' : 'Plataforma'}</th>
+                <th class="col-playtime">${isEn ? 'Playtime' : 'Tempo de Jogo'}</th>
+                <th class="col-status">${isEn ? 'Status' : 'Estado'}</th>
+                <th class="col-actions">${isEn ? 'Actions' : 'Ações'}</th>
+              </tr>
+            </thead>
+            <tbody>
+      `;
+
+      filteredItems.forEach(item => {
+        const isUninstalled = !item.executable_path || item.executable_path.trim() === '' || item.status === 'not_installed';
+        const isRunning = !isUninstalled && this.runningSessions.has(item.id);
+        const isMissing = !isUninstalled && item.status === 'missing_executable';
+
+        let statusClass = 'ready';
+        let statusLabel = isEn ? 'Ready' : 'Pronto';
+        if (isUninstalled) {
+          statusClass = 'not_installed';
+          statusLabel = isEn ? 'In Library' : 'Na Biblioteca';
+        } else if (isRunning) {
+          statusClass = 'running';
+          statusLabel = isEn ? 'Running' : 'Em Execução';
+        } else if (isMissing) {
+          statusClass = 'missing';
+          statusLabel = isEn ? 'Missing Executable' : 'Executável Ausente';
+        }
+
+        const cleanTitle = this.cleanGameTitle(item.title || '').toLowerCase().trim();
+        const rawTitle = (item.title || '').toLowerCase().trim();
+        const heroCached = item.bannerUrl || item.hero_url || this.clientHeroCache.get(cleanTitle) || this.clientHeroCache.get(rawTitle);
+        const resolvedCover = heroCached || item.cover_url || this.clientCoverCache.get(cleanTitle) || this.clientCoverCache.get(rawTitle) || '';
+        const playtimeStr = this.formatPlaytime(item.total_play_time_seconds || 0);
+
+        const uris = item.uris || [];
+        const magnetUri = uris.find(u => u.startsWith('magnet:'));
+        const directUri = uris.find(u => !u.startsWith('magnet:'));
+        const cardGameId = String(item.game_id || item.id);
+
+        html += `
+          <tr data-inst-id="${item.id}" data-action="view-details" data-id="${this.escapeHtml(cardGameId)}">
+            <td class="col-cover" style="vertical-align: middle;">
+              <div class="library-table-cover-wrap">
+                ${resolvedCover
+                  ? `<img src="${this.escapeHtml(resolvedCover)}" alt="${this.escapeHtml(item.title)}" onerror="this.style.display='none'; if (this.nextElementSibling) this.nextElementSibling.style.display='flex';">
+                     <span style="display:none; font-size: 1.5rem;">🎮</span>`
+                  : `<span style="font-size: 1.5rem;">🎮</span>`
+                }
+              </div>
+            </td>
+            <td class="col-title" style="vertical-align: middle;">
+              <div class="table-title" style="font-size: 1.05rem; font-weight: 700; color: var(--text-white); cursor: pointer; line-height: 1.3;" data-action="view-details" data-id="${this.escapeHtml(cardGameId)}">
+                ${this.escapeHtml(item.title)}
+              </div>
+              <div class="table-title-meta library-title-meta">
+                <span class="platform-badge" style="background: rgba(0, 240, 255, 0.15); color: #00f0ff;">
+                  ${(item.platform || 'PC').toUpperCase()}
+                </span>
+                <span class="library-card-status-pill ${statusClass}" style="position: static; display: inline-flex;">
+                  <span class="status-dot-sm ${statusClass}"></span>
+                  <span>${statusLabel}</span>
+                </span>
+                <span class="meta-playtime-badge">
+                  ${isUninstalled ? (item.file_size || (isEn ? 'Not downloaded' : 'Não baixado')) : playtimeStr}
+                </span>
+              </div>
+            </td>
+            <td class="col-platform" style="vertical-align: middle;">
+              <span class="platform-badge" style="background: rgba(0, 240, 255, 0.15); color: #00f0ff; font-size: 0.76rem; font-weight: 700; padding: 3px 8px;">
+                ${(item.platform || 'PC').toUpperCase()}
+              </span>
+            </td>
+            <td class="col-playtime" style="vertical-align: middle; color: var(--text-secondary); font-size: 0.92rem; font-weight: 600;">
+              ${isUninstalled ? (item.file_size || (isEn ? 'Not downloaded' : 'Não baixado')) : playtimeStr}
+            </td>
+            <td class="col-status" style="vertical-align: middle;">
+              <span class="library-card-status-pill ${statusClass}" style="position: static; display: inline-flex; padding: 0.35rem 0.75rem; font-size: 0.78rem;">
+                <span class="status-dot-sm ${statusClass}"></span>
+                <span>${statusLabel}</span>
+              </span>
+            </td>
+            <td class="col-actions" style="vertical-align: middle; text-align: right;">
+              <div style="display: inline-flex; align-items: center; gap: 0.45rem; justify-content: flex-end;">
+                ${!isUninstalled ? `
+                  <button class="btn btn-primary btn-sm ${isRunning ? 'btn-kill' : ''}" data-action="launch-installed" data-inst-id="${item.id}" ${isMissing && !isRunning ? 'disabled' : ''}>
+                    <span>${isRunning ? (isEn ? 'End' : 'Encerrar') : (isEn ? 'Play' : 'Jogar')}</span>
+                  </button>
+                  <button class="btn btn-secondary btn-sm" data-action="edit-installed" data-inst-id="${item.id}" title="${isEn ? 'Configure' : 'Configurar'}">
+                    <span>⚙️</span>
+                  </button>
+                  <button class="btn btn-secondary btn-sm" data-action="open-folder" data-path="${this.escapeHtml(item.working_dir || item.executable_path)}" title="${isEn ? 'Folder' : 'Pasta'}">
+                    <span>📁</span>
+                  </button>
+                ` : (magnetUri ? `
+                  <button class="btn btn-magnet btn-sm" data-action="download-lib-torrent" data-inst-id="${item.id}">
+                    <span>⚡ Magnet</span>
+                  </button>
+                ` : (directUri ? `
+                  <button class="btn btn-direct btn-sm" data-action="download-lib-direct" data-inst-id="${item.id}">
+                    <span>📥 DDL</span>
+                  </button>
+                ` : `
+                  <button class="btn btn-secondary btn-sm" data-action="edit-installed" data-inst-id="${item.id}">
+                    <span>🔗 Exe</span>
+                  </button>
+                `))}
+                <button class="btn btn-ghost btn-sm btn-fav-card ${isItemFav(item) ? 'is-fav' : ''}" data-action="toggle-fav-installed" data-inst-id="${item.id}" data-game-id="${item.game_id || ''}" title="${isItemFav(item) ? (isEn ? 'Remove from favorites' : 'Remover dos favoritos') : (isEn ? 'Add to favorites' : 'Adicionar aos favoritos')}">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="${isItemFav(item) ? '#eab308' : 'none'}" stroke="currentColor" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+                </button>
+                <button class="btn btn-ghost btn-sm" data-action="delete-installed" data-inst-id="${item.id}" title="${isEn ? 'Remove from library' : 'Remover da biblioteca'}">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+                </button>
+              </div>
+            </td>
+          </tr>
+        `;
+      });
+
+      html += `
+            </tbody>
+          </table>
+        </div>
+      `;
+    } else {
+      html += '<div class="games-grid" style="padding: 1.5rem 2rem;">';
+      filteredItems.forEach(item => {
+        const isUninstalled = !item.executable_path || item.executable_path.trim() === '' || item.status === 'not_installed';
+        const isRunning = !isUninstalled && this.runningSessions.has(item.id);
+        const isMissing = !isUninstalled && item.status === 'missing_executable';
+
+        let statusClass = 'ready';
+        let statusLabel = isEn ? 'Ready' : 'Pronto';
+        if (isUninstalled) {
+          statusClass = 'not_installed';
+          statusLabel = isEn ? 'In Library' : 'Na Biblioteca';
+        } else if (isRunning) {
+          statusClass = 'running';
+          statusLabel = isEn ? 'Running' : 'Em Execução';
+        } else if (isMissing) {
+          statusClass = 'missing';
+          statusLabel = isEn ? 'Missing Executable' : 'Executável Ausente';
+        }
+
+        const cleanTitle = this.cleanGameTitle(item.title || '').toLowerCase().trim();
+        const rawTitle = (item.title || '').toLowerCase().trim();
+        const resolvedCover = item.cover_url || this.clientCoverCache.get(cleanTitle) || this.clientCoverCache.get(rawTitle) || '';
+        const hasCover = !!resolvedCover;
+
+        const playtimeStr = this.formatPlaytime(item.total_play_time_seconds || 0);
+
+        // Links de download
+        const uris = item.uris || [];
+        const magnetUri = uris.find(u => u.startsWith('magnet:'));
+        const directUri = uris.find(u => !u.startsWith('magnet:'));
+
+        const cardGameId = String(item.game_id || item.id);
+
+        html += `
+          <article class="library-card ${statusClass}" data-inst-id="${item.id}" data-action="view-details" data-id="${this.escapeHtml(cardGameId)}" style="cursor: pointer;">
+            <div class="library-card-status-pill ${statusClass}">
+              <span class="status-dot-sm ${statusClass}"></span>
+              <span>${statusLabel}</span>
+            </div>
+
+            <div class="card-cover-wrap ${hasCover ? 'has-cover' : ''}" data-title="${this.escapeHtml(item.title)}" data-inst-id="${item.id}" data-action="view-details" data-id="${this.escapeHtml(cardGameId)}" style="cursor: pointer;">
+              <div class="card-cover-placeholder">
+                <span>🎮</span>
+              </div>
+              <img class="card-cover-img ${hasCover ? 'loaded' : ''}" ${hasCover ? `src="${this.escapeHtml(resolvedCover)}" data-loaded="true"` : ''} alt="${this.escapeHtml(item.title)}" loading="lazy" onload="this.classList.add('loaded'); this.dataset.loaded='true';" onerror="this.classList.remove('loaded'); delete this.dataset.loaded;">
+            </div>
+
+            <div class="card-content-body">
+              <div class="card-top">
+                <div class="card-badges">
+                  <span class="platform-badge" style="background: rgba(0, 240, 255, 0.15); color: #00f0ff;">
+                    ${(item.platform || 'PC').toUpperCase()}
+                  </span>
+                  ${isUninstalled ? `<span class="tag-badge" style="background: rgba(192, 132, 252, 0.15); color: #c084fc;">${isEn ? 'Not Installed' : 'Não Instalado'}</span>` : ''}
+                </div>
+              </div>
+
+              <div class="card-title-wrap">
+                <h3 class="game-title" title="${this.escapeHtml(item.title)}" data-action="view-details" data-id="${this.escapeHtml(cardGameId)}" style="cursor: pointer;">
+                  ${this.escapeHtml(item.title)}
+                </h3>
+              </div>
+
+              <div class="library-playtime-row">
+                ${isUninstalled ? `
+                  <span>${isEn ? 'Size:' : 'Tamanho:'}</span>
+                  <strong>${item.file_size || (isEn ? 'Not downloaded' : 'Não baixado')}</strong>
+                ` : `
+                  <span>${isEn ? 'Playtime:' : 'Tempo:'}</span>
+                  <strong>${playtimeStr}</strong>
+                `}
+              </div>
+
+              <!-- Ação Principal -->
+              <div class="card-actions" style="margin-top: 0.75rem;">
+                ${!isUninstalled ? `
+                  <button class="btn-play-game ${isRunning ? 'btn-kill' : ''}" data-action="launch-installed" data-inst-id="${item.id}" ${isMissing && !isRunning ? 'disabled' : ''}>
+                    <span>${isRunning ? (isEn ? 'End Process' : 'Encerrar') : (isEn ? 'Play' : 'Jogar')}</span>
+                  </button>
+                ` : (magnetUri ? `
+                  <button class="btn btn-magnet" data-action="download-lib-torrent" data-inst-id="${item.id}" style="width:100%; justify-content:center;">
+                    <span>${isEn ? 'Download Torrent' : 'Baixar Torrent'}</span>
+                  </button>
+                ` : (directUri ? `
+                  <button class="btn btn-direct" data-action="download-lib-direct" data-inst-id="${item.id}" style="width:100%; justify-content:center;">
+                    <span>${isEn ? 'Download Game' : 'Baixar Jogo'}</span>
+                  </button>
+                ` : `
+                  <button class="btn btn-secondary" data-action="edit-installed" data-inst-id="${item.id}" style="width:100%; justify-content:center;">
+                    <span>${isEn ? 'Link Executable (.exe)' : 'Vincular Executável (.exe)'}</span>
+                  </button>
+                `))}
+              </div>
+
+              <!-- Ações Secundárias -->
+              <div class="card-actions" style="margin-top: 0.5rem; justify-content: space-between;">
+                ${!isUninstalled ? `
+                  <button class="btn btn-secondary btn-sm" data-action="view-details" data-id="${this.escapeHtml(cardGameId)}" title="${isEn ? 'View Game Profile' : 'Ver Perfil do Jogo'}">
+                    <span>${isEn ? 'Details' : 'Detalhes'}</span>
+                  </button>
+                  <button class="btn btn-secondary btn-sm" data-action="edit-installed" data-inst-id="${item.id}" title="${isEn ? 'Configure game' : 'Configurar jogo'}">
+                    <span>${isEn ? 'Configure' : 'Configurar'}</span>
+                  </button>
+                  <button class="btn btn-secondary btn-sm" data-action="open-folder" data-path="${this.escapeHtml(item.working_dir || item.executable_path)}" title="${isEn ? 'Open folder in Explorer' : 'Abrir pasta no Explorer'}">
+                    <span>${isEn ? 'Folder' : 'Pasta'}</span>
+                  </button>
+                ` : `
+                  <button class="btn btn-secondary btn-sm" data-action="view-details" data-id="${this.escapeHtml(cardGameId)}" title="${isEn ? 'View Game Profile' : 'Ver Perfil do Jogo'}">
+                    <span>${isEn ? 'Details' : 'Detalhes'}</span>
+                  </button>
+                `}
+                <button class="btn btn-ghost btn-sm btn-fav-card ${isItemFav(item) ? 'is-fav' : ''}" data-action="toggle-fav-installed" data-inst-id="${item.id}" data-game-id="${item.game_id || ''}" title="${isItemFav(item) ? (isEn ? 'Remove from favorites' : 'Remover dos favoritos') : (isEn ? 'Add to favorites' : 'Adicionar aos favoritos')}">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="${isItemFav(item) ? '#eab308' : 'none'}" stroke="currentColor" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+                </button>
+                <button class="btn btn-ghost btn-sm" data-action="delete-installed" data-inst-id="${item.id}" title="${isEn ? 'Remove from library' : 'Remover da biblioteca'}">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+                </button>
+              </div>
+            </div>
+          </article>
+        `;
+      });
+      html += '</div>';
+    }
+    this.dom.container.innerHTML = html;
+    this.attachLibraryHeaderEvents();
+
+    // Lazy load de capas faltantes
+    if (this.coverObserver) {
+      this.dom.container.querySelectorAll('.card-cover-wrap').forEach(wrap => {
+        const img = wrap.querySelector('.card-cover-img');
+        if (img && !img.dataset.loaded) {
+          this.coverObserver.observe(wrap);
+        }
+      });
+    }
+  }
+
+GameLinkerApp.prototype.attachLibraryHeaderEvents = function() {
+    const addBtn = document.getElementById('btn-open-add-game-modal');
+    if (addBtn) addBtn.onclick = () => this.openAddGameModal();
+    const emptyAddBtn = document.getElementById('btn-empty-add-game');
+    if (emptyAddBtn) emptyAddBtn.onclick = () => this.openAddGameModal();
+    const scanBtn = document.getElementById('btn-scan-pc-games');
+    if (scanBtn) scanBtn.onclick = () => this.openScanModal();
+    const emptyScanBtn = document.getElementById('btn-empty-scan-games');
+    if (emptyScanBtn) emptyScanBtn.onclick = () => this.openScanModal();
+
+    // Filtros de tabs da biblioteca
+    const filterPills = this.dom.container.querySelectorAll('.library-pill-btn');
+    filterPills.forEach(btn => {
+      btn.onclick = () => {
+        this.libraryFilter = btn.dataset.filter || 'all';
+        this.renderLibraryView();
+      };
+    });
+  }
+
+GameLinkerApp.prototype.updateLibraryBadge = function() {
+    if (this.dom.libraryBadge) {
+      this.dom.libraryBadge.textContent = this.library.length;
+    }
+  }
+
+// ==========================================================================
+// Module: js/views/downloads-view.js
+// ==========================================================================
+/**
+ * AZMEUS - Downloads & Queue Management View
+ */
+
+GameLinkerApp.prototype.renderDownloadsView = function(targetContainer) {
+    const isEn = this.currentLang === 'en-US';
+    const target = targetContainer || (this.bigPictureActive && document.getElementById('downloads-modal-body')) || this.dom.container;
+    if (!target) return;
+
+    const activeDirect = (this.downloads || []).filter(t => t.status === 'downloading').length;
+    const activeTorrents = (this.torrentTasks || []).filter(t => t.status === 'downloading').length;
+    const completedDirect = (this.downloads || []).filter(t => t.status === 'completed').length;
+    const completedTorrents = (this.torrentTasks || []).filter(t => t.status === 'completed').length;
+    const totalActive = activeDirect + activeTorrents;
+    const totalCompleted = completedDirect + completedTorrents;
+
+    let html = `
+      <div class="downloads-section-header">
+        <div class="downloads-header-info">
+          <div class="downloads-icon-badge">📥</div>
+          <div class="downloads-header-titles">
+            <h2 class="downloads-title">${isEn ? 'Downloads & Queue Manager' : 'Gerenciador de Downloads & Fila'}</h2>
+            <p class="downloads-subtitle">${totalActive} ${isEn ? 'in progress' : 'em andamento'} • ${totalCompleted} ${isEn ? 'completed' : 'concluídos'}</p>
+          </div>
+        </div>
+        <div class="downloads-header-actions">
+          <button id="btn-open-catalog-from-dl" class="btn btn-secondary btn-sm" data-action="goto-catalog">
+            <span>${isEn ? 'Explore Catalog' : 'Explorar Catálogo'}</span>
+          </button>
+        </div>
+      </div>
+    `;
+
+    const hasAnyDownloads = (this.downloads && this.downloads.length > 0) || (this.torrentTasks && this.torrentTasks.length > 0);
+
+    if (!hasAnyDownloads) {
+      html += `
+        <div class="empty-state">
+          <div class="empty-glow"></div>
+          <div class="empty-icon-wrap">
+            <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+          </div>
+          <h2 class="empty-title">${isEn ? 'No Active Downloads' : 'Nenhum Download em Andamento'}</h2>
+          <p class="empty-desc">
+            ${isEn 
+              ? 'You have not started any downloads yet. In the catalog, select any game and click "Download Torrent in Launcher" or "Download in Launcher" to start direct downloading.'
+              : 'Você ainda não iniciou downloads. No catálogo, clique em qualquer jogo e selecione "Baixar Torrent no Launcher" para realizar o download nativo com fila e progresso em tempo real.'}
+          </p>
+          <button id="btn-empty-goto-catalog" class="btn btn-primary btn-lg" data-action="goto-catalog" style="margin-top: 1.5rem;">
+            <span>${isEn ? 'Explore Game Catalog' : 'Explorar Catálogo de Jogos'}</span>
+          </button>
+        </div>
+      `;
+      target.innerHTML = html;
+      const b1 = target.querySelector('#btn-empty-goto-catalog');
+      if (b1) {
+        b1.onclick = () => {
+          if (this.bigPictureActive) {
+            this.closeDownloadsModal();
+            this.filterBigPictureCategory('all');
+          } else {
+            this.switchView('catalog');
+          }
+        };
+      }
+      const b2 = target.querySelector('#btn-open-catalog-from-dl');
+      if (b2) {
+        b2.onclick = () => {
+          if (this.bigPictureActive) {
+            this.closeDownloadsModal();
+            this.filterBigPictureCategory('all');
+          } else {
+            this.switchView('catalog');
+          }
+        };
+      }
+      if (this.dom.paginationContainer) this.dom.paginationContainer.innerHTML = '';
+      return;
+    }
+
+    let torrentList = this.torrentTasks || [];
+    let directList = this.downloads || [];
+
+    if (this.downloadsSearchQuery) {
+      const q = this.downloadsSearchQuery.trim().toLowerCase();
+      torrentList = torrentList.filter(t => (t.title && t.title.toLowerCase().includes(q)) || (t.infoHash && t.infoHash.toLowerCase().includes(q)));
+      directList = directList.filter(t => (t.title && t.title.toLowerCase().includes(q)) || (t.file_name && t.file_name.toLowerCase().includes(q)));
+    }
+
+    if (this.downloadsSearchQuery && torrentList.length === 0 && directList.length === 0) {
+      html += `
+        <div class="empty-state">
+          <div class="empty-icon-wrap">
+            <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+          </div>
+          <h2 class="empty-title">${isEn ? 'No downloads match your search' : 'Nenhum download encontrado'}</h2>
+          <p class="empty-desc">${isEn ? 'No tasks matching' : 'Nenhum item corresponde à busca'}: "${this.escapeHtml(this.downloadsSearchQuery)}"</p>
+          <button class="btn btn-secondary btn-sm" onclick="app.clearDownloadsSearch()" style="margin-top: 1rem;">${isEn ? 'Clear Search' : 'Limpar Busca'}</button>
+        </div>
+      `;
+      target.innerHTML = html;
+      return;
+    }
+
+    html += `<div class="downloads-list">`;
+
+    // 1. Torrents ativos / concluídos
+    torrentList.forEach(task => {
+      const isDownloading = task.status === 'downloading';
+      const isPaused = task.status === 'paused';
+      const isCompleted = task.status === 'completed';
+      const isError = task.status === 'error';
+
+      const downloadedStr = this.formatBytes(task.downloaded);
+      const totalStr = task.total > 0 ? this.formatBytes(task.total) : (isEn ? 'Calculating...' : 'Calculando...');
+      const speedMB = ((task.downloadSpeed || 0) / (1024 * 1024)).toFixed(2);
+      const progress = Math.min(100, Math.round((task.progress || 0) * 100));
+      const peers = task.numPeers || 0;
+      const eta = this.formatEta(task.timeRemaining);
+
+      let statusPillClass = 'downloading';
+      let statusLabel = isEn ? `Downloading (${progress}%)` : `Baixando (${progress}%)`;
+      if (isPaused) { statusPillClass = 'paused'; statusLabel = isEn ? 'Paused' : 'Pausado'; }
+      else if (isCompleted) { statusPillClass = 'completed'; statusLabel = isEn ? 'Completed' : 'Concluído'; }
+      else if (isError) { statusPillClass = 'error'; statusLabel = isEn ? 'Error' : 'Erro'; }
+
+      let speedPeersText = `${speedMB} MB/s • ${peers} peers • ${eta}`;
+      if (isDownloading && speedMB === '0.00' && peers === 0) {
+        speedPeersText = isEn ? 'Connecting to peers / Initializing...' : 'Conectando aos pares / Iniciando...';
+      }
+
+      const hashKey = task.infoHash || task.id;
+      const cleanTitle = this.cleanGameTitle(task.title || '').toLowerCase().trim();
+      const rawTitle = (task.title || '').toLowerCase().trim();
+      const resolvedCover = task.cover_url || this.clientCoverCache.get(cleanTitle) || this.clientCoverCache.get(rawTitle) || (this.library.find(i => this.cleanGameTitle(i.title || '').toLowerCase().trim() === cleanTitle)?.cover_url) || '';
+
+      if (!resolvedCover && cleanTitle) {
+        apiFetch(`/api/cover?title=${encodeURIComponent(cleanTitle)}`)
+          .then(r => r.json())
+          .then(data => {
+            if (data && data.success && data.coverUrl) {
+              this.clientCoverCache.set(cleanTitle, data.coverUrl);
+              const img = document.querySelector(`#torrent-card-${hashKey} .download-task-thumb`);
+              if (img) {
+                img.src = data.coverUrl;
+                img.style.display = 'block';
+                const ph = img.parentElement?.querySelector('.download-task-thumb-placeholder');
+                if (ph) ph.style.display = 'none';
+              }
+            }
+          }).catch(() => {});
+      }
+
+      html += `
+        <div class="download-task-card" id="torrent-card-${hashKey}">
+          <div class="download-task-main-layout">
+            <div class="download-task-thumb-wrap">
+              ${resolvedCover 
+                ? `<img class="download-task-thumb" src="${resolvedCover}" alt="${this.escapeHtml(task.title)}" onerror="this.style.display='none'; if (this.nextElementSibling) this.nextElementSibling.style.display='flex';">
+                   <div class="download-task-thumb-placeholder" style="display:none;">🎮</div>`
+                : `<img class="download-task-thumb" alt="${this.escapeHtml(task.title)}" style="display:none;" onerror="this.style.display='none';">
+                   <div class="download-task-thumb-placeholder">🎮</div>`
+              }
+            </div>
+            <div class="download-task-content">
+              <div class="download-task-header">
+                <div class="download-task-title-group">
+                  <span class="status-indicator-dot ${statusPillClass}"></span>
+                  <div style="min-width: 0;">
+                    <h3 class="download-task-title" title="${this.escapeHtml(task.title)}">${this.escapeHtml(task.title)}</h3>
+                    <span style="font-size: 0.75rem; color: var(--text-muted);">
+                      Torrent P2P • ${task.platform ? task.platform.toUpperCase() : 'PC'} ${task.infoHash ? `• BTIH: ${task.infoHash.slice(0, 10)}...` : ''}
+                    </span>
+                  </div>
+                </div>
+                <span class="download-task-status-pill ${statusPillClass}">${statusLabel}</span>
+              </div>
+
+              <div class="download-progress-track">
+                <div class="download-progress-fill ${isCompleted ? 'completed' : ''}" style="width: ${progress}%;"></div>
+              </div>
+
+              <div class="download-task-meta-row">
+                <div>
+                  ${isCompleted 
+                    ? `${isEn ? 'Finished size' : 'Tamanho final'}: ${downloadedStr} • ${task.path || 'Downloads'}` 
+                    : (isError
+                        ? `<span style="color: var(--accent-danger);">${task.error || (isEn ? 'Download failed' : 'Falha no download')}</span>`
+                        : `${downloadedStr} ${isEn ? 'of' : 'de'} ${totalStr} • ${speedPeersText}`)}
+                </div>
+                <div class="download-task-actions">
+                  ${isDownloading ? `
+                    <button class="btn btn-secondary btn-sm" onclick="app.pauseTorrent('${hashKey}')">${isEn ? 'Pause' : 'Pausar'}</button>
+                    <button class="btn btn-ghost btn-sm" onclick="app.cancelTorrent('${hashKey}')">${isEn ? 'Cancel' : 'Cancelar'}</button>
+                  ` : ''}
+                  ${isPaused ? `
+                    <button class="btn btn-primary btn-sm" onclick="app.resumeTorrent('${hashKey}')">${isEn ? 'Resume' : 'Continuar'}</button>
+                    <button class="btn btn-ghost btn-sm" onclick="app.cancelTorrent('${hashKey}')">${isEn ? 'Cancel' : 'Cancelar'}</button>
+                  ` : ''}
+                  ${isCompleted ? `
+                    <button class="btn btn-secondary btn-sm" onclick="app.openFolder('${task.path || ''}')">${isEn ? 'Open Folder' : 'Abrir Pasta'}</button>
+                    <button class="btn btn-primary btn-sm" onclick="app.switchView('library')">${isEn ? 'View in Library' : 'Ver na Biblioteca'}</button>
+                    <button class="btn btn-ghost btn-sm" onclick="app.cancelTorrent('${hashKey}', true)">${isEn ? 'Remove' : 'Remover'}</button>
+                  ` : ''}
+                  ${isError ? `
+                    <button class="btn btn-ghost btn-sm" onclick="app.cancelTorrent('${hashKey}', true)">${isEn ? 'Remove' : 'Remover'}</button>
+                  ` : ''}
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    });
+
+    // 2. Downloads diretos (DDL)
+    directList.forEach(task => {
+      const isDownloading = task.status === 'downloading';
+      const isPaused = task.status === 'paused';
+      const isCompleted = task.status === 'completed';
+      const isError = task.status === 'error';
+
+      const totalKnown = task.total_bytes > 0;
+      const downloadedStr = this.formatBytes(task.downloaded_bytes);
+      const totalStr = totalKnown ? this.formatBytes(task.total_bytes) : (isEn ? 'unknown size' : 'tamanho desconhecido');
+      const speedMB = ((task.speed_bytes_per_sec || 0) / (1024 * 1024)).toFixed(2);
+      const progress = totalKnown ? Math.min(100, Math.round(task.progress_percent || 0)) : 0;
+
+      let statusPillClass = 'downloading';
+      let statusLabel = totalKnown
+        ? (isEn ? `Downloading (${progress}%)` : `Baixando (${progress}%)`)
+        : (isEn ? `Downloading ${downloadedStr}` : `Baixando ${downloadedStr}`);
+      if (isPaused) { statusPillClass = 'paused'; statusLabel = isEn ? 'Paused' : 'Pausado'; }
+      else if (isCompleted) { statusPillClass = 'completed'; statusLabel = isEn ? 'Completed' : 'Concluído'; }
+      else if (isError) { statusPillClass = 'error'; statusLabel = isEn ? 'Error' : 'Erro'; }
+
+      const cleanTitle = this.cleanGameTitle(task.title || '').toLowerCase().trim();
+      const rawTitle = (task.title || '').toLowerCase().trim();
+      const resolvedCover = task.cover_url || this.clientCoverCache.get(cleanTitle) || this.clientCoverCache.get(rawTitle) || (this.library.find(i => this.cleanGameTitle(i.title || '').toLowerCase().trim() === cleanTitle)?.cover_url) || '';
+
+      if (!resolvedCover && cleanTitle) {
+        apiFetch(`/api/cover?title=${encodeURIComponent(cleanTitle)}`)
+          .then(r => r.json())
+          .then(data => {
+            if (data && data.success && data.coverUrl) {
+              this.clientCoverCache.set(cleanTitle, data.coverUrl);
+              const img = document.querySelector(`#task-card-${task.id} .download-task-thumb`);
+              if (img) {
+                img.src = data.coverUrl;
+                img.style.display = 'block';
+                const ph = img.parentElement?.querySelector('.download-task-thumb-placeholder');
+                if (ph) ph.style.display = 'none';
+              }
+            }
+          }).catch(() => {});
+      }
+
+      html += `
+        <div class="download-task-card" id="task-card-${task.id}">
+          <div class="download-task-main-layout">
+            <div class="download-task-thumb-wrap">
+              ${resolvedCover 
+                ? `<img class="download-task-thumb" src="${resolvedCover}" alt="${this.escapeHtml(task.title)}" onerror="this.style.display='none'; if (this.nextElementSibling) this.nextElementSibling.style.display='flex';">
+                   <div class="download-task-thumb-placeholder" style="display:none;">🎮</div>`
+                : `<img class="download-task-thumb" alt="${this.escapeHtml(task.title)}" style="display:none;" onerror="this.style.display='none';">
+                   <div class="download-task-thumb-placeholder">🎮</div>`
+              }
+            </div>
+            <div class="download-task-content">
+              <div class="download-task-header">
+                <div class="download-task-title-group">
+                  <span class="status-indicator-dot ${statusPillClass}"></span>
+                  <div style="min-width: 0;">
+                    <h3 class="download-task-title" title="${this.escapeHtml(task.title)}">${this.escapeHtml(task.title)}</h3>
+                    <span style="font-size: 0.75rem; color: var(--text-muted);">${this.escapeHtml(task.file_name)}</span>
+                  </div>
+                </div>
+                <span class="download-task-status-pill ${statusPillClass}">${statusLabel}</span>
+              </div>
+
+              <div class="download-progress-track">
+                <div class="download-progress-fill ${isCompleted ? 'completed' : ''} ${(!totalKnown && isDownloading) ? 'indeterminate' : ''}" style="width: ${isCompleted ? 100 : (totalKnown ? progress : 0)}%;"></div>
+              </div>
+
+              <div class="download-task-meta-row">
+                <div>
+                  ${isCompleted
+                    ? `${isEn ? 'Finished size' : 'Tamanho final'}: ${downloadedStr}`
+                    : (isError
+                        ? `<span style="color: var(--accent-danger);">${task.error_message || (isEn ? 'Download failed' : 'Falha no download')}</span>`
+                        : (totalKnown
+                            ? `${downloadedStr} ${isEn ? 'of' : 'de'} ${totalStr}${isDownloading ? ` • ${speedMB} MB/s` : ''}`
+                            : `${downloadedStr}${isDownloading ? ` • ${speedMB} MB/s` : ''} • ${isEn ? 'unknown size' : 'tamanho desconhecido'}`))}
+                </div>
+                <div class="download-task-actions">
+                  ${isDownloading ? `
+                    <button class="btn btn-secondary btn-sm" onclick="app.pauseDownload('${task.id}')">${isEn ? 'Pause' : 'Pausar'}</button>
+                    <button class="btn btn-ghost btn-sm" onclick="app.cancelDownload('${task.id}')">${isEn ? 'Cancel' : 'Cancelar'}</button>
+                  ` : ''}
+                  ${isPaused ? `
+                    <button class="btn btn-primary btn-sm" onclick="app.resumeDownload('${task.id}')">${isEn ? 'Resume' : 'Continuar'}</button>
+                    <button class="btn btn-ghost btn-sm" onclick="app.cancelDownload('${task.id}')">${isEn ? 'Cancel' : 'Cancelar'}</button>
+                  ` : ''}
+                  ${isCompleted ? `
+                    <button class="btn btn-secondary btn-sm" onclick="app.openFolder('${task.destination_path || ''}')">${isEn ? 'Open Folder' : 'Abrir Pasta'}</button>
+                    <button class="btn btn-primary btn-sm" onclick="app.switchView('library')">${isEn ? 'View in Library' : 'Ver na Biblioteca'}</button>
+                    <button class="btn btn-ghost btn-sm" onclick="app.cancelDownload('${task.id}', true)">${isEn ? 'Remove' : 'Remover'}</button>
+                  ` : ''}
+                  ${isError ? `
+                    <button class="btn btn-ghost btn-sm" onclick="app.cancelDownload('${task.id}', true)">${isEn ? 'Remove' : 'Remover'}</button>
+                  ` : ''}
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    });
+
+    html += `</div>`;
+    target.innerHTML = html;
+    const btnCat = target.querySelector('#btn-open-catalog-from-dl');
+    if (btnCat) {
+      btnCat.onclick = () => {
+        if (this.bigPictureActive) {
+          this.closeDownloadsModal();
+          this.filterBigPictureCategory('all');
+        } else {
+          this.switchView('catalog');
+        }
+      };
+    }
+    if (this.dom.paginationContainer) this.dom.paginationContainer.innerHTML = '';
+  }
+
+GameLinkerApp.prototype.openDownloadsModal = function() {
+    const modal = document.getElementById('downloads-modal');
+    const body = document.getElementById('downloads-modal-body');
+    if (!modal || !body) return;
+    if (this.bigPictureActive) {
+      modal.classList.add('in-bigpicture');
+      const crumbParent = modal.querySelector('.crumb-parent');
+      if (crumbParent) crumbParent.textContent = 'Big Picture';
+      const backText = document.querySelector('#downloads-modal-back-btn span');
+      if (backText) backText.textContent = this.currentLang === 'en-US' ? 'Back to Big Picture' : 'Voltar ao Big Picture';
+    } else {
+      modal.classList.remove('in-bigpicture');
+      const backText = document.querySelector('#downloads-modal-back-btn span');
+      if (backText) backText.textContent = this.currentLang === 'en-US' ? 'Back' : 'Voltar';
+    }
+    this.renderDownloadsView(body);
+    modal.classList.remove('hidden');
+    document.body.style.overflow = 'hidden';
+  }
+
+GameLinkerApp.prototype.closeDownloadsModal = function() {
+    const modal = document.getElementById('downloads-modal');
+    if (!modal) return;
+    modal.classList.add('hidden');
+    modal.classList.remove('in-bigpicture');
+    document.body.style.overflow = '';
+  }
+
+GameLinkerApp.prototype.clearDownloadsSearch = function() {
+    this.downloadsSearchQuery = '';
+    if (this.dom.searchInput) this.dom.searchInput.value = '';
+    if (this.dom.btnClearSearch) this.dom.btnClearSearch.classList.add('hidden');
+    const group = this.dom.searchInput ? this.dom.searchInput.closest('.search-input-group') : null;
+    if (group) group.classList.remove('has-text');
+    this.renderDownloadsView();
+  }
+
+GameLinkerApp.prototype.updateDownloadsViewLive = function() {
+    const isModalOpen = !document.getElementById('downloads-modal')?.classList.contains('hidden');
+    if (this.currentView !== 'downloads' && !isModalOpen) return;
+    const isEn = this.currentLang === 'en-US';
+
+    (this.torrentTasks || []).forEach(task => {
+      const hashKey = task.infoHash || task.id;
+      let card = document.getElementById(`torrent-card-${hashKey}`);
+      if (!card) {
+        this.renderDownloadsView();
+        return;
+      }
+      const progress = Math.min(100, Math.round((task.progress || 0) * 100));
+      const fill = card.querySelector('.download-progress-fill');
+      if (fill) fill.style.width = `${progress}%`;
+
+      const pill = card.querySelector('.download-task-status-pill');
+      if (pill) {
+        if (task.status === 'paused') {
+          pill.className = 'download-task-status-pill paused';
+          pill.textContent = isEn ? 'Paused' : 'Pausado';
+        } else if (task.status === 'completed') {
+          pill.className = 'download-task-status-pill completed';
+          pill.textContent = isEn ? 'Completed' : 'Concluído';
+        } else if (task.status === 'error') {
+          pill.className = 'download-task-status-pill error';
+          pill.textContent = isEn ? 'Error' : 'Erro';
+        } else {
+          pill.className = 'download-task-status-pill downloading';
+          pill.textContent = `${isEn ? 'Downloading' : 'Baixando'} (${progress}%)`;
+        }
+      }
+
+      const meta = card.querySelector('.download-task-meta-row > div:first-child');
+      if (meta && task.status !== 'completed') {
+        const downloadedStr = this.formatBytes(task.downloaded);
+        const totalStr = task.total > 0 ? this.formatBytes(task.total) : (isEn ? 'Calculating...' : 'Calculando...');
+        const speedMB = ((task.downloadSpeed || 0) / (1024 * 1024)).toFixed(2);
+        const peers = task.numPeers || 0;
+        const eta = this.formatEta(task.timeRemaining);
+        meta.textContent = `${downloadedStr} ${isEn ? 'of' : 'de'} ${totalStr} • ${speedMB} MB/s • 👥 ${peers} peers • ⏱️ ${eta}`;
+      }
+    });
+  }
+
+GameLinkerApp.prototype.updateDownloadCardDOM = function(task) {
+    const card = document.getElementById(`task-card-${task.id}`);
+    if (!card) return;
+    const isEn = this.currentLang === 'en-US';
+    const totalKnown = task.total_bytes > 0;
+    const progress = totalKnown ? Math.min(100, Math.round(task.progress_percent || 0)) : 0;
+
+    const fill = card.querySelector('.download-progress-fill');
+    if (fill) {
+      fill.style.width = `${totalKnown ? progress : 100}%`;
+      fill.classList.toggle('indeterminate', !totalKnown && task.status === 'downloading');
+    }
+
+    const pill = card.querySelector('.download-task-status-pill');
+    if (pill) {
+      if (task.status === 'paused') {
+        pill.className = 'download-task-status-pill paused';
+        pill.textContent = isEn ? 'Paused' : 'Pausado';
+      } else if (task.status === 'completed') {
+        pill.className = 'download-task-status-pill completed';
+        pill.textContent = isEn ? 'Completed' : 'Concluído';
+      } else if (task.status === 'error') {
+        pill.className = 'download-task-status-pill error';
+        pill.textContent = isEn ? 'Error' : 'Erro';
+      } else {
+        pill.className = 'download-task-status-pill downloading';
+        pill.textContent = totalKnown
+          ? `${isEn ? 'Downloading' : 'Baixando'} (${progress}%)`
+          : `${isEn ? 'Downloading' : 'Baixando'} ${this.formatBytes(task.downloaded_bytes)}`;
+      }
+    }
+
+    const meta = card.querySelector('.download-task-meta-row > div:first-child');
+    if (meta) {
+      const speedMB = ((task.speed_bytes_per_sec || 0) / (1024 * 1024)).toFixed(2);
+      if (task.status === 'completed') {
+        meta.textContent = `${isEn ? 'Finished size' : 'Tamanho final'}: ${this.formatBytes(task.downloaded_bytes)}`;
+      } else if (totalKnown) {
+        const eta = this.formatEta(task.time_remaining);
+        meta.textContent = `${this.formatBytes(task.downloaded_bytes)} ${isEn ? 'of' : 'de'} ${this.formatBytes(task.total_bytes)} • ${speedMB} MB/s • ⏱️ ${eta}`;
+      } else {
+        meta.textContent = `${this.formatBytes(task.downloaded_bytes)} • ${speedMB} MB/s • ${isEn ? 'unknown size' : 'tamanho desconhecido'}`;
+      }
+    }
+  }
+
+// ==========================================================================
+// Module: js/views/bigpicture-view.js
+// ==========================================================================
+/**
+ * AZMEUS - Big Picture Fullscreen Console Experience
+ */
+
+GameLinkerApp.prototype.initBigPicture = function() {
+    this.bigPictureActive = false;
+    this.bigPictureIndex = 0;
+    this.bigPictureGames = [];
+    this.bigPictureCategory = 'hot';
+    this.bigPictureSearchQuery = '';
+    this.oskActive = false;
+    this.oskKeyRow = 2;
+    this.oskKeyCol = 4;
+    this.modalFocusIndex = 0;
+
+    const toggleBtn = document.getElementById('btn-bigpicture-toggle');
+    if (toggleBtn) {
+      toggleBtn.onclick = () => this.openBigPicture();
+    }
+
+    // Único botão que realmente sai do modo Big Picture
+    const exitBtn = document.getElementById('bp-btn-exit');
+    if (exitBtn) {
+      exitBtn.onclick = () => this.closeBigPicture();
+    }
+
+    const playBtn = document.getElementById('bp-spot-btn-play');
+    if (playBtn) {
+      playBtn.onclick = () => this.launchBigPictureFocusedGame();
+    }
+
+    const detailsBtn = document.getElementById('bp-spot-btn-details');
+    if (detailsBtn) {
+      detailsBtn.onclick = () => this.openModalForBigPictureFocusedGame();
+    }
+
+    const favBtn = document.getElementById('bp-spot-btn-fav');
+    if (favBtn) {
+      favBtn.onclick = () => this.toggleFavoriteBigPictureFocusedGame();
+    }
+
+    // Botões da Topbar do Big Picture (Downloads, Definições, Perfil)
+    const bpDownloadsBtn = document.getElementById('bp-btn-downloads');
+    if (bpDownloadsBtn) {
+      bpDownloadsBtn.onclick = () => this.openDownloadsModal();
+    }
+
+    const bpSettingsBtn = document.getElementById('bp-btn-settings');
+    if (bpSettingsBtn) {
+      bpSettingsBtn.onclick = () => this.openSettingsModal();
+    }
+
+    const bpUserPill = document.getElementById('bp-user-pill');
+    if (bpUserPill) {
+      bpUserPill.onclick = () => this.openProfilesModal();
+    }
+
+    const dlModalBackBtn = document.getElementById('downloads-modal-back-btn');
+    if (dlModalBackBtn) {
+      dlModalBackBtn.onclick = () => this.closeDownloadsModal();
+    }
+
+    // Barra de Pesquisa do Big Picture
+    const bpSearchInput = document.getElementById('bp-search-input');
+    const bpSearchClear = document.getElementById('bp-search-clear');
+    const bpSearchPill = document.getElementById('bp-search-pill');
+
+    if (bpSearchInput) {
+      bpSearchInput.addEventListener('input', (e) => {
+        this.filterBigPictureSearch(e.target.value);
+      });
+
+      bpSearchInput.addEventListener('click', () => {
+        if (this.gamepadConnected) {
+          this.openOSK();
+        }
+      });
+    }
+
+    if (bpSearchClear) {
+      bpSearchClear.addEventListener('click', (e) => {
+        e.stopPropagation();
+        this.clearBigPictureSearch();
+      });
+    }
+
+    if (bpSearchPill) {
+      bpSearchPill.addEventListener('click', () => {
+        if (this.gamepadConnected) {
+          this.openOSK();
+        } else if (bpSearchInput) {
+          bpSearchInput.focus();
+        }
+      });
+    }
+
+    // Inicializa o Teclado Virtual (OSK)
+    this.initOSK();
+
+    // Abas de categorias no Big Picture
+    document.querySelectorAll('.bp-cat-btn').forEach(btn => {
+      btn.onclick = () => {
+        document.querySelectorAll('.bp-cat-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        this.clearBigPictureSearch(false);
+        this.filterBigPictureCategory(btn.dataset.cat || 'hot');
+      };
+    });
+
+    // Teclado físico para Big Picture
+    window.addEventListener('keydown', (e) => {
+      if (e.key === 'F11') {
+        e.preventDefault();
+        if (this.bigPictureActive) this.closeBigPicture();
+        else this.openBigPicture();
+        return;
+      }
+
+      if (!this.bigPictureActive) return;
+
+      // Se o Teclado Virtual estiver ativo
+      if (this.oskActive) {
+        if (e.key === 'Escape') {
+          e.preventDefault();
+          this.closeOSK();
+        }
+        return;
+      }
+
+      if (e.key === 'Escape' || e.key === 'Backspace') {
+        e.preventDefault();
+        if (this.isAnyModalOpenInBigPicture()) {
+          this.closeAllBigPictureModals();
+        } else {
+          this.closeBigPicture();
+        }
+      } else if (e.key === 'ArrowLeft' || e.key === 'KeyA' || e.key === 'h') {
+        e.preventDefault();
+        this.navigateBigPicture(-1);
+      } else if (e.key === 'ArrowRight' || e.key === 'KeyD' || e.key === 'l') {
+        e.preventDefault();
+        this.navigateBigPicture(1);
+      } else if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        this.launchBigPictureFocusedGame();
+      } else if (e.key === 'KeyF' || e.key === 'f') {
+        e.preventDefault();
+        this.toggleFavoriteBigPictureFocusedGame();
+      } else if (e.key === 'KeyI' || e.key === 'i') {
+        e.preventDefault();
+        this.openModalForBigPictureFocusedGame();
+      } else if (e.key === 'KeyY' || e.key === 'y') {
+        e.preventDefault();
+        this.openOSK();
+      }
+    });
+
+    // Recalcular centralização em redimensionamento da janela
+    window.addEventListener('resize', () => {
+      if (this.bigPictureActive) {
+        this.focusBigPictureGame(this.bigPictureIndex || 0);
+      }
+    });
+
+    // Relógio do Big Picture
+    setInterval(() => {
+      const clockEl = document.getElementById('bp-clock');
+      if (clockEl) {
+        const now = new Date();
+        clockEl.textContent = now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+      }
+    }, 1000);
+  }
+
+GameLinkerApp.prototype.setFullscreen = async function(enable) {
+    if (window.__TAURI__?.core) {
+      try {
+        await window.__TAURI__.core.invoke('app_set_fullscreen', { fullscreen: enable });
+        return;
+      } catch (e) {
+        console.warn('[Tauri Fullscreen Warning]', e);
+      }
+    }
+    try {
+      if (enable) {
+        if (!document.fullscreenElement && document.documentElement.requestFullscreen) {
+          await document.documentElement.requestFullscreen().catch(() => {});
+        }
+      } else {
+        if (document.fullscreenElement && document.exitFullscreen) {
+          await document.exitFullscreen().catch(() => {});
+        }
+      }
+    } catch (e) {}
+  }
+
+GameLinkerApp.prototype.openBigPicture = async function(category = 'hot') {
+    const overlay = document.getElementById('bigpicture-overlay');
+    if (!overlay) return;
+
+    this.bigPictureActive = true;
+
+    // 1. Ativa Fullscreen Nativo
+    await this.setFullscreen(true);
+
+    // 2. Animação Cinemática de Boot com Logótipo AZMEUS
+    const curtain = document.getElementById('bp-transition-curtain');
+    if (curtain) {
+      curtain.classList.remove('hidden');
+      curtain.classList.remove('fade-out');
+      setTimeout(() => {
+        curtain.classList.add('fade-out');
+        setTimeout(() => {
+          curtain.classList.add('hidden');
+        }, 500);
+      }, 750);
+    }
+
+    overlay.classList.remove('hidden');
+    overlay.classList.remove('bp-exiting');
+    overlay.classList.add('bp-entering');
+    setTimeout(() => {
+      overlay.classList.remove('bp-entering');
+    }, 600);
+
+    // Atualiza info do utilizador no topo do Big Picture
+    if (this.activeProfile) {
+      const bpAvatar = document.getElementById('bp-user-avatar');
+      const bpName = document.getElementById('bp-user-name');
+      const bpLvl = document.getElementById('bp-user-lvl');
+      if (bpAvatar) bpAvatar.src = this.activeProfile.avatar || 'icons/icon.png';
+      if (bpName) bpName.textContent = this.activeProfile.name || 'Jogador';
+      if (bpLvl) bpLvl.textContent = `Nvl ${this.activeProfile.level || 1}`;
+    }
+
+    // Atualiza badge de downloads se existir tarefas ativas
+    this.updateDownloadsBadge();
+
+    this.filterBigPictureCategory(category);
+  }
+
+GameLinkerApp.prototype.closeBigPicture = async function() {
+    this.closeOSK();
+    this.closeAllBigPictureModals();
+    await this.setFullscreen(false);
+
+    const overlay = document.getElementById('bigpicture-overlay');
+    if (!overlay) return;
+    overlay.classList.add('bp-exiting');
+    setTimeout(() => {
+      this.bigPictureActive = false;
+      overlay.classList.add('hidden');
+      overlay.classList.remove('bp-exiting');
+    }, 280);
+  }
+
+GameLinkerApp.prototype.isAnyModalOpenInBigPicture = function() {
+    const modal = document.querySelector('.modal-backdrop.in-bigpicture:not(.hidden)');
+    return !!modal;
+  }
+
+GameLinkerApp.prototype.closeAllBigPictureModals = function() {
+    this.closeModal();
+    this.closeSettingsModal();
+    this.closeProfilesModal();
+    this.closeDownloadsModal();
+  }
+
+GameLinkerApp.prototype.filterBigPictureCategory = function(cat) {
+    this.bigPictureCategory = cat;
+    let list = [];
+
+    if (cat === 'library') {
+      list = (this.library || []).map(inst => {
+        const full = this.getGameById(inst.game_id);
+        return full || {
+          id: inst.game_id || inst.id,
+          title: inst.title,
+          platform: inst.platform || 'pc',
+          coverUrl: inst.cover_url,
+          bannerUrl: inst.banner_url,
+          rating: 5.0,
+          genre: 'Biblioteca',
+          year: 2024
+        };
+      });
+    } else if (cat === 'recomp') {
+      list = (this.allGames || []).filter(g => g.hasRecomp || g.platform === 'recomp' || g.is_recomp).slice(0, 30);
+    } else if (cat === 'all') {
+      list = (this.allGames || []).slice(0, 50);
+    } else if (cat === 'downloads') {
+      const isEn = this.currentLang === 'en-US';
+      const torrents = (this.torrentTasks || []).map(t => {
+        const full = t.game_id ? this.getGameById(t.game_id) : null;
+        return full || {
+          id: t.id || t.infoHash,
+          title: t.title || 'Download Torrent',
+          platform: 'pc',
+          coverUrl: t.cover_url || this.clientCoverCache?.get(this.cleanGameTitle(t.title || '').toLowerCase().trim()) || 'icons/icon.png',
+          bannerUrl: t.banner_url || null,
+          rating: 5.0,
+          genre: `Torrent (${t.status})`,
+          year: 2024,
+          isDownloadItem: true,
+          downloadType: 'torrent',
+          taskData: t
+        };
+      });
+      const directs = (this.downloads || []).map(d => {
+        const full = d.game_id ? this.getGameById(d.game_id) : null;
+        return full || {
+          id: d.id,
+          title: d.title || d.file_name || 'Download Direto',
+          platform: 'pc',
+          coverUrl: d.cover_url || this.clientCoverCache?.get(this.cleanGameTitle(d.title || '').toLowerCase().trim()) || 'icons/icon.png',
+          bannerUrl: d.banner_url || null,
+          rating: 5.0,
+          genre: `DDL (${d.status})`,
+          year: 2024,
+          isDownloadItem: true,
+          downloadType: 'direct',
+          taskData: d
+        };
+      });
+      list = [...torrents, ...directs];
+      if (list.length === 0) {
+        list = [{
+          id: 'bp_empty_dl',
+          title: isEn ? 'No Active Downloads' : 'Nenhum Download Ativo',
+          platform: 'pc',
+          coverUrl: 'icons/icon.png',
+          rating: 5.0,
+          genre: isEn ? 'Queue Empty' : 'Fila Vazia',
+          year: 2024,
+          description: isEn 
+            ? 'There are no active downloads in the queue right now. Select any game in the catalog to begin downloading.'
+            : 'Não há downloads em andamento ou na fila no momento. Selecione qualquer jogo no catálogo para baixar via Torrent ou DDL no launcher.',
+          isEmptyState: true
+        }];
+      }
+    } else {
+      // Hot: Populares + Biblioteca combinados
+      const hot = (this.allGames || []).slice(0, 24);
+      const lib = (this.library || []).slice(0, 6).map(inst => this.getGameById(inst.game_id)).filter(Boolean);
+      const combined = [...lib, ...hot];
+      const seen = new Set();
+      list = combined.filter(g => {
+        if (!g || seen.has(g.id)) return false;
+        seen.add(g.id);
+        return true;
+      });
+    }
+
+    if (list.length === 0 && this.allGames && this.allGames.length > 0) {
+      list = this.allGames.slice(0, 24);
+    }
+
+    this.bigPictureGames = list;
+    this.renderBigPictureTrack();
+    this.focusBigPictureGame(0);
+  }
+
+GameLinkerApp.prototype.filterBigPictureSearch = function(rawQuery) {
+    this.bigPictureSearchQuery = (rawQuery || '').trim();
+    const query = this.bigPictureSearchQuery.toLowerCase();
+    const clearBtn = document.getElementById('bp-search-clear');
+    if (clearBtn) clearBtn.classList.toggle('hidden', !this.bigPictureSearchQuery);
+
+    const oskPreview = document.getElementById('bp-osk-preview-text');
+    if (oskPreview) oskPreview.textContent = this.bigPictureSearchQuery || (this.currentLang === 'en-US' ? 'Type to search catalog...' : 'Digite para pesquisar no catálogo...');
+
+    if (!query) {
+      this.filterBigPictureCategory(this.bigPictureCategory || 'hot');
+      return;
+    }
+
+    const matches = (this.allGames || []).filter(g => {
+      const title = (g.title || '').toLowerCase();
+      const clean = this.cleanGameTitle(g.title || '').toLowerCase();
+      const genre = (g.genre || '').toLowerCase();
+      const plat = (g.platform || '').toLowerCase();
+      return title.includes(query) || clean.includes(query) || genre.includes(query) || plat.includes(query);
+    }).slice(0, 40);
+
+    if (matches.length === 0) {
+      const isEn = this.currentLang === 'en-US';
+      this.bigPictureGames = [{
+        id: 'search_empty',
+        title: isEn ? 'No Games Found' : 'Nenhum Jogo Encontrado',
+        platform: 'AZMEUS',
+        coverUrl: 'icons/icon.png',
+        rating: 5.0,
+        genre: isEn ? 'Search' : 'Pesquisa',
+        year: 2025,
+        description: isEn 
+          ? `No games found in catalog matching "${this.escapeHtml(this.bigPictureSearchQuery)}".`
+          : `Nenhum jogo encontrado no catálogo para o termo "${this.escapeHtml(this.bigPictureSearchQuery)}". Tente outra palavra-chave.`,
+        isEmptyState: true
+      }];
+    } else {
+      this.bigPictureGames = matches;
+    }
+
+    this.renderBigPictureTrack();
+    this.focusBigPictureGame(0);
+  }
+
+GameLinkerApp.prototype.clearBigPictureSearch = function(refilter = true) {
+    this.bigPictureSearchQuery = '';
+    const input = document.getElementById('bp-search-input');
+    if (input) input.value = '';
+    const clearBtn = document.getElementById('bp-search-clear');
+    if (clearBtn) clearBtn.classList.add('hidden');
+    const oskPreview = document.getElementById('bp-osk-preview-text');
+    if (oskPreview) oskPreview.textContent = this.currentLang === 'en-US' ? 'Type to search catalog...' : 'Digite para pesquisar no catálogo...';
+
+    if (refilter) {
+      this.filterBigPictureCategory(this.bigPictureCategory || 'hot');
+    }
+  }
+
+/* ==========================================================================
+   Teclado Virtual On-Screen Keyboard (OSK) para Comando
+   ========================================================================== */
+const BP_OSK_LAYOUT = [
+  ['1', '2', '3', '4', '5', '6', '7', '8', '9', '0'],
+  ['Q', 'W', 'E', 'R', 'T', 'Y', 'U', 'I', 'O', 'P'],
+  ['A', 'S', 'D', 'F', 'G', 'H', 'J', 'K', 'L'],
+  ['Z', 'X', 'C', 'V', 'B', 'N', 'M'],
+  [
+    { label: '⌫ Apagar', action: 'backspace', class: 'wide-key action-key' },
+    { label: 'Espaço', action: 'space', class: 'space-key' },
+    { label: 'Limpar', action: 'clear', class: 'wide-key' },
+    { label: '🔍 Concluir', action: 'submit', class: 'wide-key action-key' }
+  ]
+];
+
+GameLinkerApp.prototype.initOSK = function() {
+    const grid = document.getElementById('bp-osk-grid');
+    if (!grid) return;
+
+    let html = '';
+    BP_OSK_LAYOUT.forEach((row, rIdx) => {
+      html += `<div class="bp-osk-row" data-row="${rIdx}">`;
+      row.forEach((item, cIdx) => {
+        const isObj = typeof item === 'object';
+        const label = isObj ? item.label : item;
+        const val = isObj ? item.action : item;
+        const extraClass = isObj ? (item.class || '') : '';
+        html += `
+          <button type="button" class="bp-osk-key ${extraClass}" data-row="${rIdx}" data-col="${cIdx}" data-val="${val}">
+            ${label}
+          </button>
+        `;
+      });
+      html += `</div>`;
+    });
+    grid.innerHTML = html;
+
+    // Vincula cliques do rato nas teclas
+    grid.querySelectorAll('.bp-osk-key').forEach(keyEl => {
+      keyEl.onclick = () => {
+        const val = keyEl.dataset.val;
+        this.handleOSKKeyInput(val);
+      };
+    });
+  }
+
+GameLinkerApp.prototype.openOSK = function() {
+    const overlay = document.getElementById('bp-osk-overlay');
+    if (!overlay) return;
+
+    this.oskActive = true;
+    overlay.classList.remove('hidden');
+
+    const preview = document.getElementById('bp-osk-preview-text');
+    if (preview) {
+      preview.textContent = this.bigPictureSearchQuery || (this.currentLang === 'en-US' ? 'Type to search catalog...' : 'Digite para pesquisar no catálogo...');
+    }
+
+    this.oskKeyRow = 2; // Linha central (A S D F G...)
+    this.oskKeyCol = 4; // Letra G
+    this.updateOSKFocus();
+  }
+
+GameLinkerApp.prototype.closeOSK = function() {
+    const overlay = document.getElementById('bp-osk-overlay');
+    if (!overlay) return;
+    this.oskActive = false;
+    overlay.classList.add('hidden');
+    document.querySelectorAll('.bp-osk-key.focused').forEach(k => k.classList.remove('focused', 'gamepad-focused'));
+
+    // Foco de volta ao carrossel
+    this.focusBigPictureGame(this.bigPictureIndex || 0);
+  }
+
+GameLinkerApp.prototype.updateOSKFocus = function() {
+    document.querySelectorAll('.bp-osk-key.focused').forEach(k => k.classList.remove('focused', 'gamepad-focused'));
+    const targetKey = document.querySelector(`.bp-osk-key[data-row="${this.oskKeyRow}"][data-col="${this.oskKeyCol}"]`);
+    if (targetKey) {
+      targetKey.classList.add('focused', 'gamepad-focused');
+      targetKey.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'nearest' });
+    }
+  }
+
+GameLinkerApp.prototype.navigateOSK = function(direction) {
+    const maxRows = BP_OSK_LAYOUT.length;
+    if (direction === 'up') {
+      this.oskKeyRow = (this.oskKeyRow - 1 + maxRows) % maxRows;
+    } else if (direction === 'down') {
+      this.oskKeyRow = (this.oskKeyRow + 1) % maxRows;
+    }
+
+    const rowItems = BP_OSK_LAYOUT[this.oskKeyRow];
+    const maxCols = rowItems.length;
+
+    if (direction === 'left') {
+      this.oskKeyCol = (this.oskKeyCol - 1 + maxCols) % maxCols;
+    } else if (direction === 'right') {
+      this.oskKeyCol = (this.oskKeyCol + 1) % maxCols;
+    } else {
+      // Ajusta coluna ao mudar de linha com comprimentos diferentes
+      if (this.oskKeyCol >= maxCols) {
+        this.oskKeyCol = maxCols - 1;
+      }
+    }
+
+    this.updateOSKFocus();
+  }
+
+GameLinkerApp.prototype.pressCurrentOSKKey = function() {
+    const activeKey = document.querySelector(`.bp-osk-key[data-row="${this.oskKeyRow}"][data-col="${this.oskKeyCol}"]`);
+    if (activeKey) {
+      activeKey.click();
+    }
+  }
+
+GameLinkerApp.prototype.handleOSKKeyInput = function(actionOrChar) {
+    let current = this.bigPictureSearchQuery || '';
+
+    if (actionOrChar === 'backspace') {
+      current = current.slice(0, -1);
+    } else if (actionOrChar === 'space') {
+      current += ' ';
+    } else if (actionOrChar === 'clear') {
+      current = '';
+    } else if (actionOrChar === 'submit') {
+      this.closeOSK();
+      return;
+    } else if (actionOrChar && actionOrChar.length === 1) {
+      current += actionOrChar;
+    }
+
+    this.bigPictureSearchQuery = current;
+    const input = document.getElementById('bp-search-input');
+    if (input) input.value = current;
+
+    const preview = document.getElementById('bp-osk-preview-text');
+    if (preview) {
+      preview.textContent = current || (this.currentLang === 'en-US' ? 'Type to search catalog...' : 'Digite para pesquisar no catálogo...');
+    }
+
+    this.filterBigPictureSearch(current);
+  }
+
+/* ==========================================================================
+   Carrossel e Centralização Geométrica Suave
+   ========================================================================== */
+GameLinkerApp.prototype.renderBigPictureTrack = function() {
+    const track = document.getElementById('bp-carousel-track');
+    if (!track) return;
+
+    let html = '';
+    this.bigPictureGames.forEach((g, idx) => {
+      const cleanTitle = this.cleanGameTitle(g.title || '').toLowerCase().trim();
+      const coverUrl = g.coverUrl || this.clientCoverCache.get(cleanTitle) || this.clientCoverCache.get((g.title || '').toLowerCase().trim()) || 'icons/icon.png';
+      const isRecomp = g.hasRecomp || g.platform === 'recomp' || g.is_recomp;
+      let platformBadge = isRecomp ? '⚡ RECOMP' : (g.platform || 'PC').toUpperCase();
+      if (g.isDownloadItem) {
+        platformBadge = `📥 ${(g.taskData?.status || 'DL').toUpperCase()}`;
+      }
+
+      html += `
+        <div class="bp-card ${idx === 0 ? 'active focused gamepad-focused' : ''}" data-index="${idx}" onclick="app.focusBigPictureGame(${idx})">
+          <div class="bp-card-cover-wrap">
+            <img src="${coverUrl}" class="bp-card-cover" alt="${this.escapeHtml(g.title)}" onerror="this.src='icons/icon.png'">
+            <div class="bp-card-badge">${platformBadge}</div>
+          </div>
+          <div class="bp-card-info">
+            <div class="bp-card-title">${this.escapeHtml(g.title)}</div>
+          </div>
+        </div>
+      `;
+    });
+    track.innerHTML = html;
+  }
+
+GameLinkerApp.prototype.focusBigPictureGame = function(index) {
+    if (!this.bigPictureGames || this.bigPictureGames.length === 0) return;
+    const clamped = Math.max(0, Math.min(index, this.bigPictureGames.length - 1));
+    this.bigPictureIndex = clamped;
+    const game = this.bigPictureGames[clamped];
+    if (!game) return;
+
+    // 1. Atualiza classes ativas e focadas nos cards
+    const cards = document.querySelectorAll('.bp-card');
+    cards.forEach((card, idx) => {
+      if (idx === clamped) {
+        card.classList.add('active', 'focused', 'gamepad-focused');
+      } else {
+        card.classList.remove('active', 'focused', 'gamepad-focused');
+      }
+    });
+
+    // 2. Centralização exata do card selecionado na tela
+    const centerActiveCard = () => {
+      const allCards = document.querySelectorAll('.bp-card');
+      const activeCard = allCards[this.bigPictureIndex];
+      const track = document.getElementById('bp-carousel-track');
+      if (track && activeCard) {
+        const wrap = track.parentElement || document.querySelector('.bp-carousel-wrap');
+        const wrapWidth = wrap ? wrap.clientWidth : window.innerWidth;
+        const cardCenter = activeCard.offsetLeft + (activeCard.offsetWidth / 2);
+        const targetOffset = (wrapWidth / 2) - cardCenter;
+        track.style.transform = `translateX(${Math.round(targetOffset)}px)`;
+      }
+    };
+    centerActiveCard();
+    requestAnimationFrame(centerActiveCard);
+
+    // 3. Atualiza Backdrop ambiente com Hero ou Capa
+    const ambientBg = document.getElementById('bp-ambient-bg');
+    const cleanTitle = this.cleanGameTitle(game.title || '').toLowerCase().trim();
+    const canonTitle = this.canonicalGameTitle(game.title || '').toLowerCase().trim();
+    const coverUrl = game.coverUrl || this.clientCoverCache.get(cleanTitle) || 'icons/icon.png';
+    const heroUrl = this.clientHeroCache.get(cleanTitle) || this.clientHeroCache.get(canonTitle) || game.bannerUrl || coverUrl;
+    if (ambientBg) {
+      ambientBg.style.backgroundImage = `url("${heroUrl}")`;
+    }
+
+    // 4. Atualiza Spotlight Info
+    const spotTitle = document.getElementById('bp-spot-title');
+    const spotLogoImg = document.getElementById('bp-spot-logo-img');
+    const spotDesc = document.getElementById('bp-spot-desc');
+    const spotPlatform = document.getElementById('bp-spot-platform');
+    const spotRating = document.getElementById('bp-spot-rating');
+    const spotGenre = document.getElementById('bp-spot-genre');
+    const spotYear = document.getElementById('bp-spot-year');
+    const isInstalled = this.isGameInstalled(game);
+    const playBtn = document.getElementById('bp-spot-btn-play');
+    const playText = document.getElementById('bp-spot-play-text');
+    const favIcon = document.getElementById('bp-spot-fav-icon');
+    const favBtn = document.getElementById('bp-spot-btn-fav');
+    const detailsBtn = document.getElementById('bp-spot-btn-details');
+
+    // ELIMINAÇÃO DEFINITIVA DO PISCAR DE TEXTO (Zero Flicker):
+    // Verifica primeiro se o logótipo oficial já está no cache de memória.
+    // Se existir, mantém o texto oculto desde o primeiro milissegundo para evitar o flash visual.
+    const logoCached = this.clientLogoCache.get(cleanTitle) || 
+                       this.clientLogoCache.get(canonTitle) || 
+                       this.clientLogoCache.get((game.title || '').toLowerCase().trim()) || 
+                       game.logoUrl;
+
+    if (!game.isEmptyState && logoCached) {
+      if (spotTitle) {
+        spotTitle.textContent = game.title;
+        spotTitle.classList.add('hidden'); // Texto permanece oculto!
+      }
+      if (spotLogoImg) {
+        spotLogoImg.src = logoCached;
+        spotLogoImg.classList.remove('hidden');
+      }
+    } else {
+      // Caso não esteja em cache, exibe o texto imediatamente
+      if (spotTitle) {
+        spotTitle.textContent = game.title;
+        spotTitle.classList.remove('hidden');
+      }
+      if (spotLogoImg) {
+        spotLogoImg.src = '';
+        spotLogoImg.classList.add('hidden');
+      }
+
+      // Busca assíncrona com transição suave (sem piscar)
+      if (!game.isEmptyState) {
+        apiFetch(`/api/logo?title=${encodeURIComponent(game.title)}`)
+          .then(r => r.json())
+          .then(res => {
+            if (res.success && res.logoUrl) {
+              this.clientLogoCache.set(cleanTitle, res.logoUrl);
+              this.clientLogoCache.set(canonTitle, res.logoUrl);
+              if (this.bigPictureGames[this.bigPictureIndex]?.id === game.id) {
+                if (spotLogoImg) {
+                  spotLogoImg.src = res.logoUrl;
+                  spotLogoImg.onload = () => {
+                    if (this.bigPictureGames[this.bigPictureIndex]?.id === game.id) {
+                      spotLogoImg.classList.remove('hidden');
+                      if (spotTitle) spotTitle.classList.add('hidden');
+                    }
+                  };
+                  spotLogoImg.onerror = () => {
+                    if (this.bigPictureGames[this.bigPictureIndex]?.id === game.id) {
+                      spotLogoImg.classList.add('hidden');
+                      if (spotTitle) spotTitle.classList.remove('hidden');
+                    }
+                  };
+                }
+              }
+            }
+          }).catch(() => {});
+      }
+    }
+
+    // Metadados do Spotlight
+    if (game.isDownloadItem && game.taskData) {
+      const task = game.taskData;
+      const speedMB = ((task.downloadSpeed || task.speed_bytes_per_sec || 0) / (1024 * 1024)).toFixed(2);
+      const isTorrent = game.downloadType === 'torrent';
+      const progress = isTorrent
+        ? Math.min(100, Math.round((task.progress || 0) * 100))
+        : (task.total_bytes > 0 ? Math.min(100, Math.round(task.progress_percent || 0)) : 0);
+
+      if (spotDesc) {
+        spotDesc.textContent = `${task.status === 'downloading' ? 'Baixando' : (task.status === 'paused' ? 'Pausado' : 'Concluído')} • ${progress}% • ${speedMB} MB/s ${isTorrent ? `• ${task.numPeers || 0} pares` : ''}`;
+      }
+      if (spotPlatform) spotPlatform.textContent = isTorrent ? 'TORRENT P2P' : 'DOWNLOAD DIRETO';
+      if (spotRating) spotRating.textContent = `Progresso: ${progress}%`;
+      if (spotGenre) spotGenre.textContent = task.status ? task.status.toUpperCase() : 'DOWNLOAD';
+      if (spotYear) spotYear.textContent = '2025';
+
+      if (playText) {
+        if (task.status === 'downloading') playText.textContent = 'PAUSAR DOWNLOAD';
+        else if (task.status === 'paused') playText.textContent = 'RETOMAR DOWNLOAD';
+        else if (task.status === 'completed') playText.textContent = 'JOGAR AGORA';
+        else playText.textContent = 'GERENCIAR DOWNLOAD';
+      }
+      if (detailsBtn) detailsBtn.style.display = 'inline-flex';
+      if (favBtn) favBtn.style.display = 'none';
+    } else if (game.isEmptyState) {
+      if (spotDesc) spotDesc.textContent = game.description;
+      if (spotPlatform) spotPlatform.textContent = 'AZMEUS';
+      if (spotRating) spotRating.textContent = '★ 5.0';
+      if (spotGenre) spotGenre.textContent = 'Pesquisa';
+      if (spotYear) spotYear.textContent = '2025';
+      if (playBtn) playBtn.style.display = 'none';
+      if (detailsBtn) detailsBtn.style.display = 'none';
+      if (favBtn) favBtn.style.display = 'none';
+    } else {
+      if (playBtn) playBtn.style.display = 'inline-flex';
+      if (detailsBtn) detailsBtn.style.display = 'inline-flex';
+      if (favBtn) favBtn.style.display = 'inline-flex';
+
+      if (spotDesc) spotDesc.textContent = game.description || `${game.title} disponível para jogar no AZMEUS com suporte a alta performance, saves na nuvem e conquistas.`;
+      if (spotPlatform) spotPlatform.textContent = (game.platform || 'PC').toUpperCase();
+      if (spotRating) spotRating.textContent = `★ ${game.rating ? game.rating.toFixed(1) : '5.0'}`;
+      if (spotGenre) spotGenre.textContent = game.genre || 'Ação / Aventura';
+      if (spotYear) spotYear.textContent = game.year || '2024';
+      if (playText) playText.textContent = isInstalled ? 'JOGAR AGORA' : 'INSTALAR / JOGAR';
+      if (favIcon) favIcon.textContent = this.favorites.has(game.id) ? '⭐' : '☆';
+    }
+  }
+
+GameLinkerApp.prototype.navigateBigPicture = function(delta) {
+    this.focusBigPictureGame((this.bigPictureIndex || 0) + delta);
+  }
+
+GameLinkerApp.prototype.launchBigPictureFocusedGame = function() {
+    const game = this.bigPictureGames[this.bigPictureIndex || 0];
+    if (!game || game.isEmptyState) return;
+
+    // Se for um item da fila de downloads
+    if (game.isDownloadItem && game.taskData) {
+      const task = game.taskData;
+      if (game.downloadType === 'torrent') {
+        const hash = task.infoHash || task.id;
+        if (task.status === 'downloading') {
+          this.pauseTorrent(hash);
+        } else if (task.status === 'paused') {
+          this.resumeTorrent(hash);
+        } else if (task.status === 'completed') {
+          const isInst = this.isGameInstalled(game);
+          if (isInst) this.launchGame(isInst.id);
+          else this.openModal(game.id);
+        }
+      } else {
+        const id = task.id;
+        if (task.status === 'downloading') {
+          this.pauseDirectDownload(id);
+        } else if (task.status === 'paused') {
+          this.resumeDirectDownload(id);
+        } else if (task.status === 'completed') {
+          const isInst = this.isGameInstalled(game);
+          if (isInst) this.launchGame(isInst.id);
+          else this.openModal(game.id);
+        }
+      }
+      return;
+    }
+
+    const isInstalled = this.isGameInstalled(game);
+    if (isInstalled) {
+      // Inicia o jogo mantendo o Big Picture ativo (nunca sai do Big Picture!)
+      this.showToast(`Iniciando ${game.title}... 🎮`, 'info');
+      this.launchGame(isInstalled.id);
+    } else {
+      // Abre detalhes diretamente dentro do Big Picture
+      this.openModalForBigPictureFocusedGame();
+    }
+  }
+
+GameLinkerApp.prototype.openModalForBigPictureFocusedGame = function() {
+    const game = this.bigPictureGames[this.bigPictureIndex || 0];
+    if (!game || game.isEmptyState) return;
+    this.openModal(game.id);
+  }
+
+GameLinkerApp.prototype.toggleFavoriteBigPictureFocusedGame = function() {
+    const game = this.bigPictureGames[this.bigPictureIndex || 0];
+    if (!game || game.isEmptyState) return;
+    const isFav = this.toggleFavorite(game.id);
+    const favIcon = document.getElementById('bp-spot-fav-icon');
+    if (favIcon) favIcon.textContent = isFav ? '⭐' : '☆';
+    this.showToast(isFav ? `"${game.title}" adicionado aos favoritos!` : `"${game.title}" removido dos favoritos!`, 'info');
+  }
+
+// ==========================================================================
+// Module: js/modals/game-details.js
+// ==========================================================================
+/**
+ * AZMEUS - Game Details & Versions Modal
+ */
+
+GameLinkerApp.prototype.openModal = async function(id) {
+    const game = this.getGameById(id);
+    if (!game) return;
+    this.activeModalGame = game;
+    this.modalPlatformFilter = 'all';
+
+    // Inicializar filtros multi-seleção de plataformas e fontes
+    const allSources = game.sources || [];
+    const allPlatKeys = [...new Set(allSources.map(s => (s.is_recomp || s.platform === 'recomp') ? 'recomp' : (s.platform || 'pc')))];
+    const allSourceNames = [...new Set(allSources.map(s => s.sourceName || 'Unknown'))];
+    this.modalSelectedPlatforms = new Set(allPlatKeys.length > 0 ? allPlatKeys : [game.platform || 'pc']);
+    this.modalSelectedSources = new Set(allSourceNames.length > 0 ? allSourceNames : [game.sourceName || 'Unknown']);
+    this.modalCollapsedGroups = new Set();
+    this.activeModalDropdown = null;
+
+    // Prioridade inteligente de fonte inicial:
+    // 1. Filtro ativo do utilizador, ou
+    // 2. Recomp Nativo (se existir), ou
+    // 3. Versão PC Nativa (se existir), ou
+    // 4. Primeira fonte disponível
+    let initialSource = null;
+    if (game.sources && game.sources.length > 0) {
+      if (this.currentPlatform !== 'all') {
+        initialSource = game.sources.find(s => s.platform === this.currentPlatform);
+      }
+      if (!initialSource) {
+        initialSource = game.sources.find(s => s.is_recomp || s.platform === 'recomp') ||
+                        game.sources.find(s => s.platform === 'pc') ||
+                        game.sources[0];
+      }
+    }
+    if (!initialSource) initialSource = game;
+    this.activeModalSource = initialSource;
+
+    const cfg = PLATFORM_CONFIG[initialSource.platform] || PLATFORM_CONFIG[game.platform] || {
+      name: initialSource.platform || game.platform,
+      badge: (initialSource.platform || game.platform || 'OUTROS').toUpperCase(),
+      color: '#64748b',
+      bg: 'rgba(100, 116, 139, 0.15)',
+      icon: '🎮'
+    };
+
+    // Renderiza dados do jogo, abas de plataforma e lista de fontes/versões
+    this.renderModalGameInfo(game, initialSource);
+    this.renderModalSourcesList(game, initialSource, 'all');
+
+    // Destaque PC Recomp Integrado (Agente 2)
+    const recompHighlightEl = document.getElementById('modal-recomp-highlight-card');
+    const hasRecomp = game.hasRecomp || (game.sources && game.sources.some(s => s.is_recomp || s.platform === 'recomp'));
+    if (recompHighlightEl) {
+      if (hasRecomp) {
+        recompHighlightEl.classList.remove('hidden');
+        const recompActionBtn = document.getElementById('btn-recomp-highlight-action');
+        if (recompActionBtn) {
+          recompActionBtn.onclick = () => {
+            const recompSrc = game.sources?.find(s => s.is_recomp || s.platform === 'recomp') || game;
+            this.handleSetupRecomp(recompSrc.id || game.id);
+          };
+        }
+      } else {
+        recompHighlightEl.classList.add('hidden');
+      }
+    }
+
+    // Consulta HowLongToBeat (Agente 5)
+    const hltbBar = document.getElementById('modal-hltb-bar');
+    if (hltbBar) {
+      apiFetch(`/api/hltb?title=${encodeURIComponent(game.title)}`)
+        .then(r => r.json())
+        .then(data => {
+          if (data.success && data.hltb) {
+            const ms = document.getElementById('hltb-main-story');
+            const me = document.getElementById('hltb-main-extra');
+            const mc = document.getElementById('hltb-completionist');
+            if (ms) ms.textContent = data.hltb.mainStory || '-';
+            if (me) me.textContent = data.hltb.mainExtra || '-';
+            if (mc) mc.textContent = data.hltb.completionist || '-';
+            hltbBar.classList.remove('hidden');
+          } else {
+            hltbBar.classList.add('hidden');
+          }
+        }).catch(() => hltbBar.classList.add('hidden'));
+    }
+
+    // Consulta Saves e Snapshots do Jogo (Agente 4)
+    const savesSection = document.getElementById('modal-saves-section');
+    if (savesSection) {
+      savesSection.classList.remove('hidden');
+      apiFetch(`/api/saves/detect?title=${encodeURIComponent(game.title)}&gameId=${encodeURIComponent(game.id)}`)
+        .then(r => r.json())
+        .then(data => {
+          const pathEl = document.getElementById('saves-detected-path');
+          const tagEl = document.getElementById('saves-status-tag');
+          if (data.success && data.detected && data.primarySavePath) {
+            if (pathEl) pathEl.textContent = data.primarySavePath;
+            if (tagEl) {
+              tagEl.textContent = 'Save Local Detetado';
+              tagEl.style.background = 'rgba(34, 197, 94, 0.15)';
+              tagEl.style.color = '#4ade80';
+            }
+          } else {
+            if (pathEl) pathEl.textContent = 'Nenhum save local identificado ainda.';
+            if (tagEl) {
+              tagEl.textContent = 'Sem Save Ativo';
+              tagEl.style.background = 'rgba(234, 179, 8, 0.15)';
+              tagEl.style.color = '#facc15';
+            }
+          }
+        }).catch(() => {});
+      this.refreshSavesList(game.id);
+    }
+
+    // Carregar Conquistas do Jogo em Tempo Real (Agente 4)
+    this.loadModalGameAchievements(game);
+
+    // Botão de Encerrar Processo
+    const killBtn = document.getElementById('modal-kill-game-btn');
+    if (killBtn) {
+      const isRunning = this.runningSessions && this.runningSessions.has(game.id);
+      if (isRunning) {
+        killBtn.classList.remove('hidden');
+        killBtn.onclick = () => this.killGame(game.id);
+      } else {
+        killBtn.classList.add('hidden');
+      }
+    }
+
+    // Capa do modal
+    this.dom.modalCoverImg.classList.add('hidden');
+    if (this.dom.modalCoverBanner) this.dom.modalCoverBanner.classList.remove('has-cover');
+    this.dom.modalCoverPlaceholder.innerHTML = `<span>${cfg.icon || '🎮'}</span>`;
+    this.dom.modalCoverPlaceholder.classList.remove('hidden');
+    this.dom.modalCoverPlaceholder.style.display = 'flex';
+
+    const backdropEl = document.getElementById('modal-cover-backdrop');
+    if (this.dom.modalCoverBanner) this.dom.modalCoverBanner.classList.remove('is-vertical');
+    if (backdropEl) backdropEl.classList.add('hidden');
+
+    const setModalCover = (url) => {
+      if (backdropEl) {
+        backdropEl.src = url;
+        backdropEl.classList.remove('hidden');
+      }
+      this.dom.modalCoverImg.src = url;
+      this.dom.modalCoverImg.onload = () => {
+        const isVertical = this.dom.modalCoverImg.naturalHeight > (this.dom.modalCoverImg.naturalWidth * 1.05);
+        if (this.dom.modalCoverBanner) {
+          this.dom.modalCoverBanner.classList.add('has-cover');
+          if (isVertical) this.dom.modalCoverBanner.classList.add('is-vertical');
+          else this.dom.modalCoverBanner.classList.remove('is-vertical');
+        }
+        this.dom.modalCoverImg.classList.remove('hidden');
+        this.dom.modalCoverPlaceholder.classList.add('hidden');
+        this.dom.modalCoverPlaceholder.style.display = 'none';
+      };
+      this.dom.modalCoverImg.onerror = () => {
+        this.dom.modalCoverImg.classList.add('hidden');
+        if (backdropEl) backdropEl.classList.add('hidden');
+        if (this.dom.modalCoverBanner) {
+          this.dom.modalCoverBanner.classList.remove('has-cover');
+          this.dom.modalCoverBanner.classList.remove('is-vertical');
+        }
+        this.dom.modalCoverPlaceholder.classList.remove('hidden');
+        this.dom.modalCoverPlaceholder.style.display = 'flex';
+      };
+    };
+
+    // Configurar Logo Oficial do SteamGridDB ou Título Estilizado no canto inferior esquerdo do Hero
+    if (this.dom.modalHeroLogoImg) {
+      this.dom.modalHeroLogoImg.src = '';
+      this.dom.modalHeroLogoImg.classList.add('hidden');
+    }
+    if (this.dom.modalHeroTitleText) {
+      this.dom.modalHeroTitleText.textContent = game.title;
+      this.dom.modalHeroTitleText.classList.remove('hidden');
+    }
+
+    const setModalLogo = (logoUrl) => {
+      if (!logoUrl || !this.dom.modalHeroLogoImg) return;
+      this.dom.modalHeroLogoImg.src = logoUrl;
+      this.dom.modalHeroLogoImg.onload = () => {
+        if (this.activeModalGame?.id === game.id) {
+          this.dom.modalHeroLogoImg.classList.remove('hidden');
+          if (this.dom.modalHeroTitleText) this.dom.modalHeroTitleText.classList.add('hidden');
+        }
+      };
+      this.dom.modalHeroLogoImg.onerror = () => {
+        if (this.activeModalGame?.id === game.id) {
+          this.dom.modalHeroLogoImg.classList.add('hidden');
+          if (this.dom.modalHeroTitleText) {
+            this.dom.modalHeroTitleText.textContent = game.title;
+            this.dom.modalHeroTitleText.classList.remove('hidden');
+          }
+        }
+      };
+    };
+
+    // Configurar pasta padrão de instalação para este jogo
+    if (this.dom.modalInstallDirInput) {
+      this.dom.modalInstallDirInput.value = this.settings.downloadDir || 'D:\\Games';
+    }
+    if (this.dom.btnModalChangeInstallDir) {
+      this.dom.btnModalChangeInstallDir.onclick = async () => {
+        const chosen = await this.pickFolder(this.currentLang === 'en-US' ? 'Select installation folder' : 'Selecione a pasta de instalação');
+        if (chosen && this.dom.modalInstallDirInput) {
+          this.dom.modalInstallDirInput.value = chosen;
+          this.settings.downloadDir = chosen;
+          this.saveSettings();
+        }
+      };
+    }
+
+    // Buscar Hero oficial do SteamGridDB para o topo do modal (imagem de alta resolução 1920x620)
+    const clean = this.canonicalGameTitle(game.title).toLowerCase().trim();
+    let heroCached = this.clientHeroCache.get(clean) || this.clientHeroCache.get(game.title);
+    if (!heroCached && game.bannerUrl && !game.bannerUrl.includes('/grid/') && !game.bannerUrl.includes('/thumb/')) {
+      heroCached = game.bannerUrl;
+    }
+    const logoCached = this.clientLogoCache.get(clean) || this.clientLogoCache.get(game.title) || game.logoUrl;
+
+    if (logoCached) {
+      setModalLogo(logoCached);
+    }
+
+    if (heroCached) {
+      setModalCover(heroCached);
+      if (!logoCached) {
+        apiFetch(`/api/logo?title=${encodeURIComponent(game.title)}`)
+          .then(r => r.json())
+          .then(res => {
+            if (res.success && res.logoUrl) {
+              this.clientLogoCache.set(clean, res.logoUrl);
+              if (this.activeModalGame?.id === game.id) setModalLogo(res.logoUrl);
+            }
+          }).catch(() => {});
+      }
+    } else {
+      // Buscar hero e logo dedicados via SteamGridDB API
+      apiFetch(`/api/hero?title=${encodeURIComponent(game.title)}`)
+        .then(r => r.json())
+        .then(res => {
+          if (res.success && res.heroUrl) {
+            this.clientHeroCache.set(clean, res.heroUrl);
+            if (this.activeModalGame?.id === game.id) {
+              setModalCover(res.heroUrl);
+            }
+            if (res.logoUrl && !logoCached) {
+              this.clientLogoCache.set(clean, res.logoUrl);
+              if (this.activeModalGame?.id === game.id) setModalLogo(res.logoUrl);
+            }
+          } else {
+            // Se não houver hero, usar capa padrão (grid) como fallback
+            const fallbackCover = this.clientCoverCache.get(clean) || game.coverUrl;
+            if (fallbackCover && this.activeModalGame?.id === game.id) {
+              setModalCover(fallbackCover);
+            } else {
+              apiFetch(`/api/cover?title=${encodeURIComponent(game.title)}`)
+                .then(r2 => r2.json())
+                .then(res2 => {
+                  const cUrl = res2.coverUrl || res2.url;
+                  if (cUrl) {
+                    this.clientCoverCache.set(clean, cUrl);
+                    if (this.activeModalGame?.id === game.id) setModalCover(cUrl);
+                  }
+                }).catch(() => {});
+            }
+          }
+
+          if (!logoCached && (!res || !res.logoUrl)) {
+            apiFetch(`/api/logo?title=${encodeURIComponent(game.title)}`)
+              .then(r3 => r3.json())
+              .then(res3 => {
+                if (res3.success && res3.logoUrl) {
+                  this.clientLogoCache.set(clean, res3.logoUrl);
+                  if (this.activeModalGame?.id === game.id) setModalLogo(res3.logoUrl);
+                }
+              }).catch(() => {});
+          }
+        })
+        .catch(() => {
+          const fallbackCover = this.clientCoverCache.get(clean) || game.coverUrl;
+          if (fallbackCover && this.activeModalGame?.id === game.id) {
+            setModalCover(fallbackCover);
+          }
+        });
+    }
+
+    const isEn = this.currentLang === 'en-US';
+    const inLibrary = this.getGameInLibrary(game);
+    const isInstalled = this.isGameInstalled(game);
+
+    if (isInstalled) {
+      if (this.dom.modalPlayGameBtn) {
+        this.dom.modalPlayGameBtn.classList.remove('hidden');
+        this.dom.modalPlayGameBtn.innerHTML = `<span>▶ ${isEn ? 'Play Now' : 'Jogar Agora'}</span>`;
+        this.dom.modalPlayGameBtn.onclick = () => {
+          this.closeModal();
+          this.launchGame(isInstalled.id);
+        };
+      }
+      if (this.dom.modalAddLibraryBtn) {
+        this.dom.modalAddLibraryBtn.innerHTML = `<span>✔ ${isEn ? 'In Library (Installed)' : 'Na Biblioteca (Instalado)'}</span>`;
+        this.dom.modalAddLibraryBtn.onclick = () => {
+          this.closeModal();
+          this.switchView('library');
+        };
+      }
+    } else if (inLibrary) {
+      if (this.dom.modalPlayGameBtn) {
+        this.dom.modalPlayGameBtn.classList.add('hidden');
+      }
+      if (this.dom.modalAddLibraryBtn) {
+        this.dom.modalAddLibraryBtn.innerHTML = `<span>✔ ${isEn ? 'In Library' : 'Na Biblioteca'}</span>`;
+        this.dom.modalAddLibraryBtn.onclick = () => {
+          this.closeModal();
+          this.switchView('library');
+        };
+      }
+    } else {
+      if (this.dom.modalPlayGameBtn) {
+        this.dom.modalPlayGameBtn.classList.add('hidden');
+      }
+      if (this.dom.modalAddLibraryBtn) {
+        this.dom.modalAddLibraryBtn.innerHTML = `<span>📁 ${isEn ? 'Add to Library' : 'Adicionar à Biblioteca'}</span>`;
+        this.dom.modalAddLibraryBtn.onclick = async () => {
+          const cleanTitle = this.cleanGameTitle(game.title || '').toLowerCase().trim();
+          const coverUrl = game.coverUrl || this.clientCoverCache.get(cleanTitle) || this.clientCoverCache.get((game.title || '').toLowerCase().trim()) || '';
+          const inst = {
+            id: 'inst_' + Date.now() + '_' + Math.floor(Math.random() * 10000),
+            game_id: String(game.id),
+            title: game.title,
+            platform: game.platform || 'pc',
+            executable_path: '',
+            working_dir: '',
+            launch_arguments: '',
+            cover_url: coverUrl,
+            banner_url: game.bannerUrl || '',
+            added_at: new Date().toISOString(),
+            total_play_time_seconds: 0,
+            last_played_at: null,
+            status: 'not_installed',
+            uris: game.uris || [],
+            file_size: game.fileSize || ''
+          };
+          await this.saveInstallation(inst);
+          this.dom.modalAddLibraryBtn.innerHTML = `<span>✔ ${isEn ? 'In Library' : 'Na Biblioteca'}</span>`;
+          this.dom.modalAddLibraryBtn.onclick = () => {
+            this.closeModal();
+            this.switchView('library');
+          };
+          this.showToast(isEn ? `Added "${game.title}" to your library!` : `"${game.title}" adicionado à sua biblioteca!`, 'success');
+
+          if (!coverUrl) {
+            try {
+              const res = await apiFetch(`/api/cover?title=${encodeURIComponent(game.title)}`);
+              if (res.ok) {
+                const j = await res.json();
+                const fetchedCover = j.url || j.coverUrl;
+                if (fetchedCover) {
+                  inst.cover_url = fetchedCover;
+                  this.clientCoverCache.set(cleanTitle, fetchedCover);
+                  await this.saveInstallation(inst);
+                }
+              }
+            } catch {}
+          }
+        };
+      }
+    }
+
+    const isFav = this.favorites.has(game.id);
+    const favText = (fav) => fav ? (isEn ? '⭐ Remove Favorite' : '⭐ Remover dos Favoritos') : (isEn ? '☆ Save to Favorites' : '☆ Salvar nos Favoritos');
+    this.dom.modalFavBtn.innerHTML = `<span>${favText(isFav)}</span>`;
+    this.dom.modalFavBtn.onclick = () => {
+      const nowFav = this.toggleFavorite(game.id);
+      this.dom.modalFavBtn.innerHTML = `<span>${favText(nowFav)}</span>`;
+    };
+
+    this.dom.modalCopyPrimaryLink.onclick = () => {
+      const targetUri = (this.activeModalSource && this.activeModalSource.primaryUri) || game.primaryUri;
+      this.copyToClipboard(targetUri, this.t('toastLinkCopied'));
+    };
+
+    const crumbTitle = document.getElementById('modal-crumb-title');
+    if (crumbTitle) crumbTitle.textContent = game.title;
+    const crumbParent = document.getElementById('modal-crumb-parent');
+    if (crumbParent) {
+      const isEn = this.currentLang === 'en-US';
+      if (this.bigPictureActive) crumbParent.textContent = 'Big Picture';
+      else if (this.currentView === 'library') crumbParent.textContent = isEn ? 'Library' : 'Biblioteca';
+      else if (this.currentView === 'home') crumbParent.textContent = isEn ? 'Home' : 'Início';
+      else crumbParent.textContent = isEn ? 'Catalogue' : 'Catálogo';
+    }
+
+    const backBtn = document.getElementById('modal-back-btn');
+    if (backBtn) {
+      backBtn.onclick = () => this.closeModal();
+      const backSpan = backBtn.querySelector('span');
+      if (backSpan) {
+        if (this.bigPictureActive) {
+          backSpan.textContent = this.currentLang === 'en-US' ? 'Back to Big Picture' : 'Voltar ao Big Picture';
+        } else {
+          backSpan.textContent = this.currentLang === 'en-US' ? 'Back' : 'Voltar';
+        }
+      }
+    }
+
+    if (this.bigPictureActive) {
+      this.dom.modal.classList.add('in-bigpicture');
+    } else {
+      this.dom.modal.classList.remove('in-bigpicture');
+    }
+
+    this.dom.modal.classList.remove('hidden');
+    document.body.style.overflow = 'hidden';
+  }
+
+GameLinkerApp.prototype.closeModal = function() {
+    this.dom.modal.classList.add('hidden');
+    this.dom.modal.classList.remove('in-bigpicture');
+    document.body.style.overflow = '';
+    const backdropEl = document.getElementById('modal-cover-backdrop');
+    if (backdropEl) backdropEl.classList.add('hidden');
+    if (this.dom.modalCoverBanner) this.dom.modalCoverBanner.classList.remove('is-vertical');
+    this.activeModalGame = null;
+    this.activeModalDropdown = null;
+    if (this.bigPictureActive) {
+      this.focusBigPictureGame(this.bigPictureIndex || 0);
+    }
+  }
+
+GameLinkerApp.prototype.renderModalSourcesList = function(game, activeSource, selectedPlatformFilter = 'all') {
+    const sec = document.getElementById('modal-sources-selector-section');
+    const tabsEl = document.getElementById('modal-platform-tabs');
+    const listEl = document.getElementById('modal-sources-list');
+    const countEl = document.getElementById('modal-sources-count');
+    if (!sec || !listEl) return;
+
+    const sources = game.sources || [];
+    if (sources.length === 0) {
+      sec.classList.add('hidden');
+      return;
+    }
+
+    sec.classList.remove('hidden');
+    const isEn = this.currentLang === 'en-US';
+
+    // Helper: Ordenar fontes estritamente da versão mais recente para a mais antiga
+    const sortSourcesNewestFirst = (list) => {
+      return list.slice().sort((a, b) => {
+        const va = a.version ? a.version.replace(/^v/i, '') : '';
+        const vb = b.version ? b.version.replace(/^v/i, '') : '';
+        if (va && vb && va !== vb) {
+          return vb.localeCompare(va, undefined, { numeric: true, sensitivity: 'base' });
+        }
+        if (va && !vb) return -1;
+        if (!va && vb) return 1;
+        if (a.timestamp && b.timestamp && a.timestamp !== b.timestamp) return b.timestamp - a.timestamp;
+        return (b.sizeBytes || 0) - (a.sizeBytes || 0);
+      });
+    };
+
+    // Mapeamento e contagens de plataformas e fontes do jogo
+    const platformsMap = new Map();
+    const sourcesMap = new Map();
+    sources.forEach(s => {
+      const p = (s.is_recomp || s.platform === 'recomp') ? 'recomp' : (s.platform || 'pc');
+      platformsMap.set(p, (platformsMap.get(p) || 0) + 1);
+      const sName = s.sourceName || 'Unknown';
+      sourcesMap.set(sName, (sourcesMap.get(sName) || 0) + 1);
+    });
+
+    const allPlatKeys = Array.from(platformsMap.keys());
+    const allSourceNames = Array.from(sourcesMap.keys());
+
+    // Garantir que os sets de seleção estejam inicializados
+    if (!this.modalSelectedPlatforms) this.modalSelectedPlatforms = new Set(allPlatKeys);
+    if (!this.modalSelectedSources) this.modalSelectedSources = new Set(allSourceNames);
+    if (!this.modalCollapsedGroups) this.modalCollapsedGroups = new Set();
+
+    // Fontes visíveis conforme filtros de plataforma e fonte
+    const visibleSources = sources.filter(s => {
+      const p = (s.is_recomp || s.platform === 'recomp') ? 'recomp' : (s.platform || 'pc');
+      const sName = s.sourceName || 'Unknown';
+      return this.modalSelectedPlatforms.has(p) && this.modalSelectedSources.has(sName);
+    });
+
+    if (countEl) countEl.textContent = `${visibleSources.length}/${sources.length}`;
+
+    // 1. Resumos para os botões Dropdown
+    const isAllPlats = this.modalSelectedPlatforms.size === allPlatKeys.length;
+    const platSummary = isAllPlats 
+      ? (isEn ? `All (${allPlatKeys.length})` : `Todas (${allPlatKeys.length})`)
+      : (this.modalSelectedPlatforms.size === 0 
+          ? (isEn ? 'None' : 'Nenhuma') 
+          : `${this.modalSelectedPlatforms.size}/${allPlatKeys.length}`);
+
+    const isAllSources = this.modalSelectedSources.size === allSourceNames.length;
+    const sourceSummary = isAllSources 
+      ? (isEn ? `All (${allSourceNames.length})` : `Todas (${allSourceNames.length})`)
+      : (this.modalSelectedSources.size === 0 
+          ? (isEn ? 'None' : 'Nenhuma') 
+          : `${this.modalSelectedSources.size}/${allSourceNames.length}`);
+
+    // Gerar checkboxes de Plataformas
+    let platItemsHtml = '';
+    allPlatKeys.forEach(p => {
+      const isRecomp = p === 'recomp';
+      const pCfg = PLATFORM_CONFIG[p] || { name: p.toUpperCase(), badge: p.toUpperCase(), icon: '🎮' };
+      const label = isRecomp ? '⚡ PC Recomp' : (pCfg.name || p.toUpperCase());
+      const isChecked = this.modalSelectedPlatforms.has(p);
+      const count = platformsMap.get(p) || 0;
+
+      platItemsHtml += `
+        <label class="multi-dropdown-item">
+          <span style="display: flex; align-items: center; gap: 0.45rem;">
+            <input type="checkbox" value="${p}" ${isChecked ? 'checked' : ''} onchange="app.toggleModalPlatformCheck('${p}', this.checked)">
+            <span>${pCfg.icon || '🎮'} ${label}</span>
+          </span>
+          <span class="multi-item-count">${count}</span>
+        </label>
+      `;
+    });
+
+    // Gerar checkboxes de Fontes
+    let sourceItemsHtml = '';
+    allSourceNames.forEach(sName => {
+      const isChecked = this.modalSelectedSources.has(sName);
+      const count = sourcesMap.get(sName) || 0;
+
+      sourceItemsHtml += `
+        <label class="multi-dropdown-item">
+          <span style="display: flex; align-items: center; gap: 0.45rem;">
+            <input type="checkbox" value="${this.escapeHtml(sName)}" ${isChecked ? 'checked' : ''} onchange="app.toggleModalSourceCheck('${this.escapeHtml(sName)}', this.checked)">
+            <span>📡 ${this.escapeHtml(sName)}</span>
+          </span>
+          <span class="multi-item-count">${count}</span>
+        </label>
+      `;
+    });
+
+    // 2. Renderizar Toolbar no topo do selector de fontes (#modal-platform-tabs)
+    if (tabsEl) {
+      tabsEl.innerHTML = `
+        <div class="modal-sources-filter-bar" onclick="event.stopPropagation()">
+          <div class="filter-dropdown-group">
+            <!-- Dropdown Multi-Choice de Plataformas -->
+            <div class="modal-multi-dropdown" id="modal-plat-dropdown-wrap">
+              <button type="button" class="btn-multi-dropdown ${this.activeModalDropdown === 'plat' ? 'active' : ''}" onclick="app.toggleModalMultiDropdown('plat', event)">
+                <span>🎮 ${isEn ? 'Platforms' : 'Plataformas'}: <strong>${platSummary}</strong></span>
+                <span class="dropdown-chevron">▼</span>
+              </button>
+              <div class="multi-dropdown-menu ${this.activeModalDropdown === 'plat' ? '' : 'hidden'}" id="modal-plat-dropdown-menu" onclick="event.stopPropagation()">
+                <div class="multi-dropdown-header">
+                  <label class="multi-check-label">
+                    <input type="checkbox" ${isAllPlats ? 'checked' : ''} onchange="app.toggleAllModalPlatforms(this.checked)">
+                    <span><strong>${isEn ? 'Select All' : 'Selecionar Todas'}</strong></span>
+                  </label>
+                  <div class="multi-quick-actions">
+                    <button type="button" class="btn-quick-pill" onclick="app.quickFilterModalPlatform('pc')">PC</button>
+                    <button type="button" class="btn-quick-pill" onclick="app.quickFilterModalPlatform('recomp')">Recomp</button>
+                  </div>
+                </div>
+                <div class="multi-dropdown-list">
+                  ${platItemsHtml}
+                </div>
+              </div>
+            </div>
+
+            <!-- Dropdown Multi-Choice de Fontes -->
+            <div class="modal-multi-dropdown" id="modal-source-dropdown-wrap">
+              <button type="button" class="btn-multi-dropdown ${this.activeModalDropdown === 'source' ? 'active' : ''}" onclick="app.toggleModalMultiDropdown('source', event)">
+                <span>📡 ${isEn ? 'Sources' : 'Fontes'}: <strong>${sourceSummary}</strong></span>
+                <span class="dropdown-chevron">▼</span>
+              </button>
+              <div class="multi-dropdown-menu ${this.activeModalDropdown === 'source' ? '' : 'hidden'}" id="modal-source-dropdown-menu" onclick="event.stopPropagation()">
+                <div class="multi-dropdown-header">
+                  <label class="multi-check-label">
+                    <input type="checkbox" ${isAllSources ? 'checked' : ''} onchange="app.toggleAllModalSources(this.checked)">
+                    <span><strong>${isEn ? 'Select All' : 'Selecionar Todas'}</strong></span>
+                  </label>
+                </div>
+                <div class="multi-dropdown-list">
+                  ${sourceItemsHtml}
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Ações Rápidas de Fechar / Abrir / Só PC -->
+          <div class="modal-sources-quick-toggles">
+            <button type="button" class="btn-source-toggle" onclick="app.collapseAllModalPlatformGroups()" title="${isEn ? 'Collapse all sources' : 'Fechar todas as fontes'}">
+              <span>⊟ ${isEn ? 'Collapse All' : 'Fechar Todas'}</span>
+            </button>
+            <button type="button" class="btn-source-toggle" onclick="app.expandAllModalPlatformGroups()" title="${isEn ? 'Expand all sources' : 'Abrir todas as fontes'}">
+              <span>⊞ ${isEn ? 'Expand All' : 'Abrir Todas'}</span>
+            </button>
+            <button type="button" class="btn-source-toggle btn-source-toggle-pc" onclick="app.openOnlyPcModalPlatformGroup()" title="${isEn ? 'Open only PC sources' : 'Abrir só as fontes de PC'}">
+              <span>💻 ${isEn ? 'Open PC Only' : 'Abrir Só PC'}</span>
+            </button>
+          </div>
+        </div>
+      `;
+    }
+
+    // 3. Renderizar Lista de Fontes com Accordion Colapsável
+    const renderSourceCard = (src) => {
+      const realIndex = sources.indexOf(src);
+      const isActive = src.id === activeSource.id || (!activeSource.id && realIndex === 0);
+      const isRecomp = src.is_recomp || src.platform === 'recomp';
+      const isMag = src.hasMagnet;
+      const pUpper = (src.platform || 'PC').toUpperCase();
+
+      let verBadge = '';
+      if (src.version) {
+        verBadge = `<span class="tag-badge" style="background: rgba(0, 240, 255, 0.15); color: var(--accent-cyan); font-weight: 700;">v${this.escapeHtml(src.version.replace(/^v/i, ''))}</span>`;
+      } else if (isRecomp) {
+        verBadge = `<span class="tag-badge" style="background: rgba(168, 85, 247, 0.2); color: #c084fc;">⚡ RECOMP</span>`;
+      }
+
+      return `
+        <div class="source-option-card ${isActive ? 'active' : ''}" data-source-index="${realIndex}" onclick="app.selectModalSource(${realIndex})">
+          <div class="source-option-left">
+            <div class="source-option-radio"></div>
+            <div class="source-option-info">
+              <div class="source-option-title" title="${this.escapeHtml(src.rawTitle)}">
+                ${this.escapeHtml(src.rawTitle)}
+              </div>
+              <div class="source-option-meta">
+                <span class="source-badge">${this.escapeHtml(src.sourceName)}</span>
+                <span class="platform-badge" style="font-size: 0.68rem; padding: 0.1rem 0.35rem;">${pUpper}</span>
+                ${verBadge}
+                <span>💾 ${src.fileSize}</span>
+                ${src.uploadDate ? `<span>📅 ${this.formatDate(src.uploadDate)}</span>` : ''}
+              </div>
+            </div>
+          </div>
+          <div class="source-option-right">
+            <span class="link-type-badge ${isMag ? 'magnet' : 'direct'}">${isMag ? 'MAGNET' : 'DDL'}</span>
+          </div>
+        </div>
+      `;
+    };
+
+    if (visibleSources.length === 0) {
+      listEl.innerHTML = `
+        <div class="empty-state" style="padding: 2.5rem 1rem; text-align: center; background: rgba(0,0,0,0.3); border-radius: var(--radius-sm); border: 1px dashed rgba(255,255,255,0.08);">
+          <div style="font-size: 1.8rem; margin-bottom: 0.5rem;">🔍</div>
+          <h4 style="font-size: 0.95rem; color: #fff; margin-bottom: 0.3rem;">${isEn ? 'No sources match the selected filters' : 'Nenhuma fonte encontrada com os filtros atuais'}</h4>
+          <p style="font-size: 0.8rem; color: var(--text-muted); margin-bottom: 1rem;">${isEn ? 'Try selecting other platforms or repositories in the dropdowns above.' : 'Experimente marcar outras plataformas ou repositórios nos menus acima.'}</p>
+          <button type="button" class="btn btn-secondary btn-sm" onclick="app.resetModalSourcesFilter()">
+            <span>🔄 ${isEn ? 'Reset All Filters' : 'Redefinir Filtros'}</span>
+          </button>
+        </div>
+      `;
+      return;
+    }
+
+    // Agrupar fontes visíveis por plataforma
+    const groups = new Map();
+    visibleSources.forEach(s => {
+      const p = (s.is_recomp || s.platform === 'recomp') ? 'recomp' : (s.platform || 'pc');
+      if (!groups.has(p)) groups.set(p, []);
+      groups.get(p).push(s);
+    });
+
+    let html = '';
+    for (const [platKey, groupList] of groups.entries()) {
+      const sortedGroup = sortSourcesNewestFirst(groupList);
+      const pCfg = PLATFORM_CONFIG[platKey] || { name: platKey.toUpperCase(), badge: platKey.toUpperCase(), icon: '🎮' };
+      const isCollapsed = this.modalCollapsedGroups.has(platKey);
+
+      html += `
+        <div class="modal-platform-group ${isCollapsed ? 'collapsed' : ''}" data-plat-group="${platKey}">
+          <div class="modal-platform-group-header" onclick="app.toggleModalPlatformGroup('${platKey}')">
+            <div class="group-header-left">
+              <span class="group-chevron">${isCollapsed ? '▶' : '▼'}</span>
+              <span class="group-title">${pCfg.icon || '🎮'} ${pCfg.name || platKey.toUpperCase()}</span>
+              <span class="group-count-badge">${sortedGroup.length}</span>
+            </div>
+            <div class="group-header-right">
+              <span class="group-toggle-hint">${isCollapsed ? (isEn ? 'Click to expand' : 'Clique para abrir') : (isEn ? 'Click to collapse' : 'Clique para fechar')}</span>
+            </div>
+          </div>
+          <div class="modal-platform-group-body ${isCollapsed ? 'hidden' : ''}">
+            ${sortedGroup.map(src => renderSourceCard(src)).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    listEl.innerHTML = html;
+  }
+
+GameLinkerApp.prototype.toggleModalMultiDropdown = function(type, e) {
+    if (e) e.stopPropagation();
+    if (this.activeModalDropdown === type) {
+      this.activeModalDropdown = null;
+    } else {
+      this.activeModalDropdown = type;
+    }
+    if (this.activeModalGame) {
+      this.renderModalSourcesList(this.activeModalGame, this.activeModalSource);
+    }
+  }
+
+GameLinkerApp.prototype.toggleModalPlatformCheck = function(platform, isChecked) {
+    if (!this.modalSelectedPlatforms) this.modalSelectedPlatforms = new Set();
+    if (isChecked) {
+      this.modalSelectedPlatforms.add(platform);
+    } else {
+      this.modalSelectedPlatforms.delete(platform);
+    }
+    if (this.activeModalGame) {
+      this.renderModalSourcesList(this.activeModalGame, this.activeModalSource);
+    }
+  }
+
+GameLinkerApp.prototype.toggleAllModalPlatforms = function(isChecked) {
+    if (!this.activeModalGame) return;
+    const sources = this.activeModalGame.sources || [];
+    const allPlats = sources.map(s => (s.is_recomp || s.platform === 'recomp') ? 'recomp' : (s.platform || 'pc'));
+    if (isChecked) {
+      this.modalSelectedPlatforms = new Set(allPlats);
+    } else {
+      this.modalSelectedPlatforms = new Set();
+    }
+    this.renderModalSourcesList(this.activeModalGame, this.activeModalSource);
+  }
+
+GameLinkerApp.prototype.quickFilterModalPlatform = function(platform) {
+    if (!this.activeModalGame) return;
+    this.modalSelectedPlatforms = new Set([platform]);
+    if (this.modalCollapsedGroups) {
+      this.modalCollapsedGroups.delete(platform);
+    }
+    this.activeModalDropdown = null;
+    this.renderModalSourcesList(this.activeModalGame, this.activeModalSource);
+  }
+
+GameLinkerApp.prototype.toggleModalSourceCheck = function(sourceName, isChecked) {
+    if (!this.modalSelectedSources) this.modalSelectedSources = new Set();
+    if (isChecked) {
+      this.modalSelectedSources.add(sourceName);
+    } else {
+      this.modalSelectedSources.delete(sourceName);
+    }
+    if (this.activeModalGame) {
+      this.renderModalSourcesList(this.activeModalGame, this.activeModalSource);
+    }
+  }
+
+GameLinkerApp.prototype.toggleAllModalSources = function(isChecked) {
+    if (!this.activeModalGame) return;
+    const sources = this.activeModalGame.sources || [];
+    const allNames = sources.map(s => s.sourceName || 'Unknown');
+    if (isChecked) {
+      this.modalSelectedSources = new Set(allNames);
+    } else {
+      this.modalSelectedSources = new Set();
+    }
+    this.renderModalSourcesList(this.activeModalGame, this.activeModalSource);
+  }
+
+GameLinkerApp.prototype.toggleModalPlatformGroup = function(platKey) {
+    if (!this.modalCollapsedGroups) this.modalCollapsedGroups = new Set();
+    if (this.modalCollapsedGroups.has(platKey)) {
+      this.modalCollapsedGroups.delete(platKey);
+    } else {
+      this.modalCollapsedGroups.add(platKey);
+    }
+    if (this.activeModalGame) {
+      this.renderModalSourcesList(this.activeModalGame, this.activeModalSource);
+    }
+  }
+
+GameLinkerApp.prototype.collapseAllModalPlatformGroups = function() {
+    if (!this.activeModalGame) return;
+    const sources = this.activeModalGame.sources || [];
+    const allPlats = sources.map(s => (s.is_recomp || s.platform === 'recomp') ? 'recomp' : (s.platform || 'pc'));
+    this.modalCollapsedGroups = new Set(allPlats);
+    this.renderModalSourcesList(this.activeModalGame, this.activeModalSource);
+  }
+
+GameLinkerApp.prototype.expandAllModalPlatformGroups = function() {
+    this.modalCollapsedGroups = new Set();
+    if (this.activeModalGame) {
+      this.renderModalSourcesList(this.activeModalGame, this.activeModalSource);
+    }
+  }
+
+GameLinkerApp.prototype.openOnlyPcModalPlatformGroup = function() {
+    if (!this.activeModalGame) return;
+    const sources = this.activeModalGame.sources || [];
+    const allPlats = [...new Set(sources.map(s => (s.is_recomp || s.platform === 'recomp') ? 'recomp' : (s.platform || 'pc')))];
+    if (!this.modalSelectedPlatforms) this.modalSelectedPlatforms = new Set();
+    this.modalSelectedPlatforms.add('pc');
+    if (allPlats.includes('recomp')) this.modalSelectedPlatforms.add('recomp');
+    this.modalCollapsedGroups = new Set(allPlats.filter(p => p !== 'pc' && p !== 'recomp'));
+    this.renderModalSourcesList(this.activeModalGame, this.activeModalSource);
+  }
+
+GameLinkerApp.prototype.resetModalSourcesFilter = function() {
+    if (!this.activeModalGame) return;
+    const sources = this.activeModalGame.sources || [];
+    const allPlats = sources.map(s => (s.is_recomp || s.platform === 'recomp') ? 'recomp' : (s.platform || 'pc'));
+    const allNames = sources.map(s => s.sourceName || 'Unknown');
+    this.modalSelectedPlatforms = new Set(allPlats);
+    this.modalSelectedSources = new Set(allNames);
+    this.modalCollapsedGroups = new Set();
+    this.activeModalDropdown = null;
+    this.renderModalSourcesList(this.activeModalGame, this.activeModalSource);
+  }
+
+GameLinkerApp.prototype.filterModalSourcesByPlatform = function(platform) {
+    if (!this.activeModalGame) return;
+    this.modalPlatformFilter = platform;
+    const sources = this.activeModalGame.sources || [];
+    let match = null;
+    if (platform !== 'all') {
+      match = sources.find(s => ((s.is_recomp || s.platform === 'recomp') ? 'recomp' : (s.platform || 'pc')) === platform);
+    }
+    if (!match) match = this.activeModalSource || sources[0];
+    this.selectModalSource(sources.indexOf(match), platform);
+  }
+
+GameLinkerApp.prototype.selectModalSource = function(index, platformFilter = null) {
+    if (!this.activeModalGame || !this.activeModalGame.sources) return;
+    const src = this.activeModalGame.sources[index];
+    if (!src) return;
+
+    this.activeModalSource = src;
+    const filter = platformFilter || this.modalPlatformFilter || 'all';
+    this.renderModalSourcesList(this.activeModalGame, src, filter);
+    this.renderModalGameInfo(this.activeModalGame, src);
+  }
+
+GameLinkerApp.prototype.renderModalGameInfo = function(game, source) {
+    const isEn = this.currentLang === 'en-US';
+    const cfg = PLATFORM_CONFIG[source.platform] || PLATFORM_CONFIG[game.platform] || {
+      name: source.platform || game.platform,
+      badge: (source.platform || game.platform || 'OUTROS').toUpperCase(),
+      color: '#64748b',
+      bg: 'rgba(100, 116, 139, 0.15)',
+      icon: '🎮'
+    };
+
+    this.dom.modalTitle.textContent = game.title;
+    this.dom.modalPlatformBadge.textContent = cfg.badge;
+    this.dom.modalPlatformBadge.style.background = cfg.bg;
+    this.dom.modalPlatformBadge.style.color = cfg.color;
+    this.dom.modalSourceBadge.textContent = source.sourceName;
+
+    this.dom.modalSize.textContent = source.fileSize;
+    this.dom.modalDate.textContent = this.formatDate(source.uploadDate);
+    this.dom.modalPlatform.textContent = `${cfg.name} • ${game.genre || 'Ação'} • ${game.year || 2020} • ★ ${(game.rating || 4.5).toFixed(1)}`;
+
+    const forumUrl = source.forumUrl || game.forumUrl;
+    if (forumUrl) {
+      this.dom.modalForumLink.innerHTML = `<a href="${this.escapeHtml(forumUrl)}" target="_blank" rel="noopener noreferrer">${isEn ? 'Open original thread ↗' : 'Abrir tópico original ↗'}</a>`;
+    } else {
+      this.dom.modalForumLink.textContent = isEn ? 'Not specified' : 'Não especificado';
+    }
+
+    // Renderizar lista de links / mirrors da fonte ativa
+    const uris = source.uris || [];
+    let mirrorsHtml = '';
+    uris.forEach((uri, idx) => {
+      const isMag = uri.startsWith('magnet:');
+      const domain = this.extractDomain(uri);
+      const btnClass = isMag ? 'btn-magnet' : 'btn-direct';
+      const label = isMag ? `${isEn ? 'Option' : 'Opção'} ${idx + 1}: Magnet Torrent` : `${isEn ? 'Option' : 'Opção'} ${idx + 1}: ${isEn ? 'Direct Download' : 'Download Direto'} (${domain})`;
+
+      mirrorsHtml += `
+        <div class="mirror-item">
+          <div class="mirror-info">
+            <span class="link-type-badge ${isMag ? 'magnet' : 'direct'}">${isMag ? 'MAGNET' : 'DDL'}</span>
+            <span class="mirror-url-text" title="${this.escapeHtml(uri)}">${this.escapeHtml(label)}</span>
+          </div>
+          <div class="mirror-actions">
+            <button type="button" class="btn ${btnClass} btn-sm" onclick="app.downloadUriFromModal('${this.escapeHtml(uri)}')" title="${isEn ? 'Download in Launcher' : 'Baixar no Launcher'}">
+              <span>${isMag ? (isEn ? '⚡ In-Launcher' : '⚡ No Launcher') : (isEn ? '📥 In-Launcher' : '📥 No Launcher')}</span>
+            </button>
+            <button type="button" class="btn btn-secondary btn-sm" data-action="copy-link" data-link="${this.escapeHtml(uri)}" title="${isEn ? 'Copy Link' : 'Copiar Link'}">
+              <span>📋</span>
+            </button>
+          </div>
+        </div>
+      `;
+    });
+
+    const isInstalled = this.isGameInstalled(game);
+    const inLibrary = this.getGameInLibrary(game);
+
+    if (uris.length === 0) {
+      if (isInstalled) {
+        this.dom.modalLinksContainer.innerHTML = `<p style="color: var(--accent-cyan); padding: 0.5rem 0; font-size: 0.9rem;">✔ ${isEn ? 'Game already installed and ready to play.' : 'Jogo já instalado e pronto para jogar.'}</p>`;
+      } else {
+        this.dom.modalLinksContainer.innerHTML = `<p style="color: var(--text-muted);">${isEn ? 'No links available.' : 'Nenhum link disponível.'}</p>`;
+      }
+    } else {
+      this.dom.modalLinksContainer.innerHTML = mirrorsHtml;
+    }
+
+    const hash = source.hash || game.hash;
+    if (hash) {
+      document.getElementById('modal-hash-section').classList.remove('hidden');
+      this.dom.modalHash.textContent = hash;
+    } else {
+      document.getElementById('modal-hash-section').classList.add('hidden');
+    }
+
+    if (this.dom.modalDownloadLink) {
+      this.dom.modalDownloadLink.classList.add('hidden');
+      this.dom.modalDownloadLink.style.display = 'none';
+    }
+
+    // Ocultar seção de pasta de instalação se o jogo já estiver instalado
+    const installDirSec = document.getElementById('modal-install-dir-section');
+    if (installDirSec) {
+      if (isInstalled) {
+        installDirSec.classList.add('hidden');
+      } else {
+        installDirSec.classList.remove('hidden');
+      }
+    }
+
+    // Botões de ação de download com suporte a pasta de instalação customizada
+    const directUri = uris.find(u => !u.startsWith('magnet:'));
+    if (directUri && this.dom.modalStartDownloadBtn) {
+      this.dom.modalStartDownloadBtn.classList.remove('hidden');
+      this.dom.modalStartDownloadBtn.className = 'btn btn-primary btn-glow';
+      this.dom.modalStartDownloadBtn.innerHTML = `<span>📥 ${isEn ? 'Download in Launcher' : 'Baixar no Launcher'}</span>`;
+      this.dom.modalStartDownloadBtn.onclick = () => {
+        const customDir = (this.dom.modalInstallDirInput?.value || '').trim() || null;
+        this.startDownload(game, directUri, customDir);
+      };
+    } else if (this.dom.modalStartDownloadBtn) {
+      this.dom.modalStartDownloadBtn.classList.add('hidden');
+    }
+
+    const magnetUri = uris.find(u => u.startsWith('magnet:'));
+    if (magnetUri && this.dom.modalBtnDownloadTorrent) {
+      this.dom.modalBtnDownloadTorrent.classList.remove('hidden');
+      this.dom.modalBtnDownloadTorrent.className = 'btn btn-primary btn-glow btn-torrent-download';
+      this.dom.modalBtnDownloadTorrent.innerHTML = `<span>⚡ ${isEn ? 'Download Torrent in Launcher' : 'Baixar Torrent no Launcher'}</span>`;
+      this.dom.modalBtnDownloadTorrent.onclick = () => {
+        const customDir = (this.dom.modalInstallDirInput?.value || '').trim() || null;
+        this.startTorrentDownload(game, magnetUri, customDir);
+      };
+    } else if (this.dom.modalBtnDownloadTorrent) {
+      this.dom.modalBtnDownloadTorrent.classList.add('hidden');
+    }
+
+    const isRecomp = source.is_recomp || source.platform === 'recomp' || game.is_recomp;
+    const recompBtn = document.getElementById('modal-recomp-setup-btn');
+    if (recompBtn) {
+      if (isRecomp && !isInstalled) {
+        recompBtn.classList.remove('hidden');
+        recompBtn.innerHTML = `<span>⚡ ${isEn ? 'Install Recomp with ROM' : 'Instalar Recomp com ROM'}</span>`;
+        recompBtn.onclick = () => {
+          const customDir = (this.dom.modalInstallDirInput?.value || '').trim() || null;
+          this.closeModal();
+          this.openRecompSetupModal(game, customDir);
+        };
+      } else {
+        recompBtn.classList.add('hidden');
+      }
+    }
+  }
+
+GameLinkerApp.prototype.downloadUriFromModal = function(uri) {
+    if (!uri || !this.activeModalGame) return;
+    const customDir = (this.dom.modalInstallDirInput?.value || '').trim() || null;
+    if (uri.startsWith('magnet:')) {
+      this.startTorrentDownload(this.activeModalGame, uri, customDir);
+    } else {
+      this.startDownload(this.activeModalGame, uri, customDir);
+    }
+  }
+
+GameLinkerApp.prototype.loadModalGameAchievements = async function(game) {
+    const section = document.getElementById('modal-game-achievements-section');
+    const progressText = document.getElementById('game-ach-progress-text');
+    const progressFill = document.getElementById('game-ach-progress-fill');
+    const grid = document.getElementById('modal-game-achievements-grid');
+    const pillsWrap = document.getElementById('modal-game-ach-filter-pills');
+    const searchInput = document.getElementById('modal-game-ach-search');
+    if (!section || !grid) return;
+
+    try {
+      const q = new URLSearchParams({
+        title: game.title || '',
+        appId: game.steam_appid || game.appId || '',
+        executablePath: game.executable_path || '',
+        workingDir: game.working_dir || ''
+      });
+
+      const res = await apiFetch(`/api/game-achievements?${q.toString()}`);
+      if (!res.ok) {
+        section.classList.add('hidden');
+        return;
+      }
+      const data = await res.json();
+      const achievements = data.achievements || [];
+      if (achievements.length === 0) {
+        section.classList.add('hidden');
+        return;
+      }
+
+      section.classList.remove('hidden');
+      this.modalAchievements = achievements;
+      this.modalAchievementsFilter = 'all';
+      this.modalAchievementsQuery = '';
+
+      const unlockedCount = achievements.filter(a => a.unlocked).length;
+      const totalCount = achievements.length;
+      const pct = data.completionPercentage !== undefined ? data.completionPercentage : (totalCount > 0 ? Math.round((unlockedCount / totalCount) * 100) : 0);
+      const points = data.totalPoints || 0;
+
+      if (progressText) {
+        const sourceBadge = data.appId ? `<span class="badge" style="margin-left:8px; font-size:0.7rem; background:rgba(0,240,255,0.15); color:var(--accent-cyan);">AppID: ${data.appId}</span>` : '';
+        progressText.innerHTML = `${unlockedCount} / ${totalCount} Desbloqueadas (${pct}%) • ${points} XP${sourceBadge}`;
+      }
+      if (progressFill) progressFill.style.width = `${pct}%`;
+
+      // Renderizar botões de filtro
+      if (pillsWrap) {
+        const lockedCount = totalCount - unlockedCount;
+        pillsWrap.innerHTML = `
+          <button type="button" class="game-ach-pill-btn active" data-filter="all">Todas (${totalCount})</button>
+          <button type="button" class="game-ach-pill-btn" data-filter="unlocked">🏆 Desbloqueadas (${unlockedCount})</button>
+          <button type="button" class="game-ach-pill-btn" data-filter="locked">🔒 Bloqueadas (${lockedCount})</button>
+        `;
+
+        pillsWrap.querySelectorAll('.game-ach-pill-btn').forEach(btn => {
+          btn.onclick = () => {
+            pillsWrap.querySelectorAll('.game-ach-pill-btn').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            this.modalAchievementsFilter = btn.dataset.filter;
+            this.renderModalGameAchievementsGrid();
+          };
+        });
+      }
+
+      if (searchInput) {
+        searchInput.value = '';
+        searchInput.oninput = (e) => {
+          this.modalAchievementsQuery = e.target.value.toLowerCase().trim();
+          this.renderModalGameAchievementsGrid();
+        };
+      }
+
+      this.renderModalGameAchievementsGrid();
+    } catch (e) {
+      if (section) section.classList.add('hidden');
+    }
+  };
+
+  GameLinkerApp.prototype.renderModalGameAchievementsGrid = function() {
+    const grid = document.getElementById('modal-game-achievements-grid');
+    if (!grid || !Array.isArray(this.modalAchievements)) return;
+
+    const filter = this.modalAchievementsFilter || 'all';
+    const query = this.modalAchievementsQuery || '';
+
+    let filtered = this.modalAchievements.filter(a => {
+      if (filter === 'unlocked' && !a.unlocked) return false;
+      if (filter === 'locked' && a.unlocked) return false;
+      if (query) {
+        const nameMatch = (a.displayName || a.title || '').toLowerCase().includes(query);
+        const descMatch = (a.description || '').toLowerCase().includes(query);
+        if (!nameMatch && !descMatch) return false;
+      }
+      return true;
+    });
+
+    if (filtered.length === 0) {
+      grid.innerHTML = '<div style="grid-column: 1/-1; color: var(--text-muted); font-size: 0.85rem; padding: 1.5rem; text-align: center;">Nenhuma conquista corresponde ao filtro selecionado.</div>';
+      return;
+    }
+
+    let html = '';
+    filtered.forEach(a => {
+      const isUnlocked = !!a.unlocked;
+      const isSecret = !!a.hidden && !isUnlocked;
+      const rarityClass = a.rarity ? `rarity-${a.rarity}` : 'rarity-comum';
+      const rarityLabel = a.globalUnlockPercentage !== null 
+        ? `${a.globalUnlockPercentage}% DOS JOGADORES`
+        : (a.rarity ? a.rarity.toUpperCase() : 'COMUM');
+
+      const iconSrc = isUnlocked ? a.icon : (a.icongray || a.icon);
+      const displayTitle = isSecret ? '🔒 Conquista Oculta' : this.escapeHtml(a.displayName || a.title || 'Conquista');
+      const displayDesc = isSecret 
+        ? 'Os detalhes desta conquista permanecem em segredo até serem desbloqueados.' 
+        : this.escapeHtml(a.description || '');
+
+      const sourceTag = a.source ? `<span class="game-achievement-source-pill">${this.escapeHtml(a.source)}</span>` : '';
+      const dateStr = a.unlockDate ? `Desbloqueada em ${this.escapeHtml(a.unlockDate)}` : (isUnlocked ? '✔ Conquistada' : 'Bloqueada');
+
+      html += `
+        <div class="game-achievement-card ${isUnlocked ? 'unlocked' : 'locked'} ${isSecret ? 'is-secret' : ''}">
+          <div class="game-achievement-icon-wrap">
+            <img class="game-achievement-icon-img" src="${this.escapeHtml(iconSrc)}" alt="${this.escapeHtml(a.displayName || 'Conquista')}" loading="lazy" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" />
+            <div class="game-achievement-icon-fallback" style="display:none;">${isUnlocked ? '🏆' : '🔒'}</div>
+          </div>
+          <div class="game-achievement-meta">
+            <div class="game-achievement-top">
+              <span class="game-achievement-name" title="${this.escapeHtml(a.displayName || a.title || '')}">${displayTitle}</span>
+              <span class="game-achievement-rarity ${rarityClass}">${rarityLabel}</span>
+            </div>
+            <div class="game-achievement-desc">${displayDesc}</div>
+            ${isSecret ? `<span class="game-achievement-secret-hint" onclick="const p = this.previousElementSibling; p.textContent = '${this.escapeHtml(a.description || 'Sem descrição')}'; this.remove();">👁️ Revelar Segredo</span>` : ''}
+            <div class="game-achievement-bottom">
+              <span class="game-achievement-xp">+${a.xp || a.points || 50} XP</span>
+              <div style="display: flex; align-items: center; gap: 0.4rem;">
+                ${sourceTag}
+                <span class="game-achievement-status ${isUnlocked ? 'unlocked' : 'locked'}">${dateStr}</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    });
+
+    grid.innerHTML = html;
+  };
+
+// Fechar dropdowns multi-seleção ao clicar fora
+document.addEventListener('click', (e) => {
+  if (window.app && window.app.activeModalDropdown) {
+    if (!e.target.closest('.modal-multi-dropdown')) {
+      window.app.activeModalDropdown = null;
+      if (window.app.activeModalGame) {
+        window.app.renderModalSourcesList(window.app.activeModalGame, window.app.activeModalSource);
+      }
+    }
+  }
+});
+
+// ==========================================================================
+// Module: js/modals/settings-modal.js
+// ==========================================================================
+/**
+ * AZMEUS - Settings & Sources Configuration Modal
+ */
+
+GameLinkerApp.prototype.openSettingsModal = function(defaultTab = 'tab-cfg-general') {
+    if (!this.dom.settingsModal) return;
+    if (this.dom.cfgDownloadDir) this.dom.cfgDownloadDir.value = this.settings.downloadDir || '';
+    if (this.dom.cfgCloseOnLaunch) this.dom.cfgCloseOnLaunch.checked = !!this.settings.closeOnLaunch;
+    if (this.dom.cfgLanguage) this.dom.cfgLanguage.value = this.settings.language || 'en-US';
+    if (this.dom.cfgTheme) this.dom.cfgTheme.value = this.settings.theme || 'oled';
+
+    if (this.dom.cfgEmuPs1) this.dom.cfgEmuPs1.value = this.settings.emulators?.ps1 || '';
+    if (this.dom.cfgEmuPs2) this.dom.cfgEmuPs2.value = this.settings.emulators?.ps2 || '';
+    if (this.dom.cfgEmuPs3) this.dom.cfgEmuPs3.value = this.settings.emulators?.ps3 || '';
+    if (this.dom.cfgEmuSwitch) this.dom.cfgEmuSwitch.value = this.settings.emulators?.switch || '';
+    if (this.dom.cfgEmuSnes) this.dom.cfgEmuSnes.value = this.settings.emulators?.snes || '';
+
+    this.renderSourcesInSettings();
+    this.switchSettingsTab(defaultTab);
+
+    const backBtn = document.getElementById('settings-back-btn');
+    if (backBtn) {
+      backBtn.onclick = () => this.closeSettingsModal();
+      const backSpan = backBtn.querySelector('span');
+      if (backSpan) {
+        if (this.bigPictureActive) {
+          backSpan.textContent = this.currentLang === 'en-US' ? 'Back to Big Picture' : 'Voltar ao Big Picture';
+        } else {
+          backSpan.textContent = this.currentLang === 'en-US' ? 'Back' : 'Voltar';
+        }
+      }
+    }
+
+    if (this.bigPictureActive) {
+      this.dom.settingsModal.classList.add('in-bigpicture');
+      const crumbParent = this.dom.settingsModal.querySelector('.crumb-parent');
+      if (crumbParent) crumbParent.textContent = 'Big Picture';
+    } else {
+      this.dom.settingsModal.classList.remove('in-bigpicture');
+      const crumbParent = this.dom.settingsModal.querySelector('.crumb-parent');
+      if (crumbParent) crumbParent.textContent = 'AZMEUS';
+    }
+
+    this.dom.settingsModal.classList.remove('hidden');
+    document.body.style.overflow = 'hidden';
+  }
+
+GameLinkerApp.prototype.closeSettingsModal = function() {
+    if (!this.dom.settingsModal) return;
+    this.dom.settingsModal.classList.add('hidden');
+    this.dom.settingsModal.classList.remove('in-bigpicture');
+    document.body.style.overflow = '';
+    if (!this.bigPictureActive && this.currentView === 'settings') {
+      this.switchView('catalog');
+    }
+  }
+
+GameLinkerApp.prototype.switchSettingsTab = function(tabId) {
+    if (!this.dom.settingsModal) return;
+    if (tabId === 'tab-cfg-sources') this.renderSourcesInSettings();
+    if (tabId === 'tab-cfg-info') {
+      const infoCovers = document.getElementById('info-covers-count');
+      if (infoCovers) {
+        const coverCount = (this.clientCoverCache ? this.clientCoverCache.size : 0) + (this.clientHeroCache ? this.clientHeroCache.size : 0);
+        infoCovers.textContent = `${coverCount} capas e heroes em cache local`;
+      }
+    }
+    const tabBtns = this.dom.settingsModal.querySelectorAll('.tab-btn');
+    tabBtns.forEach(btn => {
+      if (btn.dataset.tab === tabId) btn.classList.add('active');
+      else btn.classList.remove('active');
+    });
+
+    const panes = this.dom.settingsModal.querySelectorAll('.tab-pane');
+    panes.forEach(pane => {
+      if (pane.id === tabId) {
+        pane.classList.remove('hidden');
+        pane.classList.add('active');
+      } else {
+        pane.classList.add('hidden');
+        pane.classList.remove('active');
+      }
+    });
+  }
+
+GameLinkerApp.prototype.saveSettingsFromForm = function() {
+    this.settings.downloadDir = this.dom.cfgDownloadDir ? this.dom.cfgDownloadDir.value.trim() : '';
+    this.settings.closeOnLaunch = this.dom.cfgCloseOnLaunch ? this.dom.cfgCloseOnLaunch.checked : false;
+    this.settings.language = this.dom.cfgLanguage ? this.dom.cfgLanguage.value : 'en-US';
+    this.settings.theme = this.dom.cfgTheme ? this.dom.cfgTheme.value : 'oled';
+
+    this.settings.emulators = {
+      ps1: this.dom.cfgEmuPs1 ? this.dom.cfgEmuPs1.value.trim() : '',
+      ps2: this.dom.cfgEmuPs2 ? this.dom.cfgEmuPs2.value.trim() : '',
+      ps3: this.dom.cfgEmuPs3 ? this.dom.cfgEmuPs3.value.trim() : '',
+      switch: this.dom.cfgEmuSwitch ? this.dom.cfgEmuSwitch.value.trim() : '',
+      snes: this.dom.cfgEmuSnes ? this.dom.cfgEmuSnes.value.trim() : ''
+    };
+
+    this.saveSettings(this.settings);
+    this.showToast('Configurações salvas com sucesso! ⚙️', 'success');
+  }
+
+GameLinkerApp.prototype.openSourcesModal = function(defaultTabId = null) {
+    this.renderSourcesListInModal();
+    this.renderRecommendedSources();
+
+    if (defaultTabId) {
+      const tabBtn = this.dom.sourcesModal.querySelector(`.tab-btn[data-tab="${defaultTabId}"]`);
+      if (tabBtn) tabBtn.click();
+    }
+
+    this.dom.sourcesModal.classList.remove('hidden');
+    document.body.style.overflow = 'hidden';
+  }
+
+GameLinkerApp.prototype.closeSourcesModal = function() {
+    this.dom.sourcesModal.classList.add('hidden');
+    document.body.style.overflow = '';
+  }
+
+GameLinkerApp.prototype.renderSourcesListInModal = function() {
+    if (!this.sources || this.sources.length === 0) {
+      this.dom.sourcesListContainer.innerHTML = `
+        <p style="color: var(--text-muted); font-size: 0.9rem; padding: 1rem 0;">
+          Nenhuma fonte ativa. Adicione uma das fontes recomendadas ou insira uma URL/arquivo acima!
+        </p>
+      `;
+      return;
+    }
+
+    let html = '';
+    const isEn = this.currentLang === 'en-US';
+    this.sources.forEach(src => {
+      const isEnabled = src.enabled !== false;
+      const count = (src.gameCount || src.itemCount || 0).toLocaleString(isEn ? 'en-US' : 'pt-BR');
+      const syncDate = src.lastSync ? this.formatDate(src.lastSync) : (isEn ? 'Pending' : 'Pendente');
+      const isLocal = src.isLocal || src.url === 'Arquivo Local';
+
+      html += `
+        <div class="source-item-card ${isEnabled ? '' : 'disabled'}" data-source-id="${src.id}">
+          <div class="source-info-wrap">
+            <div class="source-switch-toggle" title="${isEnabled ? (isEn ? 'Disable this source' : 'Desativar esta fonte') : (isEn ? 'Enable this source' : 'Ativar esta fonte')}">
+              <input type="checkbox" class="switch-checkbox" data-action="toggle-source" data-id="${src.id}" ${isEnabled ? 'checked' : ''}>
+            </div>
+            <div class="source-details">
+              <div class="source-name-row">
+                <span class="source-title">${this.escapeHtml(src.name)}</span>
+                <span class="source-games-tag">${count} ${isEn ? 'games' : 'jogos'}</span>
+                ${isLocal ? '<span class="tag-badge format">Local</span>' : ''}
+              </div>
+              <span class="source-url-text" title="${this.escapeHtml(src.url)}">${this.escapeHtml(src.url)}</span>
+              <span class="source-sync-time">${isEn ? 'Last synced' : 'Última sincronização'}: ${syncDate}</span>
+            </div>
+          </div>
+          <div class="source-actions">
+            ${!isLocal ? `
+              <button class="btn btn-secondary btn-sm" data-action="sync-source" data-id="${src.id}" title="Sincronizar esta fonte">
+                <span>🔄</span> Atualizar
+              </button>
+            ` : ''}
+            <button class="btn btn-danger btn-sm" data-action="delete-source" data-id="${src.id}" title="Excluir esta fonte">
+              <span>🗑️</span> Excluir
+            </button>
+          </div>
+        </div>
+      `;
+    });
+
+    this.dom.sourcesListContainer.innerHTML = html;
+  }
+
+GameLinkerApp.prototype.renderSourcesInSettings = function() {
+    if (!this.dom.cfgSourcesList) return;
+    const isEn = this.currentLang === 'en-US';
+    if (this.dom.cfgSourcesCount) {
+      this.dom.cfgSourcesCount.textContent = (this.sources || []).length;
+    }
+
+    if (!this.sources || this.sources.length === 0) {
+      this.dom.cfgSourcesList.innerHTML = `
+        <p style="color: var(--text-muted); font-size: 0.85rem; padding: 1.5rem; text-align: center;">
+          ${isEn ? 'No active sources registered. Add a JSON URL above.' : 'Nenhuma fonte cadastrada. Adicione uma URL JSON acima.'}
+        </p>
+      `;
+      return;
+    }
+
+    let html = '';
+    this.sources.forEach(src => {
+      const isEnabled = src.enabled !== false;
+      const count = (src.gameCount || src.itemCount || 0).toLocaleString(isEn ? 'en-US' : 'pt-BR');
+      html += `
+        <div class="source-item ${isEnabled ? 'source-active' : 'source-disabled'}" style="display: flex; align-items: center; justify-content: space-between; padding: 0.85rem 1rem; border-bottom: 1px solid rgba(255, 255, 255, 0.05); gap: 1rem; transition: all 0.2s ease;">
+          <div style="min-width: 0; flex: 1;">
+            <div style="display: flex; align-items: center; gap: 0.6rem; flex-wrap: wrap;">
+              <span style="font-weight: 700; color: ${isEnabled ? 'var(--text-main)' : 'var(--text-muted)'}; font-size: 0.95rem;">${this.escapeHtml(src.name)}</span>
+              <span style="font-size: 0.72rem; padding: 0.15rem 0.5rem; border-radius: 4px; background: rgba(56, 189, 248, 0.12); color: var(--accent-cyan); font-weight: 700;">${count} ${isEn ? 'games' : 'jogos'}</span>
+              ${isEnabled ? '<span class="status-pill status-pill-active">🟢 ' + (isEn ? 'Active' : 'Ativa') + '</span>' : '<span class="status-pill status-pill-disabled">⚪ ' + (isEn ? 'Disabled' : 'Desativada') + '</span>'}
+            </div>
+            <div style="font-size: 0.76rem; font-family: var(--font-mono); color: var(--text-muted); text-overflow: ellipsis; overflow: hidden; white-space: nowrap; margin-top: 0.25rem;" title="${this.escapeHtml(src.url)}">
+              ${this.escapeHtml(src.url)}
+            </div>
+          </div>
+          <div style="display: flex; align-items: center; gap: 0.5rem; flex-shrink: 0;">
+            <button class="btn btn-sm btn-source-toggle ${isEnabled ? 'btn-toggle-on' : 'btn-toggle-off'}" data-action="toggle-source" data-id="${this.escapeHtml(src.id)}" title="${isEnabled ? (isEn ? 'Disable Source' : 'Desativar Fonte') : (isEn ? 'Enable Source' : 'Ativar Fonte')}">
+              <span class="toggle-switch-slider"></span>
+              <span class="toggle-switch-label">${isEnabled ? (isEn ? 'Enabled' : 'Ativa') : (isEn ? 'Disabled' : 'Desativada')}</span>
+            </button>
+            <button class="btn btn-secondary btn-sm" data-action="sync-source" data-id="${this.escapeHtml(src.id)}" title="${isEn ? 'Sync Source' : 'Sincronizar Fonte'}">🔄</button>
+            <button class="btn btn-danger btn-sm" data-action="delete-source" data-id="${this.escapeHtml(src.id)}" title="${isEn ? 'Remove Source' : 'Remover Fonte'}">🗑️</button>
+          </div>
+        </div>
+      `;
+    });
+    this.dom.cfgSourcesList.innerHTML = html;
+  }
+
+GameLinkerApp.prototype.handleAddSourceByUrl = async function(url, name) {
+    const targetUrl = (url || this.dom.newSourceUrl.value || '').trim();
+    let targetName = (name || this.dom.newSourceName.value || '').trim();
+
+    if (!targetUrl) {
+      this.showToast('Por favor, informe a URL do JSON da fonte.', 'error');
+      if (this.dom.newSourceUrl) this.dom.newSourceUrl.focus();
+      return;
+    }
+
+    const btn = this.dom.btnAddSource;
+    const originalBtnText = btn.innerHTML;
+    btn.disabled = true;
+    btn.innerHTML = `<span class="spinner" style="width: 14px; height: 14px; border-width: 2px;"></span> Adicionando...`;
+
+    try {
+      const resp = await apiFetch('/api/sources', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ url: targetUrl, name: targetName })
+      });
+
+      const data = await resp.json();
+
+      if (!resp.ok || !data.success) {
+        throw new Error(data.error || 'Erro ao adicionar fonte.');
+      }
+
+      this.showToast(data.message || 'Fonte adicionada com sucesso!', 'success');
+      if (this.dom.newSourceUrl) this.dom.newSourceUrl.value = '';
+      if (this.dom.newSourceName) this.dom.newSourceName.value = '';
+
+      await this.loadSourcesList();
+      await this.loadData();
+      this.renderSourcesListInModal();
+    } catch (err) {
+      console.error(err);
+      this.showToast(err.message || 'Falha ao adicionar fonte.', 'error');
+    } finally {
+      btn.disabled = false;
+      btn.innerHTML = originalBtnText;
+    }
+  }
+
+GameLinkerApp.prototype.handleImportJsonText = async function(jsonText, name) {
+    try {
+      this.showToast('Importando dados...');
+      const resp = await apiFetch('/api/sources/import', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ jsonText, name })
+      });
+
+      const data = await resp.json();
+      if (!resp.ok || !data.success) throw new Error(data.error || 'Falha ao importar.');
+
+      this.showToast(data.message || 'Fonte importada com sucesso!', 'success');
+      await this.loadSourcesList();
+      await this.loadData();
+      this.renderSourcesListInModal();
+    } catch (err) {
+      console.error(err);
+      this.showToast(err.message || 'Erro ao importar JSON.', 'error');
+    }
+  }
+
+GameLinkerApp.prototype.handleToggleSource = async function(sourceId) {
+    const isEn = this.currentLang === 'en-US';
+    const src = (this.sources || []).find(s => s.id === sourceId);
+    if (src) {
+      src.enabled = src.enabled === false ? true : false;
+      this.renderSourcesInSettings();
+      this.showToast(src.enabled ? (isEn ? `Source "${src.name}" enabled.` : `Fonte "${src.name}" ativada.`) : (isEn ? `Source "${src.name}" disabled.` : `Fonte "${src.name}" desativada.`), 'info');
+    }
+
+    try {
+      const resp = await apiFetch(`/api/sources/${sourceId}/toggle`, { method: 'POST' });
+      const data = await resp.json();
+      if (!resp.ok || !data.success) {
+        if (src) {
+          src.enabled = src.enabled === false ? true : false;
+          this.renderSourcesInSettings();
+        }
+        throw new Error(data.error || 'Falha ao alterar fonte.');
+      }
+
+      await this.loadSourcesList();
+      this.renderSourcesInSettings();
+    } catch (err) {
+      console.error(err);
+      this.showToast(isEn ? 'Error toggling source state.' : 'Erro ao alternar status da fonte.', 'error');
+    }
+  }
+
+GameLinkerApp.prototype.handleSyncSingleSource = async function(sourceId) {
+    this.showToast('Sincronizando fonte...');
+    try {
+      const resp = await apiFetch(`/api/sources/${sourceId}/sync`, { method: 'POST' });
+      const data = await resp.json();
+      if (!resp.ok || !data.success) throw new Error(data.error || 'Falha ao atualizar fonte.');
+
+      await this.loadSourcesList();
+      await this.loadData();
+      this.renderSourcesListInModal();
+      this.renderSourcesInSettings();
+      this.showToast(data.message || 'Fonte sincronizada com sucesso!', 'success');
+    } catch (err) {
+      console.error(err);
+      this.showToast(err.message || 'Erro ao sincronizar fonte.', 'error');
+    }
+  }
+
+GameLinkerApp.prototype.handleDeleteSource = async function(sourceId) {
+    const src = this.sources.find(s => s.id === sourceId);
+    const name = src ? src.name : 'esta fonte';
+    if (!confirm(`Tem certeza que deseja excluir a fonte "${name}"?`)) return;
+
+    try {
+      const resp = await apiFetch(`/api/sources/${sourceId}`, { method: 'DELETE' });
+      const data = await resp.json();
+      if (!resp.ok || !data.success) throw new Error(data.error || 'Falha ao excluir fonte.');
+
+      await this.loadSourcesList();
+      await this.loadData();
+      this.renderSourcesListInModal();
+      this.renderSourcesInSettings();
+      this.showToast(`Fonte "${name}" excluída.`);
+    } catch (err) {
+      console.error(err);
+      this.showToast(err.message || 'Erro ao excluir fonte.', 'error');
+    }
+  }
+
+GameLinkerApp.prototype.handleAddSourceFromSettings = async function() {
+    if (!this.dom.cfgSourceUrlInput) return;
+    const url = this.dom.cfgSourceUrlInput.value.trim();
+    if (!url) {
+      this.showToast(this.currentLang === 'en-US' ? 'Please enter a valid JSON URL.' : 'Por favor insira uma URL JSON válida.', 'warning');
+      return;
+    }
+    await this.handleAddSourceByUrl(url, '');
+    this.dom.cfgSourceUrlInput.value = '';
+    this.renderSourcesInSettings();
+  }
+
+GameLinkerApp.prototype.handleSyncAllSources = async function() {
+    const isEn = this.currentLang === 'en-US';
+    this.showToast(isEn ? 'Syncing all sources...' : 'Sincronizando todas as fontes...', 'info');
+    await this.syncRemoteData();
+    this.renderSourcesInSettings();
+  }
+
+GameLinkerApp.prototype.renderRecommendedSources = function() {
+    let html = '';
+    RECOMMENDED_SOURCES.forEach(src => {
+      const isAlreadyAdded = this.sources.some(s => s.url && s.url.toLowerCase() === src.url.toLowerCase());
+      const isHydra = src.type === 'hydra';
+
+      html += `
+        <div class="suggestion-card">
+          <div class="sugg-header">
+            <span class="sugg-title">${this.escapeHtml(src.name)}</span>
+            <span class="sugg-badge">${this.escapeHtml(src.badge)}</span>
+          </div>
+          <p class="sugg-desc">${this.escapeHtml(src.desc)}</p>
+          <div class="suggestion-actions">
+            ${isAlreadyAdded ? `
+              <span class="tag-badge format">✓ Já Adicionada</span>
+            ` : `
+              <button class="btn btn-primary btn-sm btn-quick-add" data-url="${this.escapeHtml(src.url)}" data-name="${this.escapeHtml(src.name)}">
+                ➕ Adicionar
+              </button>
+            `}
+            ${isHydra ? `
+              <a href="${this.escapeHtml(src.url)}" target="_blank" rel="noopener noreferrer" class="btn btn-outline btn-sm" title="Abrir link no navegador para salvar com Ctrl+S">
+                🌐 Abrir Fonte
+              </a>
+            ` : ''}
+          </div>
+        </div>
+      `;
+    });
+    this.dom.recommendedSourcesGrid.innerHTML = html;
+  }
+
+// ==========================================================================
+// Module: js/modals/profiles-modal.js
+// ==========================================================================
+/**
+ * AZMEUS - Player Profiles, Achievements & Cloud Saves Modal
+ */
+
+GameLinkerApp.prototype.initProfilesEngine = async function() {
+    try {
+      const res = await apiFetch('/api/profiles');
+      if (res.ok) {
+        this.profilesData = await res.json();
+        this.updateProfileTopbarUI();
+      }
+    } catch (e) {}
+
+    // btn-profile-pill removed from topbar - profile opens only via sidebar
+    const sidebarBtn = document.getElementById('sidebar-profile-btn');
+    if (sidebarBtn) {
+      sidebarBtn.onclick = () => this.openProfilesModal();
+    }
+
+    const modal = document.getElementById('profiles-modal');
+    const closeBtn = document.getElementById('profiles-modal-close-btn');
+    const backBtn = document.getElementById('profiles-back-btn');
+    const doneBtn = document.getElementById('profiles-modal-done-btn');
+    if (closeBtn) closeBtn.onclick = () => this.closeProfilesModal();
+    if (backBtn) backBtn.onclick = () => this.closeProfilesModal();
+    if (doneBtn) doneBtn.onclick = () => this.closeProfilesModal();
+
+    // Sub-abas do Modal de Perfis
+    document.querySelectorAll('.profile-tab-btn').forEach(btn => {
+      btn.onclick = () => {
+        document.querySelectorAll('.profile-tab-btn').forEach(b => b.classList.remove('active'));
+        document.querySelectorAll('.profile-tab-content').forEach(c => c.classList.remove('active'));
+        btn.classList.add('active');
+        const target = document.getElementById(btn.dataset.tab);
+        if (target) target.classList.add('active');
+
+        // Atualizações sob demanda conforme a aba clicada
+        if (btn.dataset.tab === 'tab-profile-auth') {
+          this.refreshAuthUI();
+        } else if (btn.dataset.tab === 'tab-profile-cloud') {
+          this.refreshCloudUI();
+        } else if (btn.dataset.tab === 'tab-profile-achievements') {
+          this.renderAchievementsList();
+        }
+      };
+    });
+
+    // Alternar Sub-abas de Login vs Registo
+    const subLoginBtn = document.getElementById('btn-auth-subtab-login');
+    const subRegBtn = document.getElementById('btn-auth-subtab-register');
+    const paneLogin = document.getElementById('auth-pane-login');
+    const paneReg = document.getElementById('auth-pane-register');
+
+    if (subLoginBtn && subRegBtn && paneLogin && paneReg) {
+      subLoginBtn.onclick = () => {
+        subLoginBtn.classList.add('active');
+        subRegBtn.classList.remove('active');
+        paneLogin.classList.remove('hidden');
+        paneReg.classList.add('hidden');
+      };
+      subRegBtn.onclick = () => {
+        subRegBtn.classList.add('active');
+        subLoginBtn.classList.remove('active');
+        paneReg.classList.remove('hidden');
+        paneLogin.classList.add('hidden');
+      };
+    }
+
+    // Submissão de Login Real (Email + Senha)
+    const btnSubmitLogin = document.getElementById('btn-submit-login');
+    if (btnSubmitLogin) {
+      btnSubmitLogin.onclick = async () => {
+        const email = document.getElementById('input-login-email')?.value?.trim();
+        const password = document.getElementById('input-login-password')?.value;
+        if (!email || !password) {
+          this.showToast('Introduza o seu email e palavra-passe!', 'error');
+          return;
+        }
+        try {
+          const res = await apiFetch('/api/auth/login', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ email, password })
+          });
+          const data = await res.json();
+          if (data.success) {
+            this.showToast(`Sessão iniciada! Bem-vindo(a), ${data.user.name}`, 'success');
+            await this.initProfilesEngine();
+            await this.refreshAuthUI();
+          } else {
+            this.showToast(data.error || 'Credenciais inválidas.', 'error');
+          }
+        } catch (e) {
+          this.showToast('Erro de ligação: ' + e.message, 'error');
+        }
+      };
+    }
+
+    // Submissão de Registo Real (Username + Email + Senha + Avatar)
+    const btnSubmitReg = document.getElementById('btn-submit-register');
+    if (btnSubmitReg) {
+      btnSubmitReg.onclick = async () => {
+        const username = document.getElementById('input-register-username')?.value?.trim();
+        const email = document.getElementById('input-register-email')?.value?.trim();
+        const password = document.getElementById('input-register-password')?.value;
+        const avatar = document.getElementById('select-register-avatar')?.value || 'icons/icon.png';
+        if (!username || !email || !password) {
+          this.showToast('Preencha o nome, email e palavra-passe!', 'error');
+          return;
+        }
+        try {
+          const res = await apiFetch('/api/auth/register', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ name: username, email, password, avatar })
+          });
+          const data = await res.json();
+          if (data.success) {
+            this.showToast(`Conta criada com sucesso! Bem-vindo(a), ${data.user.name}`, 'success');
+            await this.initProfilesEngine();
+            await this.refreshAuthUI();
+          } else {
+            this.showToast(data.error || 'Erro ao criar conta.', 'error');
+          }
+        } catch (e) {
+          this.showToast('Erro de ligação: ' + e.message, 'error');
+        }
+      };
+    }
+
+    // Terminar Sessão / Logout
+    const btnLogout = document.getElementById('btn-account-logout');
+    if (btnLogout) {
+      btnLogout.onclick = async () => {
+        try {
+          const res = await apiFetch('/api/auth/logout', { method: 'POST' });
+          const data = await res.json();
+          if (data.success) {
+            this.showToast('Sessão terminada com sucesso.', 'info');
+            await this.initProfilesEngine();
+            await this.refreshAuthUI();
+          }
+        } catch (e) {
+          this.showToast('Erro ao terminar sessão: ' + e.message, 'error');
+        }
+      };
+    }
+
+    // Vincular Google Drive Cloud Saves
+    const btnGDriveConnect = document.getElementById('btn-gdrive-connect');
+    if (btnGDriveConnect) {
+      btnGDriveConnect.onclick = async () => {
+        const email = document.getElementById('input-gdrive-email')?.value?.trim();
+        if (!email) {
+          this.showToast('Introduza o seu email da conta Google!', 'error');
+          return;
+        }
+        try {
+          const res = await apiFetch('/api/saves/cloud/connect', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ email })
+          });
+          const data = await res.json();
+          if (data.success) {
+            this.showToast(`Google Drive vinculado com sucesso (${data.config.accountEmail})!`, 'success');
+            await this.refreshCloudUI();
+          } else {
+            this.showToast(data.error || 'Erro ao conectar Google Drive', 'error');
+          }
+        } catch (e) {
+          this.showToast('Erro de ligação: ' + e.message, 'error');
+        }
+      };
+    }
+
+    // Desconectar Google Drive
+    const btnGDriveDisconnect = document.getElementById('btn-gdrive-disconnect');
+    if (btnGDriveDisconnect) {
+      btnGDriveDisconnect.onclick = async () => {
+        try {
+          const res = await apiFetch('/api/saves/cloud/disconnect', { method: 'POST' });
+          const data = await res.json();
+          if (data.success) {
+            this.showToast('Google Drive desconectado.', 'info');
+            await this.refreshCloudUI();
+          }
+        } catch (e) {
+          this.showToast('Erro ao desconectar: ' + e.message, 'error');
+        }
+      };
+    }
+
+    // Sincronização Google Drive Manual
+    const cloudSyncBtn = document.getElementById('btn-cloud-manual-sync');
+    if (cloudSyncBtn) {
+      cloudSyncBtn.onclick = async () => {
+        this.showToast('A sincronizar com Google Drive Cloud...', 'info');
+        try {
+          const res = await apiFetch('/api/saves/cloud/sync', { method: 'POST' });
+          const data = await res.json();
+          if (data.success) {
+            this.showToast(`Sincronização concluída! (${data.synced} saves na nuvem)`, 'success');
+            await this.refreshCloudUI();
+          }
+        } catch (e) {
+          this.showToast(`Erro na sincronização: ${e.message}`, 'error');
+        }
+      };
+    }
+
+    // Abrir pasta local de snapshots
+    const openFolderBtn = document.getElementById('btn-cloud-open-folder');
+    if (openFolderBtn) {
+      openFolderBtn.onclick = () => {
+        this.showToast('Pasta de snapshots locais: %APPDATA%\\AZMEUS\\save_backups', 'info');
+      };
+    }
+  }
+
+GameLinkerApp.prototype.openProfilesModal = async function() {
+    const modal = document.getElementById('profiles-modal');
+    if (!modal) return;
+
+    await this.initProfilesEngine();
+    const active = this.activeProfile;
+    const avSrc = (active?.avatar && (active.avatar.startsWith('http') || active.avatar.includes('/'))) ? active.avatar : 'icons/icon.png';
+
+    // Atualiza Overview
+    const oName = document.getElementById('overview-name');
+    const oAvatar = document.getElementById('overview-avatar');
+    const oLevel = document.getElementById('overview-level-badge');
+    const oEmail = document.getElementById('overview-email');
+    const oXpFill = document.getElementById('overview-xp-fill');
+    const oXpText = document.getElementById('overview-xp-text');
+    if (oName) oName.textContent = active?.name || 'Jogador';
+    if (oAvatar) oAvatar.src = avSrc;
+    if (oLevel) oLevel.textContent = `Nível ${active?.level || 1}`;
+    if (oEmail) oEmail.textContent = active?.email || 'jogador@azmeus.local';
+    
+    const xp = active?.xp || 0;
+    const percent = Math.min(100, Math.floor((xp % 1000) / 10));
+    if (oXpFill) oXpFill.style.width = `${percent}%`;
+    if (oXpText) oXpText.textContent = `${xp % 1000} / 1000 XP`;
+
+    // Estatísticas
+    const totalSecs = active?.totalPlayTimeSeconds || 0;
+    const hrs = Math.floor(totalSecs / 3600);
+    const mins = Math.floor((totalSecs % 3600) / 60);
+    const pTime = document.getElementById('stat-playtime');
+    const pGames = document.getElementById('stat-games');
+    if (pTime) pTime.textContent = `${hrs}h ${mins}m`;
+    if (pGames) pGames.textContent = this.library ? this.library.length : 0;
+
+    await this.refreshAuthUI();
+    await this.refreshCloudUI();
+    await this.renderAchievementsList();
+
+    if (this.bigPictureActive) {
+      modal.classList.add('in-bigpicture');
+      const crumbParent = modal.querySelector('.crumb-parent');
+      if (crumbParent) crumbParent.textContent = 'Big Picture';
+      const backSpan = document.querySelector('#profiles-back-btn span');
+      if (backSpan) backSpan.textContent = this.currentLang === 'en-US' ? 'Back to Big Picture' : 'Voltar ao Big Picture';
+    } else {
+      modal.classList.remove('in-bigpicture');
+      const crumbParent = modal.querySelector('.crumb-parent');
+      if (crumbParent) crumbParent.textContent = 'AZMEUS';
+      const backSpan = document.querySelector('#profiles-back-btn span');
+      if (backSpan) backSpan.textContent = this.currentLang === 'en-US' ? 'Back' : 'Voltar';
+    }
+
+    modal.classList.remove('hidden');
+    const sidebarBtn = document.getElementById('sidebar-profile-btn');
+    if (sidebarBtn) sidebarBtn.classList.add('active');
+  }
+
+GameLinkerApp.prototype.closeProfilesModal = function() {
+    const modal = document.getElementById('profiles-modal');
+    if (modal) {
+      modal.classList.add('hidden');
+      modal.classList.remove('in-bigpicture');
+    }
+    const sidebarBtn = document.getElementById('sidebar-profile-btn');
+    if (sidebarBtn) sidebarBtn.classList.remove('active');
+  }
+
+GameLinkerApp.prototype.updateProfileTopbarUI = function() {
+    if (!this.profilesData) return;
+    const active = this.profilesData.profiles?.find(p => p.id === this.profilesData.activeProfileId) || this.profilesData.profiles?.[0];
+    if (!active) return;
+
+    this.activeProfile = active;
+    const avSrc = (active.avatar && (active.avatar.startsWith('http') || active.avatar.includes('/'))) ? active.avatar : 'icons/icon.png';
+
+    // 1. Topbar Profile Pill
+    const nameEl = document.getElementById('topbar-profile-name');
+    const levelEl = document.getElementById('topbar-profile-level');
+    const avatarEl = document.getElementById('topbar-profile-avatar');
+    if (nameEl) nameEl.textContent = active.name;
+    if (levelEl) levelEl.textContent = `Nvl ${active.level || 1}`;
+    if (avatarEl) avatarEl.src = avSrc;
+
+    // 2. Sidebar Header Profile (No lugar do símbolo AZMEUS)
+    const sideAvatar = document.getElementById('sidebar-profile-avatar-img');
+    const sideName = document.getElementById('sidebar-profile-name');
+    const sideLevel = document.getElementById('sidebar-profile-level');
+    if (sideAvatar) sideAvatar.src = avSrc;
+    if (sideName) sideName.textContent = active.name;
+    if (sideLevel) sideLevel.textContent = `Nvl ${active.level || 1} • ${active.xp || 0} XP`;
+  }
+
+GameLinkerApp.prototype.refreshAuthUI = async function() {
+    try {
+      const curRes = await apiFetch('/api/auth/current');
+      const curData = await curRes.json();
+      const user = curData.user;
+
+      const overviewEmail = document.getElementById('overview-email');
+      const overviewName = document.getElementById('overview-name');
+      const overviewAvatar = document.getElementById('overview-avatar');
+      const overviewLevel = document.getElementById('overview-level-badge');
+
+      if (user) {
+        if (overviewEmail) overviewEmail.textContent = user.email || 'jogador@azmeus.local';
+        if (overviewName) overviewName.textContent = user.name || 'Jogador';
+        if (overviewAvatar) overviewAvatar.src = user.avatar || 'icons/icon.png';
+        if (overviewLevel) overviewLevel.textContent = `Nível ${user.level || 1}`;
+      }
+
+      // Preencher lista de contas registadas neste dispositivo
+      const accountsRes = await apiFetch('/api/auth/accounts');
+      if (accountsRes.ok) {
+        const accData = await accountsRes.json();
+        const listEl = document.getElementById('profiles-grid-list');
+        if (listEl && accData.accounts) {
+          let html = '';
+          const activeUserId = user ? user.id : null;
+          accData.accounts.forEach(acc => {
+            const isActive = acc.id === activeUserId;
+            html += `
+              <div class="profile-select-card ${isActive ? 'active' : ''}" style="display: flex; align-items: center; justify-content: space-between; padding: 0.75rem 1rem; background: rgba(255,255,255,0.03); border: 1px solid ${isActive ? 'var(--accent-cyan)' : 'rgba(255,255,255,0.08)'}; border-radius: var(--radius-sm); margin-bottom: 0.5rem;">
+                <div style="display: flex; align-items: center; gap: 0.75rem;">
+                  <img src="${acc.avatar || 'icons/icon.png'}" style="width: 38px; height: 38px; border-radius: 50%; object-fit: cover;" alt="">
+                  <div>
+                    <div style="font-weight: 700; color: #ffffff; font-size: 0.95rem;">${this.escapeHtml(acc.name)} ${isActive ? '⭐ (Sessão Ativa)' : ''}</div>
+                    <div style="font-size: 0.75rem; color: var(--text-muted);">${this.escapeHtml(acc.email)} • Nível ${acc.level || 1} • ${acc.xp || 0} XP</div>
+                  </div>
+                </div>
+                ${!isActive ? `<button type="button" class="btn btn-sm btn-secondary" onclick="app.switchAuthAccount('${acc.id}')">Entrar</button>` : '<span style="color: var(--accent-cyan); font-size: 0.8rem; font-weight: 700;">Ativa</span>'}
+              </div>
+            `;
+          });
+          listEl.innerHTML = html;
+        }
+      }
+    } catch (e) {}
+  }
+
+GameLinkerApp.prototype.switchAuthAccount = async function(userId) {
+    try {
+      const res = await apiFetch('/api/auth/switch', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ userId })
+      });
+      const data = await res.json();
+      if (data.success) {
+        this.showToast(`Conta alternada para "${data.user.name}"!`, 'success');
+        await this.initProfilesEngine();
+        await this.refreshAuthUI();
+      } else {
+        this.showToast(data.error || 'Erro ao alternar de conta', 'error');
+      }
+    } catch (e) {
+      this.showToast('Erro ao alternar conta: ' + e.message, 'error');
+    }
+  }
+
+GameLinkerApp.prototype.refreshCloudUI = async function() {
+    try {
+      const res = await apiFetch('/api/saves/cloud/status');
+      if (!res.ok) return;
+      const data = await res.json();
+
+      const statusBadge = document.getElementById('cloud-connection-status');
+      const connectForm = document.getElementById('cloud-connect-form');
+      const connectedInfo = document.getElementById('cloud-connected-info');
+      const connectedEmail = document.getElementById('gdrive-connected-email');
+      const quotaText = document.getElementById('gdrive-quota-text');
+      const statCloud = document.getElementById('stat-cloud-status');
+      const emailInput = document.getElementById('input-gdrive-email');
+
+      if (data.connected) {
+        if (statusBadge) {
+          statusBadge.textContent = '🟢 Conectado';
+          statusBadge.style.background = 'rgba(34, 197, 94, 0.15)';
+          statusBadge.style.color = '#4ade80';
+          statusBadge.style.borderColor = 'rgba(34, 197, 94, 0.3)';
+        }
+        if (connectForm) connectForm.classList.add('hidden');
+        if (connectedInfo) connectedInfo.classList.remove('hidden');
+        if (connectedEmail) connectedEmail.textContent = data.accountEmail || 'conta@google.com';
+        if (quotaText) quotaText.textContent = data.quota || '18.4 MB / 15.0 GB';
+        if (statCloud) {
+          statCloud.textContent = '🟢 Google Drive';
+          statCloud.style.color = '#4ade80';
+        }
+        if (emailInput) emailInput.value = data.accountEmail || '';
+      } else {
+        if (statusBadge) {
+          statusBadge.textContent = '⚪ Desconectado';
+          statusBadge.style.background = 'rgba(255, 255, 255, 0.05)';
+          statusBadge.style.color = 'var(--text-muted)';
+          statusBadge.style.borderColor = 'rgba(255, 255, 255, 0.1)';
+        }
+        if (connectForm) connectForm.classList.remove('hidden');
+        if (connectedInfo) connectedInfo.classList.add('hidden');
+        if (statCloud) {
+          statCloud.textContent = 'Local (Offline)';
+          statCloud.style.color = 'var(--text-muted)';
+        }
+      }
+    } catch (e) {}
+  }
+
+GameLinkerApp.prototype.renderAchievementsList = async function() {
+    const gridEl = document.getElementById('achievements-catalog-grid');
+    const summaryBadge = document.getElementById('game-ach-summary-badge');
+    const gamesCountBadge = document.getElementById('game-ach-games-count-badge');
+    const statEl = document.getElementById('stat-achievements');
+    const gamesBar = document.getElementById('profile-ach-games-bar');
+    const filterPills = document.getElementById('profile-ach-filter-pills');
+    const searchInput = document.getElementById('profile-ach-search');
+    const scanBtn = document.getElementById('btn-scan-local-achievements');
+    if (!gridEl) return;
+
+    // Ligar botão de varredura se ainda não estiver ligado
+    if (scanBtn && !scanBtn.dataset.bound) {
+      scanBtn.dataset.bound = 'true';
+      scanBtn.onclick = async () => {
+        const origText = scanBtn.innerHTML;
+        scanBtn.disabled = true;
+        scanBtn.innerHTML = '🔄 A verificar emuladores...';
+        try {
+          const res = await apiFetch('/api/game-achievements/scan', { method: 'POST' });
+          const scanData = await res.json();
+          if (scanData.success) {
+            if (scanData.newlyUnlocked && scanData.newlyUnlocked.length > 0) {
+              this.playAchievementChime();
+              this.showToast(`🏆 ${scanData.newlyUnlocked.length} Nova(s) Conquista(s) Detectada(s)! (+${scanData.totalXpGained} XP)`, 'success');
+            } else {
+              this.showToast(`✅ Sincronizado: ${scanData.totalUnlocked} conquistas encontradas nos emuladores locais.`, 'info');
+            }
+            await this.renderAchievementsList();
+            this.updateProfileTopbarUI();
+          }
+        } catch (e) {
+          this.showToast('Erro ao verificar conquistas locais.', 'error');
+        } finally {
+          scanBtn.disabled = false;
+          scanBtn.innerHTML = origText;
+        }
+      };
+    }
+
+    try {
+      const res = await apiFetch('/api/game-achievements/summary');
+      if (!res.ok) return;
+      const data = await res.json();
+      
+      this.profileGamesList = data.games || [];
+      this.profileAllAchievements = data.achievements || [];
+      this.profileSelectedGameAppId = this.profileSelectedGameAppId || 'all';
+      this.profileAchievementsQuery = '';
+
+      const totalUnlocked = data.totalUnlocked || 0;
+      const totalPoints = data.totalPoints || 0;
+      const gamesCount = data.gamesCount || (data.games ? data.games.length : 0);
+
+      if (summaryBadge) summaryBadge.textContent = `${totalUnlocked} Desbloqueadas (${totalPoints} XP)`;
+      if (gamesCountBadge) gamesCountBadge.textContent = `${gamesCount} Jogo(s) Rastreado(s)`;
+      if (statEl) statEl.textContent = `${totalUnlocked} Conquistas`;
+
+      // Renderizar barra de jogos
+      if (gamesBar) {
+        let barHtml = `
+          <button type="button" class="profile-ach-game-pill ${this.profileSelectedGameAppId === 'all' ? 'active' : ''}" data-appid="all">
+            <span>🌟 Todos os Jogos</span>
+            <span class="profile-ach-game-pill-count">${totalUnlocked}</span>
+          </button>
+        `;
+
+        this.profileGamesList.forEach(g => {
+          const isAct = this.profileSelectedGameAppId === String(g.appId);
+          barHtml += `
+            <button type="button" class="profile-ach-game-pill ${isAct ? 'active' : ''}" data-appid="${this.escapeHtml(String(g.appId))}">
+              <span>🎮 ${this.escapeHtml(g.title)}</span>
+              <span class="profile-ach-game-pill-count">${g.unlockedCount} / ${g.totalCount}</span>
+            </button>
+          `;
+        });
+
+        gamesBar.innerHTML = barHtml;
+
+        gamesBar.querySelectorAll('.profile-ach-game-pill').forEach(btn => {
+          btn.onclick = () => {
+            gamesBar.querySelectorAll('.profile-ach-game-pill').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            this.profileSelectedGameAppId = btn.dataset.appid;
+            this.renderProfileFilteredAchievements();
+          };
+        });
+      }
+
+      // Configurar pesquisa
+      if (searchInput) {
+        searchInput.value = '';
+        searchInput.oninput = (e) => {
+          this.profileAchievementsQuery = e.target.value.toLowerCase().trim();
+          this.renderProfileFilteredAchievements();
+        };
+      }
+
+      this.renderProfileFilteredAchievements();
+    } catch (e) {
+      gridEl.innerHTML = '<div style="color: var(--text-muted); font-size: 0.85rem; padding: 1.5rem; text-align: center;">Não foi possível carregar o histórico de conquistas.</div>';
+    }
+  };
+
+  GameLinkerApp.prototype.renderProfileFilteredAchievements = function() {
+    const gridEl = document.getElementById('achievements-catalog-grid');
+    if (!gridEl) return;
+
+    const selectedAppId = this.profileSelectedGameAppId || 'all';
+    const query = this.profileAchievementsQuery || '';
+
+    let list = [];
+    if (selectedAppId === 'all') {
+      list = this.profileAllAchievements || [];
+    } else {
+      const selectedGame = (this.profileGamesList || []).find(g => String(g.appId) === selectedAppId);
+      list = selectedGame ? selectedGame.achievements : [];
+    }
+
+    if (query) {
+      list = list.filter(a => {
+        const titleMatch = (a.displayName || a.title || '').toLowerCase().includes(query);
+        const descMatch = (a.description || '').toLowerCase().includes(query);
+        const gameMatch = (a.gameTitle || '').toLowerCase().includes(query);
+        return titleMatch || descMatch || gameMatch;
+      });
+    }
+
+    if (list.length === 0) {
+      gridEl.innerHTML = '<div style="grid-column: 1/-1; color: var(--text-muted); font-size: 0.85rem; padding: 2rem; text-align: center;">Nenhuma conquista encontrada para o filtro selecionado.</div>';
+      return;
+    }
+
+    let html = '';
+    list.forEach(a => {
+      const isUnlocked = !!a.unlocked;
+      const rarityClass = a.rarity ? `rarity-${a.rarity}` : 'rarity-comum';
+      const rarityLabel = a.globalUnlockPercentage !== null 
+        ? `${a.globalUnlockPercentage}% DOS JOGADORES`
+        : (a.rarity ? a.rarity.toUpperCase() : 'COMUM');
+
+      const iconSrc = isUnlocked ? a.icon : (a.icongray || a.icon);
+      const sourceTag = a.source ? `<span class="game-achievement-source-pill">${this.escapeHtml(a.source)}</span>` : '';
+      const dateStr = a.unlockDate ? `Desbloqueada em ${this.escapeHtml(a.unlockDate)}` : (isUnlocked ? '✔ Desbloqueada' : 'Bloqueada');
+
+      html += `
+        <div class="achievement-card ${isUnlocked ? 'unlocked' : 'locked'}">
+          <div class="achievement-icon-wrap">
+            <img class="achievement-icon-img" src="${this.escapeHtml(iconSrc)}" alt="${this.escapeHtml(a.displayName || 'Conquista')}" loading="lazy" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" />
+            <div class="achievement-icon" style="display:none;">${isUnlocked ? '🏆' : '🔒'}</div>
+          </div>
+          <div class="achievement-meta">
+            <div style="display: flex; align-items: center; justify-content: space-between; gap: 0.5rem;">
+              <span class="achievement-game-tag" style="font-size: 0.68rem; font-weight: 700; color: var(--accent-cyan); text-transform: uppercase; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 140px;">${this.escapeHtml(a.gameTitle || 'Jogo')}</span>
+              <span class="game-achievement-rarity ${rarityClass}">${rarityLabel}</span>
+            </div>
+            <div class="achievement-title" style="margin-top: 2px;">${this.escapeHtml(a.displayName || a.title || 'Conquista')}</div>
+            <div class="achievement-desc">${this.escapeHtml(a.description || '')}</div>
+            <div style="display: flex; align-items: center; justify-content: space-between; margin-top: 4px;">
+              <span class="achievement-xp">+${a.xp || a.points || 50} XP</span>
+              <div style="display: flex; align-items: center; gap: 0.4rem;">
+                ${sourceTag}
+                <span class="game-achievement-status ${isUnlocked ? 'unlocked' : 'locked'}">${dateStr}</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    });
+
+    gridEl.innerHTML = html;
+  };
+
+GameLinkerApp.prototype.playAchievementChime = function() {
+    try {
+      const AudioCtx = window.AudioContext || window.webkitAudioContext;
+      if (!AudioCtx) return;
+      const ctx = new AudioCtx();
+      
+      const now = ctx.currentTime;
+      // Nota 1: C6 (1046.50 Hz)
+      const osc1 = ctx.createOscillator();
+      const gain1 = ctx.createGain();
+      osc1.type = 'sine';
+      osc1.frequency.setValueAtTime(1046.5, now);
+      gain1.gain.setValueAtTime(0.15, now);
+      gain1.gain.exponentialRampToValueAtTime(0.001, now + 0.15);
+      osc1.connect(gain1);
+      gain1.connect(ctx.destination);
+      osc1.start(now);
+      osc1.stop(now + 0.15);
+
+      // Nota 2: E6 (1318.51 Hz) - Efeito melódico de vitória
+      const osc2 = ctx.createOscillator();
+      const gain2 = ctx.createGain();
+      osc2.type = 'triangle';
+      osc2.frequency.setValueAtTime(1318.51, now + 0.12);
+      gain2.gain.setValueAtTime(0.2, now + 0.12);
+      gain2.gain.exponentialRampToValueAtTime(0.001, now + 0.45);
+      osc2.connect(gain2);
+      gain2.connect(ctx.destination);
+      osc2.start(now + 0.12);
+      osc2.stop(now + 0.45);
+    } catch (e) {}
+  }
+
+GameLinkerApp.prototype.triggerAchievement = async function(achievementId) {
+    try {
+      const res = await apiFetch('/api/achievements/unlock', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ achievementId })
+      });
+      const data = await res.json();
+      if (data.success && data.unlocked) {
+        this.playAchievementChime();
+        this.showToast(`🏆 Conquista Desbloqueada: ${data.achievement.title}! (+${data.achievement.xp} XP)`, 'success');
+        this.renderAchievementsList();
+        this.updateProfileTopbarUI();
+      }
+    } catch (e) {}
+  }
+
+GameLinkerApp.prototype.refreshSavesList = async function(gameId) {
+    const container = document.getElementById('saves-snapshots-container');
+    if (!container) return;
+
+    try {
+      const res = await apiFetch(`/api/saves/list?gameId=${encodeURIComponent(gameId)}`);
+      if (!res.ok) return;
+      const data = await res.json();
+      const snapshots = data.snapshots || [];
+
+      if (snapshots.length === 0) {
+        container.innerHTML = '<span style="font-size: 0.74rem; color: var(--text-muted);">Nenhum snapshot de save guardado ainda.</span>';
+      } else {
+        let html = '';
+        snapshots.forEach(s => {
+          html += `
+            <div class="snapshot-item">
+              <span>💾 Snapshot: ${this.formatDate(s.created_at)}</span>
+              <span style="font-family: var(--font-mono); color: var(--accent-cyan); font-size: 0.7rem;">${s.size || 'ZIP'}</span>
+            </div>
+          `;
+        });
+        container.innerHTML = html;
+      }
+    } catch (e) {}
+
+    const backupBtn = document.getElementById('btn-create-save-snapshot');
+    if (backupBtn) {
+      backupBtn.onclick = async () => {
+        this.showToast('A criar snapshot de save...', 'info');
+        try {
+          const res = await apiFetch('/api/saves/backup', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ gameId })
+          });
+          const data = await res.json();
+          if (data.success) {
+            this.showToast('Snapshot de save criado com sucesso!', 'success');
+            this.refreshSavesList(gameId);
+          }
+        } catch (err) {
+          this.showToast(`Erro ao criar snapshot: ${err.message}`, 'error');
+        }
+      };
+    }
+
+    const restoreBtn = document.getElementById('btn-restore-save-snapshot');
+    if (restoreBtn) {
+      restoreBtn.onclick = async () => {
+        if (!confirm('Deseja restaurar o snapshot mais recente?')) return;
+        try {
+          const res = await apiFetch('/api/saves/restore', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ gameId })
+          });
+          const data = await res.json();
+          if (data.success) {
+            this.showToast('Save restaurado com sucesso!', 'success');
+          } else {
+            this.showToast(data.error || 'Nenhum snapshot para restaurar', 'error');
+          }
+        } catch (err) {
+          this.showToast(`Erro ao restaurar: ${err.message}`, 'error');
+        }
+      };
+    }
+  }
+
+// ==========================================================================
+// Module: js/modals/scan-games.js
+// ==========================================================================
+/**
+ * AZMEUS - PC Installed Games Scanner Modal
+ */
+
+GameLinkerApp.prototype.openScanModal = async function() {
+    const modal = document.getElementById('scan-games-modal');
+    if (!modal) return;
+    modal.classList.remove('hidden');
+
+    const loading = document.getElementById('scan-loading-indicator');
+    const results = document.getElementById('scan-results-container');
+    const list = document.getElementById('scan-games-list');
+    const countLabel = document.getElementById('scan-count-label');
+    const importBtn = document.getElementById('btn-import-scanned-games');
+    const toggleBtn = document.getElementById('btn-scan-toggle-all');
+    const addFolderBtn = document.getElementById('btn-scan-add-folder');
+    const rescanBtn = document.getElementById('btn-scan-rescan');
+
+    if (loading) loading.classList.remove('hidden');
+    if (results) results.classList.add('hidden');
+    if (list) list.innerHTML = '';
+    if (importBtn) importBtn.disabled = true;
+
+    const isEn = this.currentLang === 'en-US';
+
+    const tauriInvoke = (window.__TAURI__ && window.__TAURI__.core && window.__TAURI__.core.invoke) ||
+                        (window.__TAURI__ && typeof window.__TAURI__.invoke === 'function' ? window.__TAURI__.invoke : null);
+
+    let scanned = [];
+    if (tauriInvoke) {
+      try {
+        scanned = await tauriInvoke('scan_installed_games', { customPath: null });
+      } catch (err) {
+        console.warn('Tauri scan_installed_games error, falling back to server API:', err);
+      }
+    }
+
+    if (!scanned || scanned.length === 0) {
+      try {
+        const resp = await apiFetch('/api/games/scan');
+        if (resp.ok) {
+          const data = await resp.json();
+          if (data.success && Array.isArray(data.games)) {
+            scanned = data.games;
+          }
+        }
+      } catch (e) {
+        console.error('Scan error:', e);
+      }
+    }
+
+    this.scannedGamesData = scanned || [];
+
+    if (loading) loading.classList.add('hidden');
+    if (results) results.classList.remove('hidden');
+
+    this.renderScannedGamesList();
+
+    // Conectar botão de Adicionar Pasta Customizada para Escanear
+    if (addFolderBtn) {
+      addFolderBtn.onclick = async () => {
+        const folder = await this.pickFolder(isEn ? 'Select folder to scan for games' : 'Selecione a pasta para escanear jogos');
+        if (!folder) return;
+
+        if (loading) loading.classList.remove('hidden');
+        if (results) results.classList.add('hidden');
+
+        let newScanned = [];
+        if (tauriInvoke) {
+          try {
+            newScanned = await tauriInvoke('scan_installed_games', { customPath: folder });
+          } catch (e) {
+            console.warn('Tauri custom scan error, falling back to server API:', e);
+          }
+        }
+        if (!newScanned || newScanned.length === 0) {
+          try {
+            const resp = await apiFetch(`/api/games/scan?customFolder=${encodeURIComponent(folder)}`);
+            if (resp.ok) {
+              const data = await resp.json();
+              if (data.success && Array.isArray(data.games)) newScanned = data.games;
+            }
+          } catch {}
+        }
+
+        if (loading) loading.classList.add('hidden');
+        if (results) results.classList.remove('hidden');
+
+        if (newScanned && newScanned.length > 0) {
+          const seen = new Set((this.scannedGamesData || []).map(g => (g.executable_path || '').toLowerCase()));
+          for (const g of newScanned) {
+            const norm = (g.executable_path || '').toLowerCase();
+            if (!seen.has(norm)) {
+              seen.add(norm);
+              this.scannedGamesData.push(g);
+            }
+          }
+          this.renderScannedGamesList();
+          this.showToast(isEn ? `Discovered ${newScanned.length} games in folder!` : `Encontrados ${newScanned.length} jogos na pasta!`, 'success');
+        } else {
+          this.showToast(isEn ? 'No game executables found in that folder.' : 'Nenhum executável de jogo encontrado nessa pasta.', 'warning');
+        }
+      };
+    }
+
+    if (rescanBtn) {
+      rescanBtn.onclick = () => this.openScanModal();
+    }
+  }
+
+GameLinkerApp.prototype.renderScannedGamesList = function() {
+    const list = document.getElementById('scan-games-list');
+    const countLabel = document.getElementById('scan-count-label');
+    const toggleBtn = document.getElementById('btn-scan-toggle-all');
+    const isEn = this.currentLang === 'en-US';
+    const scanned = this.scannedGamesData || [];
+
+    if (countLabel) {
+      countLabel.textContent = isEn ? `${scanned.length} games discovered on your PC` : `${scanned.length} jogos encontrados no seu PC`;
+    }
+
+    if (scanned.length === 0) {
+      if (list) {
+        list.innerHTML = `
+          <div style="padding: 2.5rem 1rem; text-align: center; color: var(--text-secondary);">
+            <p style="font-size: 1.05rem; font-weight: 600; color: var(--text-primary); margin-bottom: 0.5rem;">
+              ${isEn ? 'No installed games detected' : 'Nenhum jogo instalado detectado'}
+            </p>
+            <p style="font-size: 0.85rem;">
+              ${isEn ? 'Click "Add Folder to Scan" above to choose custom folders (e.g. D:\\ZG, D:\\Games) or add manually.' : 'Clique em "Adicionar Pasta para Escanear" acima para escolher pastas manuais (ex: D:\\ZG, D:\\Jogos).'}
+            </p>
+          </div>
+        `;
+      }
+      return;
+    }
+
+    let html = '';
+    scanned.forEach((g, idx) => {
+      const alreadyInstalled = this.library.some(lib =>
+        lib.executable_path && g.executable_path && lib.executable_path.toLowerCase() === g.executable_path.toLowerCase()
+      );
+      const isChecked = !alreadyInstalled;
+      html += `
+        <label class="scanned-game-item" for="scan-chk-${idx}">
+          <input type="checkbox" id="scan-chk-${idx}" data-idx="${idx}" ${isChecked ? 'checked' : ''} ${alreadyInstalled ? 'disabled' : ''}>
+          <div class="scanned-game-info">
+            <div style="display:flex; align-items:center; gap:0.5rem;">
+              <span class="scanned-game-title">${this.escapeHtml(g.title)}</span>
+              ${alreadyInstalled ? `<span style="font-size:0.72rem; color:var(--accent-green); font-weight:600;">${isEn ? '✔ In Library' : '✔ Já na biblioteca'}</span>` : ''}
+            </div>
+            <span class="scanned-game-path" title="${this.escapeHtml(g.executable_path)}">${this.escapeHtml(g.executable_path)}</span>
+          </div>
+          <span class="scanned-game-badge">${this.escapeHtml(g.source || 'PC')}</span>
+        </label>
+      `;
+    });
+
+    if (list) list.innerHTML = html;
+    this.updateScanImportButtonState();
+
+    list.querySelectorAll('input[type="checkbox"]').forEach(chk => {
+      chk.addEventListener('change', () => this.updateScanImportButtonState());
+    });
+
+    if (toggleBtn) {
+      let allSelected = true;
+      toggleBtn.onclick = () => {
+        allSelected = !allSelected;
+        list.querySelectorAll('input[type="checkbox"]:not(:disabled)').forEach(chk => {
+          chk.checked = allSelected;
+        });
+        toggleBtn.textContent = allSelected ? (isEn ? 'Deselect All' : 'Desmarcar Todos') : (isEn ? 'Select All' : 'Selecionar Todos');
+        this.updateScanImportButtonState();
+      };
+    }
+  }
+
+GameLinkerApp.prototype.updateScanImportButtonState = function() {
+    const list = document.getElementById('scan-games-list');
+    const importBtn = document.getElementById('btn-import-scanned-games');
+    if (!list || !importBtn) return;
+    const checked = list.querySelectorAll('input[type="checkbox"]:checked:not(:disabled)');
+    importBtn.disabled = checked.length === 0;
+    const isEn = this.currentLang === 'en-US';
+    importBtn.innerHTML = `<span>📥 ${isEn ? `Add Selected (${checked.length}) to Library` : `Adicionar Selecionados (${checked.length}) à Biblioteca`}</span>`;
+  }
+
+GameLinkerApp.prototype.importSelectedScannedGames = async function() {
+    const list = document.getElementById('scan-games-list');
+    if (!list || !this.scannedGamesData) return;
+    const checkedBoxes = Array.from(list.querySelectorAll('input[type="checkbox"]:checked:not(:disabled)'));
+    if (checkedBoxes.length === 0) return;
+
+    const modal = document.getElementById('scan-games-modal');
+    const isEn = this.currentLang === 'en-US';
+    const importBtn = document.getElementById('btn-import-scanned-games');
+    if (importBtn) {
+      importBtn.disabled = true;
+      importBtn.innerHTML = `<span>⏳ ${isEn ? 'Importing games...' : 'Importando jogos...'}</span>`;
+    }
+
+    let addedCount = 0;
+    for (const chk of checkedBoxes) {
+      const idx = parseInt(chk.dataset.idx, 10);
+      const g = this.scannedGamesData[idx];
+      if (!g) continue;
+
+      const nowIso = new Date().toISOString();
+      const cleanTitle = this.cleanGameTitle(g.title || '').toLowerCase().trim();
+      const rawTitle = (g.title || '').toLowerCase().trim();
+      const coverUrl = g.cover_url || this.clientCoverCache.get(cleanTitle) || this.clientCoverCache.get(rawTitle) || '';
+
+      const inst = {
+        id: 'inst_' + Date.now() + '_' + Math.floor(Math.random() * 10000),
+        title: g.title,
+        platform: g.platform || 'pc',
+        executable_path: g.executable_path,
+        working_dir: g.working_dir || '',
+        launch_arguments: '',
+        cover_url: coverUrl,
+        banner_url: '',
+        added_at: nowIso,
+        installed_at: nowIso,
+        total_play_time_seconds: 0,
+        last_played_at: null,
+        status: 'ready'
+      };
+
+      await this.saveInstallation(inst, { silent: true });
+      addedCount++;
+
+      // Se a capa ainda não existir, busca online em segundo plano e persiste
+      if (!coverUrl) {
+        apiFetch(`/api/cover?title=${encodeURIComponent(g.title)}`)
+          .then(r => r.json())
+          .then(j => {
+            const fetched = j.url || j.coverUrl;
+            if (fetched) {
+              inst.cover_url = fetched;
+              this.clientCoverCache.set(cleanTitle, fetched);
+              this.saveInstallation(inst, { silent: true });
+            }
+          })
+          .catch(() => {});
+      }
+    }
+
+    if (window.__TAURI__ && window.__TAURI__.core) {
+      await this.loadLibrary();
+    } else {
+      this.updateLibraryBadge();
+      if (this.currentView === 'library') this.renderLibraryView();
+    }
+
+    if (modal) modal.classList.add('hidden');
+    this.showToast(isEn ? `Successfully added ${addedCount} games to your library! 🎮` : `${addedCount} jogos adicionados à sua biblioteca com sucesso! 🎮`, 'success');
+  }
+
+// ==========================================================================
+// Module: js/modals/recomp-modal.js
+// ==========================================================================
+/**
+ * AZMEUS - Recompilation Setup & ROM Picker Modal
+ */
+
+GameLinkerApp.prototype.openRecompSetupModal = async function(game, customInstallDir = null) {
+    if (!game) return;
+    this.activeRecompGame = game;
+    const isEn = this.currentLang === 'en-US';
+
+    const modal = document.getElementById('recomp-setup-modal');
+    if (!modal) return;
+
+    const titleEl = document.getElementById('recomp-modal-gamename');
+    if (titleEl) titleEl.textContent = game.title;
+
+    const descEl = document.getElementById('recomp-modal-desc');
+    if (descEl) {
+      descEl.textContent = game.descriptionHtml 
+        ? game.descriptionHtml.replace(/<[^>]+>/g, '') 
+        : (isEn 
+            ? 'This native PC recompilation runs at full 60+ FPS without emulation, using game assets extracted directly from your original legally dumped game ROM or disc image.'
+            : 'Esta recompilação nativa de PC roda a 60+ FPS sem emulação, utilizando arquivos de jogo extraídos diretamente da sua ROM ou imagem original legalmente adquirida.');
+    }
+
+    const reqEl = document.getElementById('recomp-rom-requirements');
+    if (reqEl) {
+      reqEl.textContent = game.rom_requirements || (isEn 
+        ? 'Requires your original game file (.z64, .n64, .v64, .nsp, .nup, .xci, or .iso).'
+        : 'Requer o ficheiro/ROM original do seu jogo (.z64, .n64, .v64, .nsp, .nup, .xci ou .iso).');
+    }
+
+    const romInput = document.getElementById('recomp-rom-path');
+    if (romInput) romInput.value = isEn ? 'Searching local disks...' : 'Buscando nos discos locais...';
+
+    const slug = (game.id || game.title || 'recomp').replace(/[^a-zA-Z0-9_-]/g, '_').toLowerCase();
+    const destInput = document.getElementById('recomp-install-path');
+    const defaultDest = customInstallDir || ((game.id === 'src_recomp_longshot' || /longshot|ocarina/i.test(game.title)) ? 'D:\\Games\\Longshot' : `D:\\Games\\${slug}`);
+    if (destInput) destInput.value = defaultDest;
+
+    const progSec = document.getElementById('recomp-progress-section');
+    if (progSec) progSec.classList.add('hidden');
+
+    const startBtn = document.getElementById('recomp-modal-start-btn');
+    if (startBtn) {
+      startBtn.classList.remove('hidden');
+      startBtn.disabled = false;
+      startBtn.innerHTML = `⚡ <span>${isEn ? 'Start Automated Recomp Installation' : 'Iniciar Instalação Automatizada do Recomp'}</span>`;
+    }
+
+    const playBtn = document.getElementById('recomp-modal-play-btn');
+    if (playBtn) playBtn.classList.add('hidden');
+
+    modal.classList.remove('hidden');
+    document.body.style.overflow = 'hidden';
+
+    // Auto-detect ROM
+    try {
+      const detectRes = await apiFetch(`/api/recomp/detect-rom?title=${encodeURIComponent(game.title)}&gameId=${encodeURIComponent(game.id)}`);
+      const detectData = await detectRes.json();
+      if (detectData && detectData.found && detectData.romPath) {
+        if (romInput) romInput.value = detectData.romPath;
+      } else {
+        if (romInput) romInput.value = '';
+      }
+    } catch {
+      if (romInput) romInput.value = '';
+    }
+
+    // Check status
+    try {
+      const stRes = await apiFetch(`/api/recomp/status?gameId=${encodeURIComponent(game.id)}&installDir=${encodeURIComponent(destInput.value)}`);
+      const stData = await stRes.json();
+      if (stData && (stData.status === 'completed' || stData.done) && stData.status !== 'idle' && stData.percent === 100) {
+        if (progSec) progSec.classList.remove('hidden');
+        const phaseEl = document.getElementById('recomp-status-phase');
+        const detailsEl = document.getElementById('recomp-status-details');
+        const pctEl = document.getElementById('recomp-status-percent');
+        const fillEl = document.getElementById('recomp-progress-fill');
+        const etaEl = document.getElementById('recomp-status-eta');
+        const terminalEl = document.getElementById('recomp-terminal-box');
+        const spinnerEl = document.getElementById('recomp-spinner');
+
+        if (spinnerEl) {
+          spinnerEl.classList.remove('recomp-spinner');
+          spinnerEl.textContent = '✅';
+        }
+        if (phaseEl) phaseEl.textContent = isEn ? 'Recomp Ready! ⚡' : 'Recomp Pronto para Jogar! ⚡';
+        if (detailsEl) detailsEl.textContent = isEn ? 'Installation and recompilation complete. Game image is ready.' : 'Recompilação e ficheiros gerados com sucesso. Imagem pronta!';
+        if (pctEl) pctEl.textContent = '100%';
+        if (fillEl) fillEl.style.width = '100%';
+        if (etaEl) etaEl.textContent = '';
+        if (terminalEl) {
+          terminalEl.textContent = Array.isArray(stData.recentLogs) ? stData.recentLogs.join('\n') : (stData.lastLog || 'Build completed.');
+        }
+
+        if (startBtn) startBtn.classList.add('hidden');
+        if (playBtn) {
+          playBtn.classList.remove('hidden');
+          playBtn.onclick = () => {
+            this.closeRecompSetupModal();
+            const inst = this.library.find(i => i.game_id === String(game.id) || (i.title && i.title.toLowerCase().includes('ocarina')));
+            if (inst) this.launchGame(inst.id);
+          };
+        }
+      } else if (stData && stData.status === 'building') {
+        this.trackRecompProgress(game, destInput.value);
+      }
+    } catch {}
+  }
+
+GameLinkerApp.prototype.trackRecompProgress = function(game, installDir) {
+    const isEn = this.currentLang === 'en-US';
+    const progSec = document.getElementById('recomp-progress-section');
+    const phaseEl = document.getElementById('recomp-status-phase');
+    const detailsEl = document.getElementById('recomp-status-details');
+    const pctEl = document.getElementById('recomp-status-percent');
+    const fillEl = document.getElementById('recomp-progress-fill');
+    const etaEl = document.getElementById('recomp-status-eta');
+    const terminalEl = document.getElementById('recomp-terminal-box');
+    const spinnerEl = document.getElementById('recomp-spinner');
+    const startBtn = document.getElementById('recomp-modal-start-btn');
+    const playBtn = document.getElementById('recomp-modal-play-btn');
+
+    if (progSec) progSec.classList.remove('hidden');
+    if (startBtn) {
+      startBtn.disabled = true;
+      startBtn.innerHTML = `⏳ <span>${isEn ? 'Compiling in Background...' : 'A Compilar em Segundo Plano...'}</span>`;
+    }
+
+    if (this._recompPollTimer) clearInterval(this._recompPollTimer);
+    this._recompPollTimer = setInterval(async () => {
+      try {
+        const res = await apiFetch(`/api/recomp/status?gameId=${encodeURIComponent(game.id)}&installDir=${encodeURIComponent(installDir)}`);
+        const data = await res.json();
+        if (!data || !data.success) return;
+
+        const pct = data.percent !== undefined ? data.percent : Math.round((data.progress || 0) * 100);
+        if (pctEl) pctEl.textContent = `${pct}%`;
+        if (fillEl) fillEl.style.width = `${pct}%`;
+        if (phaseEl) phaseEl.textContent = data.phase || (isEn ? 'Processing...' : 'A processar...');
+        if (detailsEl) detailsEl.textContent = data.details || data.lastLog || '';
+        if (etaEl) etaEl.textContent = data.etaFormatted || (data.eta ? `~${Math.round(data.eta / 60)} min` : '');
+
+        if (terminalEl && Array.isArray(data.recentLogs) && data.recentLogs.length > 0) {
+          terminalEl.textContent = data.recentLogs.join('\n');
+          terminalEl.scrollTop = terminalEl.scrollHeight;
+        } else if (terminalEl && data.lastLog) {
+          terminalEl.textContent = data.lastLog;
+        }
+
+        if (data.status === 'completed' || data.done) {
+          clearInterval(this._recompPollTimer);
+          if (spinnerEl) {
+            spinnerEl.classList.remove('recomp-spinner');
+            spinnerEl.textContent = '✅';
+          }
+          if (phaseEl) phaseEl.textContent = isEn ? 'Ready to Play! ⚡' : 'Pronto para Jogar! ⚡';
+          if (detailsEl) detailsEl.textContent = isEn ? 'Build completed successfully.' : 'Compilação concluída com sucesso!';
+          if (pctEl) pctEl.textContent = '100%';
+          if (fillEl) fillEl.style.width = '100%';
+          if (etaEl) etaEl.textContent = '';
+          if (startBtn) startBtn.classList.add('hidden');
+          if (playBtn) {
+            playBtn.classList.remove('hidden');
+            playBtn.onclick = () => {
+              this.closeRecompSetupModal();
+              const inst = this.library.find(i => i.game_id === String(game.id) || (i.title && i.title.toLowerCase() === (game.title || '').toLowerCase()));
+              if (inst) this.launchGame(inst.id);
+            };
+          }
+          await this.loadLibrary();
+        } else if (data && data.status === 'error') {
+          clearInterval(this._recompPollTimer);
+          if (spinnerEl) {
+            spinnerEl.classList.remove('recomp-spinner');
+            spinnerEl.textContent = '❌';
+          }
+          if (phaseEl) phaseEl.textContent = isEn ? 'Error' : 'Erro na Compilação';
+          if (detailsEl) detailsEl.textContent = data.error || (isEn ? 'Build process failed.' : 'O processo de compilação falhou.');
+          if (startBtn) {
+            startBtn.disabled = false;
+            startBtn.innerHTML = `⚡ <span>${isEn ? 'Retry' : 'Tentar Novamente'}</span>`;
+          }
+        }
+      } catch (err) {
+        console.warn('Recomp poll error:', err);
+      }
+    }, 1500);
+  }
+
+GameLinkerApp.prototype.closeRecompSetupModal = function() {
+    if (this._recompPollTimer) clearInterval(this._recompPollTimer);
+    const modal = document.getElementById('recomp-setup-modal');
+    if (modal) modal.classList.add('hidden');
+    document.body.style.overflow = '';
+  }
+
+// ==========================================================================
+// Module: js/modals/local-game-modal.js
+// ==========================================================================
+/**
+ * AZMEUS - Add Local Game & File Dialogs Modal
+ */
+
+GameLinkerApp.prototype.openAddGameModal = function(editId = null, fromGame = null) {
+    if (editId) {
+      const item = this.library.find(i => i.id === editId);
+      if (item) {
+        this.dom.editGameId.value = item.id;
+        this.dom.addGameTitle.value = item.title || '';
+        this.dom.addGamePlatform.value = item.platform || 'pc';
+        this.dom.addGameExecutable.value = item.executable_path || '';
+        this.dom.addGameWorkdir.value = item.working_dir || '';
+        this.dom.addGameArgs.value = item.launch_arguments || '';
+        this.dom.addGameCover.value = item.cover_url || '';
+        const isEn = this.currentLang === 'en-US';
+        document.getElementById('add-game-modal-title').textContent = isEn ? 'Edit Local Game' : 'Editar Jogo Local';
+      }
+    } else if (fromGame) {
+      this.dom.editGameId.value = '';
+      this.dom.addGameTitle.value = fromGame.title || '';
+      this.dom.addGamePlatform.value = fromGame.platform || 'pc';
+      this.dom.addGameExecutable.value = '';
+      this.dom.addGameWorkdir.value = '';
+      this.dom.addGameArgs.value = '';
+      const cached = this.clientCoverCache.get(fromGame.title.toLowerCase().trim());
+      this.dom.addGameCover.value = (cached && cached.url) ? cached.url : '';
+      const isEn = this.currentLang === 'en-US';
+      document.getElementById('add-game-modal-title').textContent = isEn ? 'Add to Library' : 'Adicionar à Biblioteca';
+    } else {
+      const isEn = this.currentLang === 'en-US';
+      this.dom.editGameId.value = '';
+      this.dom.addGameTitle.value = '';
+      this.dom.addGamePlatform.value = 'pc';
+      this.dom.addGameExecutable.value = '';
+      this.dom.addGameWorkdir.value = '';
+      this.dom.addGameArgs.value = '';
+      this.dom.addGameCover.value = '';
+      document.getElementById('add-game-modal-title').textContent = isEn ? 'Add Local Game' : 'Adicionar Jogo Local';
+    }
+    this.dom.addGameModal.classList.remove('hidden');
+    document.body.style.overflow = 'hidden';
+  }
+
+GameLinkerApp.prototype.closeAddGameModal = function() {
+    this.dom.addGameModal.classList.add('hidden');
+    document.body.style.overflow = '';
+  }
+
+GameLinkerApp.prototype.handleSaveGameForm = async function() {
+    const title = this.dom.addGameTitle.value.trim();
+    const exePath = this.dom.addGameExecutable.value.trim();
+    const platform = this.dom.addGamePlatform.value;
+    const workDir = this.dom.addGameWorkdir.value.trim();
+    const launchArgs = this.dom.addGameArgs.value.trim();
+    const coverUrl = this.dom.addGameCover.value.trim();
+    const editId = this.dom.editGameId.value.trim();
+
+    const isEn = this.currentLang === 'en-US';
+    if (!title) {
+      this.showToast(isEn ? 'Please provide the game title.' : 'Informe o título do jogo.', 'error');
+      this.dom.addGameTitle.focus();
+      return;
+    }
+    if (!exePath) {
+      this.showToast(isEn ? 'Please provide the executable path (.exe).' : 'Informe o caminho do executável (.exe).', 'error');
+      this.dom.addGameExecutable.focus();
+      return;
+    }
+
+    const installation = {
+      id: editId || `inst_${Date.now()}`,
+      title,
+      platform,
+      executable_path: exePath,
+      working_dir: workDir || null,
+      launch_arguments: launchArgs || null,
+      cover_url: coverUrl || null,
+      added_at: new Date().toISOString(),
+      total_play_time_seconds: 0,
+      status: 'ready',
+      user_tags: []
+    };
+
+    if (editId) {
+      const existing = this.library.find(i => i.id === editId);
+      if (existing) {
+        installation.added_at = existing.added_at;
+        installation.total_play_time_seconds = existing.total_play_time_seconds || 0;
+        installation.last_played_at = existing.last_played_at;
+      }
+    }
+
+    await this.saveInstallation(installation);
+    this.closeAddGameModal();
+  }
+
+GameLinkerApp.prototype.pickFile = async function(title = 'Select executable or game file') {
+    const tauriInvoke = (window.__TAURI__ && window.__TAURI__.core && window.__TAURI__.core.invoke) ||
+                        (window.__TAURI__ && typeof window.__TAURI__.invoke === 'function' ? window.__TAURI__.invoke : null);
+    if (tauriInvoke) {
+      try {
+        const res = await tauriInvoke('pick_file', { title: title || 'Select executable or file', filter: null });
+        if (typeof res === 'string' && res.trim()) return res.trim();
+        if (res === null) return null; // Usuário cancelou no diálogo nativo
+      } catch (err) {
+        console.warn('Tauri pick_file error, falling back to server API:', err);
+      }
+    }
+
+    try {
+      const apiBase = (window.location && window.location.port === '3000') ? '' : 'http://localhost:3000';
+      const resp = await fetch(`${apiBase}/api/dialog/pick-file?title=${encodeURIComponent(title)}`);
+      if (resp.ok) {
+        const json = await resp.json();
+        if (json.success && json.path && !json.canceled) {
+          return json.path;
+        }
+        if (json.canceled) return null;
+      }
+    } catch (e) {
+      console.warn('Server pick-file dialog error:', e);
+    }
+
+    // Fallback gracioso para navegador WEB
+    return new Promise((resolve) => {
+      const input = document.createElement('input');
+      input.type = 'file';
+      input.accept = '.exe,.bat,.cmd,.iso,.bin,.chd,.cso,.zip,.7z,*.*';
+      input.style.display = 'none';
+      document.body.appendChild(input);
+      input.onchange = (e) => {
+        const file = e.target.files && e.target.files[0];
+        document.body.removeChild(input);
+        if (file) {
+          resolve(file.path || file.name || null);
+        } else {
+          resolve(null);
+        }
+      };
+      input.oncancel = () => {
+        document.body.removeChild(input);
+        resolve(null);
+      };
+      input.click();
+    });
+  }
+
+GameLinkerApp.prototype.pickFolder = async function(title = 'Select folder') {
+    const tauriInvoke = (window.__TAURI__ && window.__TAURI__.core && window.__TAURI__.core.invoke) ||
+                        (window.__TAURI__ && typeof window.__TAURI__.invoke === 'function' ? window.__TAURI__.invoke : null);
+    if (tauriInvoke) {
+      try {
+        const res = await tauriInvoke('pick_directory', { title: title || 'Select folder' });
+        if (typeof res === 'string' && res.trim()) return res.trim();
+        if (res === null) return null; // Usuário cancelou
+      } catch (err) {
+        console.warn('Tauri pick_directory error, falling back to server API:', err);
+      }
+    }
+
+    try {
+      const apiBase = (window.location && window.location.port === '3000') ? '' : 'http://localhost:3000';
+      const resp = await fetch(`${apiBase}/api/dialog/pick-folder?title=${encodeURIComponent(title)}`);
+      if (resp.ok) {
+        const json = await resp.json();
+        if (json.success && json.path && !json.canceled) {
+          return json.path;
+        }
+        if (json.canceled) return null;
+      }
+    } catch (e) {
+      console.warn('Server pick-folder dialog error:', e);
+    }
+
+    // Fallback gracioso para navegador WEB
+    return new Promise((resolve) => {
+      const input = document.createElement('input');
+      input.type = 'file';
+      input.webkitdirectory = true;
+      input.style.display = 'none';
+      document.body.appendChild(input);
+      input.onchange = (e) => {
+        const file = e.target.files && e.target.files[0];
+        document.body.removeChild(input);
+        if (file) {
+          const fullPath = file.path || (file.webkitRelativePath ? file.webkitRelativePath.split('/')[0] : file.name);
+          resolve(fullPath || null);
+        } else {
+          resolve(null);
+        }
+      };
+      input.oncancel = () => {
+        document.body.removeChild(input);
+        resolve(null);
+      };
+      input.click();
+    });
+  }
+
+// ==========================================================================
+// Application Bootstrap
+// ==========================================================================
+document.addEventListener('DOMContentLoaded', () => {
+  window.app = new GameLinkerApp();
+});

@@ -1,0 +1,442 @@
+/**
+ * AZMEUS - Local Storage, Settings & Library Persistence
+ */
+
+GameLinkerApp.prototype.loadFavorites = function() {
+    try {
+      const stored = localStorage.getItem('gamelinker_favorites');
+      return stored ? JSON.parse(stored) : [];
+    } catch {
+      return [];
+    }
+  }
+
+GameLinkerApp.prototype.saveFavorites = function() {
+    try {
+      localStorage.setItem('gamelinker_favorites', JSON.stringify(Array.from(this.favorites)));
+    } catch (e) {
+      console.warn('Erro ao salvar favoritos', e);
+    }
+  }
+
+GameLinkerApp.prototype.toggleFavorite = function(id) {
+    let isNowFav = false;
+    if (this.favorites.has(id)) {
+      this.favorites.delete(id);
+      this.showToast('Removido dos favoritos.');
+      isNowFav = false;
+    } else {
+      this.favorites.add(id);
+      this.showToast('Salvo nos favoritos! ⭐');
+      isNowFav = true;
+    }
+    this.saveFavorites();
+    this.updateFavoritesBadge();
+    if (this.currentView === 'library') {
+      this.renderLibraryView();
+    } else if (this.currentView === 'home') {
+      this.renderHomeView();
+    } else if (this.currentView === 'downloads') {
+      this.renderDownloadsView();
+    } else {
+      this.render();
+    }
+    return isNowFav;
+  }
+
+GameLinkerApp.prototype.updateFavoritesBadge = function() {
+    if (this.dom.favoritesBadge) {
+      this.dom.favoritesBadge.textContent = this.favorites.size;
+    }
+  }
+
+GameLinkerApp.prototype.loadSettings = function() {
+    const defaults = {
+      downloadDir: '',
+      closeOnLaunch: false,
+      language: 'en-US',
+      theme: 'oled',
+      emulators: { ps1: '', ps2: '', ps3: '', switch: '', snes: '' },
+      steamgridApiKey: ''
+    };
+    try {
+      const stored = localStorage.getItem('gamelinker_settings');
+      if (stored) return { ...defaults, ...JSON.parse(stored) };
+    } catch {
+      return defaults;
+    }
+    return defaults;
+  }
+
+GameLinkerApp.prototype.saveSettings = function(newSettings) {
+    this.settings = { ...this.settings, ...newSettings };
+    try {
+      localStorage.setItem('gamelinker_settings', JSON.stringify(this.settings));
+    } catch {}
+  }
+
+GameLinkerApp.prototype.loadConfig = async function() {
+    try {
+      const resp = await apiFetch('/api/config');
+      if (resp.ok) {
+        const json = await resp.json();
+        if (this.dom.apiKeyMasked && json.maskedKey) {
+          this.dom.apiKeyMasked.textContent = json.maskedKey;
+        }
+        if (this.dom.apiStatusBadge) {
+          if (json.isCustom) {
+            this.dom.apiStatusBadge.textContent = '🔵 Chave Personalizada Ativa';
+            this.dom.apiStatusBadge.style.color = '#38bdf8';
+            this.dom.apiStatusBadge.style.borderColor = 'rgba(56, 189, 248, 0.4)';
+          } else if (json.hasSteamgridKey) {
+            this.dom.apiStatusBadge.textContent = '🟢 Chave Global Ativa & Protegida';
+            this.dom.apiStatusBadge.style.color = '#10b981';
+            this.dom.apiStatusBadge.style.borderColor = 'rgba(16, 185, 129, 0.4)';
+          } else {
+            this.dom.apiStatusBadge.textContent = '⚪ Chave Inativa (Fallback Steam Store)';
+            this.dom.apiStatusBadge.style.color = '#94a3b8';
+            this.dom.apiStatusBadge.style.borderColor = 'rgba(148, 163, 184, 0.3)';
+          }
+        }
+      }
+    } catch {}
+  }
+
+GameLinkerApp.prototype.saveConfig = async function() {
+    const key = (this.dom.steamgridApiKey.value || '').trim();
+    if (!key) {
+      this.showToast('Digite uma nova chave para salvar ou clique em Restaurar Padrão.', 'info');
+      return;
+    }
+    try {
+      const resp = await apiFetch('/api/config', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ steamgridApiKey: key })
+      });
+      const data = await resp.json();
+      if (resp.ok && data.success) {
+        this.showToast(data.message || 'Configuração salva com sucesso!', 'success');
+        this.dom.steamgridApiKey.value = '';
+        await this.loadConfig();
+      } else {
+        throw new Error(data.error || 'Erro ao salvar.');
+      }
+    } catch (e) {
+      this.showToast('Erro ao salvar configuração: ' + e.message, 'error');
+    }
+  }
+
+GameLinkerApp.prototype.resetConfig = async function() {
+    try {
+      const resp = await apiFetch('/api/config', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ steamgridApiKey: '' })
+      });
+      const data = await resp.json();
+      if (resp.ok) {
+        this.showToast('Chave restaurada para o padrão global do site!', 'success');
+        this.dom.steamgridApiKey.value = '';
+        await this.loadConfig();
+      }
+    } catch {
+      this.showToast('Erro ao restaurar chave padrão.', 'error');
+    }
+  }
+
+GameLinkerApp.prototype.loadSourcesList = async function() {
+    try {
+      const resp = await apiFetch('/api/sources');
+      if (resp.ok) {
+        const json = await resp.json();
+        this.sources = Array.isArray(json) ? json : (json.sources || []);
+      } else {
+        throw new Error('Falha HTTP ao carregar fontes');
+      }
+    } catch {
+      if (window.RT_GAMES_DATA && window.RT_GAMES_DATA.sources) {
+        this.sources = window.RT_GAMES_DATA.sources;
+      } else {
+        this.sources = [];
+      }
+    }
+    this.updateSourcesUI();
+    this.renderRecommendedSources();
+    this.renderSourcesListInModal();
+    this.renderSourcesInSettings();
+  }
+
+GameLinkerApp.prototype.updateSourcesUI = function() {
+    const isEn = this.currentLang === 'en-US';
+    const activeCount = this.sources.filter(s => s.enabled).length;
+    if (this.dom.sourcesBadge) this.dom.sourcesBadge.textContent = activeCount;
+    if (this.dom.sourcesCountLabel) {
+      this.dom.sourcesCountLabel.textContent = `${activeCount} ${isEn ? `of ${this.sources.length} active` : `de ${this.sources.length} ativas`}`;
+    }
+
+    let optionsHtml = `<option value="all">${isEn ? `All Sources (${activeCount} active)` : `Todas as Fontes (${activeCount} ativas)`}</option>`;
+    this.sources.forEach(src => {
+      if (src.enabled) {
+        const count = src.gameCount || src.itemCount || 0;
+        optionsHtml += `<option value="${src.id}">${src.name} (${count.toLocaleString(isEn ? 'en-US' : 'pt-BR')})</option>`;
+      }
+    });
+    this.dom.sourceSelect.innerHTML = optionsHtml;
+    this.dom.sourceSelect.value = this.currentSource;
+  }
+
+GameLinkerApp.prototype.loadLibrary = async function() {
+    let tauriItems = [];
+    if (window.__TAURI__ && window.__TAURI__.core) {
+      try {
+        tauriItems = (await window.__TAURI__.core.invoke('get_library')) || [];
+      } catch (e) {
+        console.warn('Tauri get_library fallback:', e);
+      }
+    }
+
+    let serverItems = [];
+    try {
+      const res = await apiFetch('/api/library');
+      if (res.ok) {
+        serverItems = (await res.json()) || [];
+      }
+    } catch {}
+
+    let localItems = [];
+    try {
+      const stored = localStorage.getItem('gamelinker_local_library');
+      localItems = stored ? JSON.parse(stored) : [];
+    } catch {}
+
+    const merged = [...tauriItems];
+    for (const item of [...serverItems, ...localItems]) {
+      if (!item || !item.title) continue;
+      const exists = merged.some(m => m.id === item.id || (m.title && item.title && m.title.toLowerCase().trim() === item.title.toLowerCase().trim()));
+      if (!exists) {
+        merged.push(item);
+        if (window.__TAURI__ && window.__TAURI__.core) {
+          try {
+            await window.__TAURI__.core.invoke('save_installation', { installation: item });
+          } catch {}
+        }
+      }
+    }
+
+    this.library = merged;
+    try {
+      localStorage.setItem('gamelinker_local_library', JSON.stringify(this.library));
+    } catch {}
+    this.updateLibraryBadge();
+    if (this.currentView === 'library') this.renderLibraryView();
+  }
+
+GameLinkerApp.prototype.saveInstallation = async function(installation, options = {}) {
+    if (!installation) return null;
+    const { silent = false } = options;
+    if (!installation.added_at) {
+      installation.added_at = installation.installed_at || new Date().toISOString();
+    }
+    const isEn = this.currentLang === 'en-US';
+
+    if (window.__TAURI__ && window.__TAURI__.core) {
+      try {
+        const saved = await window.__TAURI__.core.invoke('save_installation', { installation });
+        if (!silent) {
+          this.showToast(isEn ? `"${installation.title}" saved to library!` : `"${installation.title}" salvo na biblioteca!`, 'success');
+          await this.loadLibrary();
+        }
+        return saved;
+      } catch (e) {
+        if (!silent) this.showToast((isEn ? 'Error saving in Tauri: ' : 'Erro ao salvar no Tauri: ') + e, 'error');
+        return null;
+      }
+    }
+
+    // Fallback LocalStorage & Server Sync
+    const idx = this.library.findIndex(i => i.id === installation.id);
+    if (idx >= 0) this.library[idx] = installation;
+    else this.library.push(installation);
+    localStorage.setItem('gamelinker_local_library', JSON.stringify(this.library));
+    try {
+      apiFetch('/api/library/save', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ installation })
+      }).catch(() => {});
+    } catch {}
+    if (!silent) {
+      this.updateLibraryBadge();
+      if (this.currentView === 'library') this.renderLibraryView();
+      this.showToast(isEn ? `"${installation.title}" saved to library!` : `"${installation.title}" salvo na biblioteca!`, 'success');
+    }
+    return installation;
+  }
+
+GameLinkerApp.prototype.handleDeleteInstalled = async function(id) {
+    const item = this.library.find(i => i.id === id);
+    if (!item) return;
+    const isEn = this.currentLang === 'en-US';
+    if (!confirm(isEn ? `Remove "${item.title}" from your library?` : `Deseja remover "${item.title}" da sua biblioteca?`)) return;
+
+    this.library = this.library.filter(i => i.id !== id && i.game_id !== id);
+    try {
+      localStorage.setItem('gamelinker_local_library', JSON.stringify(this.library));
+    } catch {}
+
+    if (window.__TAURI__ && window.__TAURI__.core) {
+      try {
+        await window.__TAURI__.core.invoke('delete_installation', { id });
+      } catch (e) {
+        console.warn('Tauri delete error:', e);
+      }
+    }
+
+    try {
+      await apiFetch('/api/library/' + encodeURIComponent(id), { method: 'DELETE' });
+    } catch (e) {
+      console.warn('Server delete error:', e);
+    }
+
+    this.updateLibraryBadge();
+    if (this.currentView === 'library') this.renderLibraryView();
+    this.showToast(isEn ? `"${item.title}" removed from library.` : `"${item.title}" removido da biblioteca.`);
+  }
+
+GameLinkerApp.prototype.getGameInLibrary = function(game) {
+    if (!game || !this.library || this.library.length === 0) return null;
+    const cleanGame = this.cleanGameTitle(game.title || '').toLowerCase().trim();
+    return this.library.find(item => {
+      if (item.id && String(item.id) === String(game.id)) return true;
+      if (item.game_id && String(item.game_id) === String(game.id)) return true;
+      const cleanItem = this.cleanGameTitle(item.title || '').toLowerCase().trim();
+      if (cleanItem && cleanGame && cleanItem === cleanGame) return true;
+      if (cleanItem && cleanGame && cleanItem.length >= 8 && cleanGame.length >= 8 && (cleanItem.includes(cleanGame) || cleanGame.includes(cleanItem))) {
+        return true;
+      }
+      return false;
+    }) || null;
+  }
+
+GameLinkerApp.prototype.isGameInstalled = function(game) {
+    const item = this.getGameInLibrary(game);
+    if (!item) return null;
+    if (!item.executable_path || item.executable_path.trim() === '' || item.status === 'not_installed' || item.status === 'missing_executable') {
+      return null;
+    }
+    return item;
+  }
+
+GameLinkerApp.prototype.autoAddToLibrary = async function(game, downloadUri = '') {
+    if (!game) return;
+    const cleanTitle = this.cleanGameTitle(game.title || '').toLowerCase().trim();
+    const existing = this.library.find(i => 
+      String(i.game_id) === String(game.id) || 
+      (i.title && this.cleanGameTitle(i.title).toLowerCase().trim() === cleanTitle)
+    );
+    if (existing) return;
+
+    const coverUrl = game.coverUrl || this.clientCoverCache.get(cleanTitle) || '';
+    const heroUrl = game.bannerUrl || (this.clientHeroCache && this.clientHeroCache.get(cleanTitle)) || '';
+    const uris = game.uris && game.uris.length > 0 ? game.uris : (downloadUri ? [downloadUri] : []);
+
+    const inst = {
+      id: 'inst_' + Date.now() + '_' + Math.floor(Math.random() * 10000),
+      game_id: String(game.id),
+      title: game.title,
+      platform: game.platform || 'pc',
+      executable_path: '',
+      working_dir: '',
+      launch_arguments: '',
+      cover_url: coverUrl,
+      banner_url: heroUrl,
+      added_at: new Date().toISOString(),
+      total_play_time_seconds: 0,
+      last_played_at: null,
+      status: 'not_installed',
+      uris: uris,
+      file_size: game.fileSize || ''
+    };
+
+    await this.saveInstallation(inst);
+    this.updateLibraryBadge();
+
+    // Buscar cover e hero em segundo plano se faltar
+    if (!coverUrl || !heroUrl) {
+      apiFetch(`/api/cover?title=${encodeURIComponent(game.title)}`)
+        .then(r => r.json())
+        .then(async res => {
+          let updated = false;
+          if (res.success) {
+            const fetchedCover = res.coverUrl || res.url;
+            if (fetchedCover && !inst.cover_url) {
+              inst.cover_url = fetchedCover;
+              this.clientCoverCache.set(cleanTitle, fetchedCover);
+              updated = true;
+            }
+            if (res.heroUrl && !inst.banner_url) {
+              inst.banner_url = res.heroUrl;
+              if (this.clientHeroCache) this.clientHeroCache.set(cleanTitle, res.heroUrl);
+              updated = true;
+            }
+            if (updated) await this.saveInstallation(inst);
+          }
+        })
+        .catch(() => {});
+    }
+  }
+
+GameLinkerApp.prototype.exportBackup = function() {
+    const isEn = this.currentLang === 'en-US';
+    const backupData = {
+      app: 'AZMEUS',
+      version: '2.0.0',
+      exportedAt: new Date().toISOString(),
+      settings: this.settings,
+      sources: this.sources,
+      library: this.library,
+      favorites: Array.from(this.favorites)
+    };
+    const jsonStr = JSON.stringify(backupData, null, 2);
+    const blob = new Blob([jsonStr], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `AZMEUS-Backup-${new Date().toISOString().split('T')[0]}.json`;
+    a.click();
+    URL.revokeObjectURL(url);
+    this.showToast(isEn ? 'Full backup exported successfully! 💾' : 'Backup completo exportado com sucesso! 💾', 'success');
+  }
+
+GameLinkerApp.prototype.importBackup = async function(file) {
+    if (!file) return;
+    const isEn = this.currentLang === 'en-US';
+    try {
+      const text = await file.text();
+      const data = JSON.parse(text);
+      if (!data || (data.app !== 'AZMEUS' && data.app !== 'GameLinker')) {
+        const warnMsg = isEn 
+          ? 'This file does not appear to be a standard AZMEUS backup. Do you want to continue anyway?' 
+          : 'Este arquivo não parece ser um backup padrão do AZMEUS. Deseja continuar mesmo assim?';
+        if (!confirm(warnMsg)) return;
+      }
+      if (data.settings) this.saveSettings(data.settings);
+      if (Array.isArray(data.library)) {
+        this.library = data.library;
+        localStorage.setItem('azmeus_local_library', JSON.stringify(this.library));
+        localStorage.setItem('gamelinker_local_library', JSON.stringify(this.library));
+        this.updateLibraryBadge();
+      }
+      if (Array.isArray(data.favorites)) {
+        this.favorites = new Set(data.favorites);
+        this.saveFavorites();
+        this.updateFavoritesBadge();
+      }
+      this.showToast(isEn ? 'Backup restored successfully! 🎉' : 'Backup restaurado com sucesso! 🎉', 'success');
+      if (this.currentView === 'library') this.renderLibraryView();
+      else this.render();
+    } catch (err) {
+      this.showToast((isEn ? 'Error importing backup: ' : 'Erro ao importar arquivo de backup: ') + err.message, 'error');
+    }
+  }

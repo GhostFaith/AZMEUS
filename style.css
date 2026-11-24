@@ -1,0 +1,14 @@
+/* ==========================================================================
+   AZMEUS - Dark Gaming Vault & Multi-Source Desktop Launcher
+   Modular Stylesheet Entry Point
+   --------------------------------------------------------------------------
+   The stylesheet architecture has been modularized into domain-specific
+   bundles inside the styles/ directory:
+     - styles/base/       (variables, reset, typography)
+     - styles/layout/     (titlebar, main-layout, sidebar, topbar)
+     - styles/components/ (buttons, badges, inputs, cards, table, empty-state, batch-bar, pagination, toasts, hltb)
+     - styles/modals/     (modal-base, game-details, recomp-setup, scan-games, settings-sources, cloud-saves, profiles)
+     - styles/pages/      (splash, catalog, home, library, downloads, bigpicture)
+   ========================================================================== */
+
+@import "./styles/main.css";

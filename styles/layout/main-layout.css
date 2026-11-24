@@ -1,0 +1,28 @@
+/* ==========================================================================
+   Layout Principal: Sidebar Fixa + Main View (Hydra / Epic Games)
+   ========================================================================== */
+.launcher-layout {
+  display: flex;
+  margin-top: 34px;
+  height: calc(100vh - 34px);
+  min-height: calc(100vh - 34px);
+  max-height: calc(100vh - 34px);
+  width: 100%;
+  background-color: var(--bg-app);
+  overflow: hidden;
+}
+
+
+/* ==========================================================================
+   Main Wrap (Epic Games Store & Hydra Content Area)
+   ========================================================================= */
+.launcher-main-wrap {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  height: 100%;
+  overflow-y: auto;
+  overflow-x: hidden;
+  background-color: var(--bg-app);
+}

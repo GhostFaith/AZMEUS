@@ -1,0 +1,305 @@
+/* ==========================================================================
+   Top Header Bar (Epic Games Style Search & View Controls)
+   ========================================================================== */
+.launcher-topbar {
+  position: sticky;
+  top: 0;
+  z-index: 90;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.5rem;
+  padding: 1rem 2rem;
+  height: var(--topbar-height);
+  box-sizing: border-box;
+  background-color: var(--bg-topbar);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.topbar-search-container {
+  flex: 1;
+  max-width: 720px;
+}
+
+.search-input-group {
+  position: relative;
+  display: flex;
+  align-items: center;
+  width: 100%;
+}
+
+.search-icon {
+  position: absolute;
+  left: 1rem;
+  color: var(--text-muted);
+  display: flex;
+  align-items: center;
+  pointer-events: none;
+  transition: color 0.18s ease;
+}
+
+.search-input-group input {
+  width: 100%;
+  height: 44px;
+  padding: 0 5.5rem 0 2.85rem;
+  background-color: var(--bg-input);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  color: var(--text-white);
+  font-size: 0.9rem;
+  transition: all 0.2s ease;
+}
+
+.search-input-group input:focus {
+  background-color: var(--bg-input-focus);
+  border-color: var(--accent-cyan);
+  box-shadow: 0 0 0 1px var(--accent-cyan), 0 0 20px rgba(0, 240, 255, 0.18);
+}
+
+.search-input-group input:focus + .search-icon {
+  color: var(--accent-cyan);
+}
+
+.search-input-group input::placeholder {
+  color: #4b5563;
+}
+
+.search-shortcut-hint {
+  position: absolute;
+  right: 1rem;
+  display: flex;
+  align-items: center;
+  gap: 0.2rem;
+  pointer-events: none;
+  transition: opacity 0.18s ease;
+}
+
+.search-input-group:focus-within .search-shortcut-hint,
+.search-input-group.has-text .search-shortcut-hint {
+  opacity: 0;
+}
+
+.search-shortcut-hint kbd {
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid var(--border-subtle);
+  color: var(--text-muted);
+  padding: 0.15rem 0.35rem;
+  border-radius: var(--radius-xs);
+}
+
+.btn-clear {
+  position: absolute;
+  right: 0.75rem;
+  width: 22px;
+  height: 22px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  color: var(--text-muted);
+  font-size: 1rem;
+  background: rgba(255, 255, 255, 0.08);
+  transition: all 0.15s ease;
+  z-index: 2;
+}
+
+.btn-clear:hover {
+  background: rgba(255, 255, 255, 0.15);
+  color: var(--text-white);
+}
+
+/* Status Bar */
+.status-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.6rem 2rem;
+  background: rgba(0, 240, 255, 0.08);
+  border-bottom: 1px solid rgba(0, 240, 255, 0.2);
+  color: var(--accent-cyan);
+  font-size: 0.82rem;
+  font-weight: 500;
+}
+
+.btn-close {
+  background: none;
+  border: none;
+  color: var(--text-muted);
+  font-size: 1.2rem;
+  cursor: pointer;
+  padding: 0.2rem;
+  line-height: 1;
+}
+
+.btn-close:hover {
+  color: var(--text-white);
+}
+
+.topbar-right-actions {
+  display: flex;
+  align-items: center;
+  gap: 1.25rem;
+}
+
+.results-summary {
+  font-size: 0.82rem;
+  color: var(--text-secondary);
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+/* View Toggle (Grid / List) */
+.view-toggle {
+  display: flex;
+  align-items: center;
+  background: var(--bg-input);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-sm);
+  padding: 2px;
+}
+
+.btn-toggle {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 32px;
+  border-radius: var(--radius-xs);
+  color: var(--text-muted);
+  transition: all 0.15s ease;
+}
+
+.btn-toggle:hover {
+  color: var(--text-white);
+}
+
+.btn-toggle.active {
+  background: rgba(255, 255, 255, 0.08);
+  color: var(--accent-cyan);
+}
+
+
+/* =========================================================================
+   Agente 4: Topbar Profile Pill & Gamepad Status
+   ========================================================================= */
+.btn-profile-pill {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  padding: 0.3rem 0.75rem 0.3rem 0.4rem;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.btn-profile-pill:hover {
+  background: rgba(255, 255, 255, 0.12);
+  border-color: rgba(255, 255, 255, 0.25);
+  box-shadow: 0 0 12px rgba(255, 255, 255, 0.08);
+}
+
+.profile-avatar-thumb {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 1px solid var(--accent-cyan);
+}
+
+.profile-pill-meta {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  line-height: 1.1;
+}
+
+.profile-pill-name {
+  font-size: 0.76rem;
+  font-weight: 700;
+  color: #ffffff;
+}
+
+.profile-pill-level {
+  font-size: 0.62rem;
+  font-weight: 600;
+  color: var(--accent-cyan);
+}
+
+.gamepad-status-pill {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  background: rgba(16, 185, 129, 0.15);
+  border: 1px solid rgba(16, 185, 129, 0.3);
+  padding: 0.3rem 0.65rem;
+  border-radius: 999px;
+  font-size: 0.74rem;
+  color: #34d399;
+  font-weight: 600;
+}
+
+.gamepad-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #10b981;
+  box-shadow: 0 0 8px #10b981;
+  animation: pulse-dot 1.5s infinite;
+}
+
+/* Foco espacial do comando (Gamepad Big Picture & Desktop) */
+.gamepad-focused,
+.game-card.gamepad-focused {
+  outline: 3px solid #00f0ff !important;
+  outline-offset: 4px !important;
+  border-color: #00f0ff !important;
+  box-shadow: 0 0 0 3px rgba(0, 240, 255, 0.4), 0 0 30px rgba(0, 240, 255, 0.75) !important;
+  transform: translateY(-6px) scale(1.04) !important;
+  z-index: 50 !important;
+  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1) !important;
+}
+
+.bp-card.focused,
+.bp-card.active,
+.bp-card.gamepad-focused {
+  transform: scale(1.18) translateY(-10px) !important;
+  border: 3px solid #00f0ff !important;
+  outline: 2px solid rgba(0, 240, 255, 0.4) !important;
+  outline-offset: 3px !important;
+  box-shadow: 0 0 0 3px rgba(0, 240, 255, 0.5), 0 0 45px rgba(0, 240, 255, 0.8), 0 25px 50px rgba(0, 0, 0, 0.95) !important;
+  z-index: 30 !important;
+}
+
+
+
+/* ==========================================================================
+   Big Picture Toggle in Topbar
+   ========================================================================== */
+.btn-bigpicture-toggle {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.45rem 0.85rem;
+  background: linear-gradient(135deg, rgba(0, 240, 255, 0.15) 0%, rgba(168, 85, 247, 0.2) 100%);
+  border: 1px solid rgba(0, 240, 255, 0.35);
+  border-radius: var(--radius-sm);
+  color: #ffffff;
+  font-size: 0.78rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  box-shadow: 0 0 14px rgba(0, 240, 255, 0.15);
+}
+
+.btn-bigpicture-toggle:hover {
+  background: linear-gradient(135deg, rgba(0, 240, 255, 0.3) 0%, rgba(168, 85, 247, 0.35) 100%);
+  border-color: var(--accent-cyan);
+  box-shadow: 0 0 20px rgba(0, 240, 255, 0.35);
+  transform: translateY(-1px);
+}

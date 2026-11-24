@@ -1,0 +1,224 @@
+{
+  "games": {
+    "phasmophobia": [
+      {
+        "id": "phas_first_job",
+        "title": "Primeiro Contrato",
+        "description": "Conclua a sua primeira investigação paranormal com sucesso.",
+        "icon": "👻",
+        "xp": 50,
+        "rarity": "Comum"
+      },
+      {
+        "id": "phas_ghost_box",
+        "title": "Sussurros do Além",
+        "description": "Obtenha uma resposta direta através da Spirit Box na escuridão.",
+        "icon": "📻",
+        "xp": 75,
+        "rarity": "Incomum"
+      },
+      {
+        "id": "phas_photo_3star",
+        "title": "Foto de Capa",
+        "description": "Capture uma fotografia 3 estrelas do fantasma durante uma manifestação.",
+        "icon": "📸",
+        "xp": 100,
+        "rarity": "Raro"
+      },
+      {
+        "id": "phas_escape_hunt",
+        "title": "Mestre da Fuga",
+        "description": "Sobreviva a uma caçada (Hunt) escondendo-se com a lanterna desligada.",
+        "icon": "🏃",
+        "xp": 120,
+        "rarity": "Raro"
+      },
+      {
+        "id": "phas_10_contracts",
+        "title": "Investigador Calejado",
+        "description": "Identifique corretamente a entidade em 10 contratos consecutivos.",
+        "icon": "🕯️",
+        "xp": 200,
+        "rarity": "Muito Raro"
+      },
+      {
+        "id": "phas_apocalypse",
+        "title": "Sobrevivente do Apocalipse",
+        "description": "Complete uma missão na dificuldade Pesadelo com todos os objetivos secundários.",
+        "icon": "💀",
+        "xp": 350,
+        "rarity": "Lendário"
+      }
+    ],
+    "the legend of zelda ocarina of time": [
+      {
+        "id": "zot_kokiri_emerald",
+        "title": "A Esmeralda Kokiri",
+        "description": "Derrote a Rainha Gohma e obtenha a Pedra Espiritual da Floresta.",
+        "icon": "💎",
+        "xp": 50,
+        "rarity": "Comum"
+      },
+      {
+        "id": "zot_goron_ruby",
+        "title": "O Rubi dos Gorons",
+        "description": "Salve os Gorons na Caverna Dodongo e conquiste a amizade de Darunia.",
+        "icon": "🔴",
+        "xp": 75,
+        "rarity": "Incomum"
+      },
+      {
+        "id": "zot_zora_sapphire",
+        "title": "A Safira Zora",
+        "description": "Resgate a Princesa Ruto das entranhas de Lord Jabu-Jabu.",
+        "icon": "🔷",
+        "xp": 75,
+        "rarity": "Incomum"
+      },
+      {
+        "id": "zot_hero_of_time",
+        "title": "O Herói do Tempo",
+        "description": "Desembainhe a lendária Master Sword no Templo do Tempo e viaje 7 anos.",
+        "icon": "🗡️",
+        "xp": 150,
+        "rarity": "Raro"
+      },
+      {
+        "id": "zot_epona",
+        "title": "Irmão dos Campos",
+        "description": "Domine a Canção de Epona no Rancho Lon Lon e escape montado.",
+        "icon": "🐎",
+        "xp": 100,
+        "rarity": "Incomum"
+      },
+      {
+        "id": "zot_ganon_bane",
+        "title": "O Fim da Escuridão",
+        "description": "Derrote Ganondorf na Torre e sele Ganon no Reino Sagrado.",
+        "icon": "👑",
+        "xp": 400,
+        "rarity": "Lendário"
+      }
+    ],
+    "doom": [
+      {
+        "id": "doom_ep1",
+        "title": "Knee-Deep in the Dead",
+        "description": "Complete o lendário Episódio 1 na base de Fobos.",
+        "icon": "🩸",
+        "xp": 60,
+        "rarity": "Comum"
+      },
+      {
+        "id": "doom_shores_hell",
+        "title": "The Shores of Hell",
+        "description": "Sobreviva aos terrores mutantes de Deimos no Episódio 2.",
+        "icon": "🔥",
+        "xp": 80,
+        "rarity": "Incomum"
+      },
+      {
+        "id": "doom_rip_tear",
+        "title": "Rip and Tear",
+        "description": "Elimine 100 demónios usando a icónica Caçadeira de Cano Duplo.",
+        "icon": "💥",
+        "xp": 120,
+        "rarity": "Raro"
+      },
+      {
+        "id": "doom_bfg",
+        "title": "Big Fucking Gun 9000",
+        "description": "Encontre e dispare a BFG 9000 vaporizando uma sala cheia de Baron of Hell.",
+        "icon": "⚡",
+        "xp": 200,
+        "rarity": "Muito Raro"
+      },
+      {
+        "id": "doom_nightmare",
+        "title": "Pesadelo na Terra",
+        "description": "Complete uma fase no nível de dificuldade Pesadelo.",
+        "icon": "👹",
+        "xp": 350,
+        "rarity": "Lendário"
+      }
+    ],
+    "doom 64": [
+      {
+        "id": "d64_staging_area",
+        "title": "Área de Embarque",
+        "description": "Complete o primeiro nível e entre nos corredores atmosféricos de DOOM 64.",
+        "icon": "🚪",
+        "xp": 50,
+        "rarity": "Comum"
+      },
+      {
+        "id": "d64_laser_unmaker",
+        "title": "The Unmaker",
+        "description": "Recupere as três runas demoníacas e turbine o raio laser do Unmaker.",
+        "icon": "✨",
+        "xp": 200,
+        "rarity": "Muito Raro"
+      },
+      {
+        "id": "d64_mother_demon",
+        "title": "Perdição da Mãe",
+        "description": "Aniquile a temível Mother Demon no confronto final.",
+        "icon": "👑",
+        "xp": 350,
+        "rarity": "Lendário"
+      }
+    ],
+    "cyberpunk 2077": [
+      {
+        "id": "cp_the_fool",
+        "title": "The Fool",
+        "description": "Torne-se uma lenda de Night City e inicie a jornada com Johnny Silverhand.",
+        "icon": "🌆",
+        "xp": 60,
+        "rarity": "Comum"
+      },
+      {
+        "id": "cp_sandevistan",
+        "title": "Reflexos de Cromo",
+        "description": "Elimine 5 inimigos em câmara lenta com o implante Sandevistan ativo.",
+        "icon": "⏱️",
+        "xp": 120,
+        "rarity": "Raro"
+      },
+      {
+        "id": "cp_legend",
+        "title": "Lenda do Afterlife",
+        "description": "Alcance o nível máximo de Reputação nas Ruas (Street Cred 50).",
+        "icon": "⭐",
+        "xp": 250,
+        "rarity": "Muito Raro"
+      }
+    ],
+    "silent hill 2": [
+      {
+        "id": "sh2_letters",
+        "title": "Carta de Silent Hill",
+        "description": "Cruze o nevoeiro da floresta e chegue à cidade misteriosa.",
+        "icon": "✉️",
+        "xp": 50,
+        "rarity": "Comum"
+      },
+      {
+        "id": "sh2_pyramid_head",
+        "title": "O Carrasco Vermelho",
+        "description": "Sobreviva ao primeiro encontro aterrorizante com Pyramid Head.",
+        "icon": "📐",
+        "xp": 150,
+        "rarity": "Raro"
+      },
+      {
+        "id": "sh2_maria",
+        "title": "Noite no Boliche",
+        "description": "Encontre Maria no Rosewater Park e descubra os segredos do lago.",
+        "icon": "🌹",
+        "xp": 100,
+        "rarity": "Incomum"
+      }
+    ]
+  }
+}

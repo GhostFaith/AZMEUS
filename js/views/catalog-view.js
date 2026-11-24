@@ -1,0 +1,670 @@
+/**
+ * AZMEUS - Catalog View (Grid & List Table Rendering)
+ */
+
+GameLinkerApp.prototype.render = function() {
+    this.updateResultsSummary();
+    this.renderGamesList();
+    this.renderPagination();
+    this.updateBatchBar();
+  }
+
+GameLinkerApp.prototype.renderGamesList = function() {
+    const total = this.filteredGames.length;
+
+    // Se o catálogo estiver completamente vazio
+    if (this.allGames.length === 0) {
+      const isEn = this.currentLang === 'en-US';
+      this.dom.container.innerHTML = `
+        <div class="empty-state empty-catalog">
+          <div class="empty-glow"></div>
+          <div class="empty-icon-wrap">🎮</div>
+          <h2 class="empty-title">${isEn ? 'Your Catalog is Clean' : 'O Teu Catálogo Está Limpo'}</h2>
+          <p class="empty-desc">
+            ${isEn
+              ? 'AZMEUS operates as a neutral, open-source media reader and launcher with no pre-bundled copyrighted content. Add community JSON sources in Settings or enable the official legal Recomp Hub below.'
+              : 'O AZMEUS opera como um cliente e navegador neutro de código aberto, sem conteúdos protegidos por direitos de autor incorporados. Adiciona fontes comunitárias JSON nas Definições ou ativa o Recomp Hub oficial abaixo.'}
+          </p>
+          
+          <div class="empty-quick-add-grid">
+            <div class="empty-quick-card">
+              <div class="quick-card-badge">100% LEGAL • RECOMP</div>
+              <h4 class="quick-card-title">⚡ RecompLauncher Hub</h4>
+              <p class="quick-card-desc">${isEn ? 'Native PC recompilations and open-source community ports (Zelda, Sonic, etc.). Requires user-provided ROM.' : 'Portes nativos de PC e recompilações de código aberto (Zelda, Sonic, etc.). Requer a ROM legal do utilizador.'}</p>
+              <button class="btn btn-primary btn-sm btn-quick-catalog-add" data-url="https://recomplauncher.com/pc-catalog.json" data-name="RecompLauncher Hub">
+                ${isEn ? '➕ Enable Recomp Hub' : '➕ Ativar Recomp Hub'}
+              </button>
+            </div>
+
+            <div class="empty-quick-card">
+              <div class="quick-card-badge">EXTERNAL SOURCES</div>
+              <h4 class="quick-card-title">🌐 ${isEn ? 'Add Community Source' : 'Adicionar Fonte Comunitária'}</h4>
+              <p class="quick-card-desc">${isEn ? 'Import or paste external game catalog JSON links in Settings.' : 'Importa ou cola URLs de catálogos externos JSON nas Definições.'}</p>
+              <button class="btn btn-secondary btn-sm" onclick="app.openSettings('sources')">
+                ${isEn ? '⚙️ Open Sources Settings' : '⚙️ Abrir Definições'}
+              </button>
+            </div>
+          </div>
+
+          <button id="btn-empty-open-sources" class="btn btn-secondary btn-lg" style="margin-top: 1.5rem;" onclick="app.openSettings('sources')">
+            <span>⚙️ ${isEn ? 'Manage Sources & Settings' : 'Gerir Fontes Externas & Definições'}</span>
+          </button>
+        </div>
+      `;
+      return;
+    }
+
+    if (total === 0) {
+      this.dom.container.innerHTML = `
+        <div class="empty-state">
+          <div class="empty-icon">🔍🎮</div>
+          <div class="empty-title">Nenhum jogo encontrado com os filtros atuais</div>
+          <p>Tente alterar o termo de busca ou redefinir os filtros de plataforma e tipo de download.</p>
+          <button id="btn-reset-filters" class="btn btn-secondary">Limpar Filtros e Busca</button>
+        </div>
+      `;
+      const btnReset = document.getElementById('btn-reset-filters');
+      if (btnReset) {
+        btnReset.addEventListener('click', () => {
+          this.searchQuery = '';
+          this.dom.searchInput.value = '';
+          this.dom.btnClearSearch.classList.add('hidden');
+          this.currentPlatform = 'all';
+          this.currentSource = 'all';
+          this.currentType = 'all';
+          this.dom.typeSelect.value = 'all';
+          this.showOnlyFavorites = false;
+          if (this.dom.btnFavorites) this.dom.btnFavorites.classList.remove('active');
+          this.renderPlatformSelectors();
+          this.updateSourcesUI();
+          this.applyFiltersAndSort();
+        });
+      }
+      return;
+    }
+
+    const startIndex = (this.currentPage - 1) * this.itemsPerPage;
+    const pageItems = this.filteredGames.slice(startIndex, startIndex + this.itemsPerPage);
+
+    if (this.dom.container) {
+      this.dom.container.classList.toggle('list-view', this.viewMode === 'list');
+      this.dom.container.classList.toggle('grid-view', this.viewMode !== 'list');
+    }
+
+    if (this.viewMode === 'grid') {
+      this.renderGridView(pageItems);
+    } else {
+      this.renderListView(pageItems);
+    }
+  }
+
+GameLinkerApp.prototype.renderGridView = function(items) {
+    let html = '<div class="games-grid">';
+    const showSourceBadge = this.sources.filter(s => s.enabled).length > 1;
+    const isEn = this.currentLang === 'en-US';
+
+    items.forEach(game => {
+      const cfg = PLATFORM_CONFIG[game.platform] || {
+        name: game.platform,
+        badge: (game.platform || 'OUTROS').toUpperCase(),
+        color: '#64748b',
+        bg: 'rgba(100, 116, 139, 0.15)',
+        icon: '🎮'
+      };
+
+      const allPlatforms = (game.platforms && game.platforms.length > 0) ? game.platforms : [game.platform || 'pc'];
+      const platformBadgesHtml = allPlatforms.map(p => {
+        const pCfg = PLATFORM_CONFIG[p] || {
+          name: p,
+          badge: (p || 'OUTROS').toUpperCase(),
+          color: '#64748b',
+          bg: 'rgba(100, 116, 139, 0.15)'
+        };
+        return `<span class="platform-badge" style="background: ${pCfg.bg}; color: ${pCfg.color}; border: 1px solid ${pCfg.color}33;">${pCfg.badge}</span>`;
+      }).join('');
+
+      const inLibrary = this.getGameInLibrary(game);
+      const isInstalled = this.isGameInstalled(game);
+      const isRecomp = game.platform === 'recomp' || game.is_recomp;
+      const isFav = this.favorites.has(game.id);
+      const isSelected = this.selectedGames.has(game.id);
+      const dateFormatted = this.formatDate(game.uploadDate);
+      const highlightedTitle = this.highlightText(game.title, this.searchQuery);
+
+      const libraryBadgeHtml = isInstalled
+        ? `<div class="card-installed-badge">✔ ${isEn ? 'Installed' : 'Instalado'}</div>`
+        : (inLibrary ? `<div class="card-installed-badge in-library" style="background: rgba(192, 132, 252, 0.9); box-shadow: 0 0 10px rgba(192, 132, 252, 0.4);">📥 ${isEn ? 'In Library' : 'Na Biblioteca'}</div>` : '');
+
+      const tagsHtml = game.tags.map(t => {
+        let tagClass = 'format';
+        const upper = t.toUpperCase();
+        if (upper.includes('DLC') || upper.includes('MOD') || upper.includes('UPDATE')) tagClass = 'dlc';
+        else if (upper.includes('RUS') || upper.includes('ENG') || upper.includes('EUR') || upper.includes('USA') || upper.includes('MULTI')) tagClass = 'lang';
+        return `<span class="tag-badge ${tagClass}">${this.escapeHtml(t)}</span>`;
+      }).join('');
+
+      const isDirect = game.isDirect;
+      const downloadBtnClass = isDirect ? 'btn-direct' : 'btn-magnet';
+      const downloadBtnText = isDirect ? (isEn ? '📥 Download' : '📥 Baixar') : (isEn ? '⚡ Magnet' : '⚡ Magnet');
+      const targetAttr = isDirect ? 'target="_blank" rel="noopener noreferrer"' : '';
+      const mirrorsCount = game.uris.length;
+
+      const cleanTitle = this.cleanGameTitle(game.title || '').toLowerCase().trim();
+      const rawTitle = (game.title || '').toLowerCase().trim();
+      const cachedCover = game.coverUrl || this.clientCoverCache.get(cleanTitle) || this.clientCoverCache.get(rawTitle);
+      const hasPreloadedCover = !!cachedCover;
+
+      html += `
+        <article class="game-card ${isSelected ? 'selected' : ''}" style="--card-platform-color: ${cfg.color}">
+          ${libraryBadgeHtml}
+          <!-- Capa do Jogo (Cover) -->
+          <div class="card-cover-wrap ${hasPreloadedCover ? 'has-cover' : ''}" data-title="${this.escapeHtml(game.title)}" data-action="view-details" data-id="${this.escapeHtml(String(game.id))}">
+            <div class="card-cover-placeholder">
+              <span>${cfg.icon || '🎮'}</span>
+            </div>
+            <img class="card-cover-img ${hasPreloadedCover ? 'loaded' : ''}" ${hasPreloadedCover ? `src="${this.escapeHtml(cachedCover)}" data-loaded="true"` : ''} alt="${this.escapeHtml(game.title)}" loading="lazy" onload="this.classList.add('loaded'); this.dataset.loaded='true';" onerror="this.classList.remove('loaded'); delete this.dataset.loaded;">
+          </div>
+
+          <div class="card-content-body">
+            <div class="card-top">
+              <div class="card-badges">
+                ${platformBadgesHtml}
+                <span class="rating-badge" title="Avaliação">★ ${(game.rating || 4.5).toFixed(1)}</span>
+                <span class="genre-badge">${this.escapeHtml(game.genre || 'Ação')}</span>
+                <span class="tag-badge" title="Ano">${game.year || 2020}</span>
+                ${showSourceBadge ? `<span class="source-badge" title="Fonte: ${this.escapeHtml(game.sourceName)}">${this.escapeHtml(game.sourceName)}</span>` : ''}
+                <span class="link-type-badge ${isDirect ? 'direct' : 'magnet'}">
+                  ${isDirect ? 'DDL' : 'MAGNET'}
+                </span>
+                ${game.sources && game.sources.length > 1 ? `<span class="tag-badge sources-count-badge" title="${game.sources.length} ${isEn ? 'sources & versions available' : 'fontes e versões disponíveis'}">📦 ${game.sources.length} ${isEn ? 'sources' : 'fontes'}</span>` : ''}
+                ${mirrorsCount > 1 ? `<span class="tag-badge" title="${mirrorsCount} opções de download">🔗 ${mirrorsCount}</span>` : ''}
+              </div>
+            </div>
+
+            <div class="card-title-wrap">
+              <h3 class="game-title" data-action="view-details" data-id="${this.escapeHtml(String(game.id))}" title="${this.escapeHtml(game.title)}">
+                ${highlightedTitle}
+              </h3>
+              ${tagsHtml ? `<div class="tags-list">${tagsHtml}</div>` : ''}
+            </div>
+
+            <div class="card-meta">
+              <div class="meta-item">
+                <span>💾</span>
+                <span class="meta-size">${game.fileSize}</span>
+              </div>
+              <div class="meta-item" title="Data de Upload">
+                <span>📅</span>
+                <span>${dateFormatted}</span>
+              </div>
+            </div>
+
+            <div class="card-actions">
+              ${isRecomp && !isInstalled ? `
+                <button class="btn btn-primary btn-sm btn-recomp-setup" data-action="setup-recomp" data-id="${this.escapeHtml(String(game.id))}" title="${isEn ? 'Install Recomp with original game ROM' : 'Instalar Recomp com ROM original'}">
+                  <span>⚡ ${isEn ? 'Setup Recomp' : 'Instalar Recomp'}</span>
+                </button>
+              ` : (game.hasMagnet ? `
+                <button class="btn btn-magnet btn-sm" data-action="download-torrent" data-id="${this.escapeHtml(String(game.id))}" title="${isEn ? 'Download torrent in launcher' : 'Baixar torrent direto na aplicação'}">
+                  <span>⚡ ${isEn ? 'Download' : 'Baixar'}</span>
+                </button>
+              ` : `
+                <button class="btn btn-direct btn-sm" data-action="download-direct" data-id="${this.escapeHtml(String(game.id))}" title="${isEn ? 'Download in launcher' : 'Baixar no launcher'}">
+                  <span>📥 ${isEn ? 'Download' : 'Baixar'}</span>
+                </button>
+              `)}
+              <button class="btn btn-secondary btn-sm" data-action="copy-link" data-link="${this.escapeHtml(game.primaryUri)}" title="Copiar link principal">
+                <span>📋</span>
+              </button>
+              <button class="btn btn-secondary btn-sm ${isFav ? 'active' : ''}" data-action="toggle-fav" data-id="${this.escapeHtml(String(game.id))}" title="${isFav ? 'Remover dos favoritos' : 'Salvar nos favoritos'}">
+                <span>${isFav ? '⭐' : '☆'}</span>
+              </button>
+              <button class="btn btn-ghost btn-sm" data-action="view-details" data-id="${this.escapeHtml(String(game.id))}" title="Mais detalhes e links">
+                <span>ℹ️</span>
+              </button>
+            </div>
+          </div>
+        </article>
+      `;
+    });
+
+    html += '</div>';
+    this.dom.container.innerHTML = html;
+
+    // Conectar observador de capas para carregar conforme aparecem na tela
+    if (this.coverObserver) {
+      this.dom.container.querySelectorAll('.card-cover-wrap').forEach(wrap => {
+        this.coverObserver.observe(wrap);
+      });
+    }
+  }
+
+GameLinkerApp.prototype.renderListView = function(items) {
+    const showSourceBadge = this.sources.filter(s => s.enabled).length > 1;
+    const isEn = this.currentLang === 'en-US';
+
+    let html = `
+      <div class="games-table-wrapper">
+      <table class="games-table">
+        <thead>
+          <tr>
+            <th class="col-cover">${isEn ? 'Cover' : 'Capa'}</th>
+            <th class="col-title">${isEn ? 'Game Title' : 'Título do Jogo'}</th>
+            <th class="col-platforms">${isEn ? 'Platforms' : 'Plataformas'}</th>
+            <th class="col-size">${isEn ? 'Size' : 'Tamanho'}</th>
+            <th class="col-rating">${isEn ? 'Rating' : 'Nota'}</th>
+            ${showSourceBadge ? `<th class="col-source">${isEn ? 'Source' : 'Fonte'}</th>` : ''}
+            <th class="col-type">${isEn ? 'Type' : 'Tipo'}</th>
+            <th class="col-year">${isEn ? 'Year' : 'Ano'}</th>
+            <th class="col-actions">${isEn ? 'Actions' : 'Ações'}</th>
+          </tr>
+        </thead>
+        <tbody>
+    `;
+
+    items.forEach(game => {
+      const allPlatforms = (game.platforms && game.platforms.length > 0) ? game.platforms : [game.platform || 'pc'];
+      const visiblePlatforms = allPlatforms.slice(0, 3);
+      let platformBadgesHtml = visiblePlatforms.map(p => {
+        const pCfg = PLATFORM_CONFIG[p] || {
+          name: p,
+          badge: (p || 'OUTROS').toUpperCase(),
+          color: '#64748b',
+          bg: 'rgba(100, 116, 139, 0.15)'
+        };
+        const shortBadge = (pCfg.badge && pCfg.badge.includes('('))
+          ? (pCfg.badge.match(/\(([^)]+)\)/)?.[1] || p.toUpperCase())
+          : (p || 'PC').toUpperCase();
+        return `<span class="platform-badge platform-badge-compact" style="background: ${pCfg.bg}; color: ${pCfg.color};" title="${this.escapeHtml(pCfg.name || p)}">${shortBadge}</span>`;
+      }).join(' ');
+
+      if (allPlatforms.length > 3) {
+        platformBadgesHtml += ` <span class="platform-badge platform-badge-compact" style="background: rgba(100, 116, 139, 0.2); color: #cbd5e1;" title="${allPlatforms.join(', ')}">+${allPlatforms.length - 3}</span>`;
+      }
+
+      const isRecomp = game.platform === 'recomp' || game.is_recomp;
+      const isFav = this.favorites.has(game.id);
+      const isSelected = this.selectedGames.has(game.id);
+      const isInstalled = this.isGameInstalled(game);
+      const dateFormatted = this.formatDate(game.uploadDate);
+      const highlightedTitle = this.highlightText(game.title, this.searchQuery);
+      const isDirect = game.isDirect;
+      const downloadBtnClass = isDirect ? 'btn-direct' : 'btn-magnet';
+      const downloadBtnText = isDirect ? '📥 Baixar' : '⚡ Magnet';
+      const targetAttr = isDirect ? 'target="_blank" rel="noopener noreferrer"' : '';
+
+      const cleanTitle = this.cleanGameTitle(game.title || '').toLowerCase().trim();
+      const rawTitle = (game.title || '').toLowerCase().trim();
+      const heroCached = game.bannerUrl || this.clientHeroCache.get(cleanTitle) || this.clientHeroCache.get(rawTitle);
+      const cachedCover = heroCached || game.coverUrl || this.clientCoverCache.get(cleanTitle) || this.clientCoverCache.get(rawTitle);
+      const hasPreloadedCover = !!cachedCover;
+      const cfg = PLATFORM_CONFIG[game.platform] || { color: '#00f0ff', icon: '🎮' };
+
+      html += `
+        <tr class="${isSelected ? 'selected' : ''}">
+          <td class="col-cover" style="vertical-align: middle;">
+            <div class="card-cover-wrap table-cover-wrap ${hasPreloadedCover ? 'has-cover' : ''}" data-title="${this.escapeHtml(game.title)}" data-action="view-details" data-id="${this.escapeHtml(String(game.id))}">
+              <div class="card-cover-placeholder">
+                <span>${cfg.icon || '🎮'}</span>
+              </div>
+              <img class="card-cover-img ${hasPreloadedCover ? 'loaded' : ''}" ${hasPreloadedCover ? `src="${this.escapeHtml(cachedCover)}" data-loaded="true"` : ''} alt="${this.escapeHtml(game.title)}" loading="lazy" onload="this.classList.add('loaded'); this.dataset.loaded='true';" onerror="this.classList.remove('loaded'); delete this.dataset.loaded;">
+            </div>
+          </td>
+          <td class="col-title" style="vertical-align: middle;">
+            <div class="table-title-main">
+              <span class="table-title" data-action="view-details" data-id="${this.escapeHtml(String(game.id))}">
+                ${highlightedTitle}
+              </span>
+              ${game.sources && game.sources.length > 1 ? `<span class="tag-badge sources-count-badge" style="margin-left: 0.4rem;">📦 ${game.sources.length}</span>` : ''}
+              ${isInstalled ? `<span class="card-installed-badge" style="position: static; margin-left: 0.5rem; padding: 2px 7px; font-size: 0.65rem;">✔ ${isEn ? 'Installed' : 'Instalado'}</span>` : ''}
+            </div>
+            <div class="table-title-meta catalog-title-meta">
+              <span class="table-meta-platforms">${platformBadgesHtml}</span>
+              <span class="rating-badge">★ ${(game.rating || 4.5).toFixed(1)}</span>
+              <span class="link-type-badge ${isDirect ? 'direct' : 'magnet'}">${isDirect ? 'DDL' : 'MAGNET'}</span>
+              <span class="meta-size-badge">${game.fileSize}</span>
+              ${game.year ? `<span class="meta-year-badge">• ${game.year}</span>` : ''}
+            </div>
+          </td>
+          <td class="col-platforms" style="vertical-align: middle;">
+            <div style="display: flex; gap: 2px; flex-wrap: wrap; align-items: center;">
+              ${platformBadgesHtml}
+            </div>
+          </td>
+          <td class="col-size" style="vertical-align: middle;"><strong>${game.fileSize}</strong></td>
+          <td class="col-rating" style="vertical-align: middle;">
+            <span class="rating-badge">★ ${(game.rating || 4.5).toFixed(1)}</span>
+          </td>
+          ${showSourceBadge ? `<td class="col-source" style="vertical-align: middle;"><span class="source-badge">${this.escapeHtml(game.sourceName)}</span></td>` : ''}
+          <td class="col-type" style="vertical-align: middle;">
+            <span class="link-type-badge ${isDirect ? 'direct' : 'magnet'}">
+              ${isDirect ? 'DDL' : 'MAGNET'}
+            </span>
+          </td>
+          <td class="col-year" style="vertical-align: middle;">${game.year || 2020}</td>
+          <td class="col-actions" style="vertical-align: middle;">
+            <div class="table-actions" style="justify-content: flex-end;">
+              ${isRecomp && !isInstalled ? `
+                <button class="btn btn-primary btn-sm btn-recomp-setup" data-action="setup-recomp" data-id="${this.escapeHtml(String(game.id))}" title="${isEn ? 'Install Recomp with original game ROM' : 'Instalar Recomp com ROM original'}">
+                  <span>⚡ ${isEn ? 'Setup Recomp' : 'Instalar Recomp'}</span>
+                </button>
+              ` : (game.hasMagnet ? `
+                <button class="btn btn-magnet btn-sm" data-action="download-torrent" data-id="${this.escapeHtml(String(game.id))}" title="${isEn ? 'Download torrent in launcher' : 'Baixar torrent direto no GameLinker'}">
+                  <span>⚡ Torrent</span>
+                </button>
+              ` : `
+                <button class="btn ${downloadBtnClass} btn-sm" data-action="download-direct" data-id="${this.escapeHtml(String(game.id))}" title="${isEn ? 'Download in launcher' : 'Baixar no launcher'}">
+                  <span>${downloadBtnText}</span>
+                </button>
+              `)}
+              <button class="btn btn-secondary btn-sm" data-action="copy-link" data-link="${this.escapeHtml(game.primaryUri)}" title="Copiar Link">
+                <span>📋</span>
+              </button>
+              <button class="btn btn-secondary btn-sm ${isFav ? 'active' : ''}" data-action="toggle-fav" data-id="${this.escapeHtml(String(game.id))}">
+                <span>${isFav ? '⭐' : '☆'}</span>
+              </button>
+            </div>
+          </td>
+        </tr>
+      `;
+    });
+
+    html += `
+        </tbody>
+      </table>
+      </div>
+    `;
+
+    this.dom.container.innerHTML = html;
+
+    // Observar capas da tabela para lazy-loading
+    if (this.coverObserver) {
+      this.dom.container.querySelectorAll('.card-cover-wrap').forEach(wrap => {
+        this.coverObserver.observe(wrap);
+      });
+    }
+
+    const selectAllCheckbox = document.getElementById('select-all-page');
+    if (selectAllCheckbox) {
+      selectAllCheckbox.addEventListener('change', e => {
+        const checked = e.target.checked;
+        items.forEach(item => {
+          if (checked) this.selectedGames.add(item.id);
+          else this.selectedGames.delete(item.id);
+        });
+        this.render();
+      });
+    }
+  }
+
+GameLinkerApp.prototype.renderPlatformSelectors = function() {
+    const totalAll = this.allGames.length;
+    const isEn = this.currentLang === 'en-US';
+    const allLabel = isEn ? 'All Platforms' : 'Todas as Plataformas';
+
+    // Obter todas as plataformas disponíveis e ordenar alfabeticamente pelo nome/badge
+    const platformKeys = Object.keys(this.platformCounts).filter(k => k && k !== 'all' && (this.platformCounts[k] || 0) > 0);
+    platformKeys.sort((a, b) => {
+      const cfgA = PLATFORM_CONFIG[a];
+      const cfgB = PLATFORM_CONFIG[b];
+      const nameA = cfgA ? (cfgA.badge || cfgA.name) : a.toUpperCase();
+      const nameB = cfgB ? (cfgB.badge || cfgB.name) : b.toUpperCase();
+      return nameA.localeCompare(nameB, undefined, { sensitivity: 'base' });
+    });
+
+    if (this.dom.platformPills) {
+      this.dom.platformPills.innerHTML = '';
+    }
+
+    // Renderizar select dropdown ordenado alfabeticamente
+    let selectHtml = `<option value="all">${allLabel} (${totalAll.toLocaleString(isEn ? 'en-US' : 'pt-BR')})</option>`;
+
+    platformKeys.forEach(key => {
+      const cfg = PLATFORM_CONFIG[key];
+      const name = cfg ? cfg.badge : key.toUpperCase();
+      const cnt = this.platformCounts[key] || 0;
+      selectHtml += `<option value="${key}">${name} — ${cnt.toLocaleString(isEn ? 'en-US' : 'pt-BR')} ${isEn ? 'games' : 'jogos'}</option>`;
+    });
+
+    this.dom.platformSelect.innerHTML = selectHtml;
+    this.dom.platformSelect.value = this.currentPlatform;
+  }
+
+GameLinkerApp.prototype.updateResultsSummary = function() {
+    const total = this.filteredGames.length;
+    const start = total === 0 ? 0 : (this.currentPage - 1) * this.itemsPerPage + 1;
+    const end = Math.min(this.currentPage * this.itemsPerPage, total);
+    const isEn = this.currentLang === 'en-US';
+
+    if (total === 0) {
+      this.dom.resultsSummary.textContent = isEn ? '0 games found' : '0 jogos encontrados';
+    } else {
+      if (isEn) {
+        this.dom.resultsSummary.textContent = `Showing ${start.toLocaleString('en-US')}–${end.toLocaleString('en-US')} of ${total.toLocaleString('en-US')} games`;
+      } else {
+        this.dom.resultsSummary.textContent = `Mostrando ${start.toLocaleString('pt-BR')}–${end.toLocaleString('pt-BR')} de ${total.toLocaleString('pt-BR')} jogos`;
+      }
+    }
+  }
+
+GameLinkerApp.prototype.renderPagination = function() {
+    const totalItems = this.filteredGames.length;
+    const totalPages = Math.ceil(totalItems / this.itemsPerPage);
+
+    if (totalPages <= 1) {
+      this.dom.paginationContainer.innerHTML = '';
+      return;
+    }
+
+    let html = '';
+
+    html += `
+      <button class="page-btn" data-page="${this.currentPage - 1}" ${this.currentPage === 1 ? 'disabled' : ''} title="Página Anterior">
+        ‹
+      </button>
+    `;
+
+    const maxVisible = 7;
+    let startPage = Math.max(1, this.currentPage - 3);
+    let endPage = Math.min(totalPages, this.currentPage + 3);
+
+    if (this.currentPage <= 4) {
+      endPage = Math.min(totalPages, maxVisible);
+    } else if (this.currentPage >= totalPages - 3) {
+      startPage = Math.max(1, totalPages - maxVisible + 1);
+    }
+
+    if (startPage > 1) {
+      html += `<button class="page-btn" data-page="1">1</button>`;
+      if (startPage > 2) html += `<span class="page-ellipsis">…</span>`;
+    }
+
+    for (let p = startPage; p <= endPage; p++) {
+      html += `
+        <button class="page-btn ${p === this.currentPage ? 'active' : ''}" data-page="${p}">
+          ${p}
+        </button>
+      `;
+    }
+
+    if (endPage < totalPages) {
+      if (endPage < totalPages - 1) html += `<span class="page-ellipsis">…</span>`;
+      html += `<button class="page-btn" data-page="${totalPages}">${totalPages}</button>`;
+    }
+
+    html += `
+      <button class="page-btn" data-page="${this.currentPage + 1}" ${this.currentPage === totalPages ? 'disabled' : ''} title="Próxima Página">
+        ›
+      </button>
+    `;
+
+    this.dom.paginationContainer.innerHTML = html;
+  }
+
+GameLinkerApp.prototype.setPlatform = function(platform) {
+    this.currentPlatform = platform;
+    this.dom.platformSelect.value = platform;
+
+    if (this.dom.platformPills) {
+      const pills = this.dom.platformPills.querySelectorAll('.pill-btn');
+      pills.forEach(p => {
+        if (p.dataset.platform === platform) p.classList.add('active');
+        else p.classList.remove('active');
+      });
+    }
+
+    const quickPlatBtns = document.querySelectorAll('.quick-plat-btn');
+    quickPlatBtns.forEach(b => {
+      if (b.dataset.platform === platform) b.classList.add('active');
+      else b.classList.remove('active');
+    });
+
+    this.applyFiltersAndSort();
+  }
+
+GameLinkerApp.prototype.resetAllFilters = function() {
+    this.currentPlatform = 'all';
+    this.currentSource = 'all';
+    this.currentType = 'all';
+    this.currentGenre = 'all';
+    this.currentSort = 'popularity-desc';
+    this.searchQuery = '';
+    this.minYear = 1980;
+    this.maxYear = 2026;
+    this.yearMin = 1980;
+    this.yearMax = 2026;
+    this.currentPage = 1;
+
+    if (this.dom.platformSelect) this.dom.platformSelect.value = 'all';
+    if (this.dom.sourceSelect) this.dom.sourceSelect.value = 'all';
+    if (this.dom.typeSelect) this.dom.typeSelect.value = 'all';
+    if (this.dom.genreSelect) this.dom.genreSelect.value = 'all';
+    if (this.dom.sortSelect) this.dom.sortSelect.value = 'popularity-desc';
+    if (this.dom.searchInput) this.dom.searchInput.value = '';
+    if (this.dom.btnClearSearch) this.dom.btnClearSearch.classList.add('hidden');
+
+    if (this.dom.yearMinRange) this.dom.yearMinRange.value = 1980;
+    if (this.dom.yearMaxRange) this.dom.yearMaxRange.value = 2026;
+    const yearDisp = document.getElementById('year-range-display');
+    if (yearDisp) yearDisp.textContent = '1980 to 2026';
+    const sliderActive = document.getElementById('year-slider-active');
+    if (sliderActive) {
+      sliderActive.style.left = '0%';
+      sliderActive.style.width = '100%';
+    }
+
+    if (this.dom.btnResetFilters) this.dom.btnResetFilters.classList.add('hidden');
+    this.applyFiltersAndSort();
+  }
+
+GameLinkerApp.prototype.applyFiltersAndSort = function(resetPage = true) {
+    if (resetPage) this.currentPage = 1;
+
+    // Clone do array para garantir que a ordenação NUNCA modifique this.allGames in-place
+    let list = this.allGames.slice();
+
+    if (this.showOnlyFavorites) {
+      list = list.filter(g => this.favorites.has(g.id));
+    }
+
+    if (this.currentSource !== 'all') {
+      list = list.filter(g => g.sourceId === this.currentSource || (g.sources && g.sources.some(s => s.sourceId === this.currentSource)));
+    }
+
+    if (this.currentType === 'magnet') {
+      list = list.filter(g => g.hasMagnet || (g.sources && g.sources.some(s => s.hasMagnet)));
+    } else if (this.currentType === 'direct') {
+      list = list.filter(g => g.hasDirect || (g.sources && g.sources.some(s => s.hasDirect)));
+    }
+
+    if (this.currentPlatform !== 'all') {
+      if (this.currentPlatform === 'other') {
+        const topSet = new Set(TOP_PILL_PLATFORMS.filter(p => p !== 'all' && p !== 'other'));
+        list = list.filter(g => {
+          const plats = g.platforms || [g.platform];
+          return plats.some(p => !topSet.has(p));
+        });
+      } else {
+        list = list.filter(g => {
+          const plats = g.platforms || [g.platform];
+          return plats.includes(this.currentPlatform);
+        });
+      }
+    }
+
+    if (this.searchQuery) {
+      const terms = this.normalizeText(this.searchQuery).split(/\s+/).filter(Boolean);
+      list = list.filter(game => {
+        let sourcesText = '';
+        if (game.sources) {
+          sourcesText = game.sources.map(s => `${s.rawTitle} ${s.sourceName} ${s.platform} ${s.version || ''}`).join(' ');
+        }
+        const fullString = `${game.normalizedTitle} ${game.title} ${game.platform} ${(game.platforms || []).join(' ')} ${game.tags.join(' ')} ${this.normalizeText(game.sourceName)} ${sourcesText}`.toLowerCase();
+        return terms.every(term => fullString.includes(term));
+      });
+    }
+
+    if (this.currentGenre && this.currentGenre !== 'all') {
+      const gLower = this.currentGenre.toLowerCase();
+      list = list.filter(g => (g.genre && g.genre.toLowerCase() === gLower) || (g.tags && g.tags.some(t => t.toLowerCase().includes(gLower))));
+    }
+
+    if (this.minYear !== undefined && this.maxYear !== undefined) {
+      list = list.filter(g => {
+        const y = g.year || 2020;
+        return y >= this.minYear && y <= this.maxYear;
+      });
+    }
+
+    switch (this.currentSort) {
+      case 'popularity-desc':
+        list.sort((a, b) => (b.popularity || 0) - (a.popularity || 0));
+        break;
+      case 'popularity-asc':
+        list.sort((a, b) => (a.popularity || 0) - (b.popularity || 0));
+        break;
+      case 'rating-desc':
+        list.sort((a, b) => (b.rating || 0) - (a.rating || 0));
+        break;
+      case 'rating-asc':
+        list.sort((a, b) => (a.rating || 0) - (b.rating || 0));
+        break;
+      case 'date-desc':
+        list.sort((a, b) => b.timestamp - a.timestamp);
+        break;
+      case 'date-asc':
+        list.sort((a, b) => a.timestamp - b.timestamp);
+        break;
+      case 'name-asc':
+        list.sort((a, b) => a.title.localeCompare(b.title));
+        break;
+      case 'name-desc':
+        list.sort((a, b) => b.title.localeCompare(a.title));
+        break;
+      case 'size-desc':
+        list.sort((a, b) => b.sizeBytes - a.sizeBytes);
+        break;
+      case 'size-asc':
+        list.sort((a, b) => a.sizeBytes - b.sizeBytes);
+        break;
+    }
+
+    this.filteredGames = list;
+
+    const isFiltered = (
+      (this.currentPlatform && this.currentPlatform !== 'all') ||
+      (this.currentSource && this.currentSource !== 'all') ||
+      (this.currentType && this.currentType !== 'all') ||
+      (this.currentGenre && this.currentGenre !== 'all') ||
+      (this.currentSort && this.currentSort !== 'popularity-desc') ||
+      (this.searchQuery && this.searchQuery.trim() !== '') ||
+      (this.yearMin && this.yearMin > 1980) ||
+      (this.yearMax && this.yearMax < 2026)
+    );
+    if (this.dom.btnResetFilters) {
+      if (isFiltered) this.dom.btnResetFilters.classList.remove('hidden');
+      else this.dom.btnResetFilters.classList.add('hidden');
+    }
+
+    this.render();
+  }
