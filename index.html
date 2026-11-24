@@ -1,0 +1,1719 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="referrer" content="no-referrer">
+  <title>AZMEUS</title>
+  <link rel="stylesheet" href="styles/main.css">
+  <link rel="stylesheet" href="style.css">
+  <link rel="icon" type="image/png" href="icons/icon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body class="launcher-theme-dark">
+  <!-- =========================================================================
+       Splash / Intro Screen com Animação Tátil de Inicialização
+       ========================================================================= -->
+  <div id="app-splash-screen" class="app-splash-screen">
+    <div class="splash-particles"></div>
+    <div class="splash-center-stage">
+      <div class="splash-key-wrapper" id="splash-key-wrapper">
+        <div class="splash-icon-box" id="splash-icon-box">
+          <img src="icons/icon.png" alt="AZMEUS" class="splash-icon-img" />
+          <div class="splash-icon-glow"></div>
+        </div>
+        <div class="splash-brand-text" id="splash-brand-text">
+          <span class="splash-letter" style="--i:0">A</span>
+          <span class="splash-letter" style="--i:1">Z</span>
+          <span class="splash-letter" style="--i:2">M</span>
+          <span class="splash-letter" style="--i:3">E</span>
+          <span class="splash-letter" style="--i:4">U</span>
+          <span class="splash-letter" style="--i:5">S</span>
+        </div>
+        <div class="splash-ripple" id="splash-ripple"></div>
+      </div>
+      <div class="splash-sub-status" id="splash-status-text">Inicializando AZMEUS...</div>
+    </div>
+  </div>
+
+  <!-- Top Custom Window Titlebar (Frameless Drag Region & Theme-integrated Controls) -->
+  <header id="app-titlebar" class="app-titlebar" data-tauri-drag-region>
+    <div class="titlebar-left" data-tauri-drag-region>
+      <img src="icons/icon.png" class="titlebar-app-icon" alt="AZMEUS" data-tauri-drag-region />
+      <span class="titlebar-app-name" data-tauri-drag-region>AZMEUS</span>
+    </div>
+    <div class="titlebar-center" data-tauri-drag-region></div>
+    <div class="titlebar-right">
+      <button id="titlebar-btn-minimize" class="titlebar-ctrl-btn titlebar-minimize-btn" title="Minimizar">
+        <svg width="10" height="10" viewBox="0 0 10 10"><path d="M0,5 L10,5" stroke="currentColor" stroke-width="1.2"/></svg>
+      </button>
+      <button id="titlebar-btn-maximize" class="titlebar-ctrl-btn titlebar-maximize-btn" title="Maximizar / Restaurar">
+        <svg id="titlebar-max-icon" width="10" height="10" viewBox="0 0 10 10"><rect x="1" y="1" width="8" height="8" rx="0.5" fill="none" stroke="currentColor" stroke-width="1.2"/></svg>
+      </button>
+      <button id="titlebar-btn-close" class="titlebar-ctrl-btn titlebar-close-btn" title="Fechar">
+        <svg width="10" height="10" viewBox="0 0 10 10"><path d="M1,1 L9,9 M9,1 L1,9" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <div class="launcher-layout">
+    <!-- =========================================================================
+         Sidebar Fixa Lateral (Inspirado no Hydra Launcher & Recomp Launcher)
+         ========================================================================= -->
+    <aside class="launcher-sidebar" id="launcher-sidebar">
+      <!-- Top Brand Header (Perfil do Jogador no lugar do Símbolo) -->
+      <div class="sidebar-header">
+        <div class="launcher-brand" id="sidebar-profile-btn" style="cursor: pointer;" title="Central do Jogador & Contas">
+          <div class="brand-icon-wrap" style="border-radius: 50%; overflow: hidden; border: 2px solid var(--accent-cyan); box-shadow: 0 0 14px rgba(0, 240, 255, 0.35);">
+            <img src="icons/icon.png" class="brand-logo-img profile-avatar-sidebar" id="sidebar-profile-avatar-img" alt="Avatar" style="width: 100%; height: 100%; object-fit: cover;" />
+            <span class="brand-glow"></span>
+          </div>
+          <div class="brand-meta">
+            <div class="brand-title-row">
+              <span class="brand-name" id="sidebar-profile-name" style="font-size: 0.95rem; font-weight: 800;">Jogador Principal</span>
+            </div>
+            <span class="brand-sub" id="sidebar-profile-level" style="color: var(--accent-cyan); font-weight: 600;">Nvl 1 • 50 XP</span>
+          </div>
+        </div>
+
+        <div class="sidebar-catalog-status">
+          <span class="status-pulse-dot"></span>
+          <span id="total-games-count" class="status-count-text">0 games available</span>
+        </div>
+      </div>
+
+      <!-- Navigation Menu Principal -->
+      <nav class="sidebar-nav">
+        <div class="nav-group-title" data-i18n="navGroupDiscover">DISCOVER</div>
+
+        <button id="nav-btn-home" class="sidebar-nav-item active" title="Home & Recommendations">
+          <span class="nav-icon">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+          </span>
+          <span class="nav-label" data-i18n="navHome">Home</span>
+        </button>
+        
+        <button id="nav-btn-catalog" class="sidebar-nav-item" title="Explore game catalogue">
+          <span class="nav-icon">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/></svg>
+          </span>
+          <span class="nav-label" data-i18n="navCatalog">Catalogue</span>
+        </button>
+
+        <div class="nav-group-title" data-i18n="navGroupCollection">COLLECTION</div>
+
+        <button id="nav-btn-library" class="sidebar-nav-item" title="View your game library">
+          <span class="nav-icon">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+          </span>
+          <span class="nav-label" data-i18n="navLibrary">Library</span>
+          <span id="library-badge" class="nav-count-badge">0</span>
+        </button>
+
+        <button id="nav-btn-downloads" class="sidebar-nav-item" title="Active and completed downloads">
+          <span class="nav-icon">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+          </span>
+          <span class="nav-label" data-i18n="navDownloads">Downloads</span>
+          <span id="downloads-badge" class="nav-count-badge" style="display: none;">0</span>
+        </button>
+
+        <button id="nav-btn-settings" class="sidebar-nav-item" title="Settings, sources, emulators and backups">
+          <span class="nav-icon">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+          </span>
+          <span class="nav-label" data-i18n="navSettings">Settings</span>
+        </button>
+
+        <button id="btn-sync" class="sidebar-nav-item" title="Sync all source repositories">
+          <span class="nav-icon">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21.5 2v6h-6M2.5 22v-6h6M2 11.5a10 10 0 0 1 18.8-4.3M22 12.5a10 10 0 0 1-18.8 4.3"/></svg>
+          </span>
+          <span class="nav-label" data-i18n="navSync">Sync All Sources</span>
+        </button>
+      </nav>
+
+      <!-- Rodapé da Sidebar -->
+      <div class="sidebar-footer"></div>
+    </aside>
+
+    <!-- =========================================================================
+         Área Principal (Inspirado na Epic Games Store & Hydra Launcher)
+         ========================================================================= -->
+    <div class="launcher-main-wrap">
+      <!-- Top Bar com Pesquisa e Ações (Epic Games Store Style) -->
+      <header class="launcher-topbar">
+        <div class="topbar-search-container">
+          <div class="search-input-group">
+            <span class="search-icon">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+            </span>
+            <input 
+              type="text" 
+              id="search-input" 
+              placeholder="Search 90,000+ games across all sources, consoles, genres or tags..." 
+              autocomplete="off"
+              spellcheck="false"
+              data-i18n-placeholder="searchPlaceholder"
+            >
+            <button id="btn-clear-search" class="btn-clear hidden" title="Clear search">&times;</button>
+            <div class="search-shortcut-hint">
+              <kbd>Ctrl</kbd><kbd>K</kbd>
+            </div>
+          </div>
+        </div>
+
+        <div class="topbar-right-actions">
+          <div class="results-summary" id="results-summary">
+            Showing 0 games
+          </div>
+
+          <!-- Gamepad Big Picture Status & Quick Launch -->
+          <button type="button" class="btn-bigpicture-toggle" id="btn-bigpicture-toggle" title="Modo Big Picture (Fullscreen estilo Steam / Hydra)">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="2" y="6" width="20" height="12" rx="3"/><path d="M6 12h4m-2-2v4m10-2h.01m-3 0h.01"/></svg>
+            <span class="bp-btn-text">Big Picture</span>
+          </button>
+
+          <div class="gamepad-status-pill hidden" id="gamepad-status-indicator" title="Gamepad Conectado - Modo de Navegação por Comando Ativo">
+            <span class="gamepad-dot"></span>
+            <span class="gamepad-icon">🎮</span>
+            <span class="gamepad-name" id="gamepad-device-name">Gamepad</span>
+          </div>
+
+
+          <div class="view-toggle">
+            <button id="btn-view-grid" class="btn-toggle active" title="Grid View with Covers">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+            </button>
+            <button id="btn-view-list" class="btn-toggle" title="Compact List View">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>
+            </button>
+          </div>
+        </div>
+      </header>
+
+      <!-- Barra de Notificações / Status -->
+      <div id="status-bar" class="status-bar hidden">
+        <span id="status-message"></span>
+        <button id="btn-close-status" class="btn-close">&times;</button>
+      </div>
+
+      <!-- Layout do Catálogo com Barra Lateral de Filtros Sticky -->
+      <div class="catalog-layout" id="catalog-layout">
+        <!-- Barra Lateral Fixa de Filtros (Acompanha o Scroll) -->
+        <aside class="catalog-filters-sidebar launcher-filter-section" id="catalog-filters-sidebar">
+          <div class="filters-sidebar-header">
+            <div class="filters-sidebar-title">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/></svg>
+              <span data-i18n="filtersTitle">Filtros</span>
+            </div>
+            <button id="btn-reset-filters" class="btn btn-ghost btn-sm btn-reset-filters hidden" title="Reset all filters to default">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>
+              <span data-i18n="resetFilters">Reset</span>
+            </button>
+          </div>
+
+          <div class="controls-toolbar">
+            <div class="toolbar-left">
+              <!-- Filtro por Fonte -->
+              <div class="control-item">
+                <label for="source-select" data-i18n="filterSource">Source:</label>
+                <select id="source-select" class="custom-select">
+                  <option value="all" data-i18n="allSources">All Sources</option>
+                </select>
+              </div>
+
+              <!-- Filtro por Plataforma -->
+              <div class="control-item">
+                <label for="platform-select" data-i18n="filterPlatform">Platform:</label>
+                <select id="platform-select" class="custom-select">
+                  <option value="all" data-i18n="allPlatforms">All Platforms</option>
+                </select>
+              </div>
+
+              <!-- Filtro por Tipo de Link -->
+              <div class="control-item">
+                <label for="type-select" data-i18n="filterType">Type:</label>
+                <select id="type-select" class="custom-select">
+                  <option value="all" data-i18n="allTypes">All Types</option>
+                  <option value="magnet" data-i18n="typeMagnet">Torrents / Magnet</option>
+                  <option value="direct" data-i18n="typeDirect">Direct Download (DDL)</option>
+                </select>
+              </div>
+
+              <!-- Ordenação -->
+              <div class="control-item">
+                <label for="sort-select" data-i18n="filterSort">Sort by:</label>
+                <select id="sort-select" class="custom-select">
+                  <option value="popularity-desc">Popularity: Most Popular</option>
+                  <option value="popularity-asc">Popularity: Least Popular</option>
+                  <option value="rating-desc">Rating: Highest Rated</option>
+                  <option value="rating-asc">Rating: Lowest Rated</option>
+                  <option value="date-desc">Date: Newest First</option>
+                  <option value="date-asc">Date: Oldest First</option>
+                  <option value="name-asc">Name: A → Z</option>
+                  <option value="name-desc">Name: Z → A</option>
+                  <option value="size-desc">Size: Largest → Smallest</option>
+                  <option value="size-asc">Size: Smallest → Largest</option>
+                </select>
+              </div>
+
+              <!-- Filtro por Gênero -->
+              <div class="control-item">
+                <label for="genre-select" data-i18n="filterGenre">Genre:</label>
+                <select id="genre-select" class="custom-select">
+                  <option value="all" data-i18n="allGenres">All Genres</option>
+                  <option value="Ação">Action</option>
+                  <option value="Aventura">Adventure</option>
+                  <option value="RPG">RPG</option>
+                  <option value="Tiro / FPS">Shooter / FPS</option>
+                  <option value="Corrida">Racing</option>
+                  <option value="Luta">Fighting</option>
+                  <option value="Terror">Horror</option>
+                  <option value="Estratégia">Strategy</option>
+                  <option value="Plataforma">Platformer</option>
+                  <option value="Esportes">Sports</option>
+                  <option value="Simulação">Simulation</option>
+                  <option value="Quebra-Cabeça">Puzzle</option>
+                </select>
+              </div>
+
+              <!-- Filtro por Ano de Lançamento (Dual Range Slider) -->
+              <div class="control-item year-filter-item">
+                <div class="year-label-row">
+                  <label for="year-min-range" data-i18n="filterYear">Release Year:</label>
+                  <span id="year-range-display" class="year-badge">1980 to 2026</span>
+                </div>
+                <div class="dual-range-slider" id="year-slider-wrap">
+                  <div class="slider-track-bar"></div>
+                  <div class="slider-active-bar" id="year-slider-active"></div>
+                  <input type="range" id="year-min-range" min="1980" max="2026" value="1980" step="1" class="range-thumb range-thumb-min" title="Min year">
+                  <input type="range" id="year-max-range" min="1980" max="2026" value="2026" step="1" class="range-thumb range-thumb-max" title="Max year">
+                </div>
+              </div>
+
+              <!-- Itens por Página -->
+              <div class="control-item">
+                <label for="items-per-page" data-i18n="itemsPerPage">Per page:</label>
+                <select id="items-per-page" class="custom-select">
+                  <option value="24">24</option>
+                  <option value="48" selected>48</option>
+                  <option value="96">96</option>
+                  <option value="200">200</option>
+                </select>
+              </div>
+            </div>
+          </div>
+        </aside>
+
+        <!-- Área de Conteúdo do Catálogo (Grid/Tabela + Paginação no Fundo) -->
+        <div class="catalog-content-wrap">
+          <!-- Barra Flutuante de Ações em Massa (Batch Actions) -->
+          <div id="batch-actions-bar" class="batch-bar hidden">
+            <div class="batch-bar-content">
+              <span class="batch-count" id="batch-count" data-i18n="batchSelected">0 games selected</span>
+              <div class="batch-buttons">
+                <button id="btn-batch-copy" class="btn btn-secondary btn-sm" data-i18n="batchCopyLinks">Copy Selected Links</button>
+                <button id="btn-batch-export" class="btn btn-secondary btn-sm" data-i18n="batchExportTxt">Export to .txt</button>
+                <button id="btn-batch-clear" class="btn btn-ghost btn-sm" data-i18n="batchClear">Clear</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Container Principal dos Jogos (Grid / Lista) -->
+          <main class="games-container" id="games-container">
+        <!-- Estado Vazio Inicial Estilo Launcher Hub -->
+        <div class="empty-state empty-catalog">
+          <div class="empty-glow"></div>
+          <div class="empty-icon-wrap">
+            <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="2" y="6" width="20" height="12" rx="2"/><path d="M6 12h4m-2-2v4m9-2h.01m3 0h.01"/></svg>
+          </div>
+          <h2 class="empty-title" data-i18n="emptyTitle">Your Catalog is Clean</h2>
+          <p class="empty-desc" data-i18n="emptyDesc">
+            No active sources at the moment. Choose one of the official community sources below with 1 click or add your own JSON repositories.
+          </p>
+          
+          <div class="empty-quick-add-grid">
+            <div class="empty-quick-card">
+              <div class="quick-card-badge">100% LEGAL • RECOMP</div>
+              <h4 class="quick-card-title">RecompLauncher Hub</h4>
+              <p class="quick-card-desc">Over 1,930 native PC ports & open-source recompilations (Zelda, Sonic, etc.). Requires user's own game ROM.</p>
+              <button class="btn btn-primary btn-sm btn-quick-catalog-add" data-url="https://recomplauncher.com/pc-catalog.json" data-name="RecompLauncher Hub">
+                Add Recomp Hub
+              </button>
+            </div>
+
+            <div class="empty-quick-card">
+              <div class="quick-card-badge">EXTERNAL SOURCES</div>
+              <h4 class="quick-card-title">Community Repositories</h4>
+              <p class="quick-card-desc">Connect custom JSON repositories or external community-maintained source URLs.</p>
+              <button class="btn btn-secondary btn-sm" onclick="app.openSettings('sources')">
+                Open Settings
+              </button>
+            </div>
+          </div>
+
+          <button id="btn-empty-open-sources" class="btn btn-secondary btn-lg" style="margin-top: 1.5rem;" data-i18n="emptyViewAllSources" onclick="app.openSettings('sources')">
+            <span>Manage External Sources & Settings</span>
+          </button>
+        </div>
+      </main>
+
+          <!-- Paginação -->
+          <nav class="pagination-container" id="pagination-container"></nav>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================================
+       Modal de Detalhes do Jogo (Inspirado no Recomp Launcher & Epic Games)
+       ========================================================================= -->
+  <div id="game-modal" class="modal-backdrop fullpage-view hidden">
+    <!-- Topbar de Navegação com Botão Voltar -->
+    <div class="fullpage-topbar">
+      <button class="btn-back" id="modal-back-btn" title="Voltar">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>
+        <span data-i18n="back">Voltar</span>
+      </button>
+      <div class="fullpage-breadcrumbs">
+        <span class="crumb-parent" id="modal-crumb-parent">Catálogo</span>
+        <span class="crumb-separator">/</span>
+        <span class="crumb-current" id="modal-crumb-title">Detalhes do Jogo</span>
+      </div>
+    </div>
+    <div class="modal-dialog modal-recomp-hud">
+      <!-- Panoramic Banner com Vignette Gradiente -->
+      <div class="modal-cover-banner" id="modal-cover-banner">
+        <img id="modal-cover-backdrop" src="" alt="" class="modal-cover-backdrop hidden">
+        <img id="modal-cover-img" src="" alt="" class="modal-cover-image hidden">
+        <div id="modal-cover-placeholder" class="modal-cover-placeholder"></div>
+        <div class="modal-cover-vignette"></div>
+        <div class="modal-hero-logo-container" id="modal-hero-logo-container">
+          <img id="modal-hero-logo-img" class="modal-hero-logo-img hidden" alt="">
+          <h2 id="modal-hero-title-text" class="modal-hero-title-text hidden"></h2>
+        </div>
+      </div>
+
+      <!-- Barra de Ações Direta por Baixo da Imagem Panorâmica -->
+      <div class="game-details-action-bar">
+        <div class="action-bar-left">
+          <button id="modal-kill-game-btn" class="btn btn-danger btn-lg hidden" title="Encerrar processo em execução">
+            ⏹ <span id="modal-kill-btn-label">Encerrar Processo</span>
+          </button>
+          <button id="modal-play-game-btn" class="btn btn-primary btn-glow btn-lg hidden" title="Launch game now" data-i18n="playNowBtn">
+            <span>▶</span> <span id="modal-play-btn-label">Jogar Agora</span>
+          </button>
+          <button id="modal-recomp-setup-btn" class="btn btn-primary btn-recomp-setup btn-glow btn-lg hidden" title="Automated Recompilation Setup with original game ROM">
+            <span data-i18n="installRecompBtn">⚡ Instalar Recomp</span>
+          </button>
+          <button id="modal-btn-download-torrent" class="btn btn-magnet btn-lg hidden" title="Download torrent directly inside the launcher" data-i18n="downloadTorrentLauncher">
+            <span>⚡ Baixar Torrent</span>
+          </button>
+          <button id="modal-start-download-btn" class="btn btn-primary btn-glow btn-lg hidden" title="Download directly in Launcher" data-i18n="downloadInLauncherBtn">
+            <span>📥 Baixar no Launcher</span>
+          </button>
+          <a id="modal-download-link" href="#" class="hidden" style="display: none !important;"></a>
+        </div>
+        <div class="action-bar-right">
+          <button id="modal-fav-btn" class="btn btn-secondary btn-lg" data-i18n="favoriteBtn">
+            <span>⭐</span> <span>Favorito</span>
+          </button>
+          <button id="modal-add-library-btn" class="btn btn-secondary btn-lg" title="Adicionar à biblioteca local" data-i18n="addLibraryBtn">
+            <span>📁</span> <span>Adicionar à Biblioteca</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="modal-header">
+        <div class="modal-title-wrap">
+          <div class="modal-badges-row">
+            <span id="modal-platform-badge" class="platform-badge">Platform</span>
+            <span id="modal-source-badge" class="source-badge">Source</span>
+          </div>
+          <h2 id="modal-title" class="modal-title">Game Title</h2>
+        </div>
+        <button id="modal-close-btn" class="modal-close" title="Close">&times;</button>
+      </div>
+
+      <div class="modal-body">
+        <!-- Recomp HUD Specs Grid -->
+        <div class="modal-meta-grid">
+          <div class="meta-card">
+            <span class="meta-label" data-i18n="modalFileSize">FILE SIZE</span>
+            <span class="meta-value highlight" id="modal-size">-</span>
+          </div>
+          <div class="meta-card">
+            <span class="meta-label" data-i18n="modalUploadDate">UPLOAD DATE</span>
+            <span class="meta-value" id="modal-date">-</span>
+          </div>
+          <div class="meta-card">
+            <span class="meta-label" data-i18n="modalPlatform">PLATFORM</span>
+            <span class="meta-value" id="modal-platform">-</span>
+          </div>
+          <div class="meta-card">
+            <span class="meta-label" data-i18n="modalForumLink">FORUM / OFFICIAL INFO</span>
+            <div class="meta-value" id="modal-forum-link">-</div>
+          </div>
+        </div>
+
+        <!-- HowLongToBeat Campaign Stats -->
+        <div class="modal-hltb-bar hidden" id="modal-hltb-bar">
+          <div class="hltb-col">
+            <span class="hltb-label">HISTÓRIA PRINCIPAL</span>
+            <span class="hltb-val" id="hltb-main-story">-</span>
+          </div>
+          <div class="hltb-col">
+            <span class="hltb-label">HISTÓRIA + EXTRAS</span>
+            <span class="hltb-val" id="hltb-main-extra">-</span>
+          </div>
+          <div class="hltb-col">
+            <span class="hltb-label">100% COMPLETIONIST</span>
+            <span class="hltb-val" id="hltb-completionist">-</span>
+          </div>
+          <span class="hltb-badge-source">HLTB ⏱️</span>
+        </div>
+
+        <!-- Dedicated PC Recomp Highlight Card (Agente 2) -->
+        <div class="modal-recomp-highlight-card hidden" id="modal-recomp-highlight-card">
+          <div class="recomp-highlight-left">
+            <div class="recomp-highlight-tag">⚡ PC RECOMP DISPONÍVEL</div>
+            <div class="recomp-highlight-title" id="recomp-highlight-title">Versão Recompilada Nativa para PC</div>
+            <div class="recomp-highlight-desc">Execute nativamente no Windows a 60+ FPS com suporte a ecrã panorâmico Ultrawide, texturas HD e sem necessitar de emulador!</div>
+          </div>
+          <div class="recomp-highlight-right">
+            <button type="button" class="btn btn-primary btn-recomp-highlight-btn" id="btn-recomp-highlight-action">
+              ⚡ Executar PC Recomp
+            </button>
+          </div>
+        </div>
+
+        <!-- Seção de Seleção de Fontes & Versões (Deduplicação & Agregação Canônica) -->
+        <div class="modal-section hidden" id="modal-sources-selector-section">
+          <div class="section-label-row">
+            <span class="meta-label" id="modal-sources-label">FONTES & VERSÕES DISPONÍVEIS (<span id="modal-sources-count">1</span>)</span>
+            <span class="modal-sources-hint" id="modal-sources-hint">Selecione a versão/repack desejada para download</span>
+          </div>
+          <!-- Platform Tabs & Multi-Select Filter Toolbar -->
+          <div class="modal-sources-toolbar-container modal-platform-tabs" id="modal-platform-tabs"></div>
+          <div id="modal-sources-list" class="modal-sources-list">
+            <!-- Gerado dinamicamente -->
+          </div>
+        </div>
+
+        <!-- Seção de Mirrors / Links de Download -->
+        <div class="modal-section">
+          <div class="section-label-row">
+            <span class="meta-label" id="modal-links-label" data-i18n="modalLinksLabel">AVAILABLE DOWNLOAD LINKS</span>
+            <button id="modal-copy-primary-link" class="btn btn-sm btn-secondary" data-i18n="modalCopyPrimary">Copy Primary Link</button>
+          </div>
+          <div id="modal-links-container" class="modal-mirrors-list">
+            <!-- Gerado dinamicamente -->
+          </div>
+        </div>
+
+        <!-- Seção de Escolha de Pasta de Instalação / Download -->
+        <div class="modal-section modal-install-dir-section" id="modal-install-dir-section">
+          <div class="section-label-row">
+            <span class="meta-label">PASTA DE INSTALAÇÃO</span>
+          </div>
+          <div style="display: flex; gap: 0.5rem; align-items: center;">
+            <input type="text" id="modal-install-dir-input" class="form-input flex-1" placeholder="D:\Games" readonly>
+            <button type="button" id="btn-modal-change-install-dir" class="btn btn-secondary">
+              📁 <span data-i18n="changeDirBtn">Alterar...</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Seção de Saves & Cloud Sync (Agente 4) -->
+        <div class="modal-section modal-saves-section hidden" id="modal-saves-section">
+          <div class="section-label-row">
+            <span class="meta-label">💾 GESTÃO DE SAVES & BACKUP LOCAL / NUVEM</span>
+            <span class="saves-status-tag" id="saves-status-tag">A verificar...</span>
+          </div>
+          <div class="saves-panel-card">
+            <div class="saves-path-line">
+              <span class="saves-path-lbl">Pasta de Saves:</span>
+              <span class="saves-path-txt" id="saves-detected-path">A pesquisar diretório...</span>
+            </div>
+            <div class="saves-actions-bar">
+              <button type="button" class="btn btn-sm btn-secondary" id="btn-create-save-snapshot">
+                💾 Criar Snapshot Local
+              </button>
+              <button type="button" class="btn btn-sm btn-secondary" id="btn-sync-save-cloud">
+                ☁️ Sincronizar Google Drive
+              </button>
+              <button type="button" class="btn btn-sm btn-secondary" id="btn-restore-save-snapshot">
+                ⏮️ Restaurar Último Save
+              </button>
+            </div>
+            <div class="saves-snapshots-container" id="saves-snapshots-container"></div>
+          </div>
+        </div>
+
+        <!-- Seção de Conquistas Reais do Jogo (In-Game Achievements) -->
+        <div class="modal-section modal-achievements-section" id="modal-game-achievements-section">
+          <div class="section-label-row">
+            <span class="meta-label">🏆 CONQUISTAS DO JOGO</span>
+            <span class="game-ach-progress-text" id="game-ach-progress-text">A carregar conquistas...</span>
+          </div>
+          <div class="game-ach-progress-bar-wrap">
+            <div class="game-ach-progress-bar-fill" id="game-ach-progress-fill" style="width: 0%;"></div>
+          </div>
+          <div class="game-ach-toolbar" id="modal-game-achievements-toolbar">
+            <div class="game-ach-filter-pills" id="modal-game-ach-filter-pills">
+              <!-- Filtros Todos / Desbloqueados / Bloqueados -->
+            </div>
+            <div class="game-ach-search-wrap">
+              <input type="text" id="modal-game-ach-search" class="game-ach-search-input" placeholder="🔍 Pesquisar conquistas..." autocomplete="off" />
+            </div>
+          </div>
+          <div class="game-achievements-grid" id="modal-game-achievements-grid">
+            <!-- Gerado dinamicamente com as conquistas reais do jogo -->
+          </div>
+        </div>
+
+        <div class="modal-section" id="modal-hash-section">
+          <span class="meta-label" data-i18n="modalInfoHash">INFO HASH (BTIH)</span>
+          <div class="hash-tag" id="modal-hash">-</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================================
+       Modal Gerenciador de Fontes & Configurações
+       ========================================================================= -->
+  <div id="sources-modal" class="modal-backdrop hidden">
+    <div class="modal-dialog">
+      <div class="modal-header sources-header">
+        <div class="sources-header-content">
+          <div class="sources-header-badge">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 11a9 9 0 0 1 9 9"/><path d="M4 4a16 16 0 0 1 16 16"/><circle cx="5" cy="19" r="1"/></svg>
+          </div>
+          <div class="sources-header-texts">
+            <h2 class="modal-title" data-i18n="sourcesTitle">Game Sources & Repositories</h2>
+            <p class="modal-subtitle" data-i18n="sourcesSubtitle">Add URLs or import JSON game catalogs to expand your library.</p>
+          </div>
+        </div>
+        <button id="sources-close-btn" class="modal-close" title="Close">&times;</button>
+      </div>
+
+      <!-- Navegação por Abas Fixa (Não rola com o conteúdo interno do modal) -->
+      <div class="sources-tabs-nav">
+        <button class="tab-btn active" data-tab="tab-suggestions">
+          <span class="tab-icon">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18h6"/><path d="M10 22h4"/><path d="M15.09 14c.18-.98.65-1.74 1.41-2.5A4.65 4.65 0 0 0 18 8 6 6 0 0 0 6 8c0 1 .23 2.23 1.5 3.5A4.61 4.61 0 0 1 8.91 14"/></svg>
+          </span>
+          <span class="tab-text" data-i18n="tabSuggestions">Recommended Sources</span>
+        </button>
+        <button class="tab-btn" data-tab="tab-url">
+          <span class="tab-icon">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+          </span>
+          <span class="tab-text" data-i18n="tabUrl">Add by URL</span>
+        </button>
+        <button class="tab-btn" data-tab="tab-upload">
+          <span class="tab-icon">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>
+          </span>
+          <span class="tab-text" data-i18n="tabUpload">Import .json File</span>
+        </button>
+        <button class="tab-btn" data-tab="tab-paste">
+          <span class="tab-icon">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><rect x="8" y="2" width="8" height="4" rx="1" ry="1"/></svg>
+          </span>
+          <span class="tab-text" data-i18n="tabPaste">Paste JSON</span>
+        </button>
+        <button class="tab-btn" data-tab="tab-settings">
+          <span class="tab-icon">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+          </span>
+          <span class="tab-text" data-i18n="tabSteamGridDB">Covers (SteamGridDB)</span>
+        </button>
+      </div>
+
+      <div class="modal-body">
+        <!-- Aba 1: Fontes Recomendadas da Comunidade -->
+        <div id="tab-suggestions" class="tab-pane active">
+          <p class="section-desc" data-i18n="sourcesDescCommunity">Click to add any of the official community sources compatible with AZMEUS and Hydra:</p>
+
+          <div class="suggestions-grid" id="recommended-sources-grid">
+            <!-- Gerado dinamicamente com todas as fontes solicitadas pelo usuário -->
+          </div>
+
+          <div class="cloudflare-notice-card">
+            <h4 data-i18n="cfNoticeTitle">ℹ️ Como Adicionar Fontes Externas da Comunidade</h4>
+            <p data-i18n="cfNoticeDesc">O AZMEUS é um cliente e leitor neutro. Podes ligar qualquer repositório JSON fornecido por terceiros ou pela comunidade colando o link público (ex: GitHub raw) na aba "Adicionar por URL" ou arrastando um ficheiro .json para a aba "Importar Arquivo .json".</p>
+          </div>
+        </div>
+
+        <!-- Aba 2: Adicionar via URL -->
+        <div id="tab-url" class="tab-pane hidden">
+          <div class="add-source-card">
+            <div class="add-source-form">
+              <div class="form-group flex-1">
+                <label for="new-source-url" data-i18n="lblSourceUrl">JSON File URL:</label>
+                <input 
+                  type="url" 
+                  id="new-source-url" 
+                  class="form-input" 
+                  placeholder="https://example.com/games.json or raw.githubusercontent.com/..." 
+                  autocomplete="off"
+                >
+              </div>
+              <div class="form-group" style="min-width: 200px;">
+                <label for="new-source-name" data-i18n="lblSourceName">Source Name (optional):</label>
+                <input 
+                  type="text" 
+                  id="new-source-name" 
+                  class="form-input" 
+                  placeholder="e.g. Community Catalog" 
+                  autocomplete="off"
+                >
+              </div>
+              <div class="form-group form-action">
+                <label>&nbsp;</label>
+                <button id="btn-add-source" class="btn btn-primary">
+                  <span data-i18n="btnAddSource">Add Source</span>
+                </button>
+              </div>
+            </div>
+            <p class="input-hint" data-i18n="hintSourceUrl">Compatible with any public JSON repository accessible without CAPTCHA (GitHub raw, GitLab, HTTP servers, etc.).</p>
+          </div>
+        </div>
+
+        <!-- Aba 3: Upload / Importar Arquivo JSON Local -->
+        <div id="tab-upload" class="tab-pane hidden">
+          <div class="add-source-card">
+            <div class="drop-zone" id="drop-zone">
+              <span class="drop-icon">📁</span>
+              <p class="drop-title" data-i18n="dropTitle">Drag and drop <strong>.json</strong> file here</p>
+              <p class="drop-sub" data-i18n="dropSub">or click to browse from your computer</p>
+              <input type="file" id="file-input" accept=".json" class="hidden">
+              <button type="button" id="btn-choose-file" class="btn btn-secondary btn-sm" style="margin-top: 0.5rem;" data-i18n="btnChooseJson">
+                Choose .json File
+              </button>
+            </div>
+            <div class="upload-progress-wrap hidden" id="upload-status">
+              <span id="upload-status-text">Processing file...</span>
+            </div>
+            <p class="input-hint" data-i18n="hintDrop">Import any compatible .json catalog file stored on your computer.</p>
+          </div>
+        </div>
+
+        <!-- Aba 4: Colar JSON Diretamente -->
+        <div id="tab-paste" class="tab-pane hidden">
+          <div class="add-source-card">
+            <div class="form-group" style="margin-bottom: 0.5rem;">
+              <label for="paste-source-name" data-i18n="lblPasteName">Source Name:</label>
+              <input type="text" id="paste-source-name" class="form-input" placeholder="e.g. Community Catalog">
+            </div>
+            <div class="form-group">
+              <label for="paste-json-text" data-i18n="lblPasteContent">JSON Content:</label>
+              <textarea id="paste-json-text" class="form-input code-box-textarea" rows="5" placeholder='Paste JSON catalog here: { "name": "...", "downloads": [ ... ] }'></textarea>
+            </div>
+            <button id="btn-paste-import" class="btn btn-primary" style="align-self: flex-start; margin-top: 0.5rem;">
+              <span data-i18n="btnImportPasted">Import Pasted JSON</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Aba 5: Configurações de Capas (SteamGridDB) -->
+        <div id="tab-settings" class="tab-pane hidden">
+          <div class="add-source-card">
+            <h3 class="add-source-title" data-i18n="steamGridTitle">Game Covers & Artwork (SteamGridDB)</h3>
+            <p class="section-desc" data-i18n="steamGridDesc">
+              AZMEUS uses the <strong>SteamGridDB</strong> API to fetch high-resolution posters for games across all consoles (with automatic fallback to Steam Store).
+            </p>
+
+            <!-- Status da Chave de API Protegida -->
+            <div class="api-key-status-card">
+              <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 0.5rem;">
+                <div style="display: flex; align-items: center; gap: 0.5rem;">
+                  <span id="api-status-badge" class="badge-direct" data-i18n="apiKeyActive">
+                    Active & Protected Key
+                  </span>
+                  <span id="api-key-masked" class="masked-key-text">2e70•••••••••••••••••••••••••84ad</span>
+                </div>
+                <button id="btn-test-api-key" class="btn btn-secondary btn-sm" title="Test SteamGridDB API key">
+                  <span data-i18n="btnTestConnection">Test Connection</span>
+                </button>
+              </div>
+              <p style="font-size: 0.85rem; color: var(--text-secondary); margin: 0;" data-i18n="keySecurityNotice">
+                <strong>Key Security:</strong> The default API key is securely protected on the local backend server and never exposed to the public internet. All covers are fetched safely through the local proxy.
+              </p>
+              <div id="api-test-result" style="margin-top: 0.5rem; font-size: 0.85rem; display: none;"></div>
+            </div>
+
+            <!-- Opção de Substituição de Chave -->
+            <div class="form-group" style="margin-top: 1rem;">
+              <label for="steamgrid-api-key" style="font-weight: 600; color: var(--text-primary);" data-i18n="lblReplaceKey">
+                Override API Key <span style="font-weight: normal; color: var(--text-muted); font-size: 0.85rem;">(Optional — use your own key if desired)</span>:
+              </label>
+              <div style="display: flex; gap: 0.5rem; margin-top: 0.4rem;">
+                <input 
+                  type="password" 
+                  id="steamgrid-api-key" 
+                  class="form-input flex-1" 
+                  placeholder="Paste a new SteamGridDB API key here..."
+                  autocomplete="off"
+                >
+                <button id="btn-save-api-key" class="btn btn-primary">
+                  <span data-i18n="btnSaveKey">Save Key</span>
+                </button>
+                <button id="btn-reset-api-key" class="btn btn-secondary" title="Restore default key">
+                  <span data-i18n="btnResetDefault">Restore Default</span>
+                </button>
+              </div>
+            </div>
+
+            <p class="input-hint" style="margin-top: 0.75rem;">
+              Need a personal key? Get one for free at <a href="https://www.steamgriddb.com/profile/preferences/api" target="_blank" rel="noopener noreferrer">steamgriddb.com/profile/preferences/api ↗</a>.
+            </p>
+          </div>
+        </div>
+
+        <!-- Lista de Fontes Existentes -->
+        <div class="sources-list-section">
+          <div class="sources-list-header">
+            <h3>Fontes Ativas & Cadastradas</h3>
+            <span id="sources-count-label" class="sources-count-pill">0 fontes ativas</span>
+          </div>
+
+          <div id="sources-list-container" class="sources-list">
+            <!-- Renderizado dinamicamente via JS -->
+          </div>
+        </div>
+      </div>
+
+      <div class="modal-footer">
+        <button id="sources-done-btn" class="btn btn-primary">Concluir</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================================
+       Modal Adicionar / Editar Jogo Local (Fase 1: Biblioteca & Execução)
+       ========================================================================= -->
+  <div id="add-game-modal" class="modal-backdrop hidden">
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <div class="modal-title-wrap">
+          <h2 class="modal-title" id="add-game-modal-title" data-i18n="addGameTitle">Add Local Game</h2>
+          <p class="modal-subtitle" data-i18n="addGameSubtitle">Register an installed game on your PC to launch directly from AZMEUS.</p>
+        </div>
+        <button id="add-game-close-btn" class="modal-close" title="Close">&times;</button>
+      </div>
+
+      <div class="modal-body">
+        <form id="add-game-form" class="add-game-form" onsubmit="return false;">
+          <input type="hidden" id="edit-game-id" value="">
+
+          <button type="button" id="btn-modal-scan-games" class="btn btn-secondary" style="font-size:0.82rem; padding:0.5rem 0.85rem; margin-bottom:1rem; width:100%; display:inline-flex; align-items:center; justify-content:center; gap:0.5rem; border-color: rgba(0, 240, 255, 0.3);">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+            <span data-i18n="btnAutoScan">Auto-detect installed games on PC</span>
+          </button>
+
+          <div class="form-group">
+            <label for="game-local-title"><span data-i18n="lblGameTitle">Game Title:</span> <span style="color: var(--accent-cyan);">*</span></label>
+            <input type="text" id="game-local-title" class="form-input" placeholder="e.g. Cyberpunk 2077, God of War, Hades..." required autocomplete="off">
+          </div>
+
+          <div class="form-row">
+            <div class="form-group flex-1">
+              <label for="game-local-platform" data-i18n="lblGamePlatform">Platform:</label>
+              <select id="game-local-platform" class="custom-select">
+                <option value="pc" selected>PC / Windows (PC)</option>
+                <option value="ps1">PlayStation 1 (PS1)</option>
+                <option value="ps2">PlayStation 2 (PS2)</option>
+                <option value="ps3">PlayStation 3 (PS3)</option>
+                <option value="ps4">PlayStation 4 (PS4)</option>
+                <option value="ns">Nintendo Switch (NS)</option>
+                <option value="snes">Super Nintendo (SNES)</option>
+                <option value="gba">Game Boy Advance (GBA)</option>
+                <option value="recomp">Recomp PC Hub (RECOMP)</option>
+                <option value="other">Other / Emulation</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="game-local-executable"><span data-i18n="lblGameExe">Executable Path (.exe / .bat):</span> <span style="color: var(--accent-cyan);">*</span></label>
+            <div class="input-with-action">
+              <input type="text" id="game-local-executable" class="form-input flex-1" placeholder="C:\Games\MyGame\game.exe" required>
+              <button type="button" id="btn-browse-local-exe" class="btn btn-secondary btn-browse" title="Browse executable in Windows Explorer" data-i18n="btnBrowse">
+                Browse...
+              </button>
+            </div>
+            <p class="input-hint" data-i18n="hintGameExe">Provide the full path to the game executable or main file on Windows.</p>
+          </div>
+
+          <div class="form-group">
+            <label for="game-local-workdir" data-i18n="lblGameWorkdir">Working Directory:</label>
+            <div class="input-with-action">
+              <input type="text" id="game-local-workdir" class="form-input flex-1" placeholder="Optional (defaults to executable folder)">
+              <button type="button" id="btn-browse-local-workdir" class="btn btn-secondary btn-browse" title="Browse folder in Windows Explorer" data-i18n="btnBrowse">
+                Browse...
+              </button>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="game-local-args" data-i18n="lblGameArgs">Launch Arguments:</label>
+            <input type="text" id="game-local-args" class="form-input" placeholder="e.g. -novid -fullscreen -dx11 (Optional)">
+          </div>
+
+          <div class="form-group">
+            <label for="game-local-cover" data-i18n="lblGameCoverUrl">Cover URL (Optional):</label>
+            <input type="url" id="game-local-cover" class="form-input" placeholder="Leave blank to fetch automatically from SteamGridDB">
+          </div>
+        </form>
+      </div>
+
+      <div class="modal-footer">
+        <button id="add-game-cancel-btn" class="btn btn-secondary" data-i18n="btnCancel">Cancel</button>
+        <button id="add-game-submit-btn" class="btn btn-primary btn-glow" data-i18n="btnSaveLibrary">Save to Library</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================================
+       Modal Escanear Jogos Instalados no PC
+       ========================================================================= -->
+  <div id="scan-games-modal" class="modal-backdrop hidden">
+    <div class="modal-dialog modal-dialog-lg" style="max-width: 780px;">
+      <div class="modal-header">
+        <div class="modal-title-wrap">
+          <h2 class="modal-title"><span data-i18n="scanModalTitle">Installed Games Detected</span></h2>
+          <p class="modal-subtitle" data-i18n="scanModalSubtitle">Select discovered games to import directly into your AZMEUS library.</p>
+        </div>
+        <button id="scan-modal-close-btn" class="modal-close" title="Close">&times;</button>
+      </div>
+
+      <div class="modal-body" style="max-height: 480px; overflow-y: auto;">
+        <div id="scan-loading-indicator" class="empty-state" style="padding: 2.5rem 1rem;">
+          <div class="spinner" style="margin: 0 auto 1rem;"></div>
+          <p style="color: var(--text-secondary); font-size: 0.95rem;" data-i18n="scanProgressMsg">Scanning Steam, Epic Games, common drives, and Windows registry...</p>
+        </div>
+        <div id="scan-results-container" class="hidden">
+          <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 0.85rem; padding: 0 0.25rem; flex-wrap: wrap; gap: 0.5rem;">
+            <span id="scan-count-label" style="font-size: 0.85rem; color: var(--text-secondary); font-weight: 500;"></span>
+            <div style="display: flex; align-items: center; gap: 0.5rem;">
+              <button id="btn-scan-add-folder" class="btn btn-secondary" style="font-size: 0.78rem; padding: 0.35rem 0.75rem;">
+                <span data-i18n="btnAddFolderToScan">Add Folder to Scan</span>
+              </button>
+              <button id="btn-scan-rescan" class="btn btn-secondary" style="font-size: 0.78rem; padding: 0.35rem 0.75rem;">
+                <span data-i18n="btnRescan">Re-scan</span>
+              </button>
+              <button id="btn-scan-toggle-all" class="btn btn-secondary" style="font-size: 0.78rem; padding: 0.35rem 0.75rem;" data-i18n="btnDeselectAll">Deselect All</button>
+            </div>
+          </div>
+          <div id="scan-games-list" style="display: flex; flex-direction: column; gap: 0.5rem;"></div>
+        </div>
+      </div>
+
+      <div class="modal-footer">
+        <button id="scan-modal-cancel-btn" class="btn btn-secondary" data-i18n="btnCancel">Cancel</button>
+        <button id="btn-import-scanned-games" class="btn btn-primary btn-glow" disabled>
+          <span data-i18n="btnImportSelected">Add Selected to Library</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================================
+       Modal Configurações Gerais (Fase 4: Agente 5)
+       ========================================================================= -->
+  <div id="settings-modal" class="modal-backdrop fullpage-view hidden">
+    <!-- Topbar de Navegação com Botão Voltar -->
+    <div class="fullpage-topbar">
+      <button class="btn-back" id="settings-back-btn" title="Voltar">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>
+        <span data-i18n="back">Voltar</span>
+      </button>
+      <div class="fullpage-breadcrumbs">
+        <span class="crumb-parent">AZMEUS</span>
+        <span class="crumb-separator">/</span>
+        <span class="crumb-current" data-i18n="settingsTitle">Definições</span>
+      </div>
+    </div>
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <div class="modal-title-wrap">
+          <h2 class="modal-title" data-i18n="settingsTitle">Launcher Settings</h2>
+          <p class="modal-subtitle" data-i18n="settingsSubtitle">Directory preferences, emulator integration, API keys and backups.</p>
+        </div>
+        <button id="settings-close-btn" class="modal-close" title="Close">&times;</button>
+      </div>
+
+      <!-- Abas de Configuração -->
+      <div class="sources-tabs-nav" id="settings-tabs-nav">
+        <button class="tab-btn active" data-tab="tab-cfg-general">
+          <span class="tab-icon">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+          </span>
+          <span class="tab-text" data-i18n="tabCfgGeneral">General & Paths</span>
+        </button>
+        <button class="tab-btn" data-tab="tab-cfg-sources">
+          <span class="tab-icon">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 11a9 9 0 0 1 9 9"/><path d="M4 4a16 16 0 0 1 16 16"/><circle cx="5" cy="19" r="1"/></svg>
+          </span>
+          <span class="tab-text" data-i18n="tabCfgSources">Sources & Repositories</span>
+        </button>
+        <button class="tab-btn" data-tab="tab-cfg-emulators">
+          <span class="tab-icon">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="6" width="20" height="12" rx="2"/><path d="M6 12h4m-2-2v4m9-2h.01m3 0h.01"/></svg>
+          </span>
+          <span class="tab-text" data-i18n="tabCfgEmulators">Emulators</span>
+        </button>
+        <button class="tab-btn" data-tab="tab-cfg-covers">
+          <span class="tab-icon">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+          </span>
+          <span class="tab-text" data-i18n="tabCfgCovers">Covers & APIs</span>
+        </button>
+        <button class="tab-btn" data-tab="tab-cfg-backup">
+          <span class="tab-icon">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
+          </span>
+          <span class="tab-text" data-i18n="tabCfgBackup">Backup & Restore</span>
+        </button>
+        <button class="tab-btn" data-tab="tab-cfg-info">
+          <span class="tab-icon">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
+          </span>
+          <span class="tab-text" data-i18n="tabCfgInfo">Info & Status</span>
+        </button>
+      </div>
+
+      <div class="modal-body">
+        <!-- Aba 1: Geral & Diretórios -->
+        <div id="tab-cfg-general" class="tab-pane active">
+          <div class="form-group">
+            <label for="cfg-download-dir" data-i18n="lblDownloadDir">Default Download Directory:</label>
+            <div class="input-with-action">
+              <input type="text" id="cfg-download-dir" class="form-input flex-1" placeholder="C:\Games\Downloads">
+              <button id="btn-browse-download-dir" class="btn btn-secondary btn-sm" data-i18n="btnBrowse">Browse...</button>
+            </div>
+            <p class="input-hint" data-i18n="hintDownloadDir">Folder where in-launcher downloads and torrents will be stored.</p>
+          </div>
+
+          <div class="form-group">
+            <label for="cfg-close-on-launch" class="checkbox-label" style="display: flex; align-items: center; gap: 0.5rem; cursor: pointer;">
+              <input type="checkbox" id="cfg-close-on-launch">
+              <span data-i18n="chkMinimizeOnLaunch">Minimize Launcher to system tray when launching a game</span>
+            </label>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group flex-1">
+              <label for="cfg-language" data-i18n="cfgLanguageLabel">Interface Language:</label>
+              <select id="cfg-language" class="custom-select">
+                <option value="en" selected>English (US)</option>
+                <option value="pt-BR">Português (Brasil)</option>
+              </select>
+            </div>
+            <div class="form-group flex-1">
+              <label for="cfg-theme" data-i18n="lblVisualTheme">Visual Theme:</label>
+              <select id="cfg-theme" class="custom-select">
+                <option value="oled" selected>Dark OLED Pure (#000000)</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <!-- Aba Fontes & Repositórios (Integrada nas Configurações) -->
+        <div id="tab-cfg-sources" class="tab-pane hidden">
+          <div class="sources-cfg-wrap">
+            <!-- Bloco 1: Cartão de Adição de Nova Fonte -->
+            <div class="sources-add-card">
+              <h3 style="font-size: 0.95rem; font-weight: 700; color: var(--text-white); margin: 0 0 0.35rem 0; display: flex; align-items: center; gap: 0.5rem;">
+                <span>➕</span> <span data-i18n="addSourceTitle">Adicionar Nova Fonte / Repositório</span>
+              </h3>
+              <p class="section-desc" style="margin-bottom: 0.85rem;" data-i18n="sourcesSubtitle">Adicione URLs remotas de catálogos JSON para expandir os jogos disponíveis no AZMEUS.</p>
+              
+              <div class="input-with-action">
+                <input type="url" id="cfg-source-url-input" class="form-input flex-1" placeholder="https://exemplo.com/catalogo.json">
+                <button type="button" id="btn-cfg-add-source-url" class="btn btn-primary btn-sm">➕ Adicionar Fonte</button>
+              </div>
+            </div>
+
+            <!-- Bloco 2: Lista Completa de Fontes Ativas (Em baixo com espaço amplo) -->
+            <div class="sources-list-section">
+              <div style="display: flex; justify-content: space-between; align-items: center;">
+                <h3 style="font-size: 1.05rem; font-weight: 700; color: var(--text-white); margin: 0; display: flex; align-items: center; gap: 0.5rem;">
+                  <span>📦</span> <span>Fontes Ativas e Repositórios (<span id="cfg-sources-count" style="color: var(--accent-cyan);">0</span>)</span>
+                </h3>
+                <button type="button" id="btn-cfg-sync-all-sources" class="btn btn-secondary btn-sm" style="display: inline-flex; align-items: center; gap: 0.4rem;">
+                  <span>🔄</span> <span data-i18n="btnSyncAllSources">Sincronizar Todas as Fontes</span>
+                </button>
+              </div>
+
+              <!-- Lista Expandida sem limitação de 280px -->
+              <div id="cfg-sources-list" class="sources-list-container">
+                <!-- Renderizado dinamicamente pelo JavaScript -->
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Aba 2: Emuladores por Console -->
+        <div id="tab-cfg-emulators" class="tab-pane hidden">
+          <p class="section-desc" data-i18n="hintEmulators">Configure emulator executable paths to launch ROMs and ISOs directly:</p>
+          <div class="form-group">
+            <label for="cfg-emu-ps2">PlayStation 2 (PCSX2):</label>
+            <div class="input-with-action">
+              <input type="text" id="cfg-emu-ps2" class="form-input flex-1" placeholder="C:\Emulators\PCSX2\pcsx2.exe">
+              <button type="button" class="btn btn-secondary btn-sm btn-browse" data-browse-for="cfg-emu-ps2" data-i18n="btnBrowse">📁 Browse...</button>
+            </div>
+          </div>
+          <div class="form-group">
+            <label for="cfg-emu-ps1">PlayStation 1 (DuckStation):</label>
+            <div class="input-with-action">
+              <input type="text" id="cfg-emu-ps1" class="form-input flex-1" placeholder="C:\Emulators\DuckStation\duckstation.exe">
+              <button type="button" class="btn btn-secondary btn-sm btn-browse" data-browse-for="cfg-emu-ps1" data-i18n="btnBrowse">📁 Browse...</button>
+            </div>
+          </div>
+          <div class="form-group">
+            <label for="cfg-emu-ps3">PlayStation 3 (RPCS3):</label>
+            <div class="input-with-action">
+              <input type="text" id="cfg-emu-ps3" class="form-input flex-1" placeholder="C:\Emulators\RPCS3\rpcs3.exe">
+              <button type="button" class="btn btn-secondary btn-sm btn-browse" data-browse-for="cfg-emu-ps3" data-i18n="btnBrowse">📁 Browse...</button>
+            </div>
+          </div>
+          <div class="form-group">
+            <label for="cfg-emu-switch">Nintendo Switch (Ryujinx / Yuzu):</label>
+            <div class="input-with-action">
+              <input type="text" id="cfg-emu-switch" class="form-input flex-1" placeholder="C:\Emulators\Ryujinx\Ryujinx.exe">
+              <button type="button" class="btn btn-secondary btn-sm btn-browse" data-browse-for="cfg-emu-switch" data-i18n="btnBrowse">📁 Browse...</button>
+            </div>
+          </div>
+          <div class="form-group">
+            <label for="cfg-emu-snes">Retro / SNES / GBA (RetroArch / Snes9x):</label>
+            <div class="input-with-action">
+              <input type="text" id="cfg-emu-snes" class="form-input flex-1" placeholder="C:\Emulators\RetroArch\retroarch.exe">
+              <button type="button" class="btn btn-secondary btn-sm btn-browse" data-browse-for="cfg-emu-snes" data-i18n="btnBrowse">📁 Browse...</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Aba 3: Capas & APIs -->
+        <div id="tab-cfg-covers" class="tab-pane hidden">
+          <div class="api-key-config-box">
+            <div class="form-group">
+              <label for="cfg-steamgrid-api-key" data-i18n="lblSteamGridKey">SteamGridDB API Key:</label>
+              <div class="input-with-action">
+                <input type="password" id="cfg-steamgrid-api-key" class="form-input flex-1" placeholder="Paste your API key here...">
+              </div>
+              <p class="input-hint" data-i18n="hintSteamGridKey">By default, AZMEUS includes a protected key and official Steam Store fallback.</p>
+            </div>
+            <div style="margin-top: 0.75rem; display: flex; gap: 0.5rem;">
+              <button id="btn-cfg-save-api-key" class="btn btn-primary btn-sm" data-i18n="btnSaveKey">Save Key</button>
+              <button id="btn-cfg-test-api-key" class="btn btn-secondary btn-sm" data-i18n="btnTestConnection">Test Connection</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Aba 4: Backup & Restauração -->
+        <div id="tab-cfg-backup" class="tab-pane hidden">
+          <p class="section-desc" data-i18n="hintBackup">Export or restore all your library data, favorites, and registered sources:</p>
+          <div style="display: flex; gap: 1rem; margin-top: 1rem; flex-wrap: wrap;">
+            <button id="btn-export-backup" class="btn btn-primary">
+              <span data-i18n="btnExportBackup">Export Full Backup (.json)</span>
+            </button>
+            <button id="btn-import-backup" class="btn btn-secondary">
+              <span data-i18n="btnImportBackup">Import / Restore Backup</span>
+            </button>
+            <input type="file" id="backup-file-input" accept=".json" class="hidden">
+          </div>
+          <div id="backup-status-text" class="input-hint" style="margin-top: 1rem;"></div>
+        </div>
+
+        <!-- Aba 5: Info & Status -->
+        <div id="tab-cfg-info" class="tab-pane hidden">
+          <div class="settings-info-card">
+            <div class="info-card-header">
+              <div class="info-logo-badge">AZMEUS</div>
+              <div>
+                <h3 class="info-card-title">AZMEUS V1.0</h3>
+                <p class="info-card-subtitle">Dark Gaming Vault & Multi-Source Desktop Launcher</p>
+              </div>
+            </div>
+            <div class="info-grid">
+              <div class="info-item">
+                <span class="info-label">Versão da Aplicação</span>
+                <span class="info-value">AZMEUS V1.0 (Pre-Release Development Build)</span>
+              </div>
+              <div class="info-item">
+                <span class="info-label">Estado do SteamGridDB</span>
+                <span class="info-value status-online">
+                  <span class="status-dot-green"></span> Ativo e Conectado (API Proxy Local)
+                </span>
+              </div>
+              <div class="info-item">
+                <span class="info-label">Cache de Capas & Artworks</span>
+                <span class="info-value" id="info-covers-count">Pronto</span>
+              </div>
+              <div class="info-item">
+                <span class="info-label">Ambiente Desktop</span>
+                <span class="info-value">Tauri 2 Native GUI (Microsoft Edge WebView2)</span>
+              </div>
+              <div class="info-item">
+                <span class="info-label">Motor Universal de Recomp</span>
+                <span class="info-value status-ready">Pronto (Suporte a ~1.938 Jogos)</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="modal-footer">
+        <button id="settings-save-btn" class="btn btn-primary" data-i18n="btnSavePreferences">Save Preferences</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================================
+       Modal de Instalação Automatizada de Jogos Recompilados (Recomp Engine)
+       ========================================================================= -->
+  <div id="recomp-setup-modal" class="modal-backdrop hidden">
+    <div class="modal-dialog modal-recomp-hud" style="max-width: 680px;">
+      <div class="modal-header">
+        <div class="modal-title-wrap">
+          <div class="modal-badges-row">
+            <span class="platform-badge" style="background: rgba(168, 85, 247, 0.15); color: #a855f7;">⚡ PC RECOMP</span>
+            <span class="source-badge">Recomp Setup Wizard</span>
+          </div>
+          <h2 id="recomp-modal-title" class="modal-title">Install Recomp Game</h2>
+        </div>
+        <button id="recomp-modal-close-btn" class="modal-close" title="Close">&times;</button>
+      </div>
+
+      <div class="modal-body" style="padding: 1.25rem 1.5rem;">
+        <div id="recomp-modal-info" class="meta-card" style="border-left: 3px solid var(--accent-purple); padding: 1rem;">
+          <div style="display: flex; gap: 0.85rem; align-items: center;">
+            <div id="recomp-modal-icon" style="font-size: 2rem;">⚙️</div>
+            <div>
+              <h3 id="recomp-modal-gamename" style="font-size: 1.05rem; font-weight: 700; color: var(--text-primary); margin: 0 0 0.25rem 0;">Game Title</h3>
+              <p id="recomp-modal-desc" style="font-size: 0.82rem; color: var(--text-muted); margin: 0; line-height: 1.4;">
+                This native PC recompilation runs at full 60+ FPS without emulation, using game assets extracted directly from your original legally dumped game ROM or disc image.
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Step 1: Requirements & ROM Picker -->
+        <div class="recomp-step-card" id="recomp-step-1">
+          <h4 style="font-size: 0.9rem; font-weight: 700; color: var(--accent-cyan); margin: 0 0 0.5rem 0; display: flex; align-items: center; gap: 0.5rem;">
+            <span>1️⃣</span> <span data-i18n="recompStepRom">Select Your Original Game ROM / File</span>
+          </h4>
+          <p id="recomp-rom-requirements" style="font-size: 0.8rem; color: var(--text-secondary); margin: 0 0 0.75rem 0;">
+            Requires your original game file (.z64, .n64, .v64, .nsp, .nup, .xci, or .iso).
+          </p>
+          <div style="display: flex; gap: 0.5rem; align-items: center;">
+            <input type="text" id="recomp-rom-path" class="form-input flex-1" placeholder="C:\Roms\MyGame.z64" readonly>
+            <button type="button" id="btn-recomp-browse-rom" class="btn btn-secondary">
+              📁 Browse ROM...
+            </button>
+          </div>
+        </div>
+
+        <!-- Step 2: Target Folder -->
+        <div class="recomp-step-card" id="recomp-step-2">
+          <h4 style="font-size: 0.9rem; font-weight: 700; color: var(--text-primary); margin: 0 0 0.5rem 0; display: flex; align-items: center; gap: 0.5rem;">
+            <span>2️⃣</span> <span data-i18n="recompStepDest">Install Destination Folder</span>
+          </h4>
+          <div style="display: flex; gap: 0.5rem; align-items: center;">
+            <input type="text" id="recomp-install-path" class="form-input flex-1" placeholder="C:\Games\AZMEUS Recomps\GameName">
+            <button type="button" id="btn-recomp-browse-dest" class="btn btn-secondary">
+              📁 Change...
+            </button>
+          </div>
+        </div>
+
+        <!-- Step 3: Progress Tracker (HUD) -->
+        <div id="recomp-progress-section" class="hidden" style="margin-top: 1rem;">
+          <div class="recomp-hud-box">
+            
+            <div style="display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 0.5rem;">
+              <div style="display: flex; align-items: center; gap: 0.6rem;">
+                <span class="recomp-spinner" id="recomp-spinner" style="font-size: 1.1rem;">⚙️</span>
+                <span id="recomp-status-phase" style="color: var(--accent-purple); font-weight: 700; font-size: 0.95rem;">Compilação de Código Nativo</span>
+              </div>
+              <span id="recomp-status-percent" style="font-family: var(--font-mono); font-size: 1.35rem; font-weight: 800; color: #a855f7;">0%</span>
+            </div>
+
+            <div class="progress-bar-wrap" style="height: 10px; background: rgba(255,255,255,0.06); border-radius: 5px; overflow: hidden; margin-bottom: 0.6rem; box-shadow: inset 0 1px 3px rgba(0,0,0,0.5);">
+              <div id="recomp-progress-fill" style="height: 100%; width: 0%; background: linear-gradient(90deg, #7c3aed, #a855f7, #38bdf8); transition: width 0.4s cubic-bezier(0.4, 0, 0.2, 1); box-shadow: 0 0 12px rgba(168, 85, 247, 0.5);"></div>
+            </div>
+
+            <div style="display: flex; justify-content: space-between; font-size: 0.8rem; color: var(--text-secondary); margin-bottom: 0.75rem;">
+              <span id="recomp-status-details" style="font-weight: 500;">A inicializar...</span>
+              <span id="recomp-status-eta" style="font-family: var(--font-mono); color: var(--accent-cyan); font-weight: 600;"></span>
+            </div>
+
+            <!-- Terminal log toggle & box -->
+            <div class="recomp-terminal-wrap" style="border-top: 1px solid rgba(255,255,255,0.08); padding-top: 0.6rem;">
+              <div style="display: flex; justify-content: space-between; align-items: center; cursor: pointer;" id="btn-toggle-recomp-logs">
+                <span style="font-size: 0.75rem; color: var(--text-muted); font-family: var(--font-mono);">Terminal de Instalação (em tempo real)</span>
+                <span id="recomp-logs-chevron" style="font-size: 0.75rem; color: var(--text-muted);">▼</span>
+              </div>
+              <pre id="recomp-terminal-box" class="recomp-terminal-box" style="margin-top: 0.4rem;"></pre>
+            </div>
+
+          </div>
+        </div>
+      </div>
+
+      <div class="modal-footer" style="display: flex; justify-content: space-between; align-items: center;">
+        <button id="recomp-modal-cancel-btn" class="btn btn-secondary" data-i18n="btnCancel">Cancel</button>
+        <div style="display: flex; gap: 0.6rem; align-items: center;">
+          <button id="recomp-modal-start-btn" class="btn btn-primary btn-glow" style="background: linear-gradient(135deg, var(--accent-purple), #7c3aed);">
+            ⚡ <span data-i18n="recompStartBtn">Start Automated Recomp Installation</span>
+          </button>
+          <button id="recomp-modal-play-btn" class="btn btn-primary btn-glow hidden">
+            ▶ <span data-i18n="playNowBtn">Play Now</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================================
+       Página Dedicada de Perfis, Contas, Conquistas e Cloud Saves (Full-Page View)
+       ========================================================================= -->
+  <div id="profiles-modal" class="modal-backdrop fullpage-view hidden">
+    <!-- Topbar de Navegação com Botão Voltar -->
+    <div class="fullpage-topbar">
+      <button class="btn-back" id="profiles-back-btn" title="Voltar">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>
+        <span data-i18n="back">Voltar</span>
+      </button>
+      <div class="fullpage-breadcrumbs">
+        <span class="crumb-parent">AZMEUS</span>
+        <span class="crumb-separator">/</span>
+        <span class="crumb-current" data-i18n="profileCentralTitle">Central do Jogador & Contas</span>
+      </div>
+    </div>
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <div class="modal-title-wrap">
+          <h2 class="modal-title" style="display: flex; align-items: center; gap: 0.65rem;">
+            <span>👤</span> <span data-i18n="profileCentralTitle">Central do Jogador & Contas</span>
+          </h2>
+          <p class="modal-subtitle">Estatísticas de gameplay, login de utilizador, conquistas desbloqueadas e sincronização de saves na nuvem.</p>
+        </div>
+      </div>
+
+      <div class="profiles-nav-tabs">
+        <button type="button" class="profile-tab-btn active" data-tab="tab-profile-overview">Meu Perfil</button>
+        <button type="button" class="profile-tab-btn" data-tab="tab-profile-auth">Entrar / Criar Conta</button>
+        <button type="button" class="profile-tab-btn" data-tab="tab-profile-achievements">Conquistas dos Jogos</button>
+        <button type="button" class="profile-tab-btn" data-tab="tab-profile-cloud">Google Drive Cloud</button>
+      </div>
+
+      <div class="modal-body profiles-modal-body">
+        <!-- Tab 1: Overview -->
+        <div class="profile-tab-content active" id="tab-profile-overview">
+          <div class="profile-hero-card">
+            <img src="icons/icon.png" class="profile-hero-avatar" id="overview-avatar" alt="Avatar">
+            <div class="profile-hero-info">
+              <div class="profile-name-row">
+                <h3 id="overview-name">Jogador Principal</h3>
+                <span class="profile-level-badge" id="overview-level-badge">Nível 1</span>
+              </div>
+              <div class="profile-email-badge" id="overview-email" style="font-size: 0.8rem; color: var(--text-muted); margin-bottom: 0.4rem;">jogador@azmeus.local</div>
+              <div class="profile-xp-wrap">
+                <div class="profile-xp-bar">
+                  <div class="profile-xp-fill" id="overview-xp-fill" style="width: 25%;"></div>
+                </div>
+                <div class="profile-xp-text" id="overview-xp-text">250 / 1000 XP</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="profile-stats-grid">
+            <div class="profile-stat-box">
+              <span class="profile-stat-val" id="stat-playtime">0h 0m</span>
+              <span class="profile-stat-lbl">Tempo de Jogo Total</span>
+            </div>
+            <div class="profile-stat-box">
+              <span class="profile-stat-val" id="stat-games">0</span>
+              <span class="profile-stat-lbl">Jogos na Biblioteca</span>
+            </div>
+            <div class="profile-stat-box">
+              <span class="profile-stat-val" id="stat-achievements">0</span>
+              <span class="profile-stat-lbl">Conquistas de Jogos</span>
+            </div>
+            <div class="profile-stat-box">
+              <span class="profile-stat-val" id="stat-cloud-status">Ativo</span>
+              <span class="profile-stat-lbl">Cloud Saves</span>
+            </div>
+          </div>
+
+          <div style="margin-top: 1.5rem; display: flex; justify-content: flex-end; gap: 0.75rem;">
+            <button type="button" class="btn btn-secondary" id="btn-account-logout">
+              🚪 Terminar Sessão / Logout
+            </button>
+          </div>
+        </div>
+
+        <!-- Tab 2: Entrar / Criar Conta (Email & Password) -->
+        <div class="profile-tab-content" id="tab-profile-auth">
+          <div class="auth-toggle-bar" style="display: flex; gap: 0.5rem; margin-bottom: 1.25rem;">
+            <button type="button" class="btn btn-sm btn-secondary active auth-subtab-btn" data-auth-target="auth-pane-login" id="btn-auth-subtab-login">🔑 Iniciar Sessão</button>
+            <button type="button" class="btn btn-sm btn-secondary auth-subtab-btn" data-auth-target="auth-pane-register" id="btn-auth-subtab-register">📝 Criar Nova Conta</button>
+          </div>
+
+          <!-- Sub-aba Login -->
+          <div class="auth-pane" id="auth-pane-login">
+            <div class="auth-form-card" style="background: rgba(255,255,255,0.03); border: 1px solid var(--border-subtle); border-radius: var(--radius-md); padding: 1.25rem; display: flex; flex-direction: column; gap: 0.85rem;">
+              <h4 style="margin: 0; font-size: 1rem; color: #fff;">Iniciar Sessão com Conta AZMEUS</h4>
+              <p style="margin: 0; font-size: 0.8rem; color: var(--text-muted);">Introduza o seu email e palavra-passe para aceder ao seu perfil, conquistas e saves na nuvem.</p>
+              
+              <div class="form-group" style="display: flex; flex-direction: column; gap: 0.35rem;">
+                <label style="font-size: 0.75rem; color: var(--text-muted); font-weight: 600;">EMAIL OU UTILIZADOR</label>
+                <input type="text" id="input-login-email" class="form-input" placeholder="seu-email@exemplo.com">
+              </div>
+
+              <div class="form-group" style="display: flex; flex-direction: column; gap: 0.35rem;">
+                <label style="font-size: 0.75rem; color: var(--text-muted); font-weight: 600;">PALAVRA-PASSE</label>
+                <input type="password" id="input-login-password" class="form-input" placeholder="••••••••">
+              </div>
+
+              <button type="button" class="btn btn-primary" id="btn-submit-login" style="margin-top: 0.5rem;">
+                🚀 Iniciar Sessão
+              </button>
+            </div>
+          </div>
+
+          <!-- Sub-aba Registar -->
+          <div class="auth-pane hidden" id="auth-pane-register">
+            <div class="auth-form-card" style="background: rgba(255,255,255,0.03); border: 1px solid var(--border-subtle); border-radius: var(--radius-md); padding: 1.25rem; display: flex; flex-direction: column; gap: 0.85rem;">
+              <h4 style="margin: 0; font-size: 1rem; color: #fff;">Criar Nova Conta no AZMEUS</h4>
+              <p style="margin: 0; font-size: 0.8rem; color: var(--text-muted);">Crie uma conta para sincronizar o seu progresso, biblioteca e conquistas.</p>
+
+              <div class="form-group" style="display: flex; flex-direction: column; gap: 0.35rem;">
+                <label style="font-size: 0.75rem; color: var(--text-muted); font-weight: 600;">NOME DE UTILIZADOR</label>
+                <input type="text" id="input-register-username" class="form-input" placeholder="Ex: Ghost-Faith">
+              </div>
+
+              <div class="form-group" style="display: flex; flex-direction: column; gap: 0.35rem;">
+                <label style="font-size: 0.75rem; color: var(--text-muted); font-weight: 600;">ENDEREÇO DE EMAIL</label>
+                <input type="email" id="input-register-email" class="form-input" placeholder="seu-email@exemplo.com">
+              </div>
+
+              <div class="form-group" style="display: flex; flex-direction: column; gap: 0.35rem;">
+                <label style="font-size: 0.75rem; color: var(--text-muted); font-weight: 600;">PALAVRA-PASSE</label>
+                <input type="password" id="input-register-password" class="form-input" placeholder="Pelo menos 4 caracteres">
+              </div>
+
+              <div class="form-group" style="display: flex; flex-direction: column; gap: 0.35rem;">
+                <label style="font-size: 0.75rem; color: var(--text-muted); font-weight: 600;">ESCOLHER AVATAR</label>
+                <select id="select-register-avatar" class="custom-select">
+                  <option value="icons/icon.png">Ícone Oficial AZMEUS</option>
+                  <option value="https://cdn2.steamgriddb.com/icon/32x32.png">Gamer Retro</option>
+                  <option value="https://cdn2.steamgriddb.com/icon/64x64.png">Cyberpunk Neon</option>
+                  <option value="https://cdn2.steamgriddb.com/icon/48x48.png">Mestre Ninja</option>
+                </select>
+              </div>
+
+              <button type="button" class="btn btn-primary" id="btn-submit-register" style="margin-top: 0.5rem;">
+                ✨ Criar Conta
+              </button>
+            </div>
+          </div>
+
+          <!-- Contas Registadas no Dispositivo -->
+          <div class="profiles-list-section" style="margin-top: 1.5rem;">
+            <h4 class="profiles-section-sub">Contas Neste Dispositivo</h4>
+            <div class="profiles-grid-list" id="profiles-grid-list">
+              <!-- Gerado dinamicamente -->
+            </div>
+          </div>
+        </div>
+
+        <!-- Tab 3: Conquistas dos Jogos -->
+        <div class="profile-tab-content" id="tab-profile-achievements">
+          <div class="game-achievements-header" style="margin-bottom: 1rem; padding: 0.75rem 1rem; background: rgba(0,240,255,0.06); border: 1px solid rgba(0,240,255,0.2); border-radius: var(--radius-sm); display: flex; justify-content: space-between; align-items: center; gap: 0.75rem; flex-wrap: wrap;">
+            <div style="display: flex; align-items: center; gap: 0.75rem;">
+              <span style="font-size: 0.88rem; font-weight: 700; color: #fff;">🏆 Conquistas Reais dos Jogos</span>
+              <span id="game-ach-summary-badge" class="badge" style="background: var(--accent-cyan); color: #000; font-weight: 800; padding: 2px 8px; border-radius: 99px;">0 Desbloqueadas</span>
+              <span id="game-ach-games-count-badge" class="badge badge-subtle" style="font-size: 0.72rem;">0 Jogos Rastreados</span>
+            </div>
+            <div style="display: flex; align-items: center; gap: 0.5rem;">
+              <button type="button" class="btn btn-outline-cyan btn-sm" id="btn-scan-local-achievements" title="Verificar ficheiros de conquistas de emuladores no PC">
+                🔄 Verificar Conquistas Locais
+              </button>
+            </div>
+          </div>
+
+          <!-- Seletor / Filtro por Jogo -->
+          <div class="profile-ach-games-bar" id="profile-ach-games-bar">
+            <!-- Pílulas de seleção de jogo geradas dinamicamente -->
+          </div>
+
+          <!-- Sub-toolbar de pesquisa & estado -->
+          <div class="profile-ach-subtoolbar" id="profile-ach-subtoolbar" style="display: flex; justify-content: space-between; align-items: center; gap: 0.75rem; margin-bottom: 0.85rem; flex-wrap: wrap;">
+            <div class="profile-ach-filter-pills" id="profile-ach-filter-pills" style="display: flex; gap: 0.4rem;">
+              <!-- Filtros Todos / Desbloqueados -->
+            </div>
+            <div class="profile-ach-search-wrap" style="flex: 1; max-width: 280px;">
+              <input type="text" id="profile-ach-search" class="game-ach-search-input" placeholder="🔍 Pesquisar conquistas..." autocomplete="off" />
+            </div>
+          </div>
+
+          <div class="achievements-catalog-grid" id="achievements-catalog-grid">
+            <!-- Gerado dinamicamente com as conquistas dos jogos -->
+          </div>
+        </div>
+
+        <!-- Tab 4: Google Drive Cloud Settings -->
+        <div class="profile-tab-content" id="tab-profile-cloud">
+          <div class="cloud-settings-card">
+            <div class="cloud-header-status">
+              <span class="cloud-icon">☁️</span>
+              <div class="cloud-title-block">
+                <h4>Conector Google Drive Cloud Saves</h4>
+                <p>Vincule a sua conta Google para sincronizar e proteger os seus ficheiros de progresso na pasta <code>AZMEUS_SAVES/</code></p>
+              </div>
+            </div>
+
+            <!-- Formulário de Conexão Google Drive -->
+            <div class="cloud-auth-box" id="cloud-auth-box" style="margin: 1.25rem 0; padding: 1.25rem; background: rgba(255,255,255,0.03); border: 1px solid var(--border-subtle); border-radius: var(--radius-md);">
+              <div class="cloud-auth-status-line" style="margin-bottom: 1rem;">
+                <span style="font-weight: 600;">Status do Google Drive:</span>
+                <span class="cloud-status-badge" id="cloud-connection-status">A verificar...</span>
+              </div>
+
+              <div id="cloud-connect-form" style="display: flex; gap: 0.5rem; align-items: flex-end;">
+                <div class="form-group flex-1" style="display: flex; flex-direction: column; gap: 0.35rem;">
+                  <label style="font-size: 0.75rem; color: var(--text-muted); font-weight: 600;">EMAIL DA CONTA GOOGLE</label>
+                  <input type="email" id="input-gdrive-email" class="form-input" placeholder="exemplo@gmail.com">
+                </div>
+                <button type="button" class="btn btn-primary" id="btn-gdrive-connect" style="white-space: nowrap;">
+                  🔗 Conectar Google Drive
+                </button>
+              </div>
+
+              <div id="cloud-connected-info" class="hidden" style="margin-top: 1rem; padding-top: 1rem; border-top: 1px solid var(--border-subtle); display: flex; justify-content: space-between; align-items: center;">
+                <div>
+                  <div style="font-size: 0.85rem; color: #fff; font-weight: 700;">Conta Vinculada: <span id="gdrive-connected-email" style="color: var(--accent-cyan);">-</span></div>
+                  <div style="font-size: 0.75rem; color: var(--text-muted); margin-top: 0.2rem;">Espaço Utilizado: <span id="gdrive-quota-text">18.4 MB / 15.0 GB</span></div>
+                </div>
+                <button type="button" class="btn btn-ghost btn-sm" id="btn-gdrive-disconnect" style="color: #ef4444; border: 1px solid rgba(239, 68, 68, 0.3);">
+                  Desconectar
+                </button>
+              </div>
+            </div>
+
+            <div class="cloud-actions-row">
+              <button type="button" class="btn btn-primary" id="btn-cloud-manual-sync">
+                ☁️ Sincronizar Todos os Saves Agora
+              </button>
+              <button type="button" class="btn btn-secondary" id="btn-cloud-open-folder">
+                📂 Abrir Pasta Local de Snapshots
+              </button>
+            </div>
+            <div class="cloud-info-note" style="margin-top: 1rem;">
+              ℹ️ O AZMEUS mantém rotação automática das últimas 3 versões salvas para cada jogo localmente e sincroniza na nuvem quando conectado.
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="modal-footer">
+        <button id="profiles-modal-done-btn" class="btn btn-secondary">Fechar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================================
+       MODAL DE DOWNLOADS & FILA (FULL-PAGE VIEW COMPATÍVEL COM BIG PICTURE)
+       ========================================================================= -->
+  <div id="downloads-modal" class="modal-backdrop fullpage-view hidden">
+    <div class="fullpage-topbar">
+      <button class="btn-back" id="downloads-modal-back-btn" title="Voltar">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>
+        <span>Voltar</span>
+      </button>
+      <div class="fullpage-breadcrumbs">
+        <span class="crumb-parent">AZMEUS</span>
+        <span class="crumb-separator">/</span>
+        <span class="crumb-current">Downloads & Fila</span>
+      </div>
+    </div>
+    <div id="downloads-modal-body" class="downloads-modal-body" style="padding: 1.5rem 3.5rem; width: 100%; box-sizing: border-box; overflow-y: auto;">
+      <!-- Conteúdo renderizado dinamicamente -->
+    </div>
+  </div>
+
+  <!-- =========================================================================
+       MODO BIG PICTURE CINEMÁTICO (INSPIRADO NA STEAM & HYDRA LAUNCHER)
+       ========================================================================= -->
+  <div id="bigpicture-overlay" class="bigpicture-overlay hidden">
+    <!-- Cinematic Boot Transition Overlay -->
+    <div id="bp-transition-curtain" class="bp-transition-curtain hidden">
+      <div class="bp-transition-content">
+        <div class="bp-transition-logo-wrap">
+          <div class="bp-transition-glow-ring"></div>
+          <img src="icons/icon.png" class="bp-transition-logo" alt="AZMEUS">
+        </div>
+        <div class="bp-transition-title">AZMEUS</div>
+        <div class="bp-transition-subtitle">MODO BIG PICTURE</div>
+        <div class="bp-transition-bar">
+          <div class="bp-transition-bar-fill"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Ambient Wallpaper Backdrop -->
+    <div class="bp-ambient-bg" id="bp-ambient-bg"></div>
+    <div class="bp-ambient-vignette"></div>
+
+    <!-- Topbar Big Picture -->
+    <header class="bp-topbar">
+      <div class="bp-topbar-left">
+        <div class="bp-brand">
+          <img src="icons/icon.png" class="bp-brand-logo" alt="AZMEUS" width="28" height="28">
+          <span class="bp-brand-title">AZMEUS <span class="bp-brand-sub">BIG PICTURE</span></span>
+        </div>
+        <div class="bp-clock-wrap">
+          <span id="bp-clock" class="bp-clock">12:00</span>
+        </div>
+      </div>
+
+      <!-- Search Bar in Big Picture -->
+      <div class="bp-search-container" id="bp-search-container">
+        <div class="bp-search-pill" id="bp-search-pill" title="Pesquisar jogos no catálogo">
+          <svg class="bp-search-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+          <input type="text" id="bp-search-input" class="bp-search-input" placeholder="Pesquisar jogos, tags, consolas..." autocomplete="off">
+          <button type="button" class="bp-search-clear hidden" id="bp-search-clear" title="Limpar pesquisa">✕</button>
+          <span class="bp-search-kbd-hint"><kbd>Y</kbd> Pesquisar</span>
+        </div>
+      </div>
+
+      <div class="bp-topbar-right">
+        <div class="bp-gamepad-pill" id="bp-gamepad-pill">
+          <span class="bp-status-dot"></span>
+          <span id="bp-controller-status-text">🎮 Comando Conectado</span>
+        </div>
+
+        <button type="button" class="bp-topbar-btn" id="bp-btn-downloads" title="Gerenciador de Downloads">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+          <span>Downloads</span>
+          <span id="bp-downloads-badge" class="bp-badge-count hidden">0</span>
+        </button>
+
+        <button type="button" class="bp-topbar-btn" id="bp-btn-settings" title="Definições do Launcher">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+          <span>Definições</span>
+        </button>
+
+        <div class="bp-user-pill clickable" id="bp-user-pill" title="Central do Jogador">
+          <img src="icons/icon.png" class="bp-user-avatar" id="bp-user-avatar" alt="Avatar">
+          <span class="bp-user-name" id="bp-user-name">Jogador Principal</span>
+          <span class="bp-user-lvl" id="bp-user-lvl">Nvl 1</span>
+        </div>
+
+        <button type="button" class="bp-btn-exit" id="bp-btn-exit" title="Sair do Modo Big Picture (Esc / F11)">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+          <span>Sair</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Category Filter Shelf Bar -->
+    <div class="bp-category-bar">
+      <button type="button" class="bp-cat-btn active" data-cat="hot">🔥 Em Destaque</button>
+      <button type="button" class="bp-cat-btn" data-cat="library">📚 Minha Biblioteca</button>
+      <button type="button" class="bp-cat-btn" data-cat="recomp">⚡ Portes PC Recomp</button>
+      <button type="button" class="bp-cat-btn" data-cat="all">🌐 Todos os Jogos</button>
+      <button type="button" class="bp-cat-btn" data-cat="downloads">📥 Downloads</button>
+    </div>
+
+    <!-- Main Stage: Carousel and Highlighted Game Info -->
+    <main class="bp-main-stage">
+      <div class="bp-carousel-wrap">
+        <div class="bp-carousel-track" id="bp-carousel-track">
+          <!-- Big Picture Cards gerados dinamicamente -->
+        </div>
+      </div>
+
+      <!-- Focused Game Spotlight Display -->
+      <div class="bp-spotlight-card" id="bp-spotlight-card">
+        <div class="bp-spotlight-meta">
+          <div class="bp-spotlight-badges">
+            <span class="bp-platform-badge" id="bp-spot-platform">PC</span>
+            <span class="bp-rating-badge" id="bp-spot-rating">★ 5.0</span>
+            <span class="bp-genre-badge" id="bp-spot-genre">Ação</span>
+            <span class="bp-year-badge" id="bp-spot-year">2024</span>
+          </div>
+          <div class="bp-spotlight-title-container" id="bp-spot-title-container">
+            <img id="bp-spot-logo-img" class="bp-spotlight-logo hidden" alt="" onerror="this.classList.add('hidden'); document.getElementById('bp-spot-title').classList.remove('hidden');">
+            <h1 class="bp-spotlight-title" id="bp-spot-title">Título do Jogo</h1>
+          </div>
+          <p class="bp-spotlight-desc" id="bp-spot-desc"></p>
+        </div>
+
+        <div class="bp-spotlight-actions">
+          <button type="button" class="btn bp-btn-action-primary" id="bp-spot-btn-play">
+            <span>▶</span>
+            <span id="bp-spot-play-text">JOGAR AGORA</span>
+          </button>
+          <button type="button" class="btn bp-btn-action-secondary" id="bp-spot-btn-details">
+            <span>ℹ️</span>
+            <span>VER DETALHES & CONQUISTAS</span>
+          </button>
+          <button type="button" class="btn bp-btn-action-ghost" id="bp-spot-btn-fav">
+            <span id="bp-spot-fav-icon">⭐</span>
+            <span>FAVORITO</span>
+          </button>
+        </div>
+      </div>
+    </main>
+
+    <!-- Teclado Virtual On-Screen Keyboard (OSK) para Comando -->
+    <div class="bp-osk-overlay hidden" id="bp-osk-overlay">
+      <div class="bp-osk-container">
+        <div class="bp-osk-header">
+          <div class="bp-osk-preview-box">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+            <span class="bp-osk-preview-text" id="bp-osk-preview-text">Digite para pesquisar...</span>
+            <span class="bp-osk-caret">|</span>
+          </div>
+          <div class="bp-osk-hints">
+            <span class="bp-osk-hint-item"><kbd>A</kbd> Digitar</span>
+            <span class="bp-osk-hint-item"><kbd>X</kbd> ⌫ Apagar</span>
+            <span class="bp-osk-hint-item"><kbd>Y</kbd> Espaço</span>
+            <span class="bp-osk-hint-item"><kbd>B</kbd> Concluir / Fechar</span>
+          </div>
+        </div>
+        <div class="bp-osk-grid" id="bp-osk-grid">
+          <!-- Linhas de teclas geradas dinamicamente -->
+        </div>
+      </div>
+    </div>
+
+    <!-- Footer Gamepad Navigator Help Bar -->
+    <footer class="bp-footer-bar">
+      <div class="bp-hint-item"><kbd>A</kbd> <span>Selecionar / Jogar</span></div>
+      <div class="bp-hint-item"><kbd>B</kbd> <span>Voltar / Sair</span></div>
+      <div class="bp-hint-item"><kbd>X</kbd> <span>Alternar Favorito</span></div>
+      <div class="bp-hint-item"><kbd>Y</kbd> <span>Pesquisar / Teclado</span></div>
+      <div class="bp-hint-item"><kbd>LB / RB</kbd> <span>Mudar Categoria</span></div>
+      <div class="bp-hint-item"><kbd>D-Pad / Analógico</kbd> <span>Navegar</span></div>
+      <div class="bp-hint-item"><kbd>Esc / F11</kbd> <span>Sair</span></div>
+    </footer>
+  </div>
+
+  <!-- Toast Notification Container -->
+  <div id="toast-container" class="toast-container"></div>
+
+  <!-- Script principal do aplicativo -->
+  <script src="app.js"></script>
+</body>
+</html>

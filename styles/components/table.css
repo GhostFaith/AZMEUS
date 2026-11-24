@@ -1,0 +1,279 @@
+/* ==========================================================================
+   Visualização em Lista (Tabela Compacta)
+   ========================================================================== */
+.games-table-wrapper {
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  background: var(--bg-card);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  width: 100%;
+  max-width: 100%;
+  box-sizing: border-box;
+}
+
+.games-table-wrapper::-webkit-scrollbar {
+  height: 7px;
+}
+
+.games-table-wrapper::-webkit-scrollbar-track {
+  background: rgba(4, 5, 8, 0.7);
+  border-radius: 4px;
+}
+
+.games-table-wrapper::-webkit-scrollbar-thumb {
+  background: rgba(0, 240, 255, 0.25);
+  border-radius: 4px;
+  border: 1px solid rgba(0, 240, 255, 0.1);
+}
+
+.games-table-wrapper::-webkit-scrollbar-thumb:hover {
+  background: rgba(0, 240, 255, 0.5);
+}
+
+.games-table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+  table-layout: auto;
+}
+
+.games-table th {
+  padding: 0.85rem 0.85rem;
+  background-color: #06070a;
+  border-bottom: 1px solid var(--border-subtle);
+  font-size: 0.74rem;
+  font-weight: 700;
+  color: var(--text-muted);
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.games-table td {
+  padding: 0.75rem 0.85rem;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+  font-size: 0.86rem;
+  color: var(--text-secondary);
+  vertical-align: middle;
+}
+
+.games-table tr:hover td {
+  background-color: var(--bg-card-hover);
+  color: var(--text-white);
+}
+
+.games-table th.col-cover,
+.games-table td.col-cover {
+  width: 1%;
+  white-space: nowrap;
+}
+
+.games-table th.col-actions,
+.games-table td.col-actions {
+  width: 1%;
+  white-space: nowrap;
+  text-align: right;
+}
+
+.games-table th.col-title,
+.games-table td.col-title {
+  width: auto;
+  min-width: 110px;
+}
+
+.games-table th.col-platforms,
+.games-table td.col-platforms {
+  width: 1%;
+  white-space: nowrap;
+}
+
+.games-table th.col-size,
+.games-table td.col-size {
+  width: 1%;
+  white-space: nowrap;
+}
+
+.platform-badge-compact {
+  font-size: 0.66rem;
+  font-weight: 800;
+  padding: 2px 6px;
+  border-radius: var(--radius-xs);
+  letter-spacing: 0.4px;
+  display: inline-block;
+}
+
+/* Capa do Jogo na Visualização em Tabela (Formato SteamGrid 92:43 Horizontal Ampliado +20%) */
+.table-cover-wrap {
+  width: 230px;
+  height: 108px;
+  aspect-ratio: 92 / 43;
+  border-radius: var(--radius-sm);
+  overflow: hidden;
+  position: relative;
+  background: #06080e;
+  border: 1px solid var(--border-subtle);
+  cursor: pointer;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.5);
+}
+
+.table-cover-wrap:hover {
+  border-color: var(--accent-cyan);
+  box-shadow: 0 0 16px rgba(0, 240, 255, 0.4);
+  transform: scale(1.03);
+}
+
+.table-cover-wrap .card-cover-placeholder {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+  font-size: 1.5rem;
+  color: var(--text-muted);
+}
+
+.table-cover-wrap.has-cover .card-cover-placeholder {
+  display: none;
+}
+
+.table-cover-wrap .card-cover-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+  display: none;
+}
+
+.table-cover-wrap .card-cover-img.loaded {
+  display: block;
+}
+
+.games-table .table-title {
+  font-weight: 700;
+  color: var(--text-white);
+  cursor: pointer;
+  transition: color 0.15s ease;
+  line-height: 1.35;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  word-break: break-word;
+}
+
+.games-table .table-title:hover {
+  color: var(--accent-cyan);
+}
+
+.games-table .table-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  justify-content: flex-end;
+  flex-wrap: nowrap;
+}
+
+.games-table .table-actions .btn {
+  height: 34px;
+  font-size: 0.8rem;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+/* Informações que encaixam debaixo do nome em telas menores */
+.table-title-meta {
+  display: none;
+  align-items: center;
+  gap: 0.45rem;
+  flex-wrap: wrap;
+  margin-top: 0.35rem;
+}
+
+.table-title-meta .platform-badge {
+  font-size: 0.65rem;
+  font-weight: 800;
+  padding: 1px 5px;
+  border-radius: var(--radius-xs);
+}
+
+.table-title-meta .meta-size-badge {
+  font-size: 0.74rem;
+  font-weight: 700;
+  color: var(--text-secondary);
+}
+
+.table-title-meta .meta-year-badge {
+  font-size: 0.74rem;
+  color: var(--text-muted);
+}
+
+/* Responsividade de Colunas da Tabela (encolhe até encaixar por debaixo do nome) */
+@media (max-width: 1450px) {
+  .games-table th.col-source,
+  .games-table td.col-source,
+  .games-table th.col-year,
+  .games-table td.col-year {
+    display: none !important;
+  }
+}
+
+@media (max-width: 1280px) {
+  .games-table th.col-rating,
+  .games-table td.col-rating,
+  .games-table th.col-type,
+  .games-table td.col-type {
+    display: none !important;
+  }
+  .table-cover-wrap {
+    width: 180px;
+    height: 84px;
+  }
+}
+
+@media (max-width: 1140px) {
+  .games-table th.col-size,
+  .games-table td.col-size,
+  .games-table th.col-platforms,
+  .games-table td.col-platforms {
+    display: none !important;
+  }
+  .table-title-meta.catalog-title-meta {
+    display: flex !important;
+  }
+  .table-cover-wrap {
+    width: 150px;
+    height: 70px;
+  }
+  .games-table th,
+  .games-table td {
+    padding: 0.65rem 0.65rem;
+  }
+}
+
+@media (max-width: 960px) {
+  .table-cover-wrap {
+    width: 125px;
+    height: 58px;
+  }
+  .games-table th,
+  .games-table td {
+    padding: 0.5rem 0.5rem;
+  }
+}
+
+@media (max-width: 768px) {
+  .table-cover-wrap {
+    width: 105px;
+    height: 49px;
+  }
+  .games-table .table-actions .btn:not(.btn-icon) {
+    padding: 0 0.5rem;
+    font-size: 0.75rem;
+  }
+}

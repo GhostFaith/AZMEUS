@@ -1,0 +1,55 @@
+# Dependencies
+node_modules/
+package-lock.json
+
+# Rust / Tauri build artifacts
+src-tauri/target/
+*.exe
+*.dll
+
+# In-app Downloads & Runtime Data
+downloads/
+sources_data/
+bundled_sources/
+data.js
+rt_ps.json
+*.iso
+*.bin
+*.chd
+*.cso
+*.zip
+*.7z
+
+# Runtime caches and user storage
+covers_cache.json
+heroes_cache.json
+logos_cache.json
+steam_appids_cache.json
+achievements_cache/
+library_installations.json
+accounts.json
+profiles.json
+cloud_config.json
+backups/
+
+# Logs and environment
+*.log
+.env
+.env.local
+
+# Operating System
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+.DS_Store
+
+# IDE & Editor folders
+.vscode/
+.idea/
+.gemini/
+
+# Scratch development directory
+scratch/
+
+# Standalone website repository
+website/

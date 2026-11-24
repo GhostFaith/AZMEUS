@@ -1,0 +1,462 @@
+/**
+ * AZMEUS - Downloads & Queue Management View
+ */
+
+GameLinkerApp.prototype.renderDownloadsView = function(targetContainer) {
+    const isEn = this.currentLang === 'en-US';
+    const target = targetContainer || (this.bigPictureActive && document.getElementById('downloads-modal-body')) || this.dom.container;
+    if (!target) return;
+
+    const activeDirect = (this.downloads || []).filter(t => t.status === 'downloading').length;
+    const activeTorrents = (this.torrentTasks || []).filter(t => t.status === 'downloading').length;
+    const completedDirect = (this.downloads || []).filter(t => t.status === 'completed').length;
+    const completedTorrents = (this.torrentTasks || []).filter(t => t.status === 'completed').length;
+    const totalActive = activeDirect + activeTorrents;
+    const totalCompleted = completedDirect + completedTorrents;
+
+    let html = `
+      <div class="downloads-section-header">
+        <div class="downloads-header-info">
+          <div class="downloads-icon-badge">📥</div>
+          <div class="downloads-header-titles">
+            <h2 class="downloads-title">${isEn ? 'Downloads & Queue Manager' : 'Gerenciador de Downloads & Fila'}</h2>
+            <p class="downloads-subtitle">${totalActive} ${isEn ? 'in progress' : 'em andamento'} • ${totalCompleted} ${isEn ? 'completed' : 'concluídos'}</p>
+          </div>
+        </div>
+        <div class="downloads-header-actions">
+          <button id="btn-open-catalog-from-dl" class="btn btn-secondary btn-sm" data-action="goto-catalog">
+            <span>${isEn ? 'Explore Catalog' : 'Explorar Catálogo'}</span>
+          </button>
+        </div>
+      </div>
+    `;
+
+    const hasAnyDownloads = (this.downloads && this.downloads.length > 0) || (this.torrentTasks && this.torrentTasks.length > 0);
+
+    if (!hasAnyDownloads) {
+      html += `
+        <div class="empty-state">
+          <div class="empty-glow"></div>
+          <div class="empty-icon-wrap">
+            <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+          </div>
+          <h2 class="empty-title">${isEn ? 'No Active Downloads' : 'Nenhum Download em Andamento'}</h2>
+          <p class="empty-desc">
+            ${isEn 
+              ? 'You have not started any downloads yet. In the catalog, select any game and click "Download Torrent in Launcher" or "Download in Launcher" to start direct downloading.'
+              : 'Você ainda não iniciou downloads. No catálogo, clique em qualquer jogo e selecione "Baixar Torrent no Launcher" para realizar o download nativo com fila e progresso em tempo real.'}
+          </p>
+          <button id="btn-empty-goto-catalog" class="btn btn-primary btn-lg" data-action="goto-catalog" style="margin-top: 1.5rem;">
+            <span>${isEn ? 'Explore Game Catalog' : 'Explorar Catálogo de Jogos'}</span>
+          </button>
+        </div>
+      `;
+      target.innerHTML = html;
+      const b1 = target.querySelector('#btn-empty-goto-catalog');
+      if (b1) {
+        b1.onclick = () => {
+          if (this.bigPictureActive) {
+            this.closeDownloadsModal();
+            this.filterBigPictureCategory('all');
+          } else {
+            this.switchView('catalog');
+          }
+        };
+      }
+      const b2 = target.querySelector('#btn-open-catalog-from-dl');
+      if (b2) {
+        b2.onclick = () => {
+          if (this.bigPictureActive) {
+            this.closeDownloadsModal();
+            this.filterBigPictureCategory('all');
+          } else {
+            this.switchView('catalog');
+          }
+        };
+      }
+      if (this.dom.paginationContainer) this.dom.paginationContainer.innerHTML = '';
+      return;
+    }
+
+    let torrentList = this.torrentTasks || [];
+    let directList = this.downloads || [];
+
+    if (this.downloadsSearchQuery) {
+      const q = this.downloadsSearchQuery.trim().toLowerCase();
+      torrentList = torrentList.filter(t => (t.title && t.title.toLowerCase().includes(q)) || (t.infoHash && t.infoHash.toLowerCase().includes(q)));
+      directList = directList.filter(t => (t.title && t.title.toLowerCase().includes(q)) || (t.file_name && t.file_name.toLowerCase().includes(q)));
+    }
+
+    if (this.downloadsSearchQuery && torrentList.length === 0 && directList.length === 0) {
+      html += `
+        <div class="empty-state">
+          <div class="empty-icon-wrap">
+            <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+          </div>
+          <h2 class="empty-title">${isEn ? 'No downloads match your search' : 'Nenhum download encontrado'}</h2>
+          <p class="empty-desc">${isEn ? 'No tasks matching' : 'Nenhum item corresponde à busca'}: "${this.escapeHtml(this.downloadsSearchQuery)}"</p>
+          <button class="btn btn-secondary btn-sm" onclick="app.clearDownloadsSearch()" style="margin-top: 1rem;">${isEn ? 'Clear Search' : 'Limpar Busca'}</button>
+        </div>
+      `;
+      target.innerHTML = html;
+      return;
+    }
+
+    html += `<div class="downloads-list">`;
+
+    // 1. Torrents ativos / concluídos
+    torrentList.forEach(task => {
+      const isDownloading = task.status === 'downloading';
+      const isPaused = task.status === 'paused';
+      const isCompleted = task.status === 'completed';
+      const isError = task.status === 'error';
+
+      const downloadedStr = this.formatBytes(task.downloaded);
+      const totalStr = task.total > 0 ? this.formatBytes(task.total) : (isEn ? 'Calculating...' : 'Calculando...');
+      const speedMB = ((task.downloadSpeed || 0) / (1024 * 1024)).toFixed(2);
+      const progress = Math.min(100, Math.round((task.progress || 0) * 100));
+      const peers = task.numPeers || 0;
+      const eta = this.formatEta(task.timeRemaining);
+
+      let statusPillClass = 'downloading';
+      let statusLabel = isEn ? `Downloading (${progress}%)` : `Baixando (${progress}%)`;
+      if (isPaused) { statusPillClass = 'paused'; statusLabel = isEn ? 'Paused' : 'Pausado'; }
+      else if (isCompleted) { statusPillClass = 'completed'; statusLabel = isEn ? 'Completed' : 'Concluído'; }
+      else if (isError) { statusPillClass = 'error'; statusLabel = isEn ? 'Error' : 'Erro'; }
+
+      let speedPeersText = `${speedMB} MB/s • ${peers} peers • ${eta}`;
+      if (isDownloading && speedMB === '0.00' && peers === 0) {
+        speedPeersText = isEn ? 'Connecting to peers / Initializing...' : 'Conectando aos pares / Iniciando...';
+      }
+
+      const hashKey = task.infoHash || task.id;
+      const cleanTitle = this.cleanGameTitle(task.title || '').toLowerCase().trim();
+      const rawTitle = (task.title || '').toLowerCase().trim();
+      const resolvedCover = task.cover_url || this.clientCoverCache.get(cleanTitle) || this.clientCoverCache.get(rawTitle) || (this.library.find(i => this.cleanGameTitle(i.title || '').toLowerCase().trim() === cleanTitle)?.cover_url) || '';
+
+      if (!resolvedCover && cleanTitle) {
+        apiFetch(`/api/cover?title=${encodeURIComponent(cleanTitle)}`)
+          .then(r => r.json())
+          .then(data => {
+            if (data && data.success && data.coverUrl) {
+              this.clientCoverCache.set(cleanTitle, data.coverUrl);
+              const img = document.querySelector(`#torrent-card-${hashKey} .download-task-thumb`);
+              if (img) {
+                img.src = data.coverUrl;
+                img.style.display = 'block';
+                const ph = img.parentElement?.querySelector('.download-task-thumb-placeholder');
+                if (ph) ph.style.display = 'none';
+              }
+            }
+          }).catch(() => {});
+      }
+
+      html += `
+        <div class="download-task-card" id="torrent-card-${hashKey}">
+          <div class="download-task-main-layout">
+            <div class="download-task-thumb-wrap">
+              ${resolvedCover 
+                ? `<img class="download-task-thumb" src="${resolvedCover}" alt="${this.escapeHtml(task.title)}" onerror="this.style.display='none'; if (this.nextElementSibling) this.nextElementSibling.style.display='flex';">
+                   <div class="download-task-thumb-placeholder" style="display:none;">🎮</div>`
+                : `<img class="download-task-thumb" alt="${this.escapeHtml(task.title)}" style="display:none;" onerror="this.style.display='none';">
+                   <div class="download-task-thumb-placeholder">🎮</div>`
+              }
+            </div>
+            <div class="download-task-content">
+              <div class="download-task-header">
+                <div class="download-task-title-group">
+                  <span class="status-indicator-dot ${statusPillClass}"></span>
+                  <div style="min-width: 0;">
+                    <h3 class="download-task-title" title="${this.escapeHtml(task.title)}">${this.escapeHtml(task.title)}</h3>
+                    <span style="font-size: 0.75rem; color: var(--text-muted);">
+                      Torrent P2P • ${task.platform ? task.platform.toUpperCase() : 'PC'} ${task.infoHash ? `• BTIH: ${task.infoHash.slice(0, 10)}...` : ''}
+                    </span>
+                  </div>
+                </div>
+                <span class="download-task-status-pill ${statusPillClass}">${statusLabel}</span>
+              </div>
+
+              <div class="download-progress-track">
+                <div class="download-progress-fill ${isCompleted ? 'completed' : ''}" style="width: ${progress}%;"></div>
+              </div>
+
+              <div class="download-task-meta-row">
+                <div>
+                  ${isCompleted 
+                    ? `${isEn ? 'Finished size' : 'Tamanho final'}: ${downloadedStr} • ${task.path || 'Downloads'}` 
+                    : (isError
+                        ? `<span style="color: var(--accent-danger);">${task.error || (isEn ? 'Download failed' : 'Falha no download')}</span>`
+                        : `${downloadedStr} ${isEn ? 'of' : 'de'} ${totalStr} • ${speedPeersText}`)}
+                </div>
+                <div class="download-task-actions">
+                  ${isDownloading ? `
+                    <button class="btn btn-secondary btn-sm" onclick="app.pauseTorrent('${hashKey}')">${isEn ? 'Pause' : 'Pausar'}</button>
+                    <button class="btn btn-ghost btn-sm" onclick="app.cancelTorrent('${hashKey}')">${isEn ? 'Cancel' : 'Cancelar'}</button>
+                  ` : ''}
+                  ${isPaused ? `
+                    <button class="btn btn-primary btn-sm" onclick="app.resumeTorrent('${hashKey}')">${isEn ? 'Resume' : 'Continuar'}</button>
+                    <button class="btn btn-ghost btn-sm" onclick="app.cancelTorrent('${hashKey}')">${isEn ? 'Cancel' : 'Cancelar'}</button>
+                  ` : ''}
+                  ${isCompleted ? `
+                    <button class="btn btn-secondary btn-sm" onclick="app.openFolder('${task.path || ''}')">${isEn ? 'Open Folder' : 'Abrir Pasta'}</button>
+                    <button class="btn btn-primary btn-sm" onclick="app.switchView('library')">${isEn ? 'View in Library' : 'Ver na Biblioteca'}</button>
+                    <button class="btn btn-ghost btn-sm" onclick="app.cancelTorrent('${hashKey}', true)">${isEn ? 'Remove' : 'Remover'}</button>
+                  ` : ''}
+                  ${isError ? `
+                    <button class="btn btn-ghost btn-sm" onclick="app.cancelTorrent('${hashKey}', true)">${isEn ? 'Remove' : 'Remover'}</button>
+                  ` : ''}
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    });
+
+    // 2. Downloads diretos (DDL)
+    directList.forEach(task => {
+      const isDownloading = task.status === 'downloading';
+      const isPaused = task.status === 'paused';
+      const isCompleted = task.status === 'completed';
+      const isError = task.status === 'error';
+
+      const totalKnown = task.total_bytes > 0;
+      const downloadedStr = this.formatBytes(task.downloaded_bytes);
+      const totalStr = totalKnown ? this.formatBytes(task.total_bytes) : (isEn ? 'unknown size' : 'tamanho desconhecido');
+      const speedMB = ((task.speed_bytes_per_sec || 0) / (1024 * 1024)).toFixed(2);
+      const progress = totalKnown ? Math.min(100, Math.round(task.progress_percent || 0)) : 0;
+
+      let statusPillClass = 'downloading';
+      let statusLabel = totalKnown
+        ? (isEn ? `Downloading (${progress}%)` : `Baixando (${progress}%)`)
+        : (isEn ? `Downloading ${downloadedStr}` : `Baixando ${downloadedStr}`);
+      if (isPaused) { statusPillClass = 'paused'; statusLabel = isEn ? 'Paused' : 'Pausado'; }
+      else if (isCompleted) { statusPillClass = 'completed'; statusLabel = isEn ? 'Completed' : 'Concluído'; }
+      else if (isError) { statusPillClass = 'error'; statusLabel = isEn ? 'Error' : 'Erro'; }
+
+      const cleanTitle = this.cleanGameTitle(task.title || '').toLowerCase().trim();
+      const rawTitle = (task.title || '').toLowerCase().trim();
+      const resolvedCover = task.cover_url || this.clientCoverCache.get(cleanTitle) || this.clientCoverCache.get(rawTitle) || (this.library.find(i => this.cleanGameTitle(i.title || '').toLowerCase().trim() === cleanTitle)?.cover_url) || '';
+
+      if (!resolvedCover && cleanTitle) {
+        apiFetch(`/api/cover?title=${encodeURIComponent(cleanTitle)}`)
+          .then(r => r.json())
+          .then(data => {
+            if (data && data.success && data.coverUrl) {
+              this.clientCoverCache.set(cleanTitle, data.coverUrl);
+              const img = document.querySelector(`#task-card-${task.id} .download-task-thumb`);
+              if (img) {
+                img.src = data.coverUrl;
+                img.style.display = 'block';
+                const ph = img.parentElement?.querySelector('.download-task-thumb-placeholder');
+                if (ph) ph.style.display = 'none';
+              }
+            }
+          }).catch(() => {});
+      }
+
+      html += `
+        <div class="download-task-card" id="task-card-${task.id}">
+          <div class="download-task-main-layout">
+            <div class="download-task-thumb-wrap">
+              ${resolvedCover 
+                ? `<img class="download-task-thumb" src="${resolvedCover}" alt="${this.escapeHtml(task.title)}" onerror="this.style.display='none'; if (this.nextElementSibling) this.nextElementSibling.style.display='flex';">
+                   <div class="download-task-thumb-placeholder" style="display:none;">🎮</div>`
+                : `<img class="download-task-thumb" alt="${this.escapeHtml(task.title)}" style="display:none;" onerror="this.style.display='none';">
+                   <div class="download-task-thumb-placeholder">🎮</div>`
+              }
+            </div>
+            <div class="download-task-content">
+              <div class="download-task-header">
+                <div class="download-task-title-group">
+                  <span class="status-indicator-dot ${statusPillClass}"></span>
+                  <div style="min-width: 0;">
+                    <h3 class="download-task-title" title="${this.escapeHtml(task.title)}">${this.escapeHtml(task.title)}</h3>
+                    <span style="font-size: 0.75rem; color: var(--text-muted);">${this.escapeHtml(task.file_name)}</span>
+                  </div>
+                </div>
+                <span class="download-task-status-pill ${statusPillClass}">${statusLabel}</span>
+              </div>
+
+              <div class="download-progress-track">
+                <div class="download-progress-fill ${isCompleted ? 'completed' : ''} ${(!totalKnown && isDownloading) ? 'indeterminate' : ''}" style="width: ${isCompleted ? 100 : (totalKnown ? progress : 0)}%;"></div>
+              </div>
+
+              <div class="download-task-meta-row">
+                <div>
+                  ${isCompleted
+                    ? `${isEn ? 'Finished size' : 'Tamanho final'}: ${downloadedStr}`
+                    : (isError
+                        ? `<span style="color: var(--accent-danger);">${task.error_message || (isEn ? 'Download failed' : 'Falha no download')}</span>`
+                        : (totalKnown
+                            ? `${downloadedStr} ${isEn ? 'of' : 'de'} ${totalStr}${isDownloading ? ` • ${speedMB} MB/s` : ''}`
+                            : `${downloadedStr}${isDownloading ? ` • ${speedMB} MB/s` : ''} • ${isEn ? 'unknown size' : 'tamanho desconhecido'}`))}
+                </div>
+                <div class="download-task-actions">
+                  ${isDownloading ? `
+                    <button class="btn btn-secondary btn-sm" onclick="app.pauseDownload('${task.id}')">${isEn ? 'Pause' : 'Pausar'}</button>
+                    <button class="btn btn-ghost btn-sm" onclick="app.cancelDownload('${task.id}')">${isEn ? 'Cancel' : 'Cancelar'}</button>
+                  ` : ''}
+                  ${isPaused ? `
+                    <button class="btn btn-primary btn-sm" onclick="app.resumeDownload('${task.id}')">${isEn ? 'Resume' : 'Continuar'}</button>
+                    <button class="btn btn-ghost btn-sm" onclick="app.cancelDownload('${task.id}')">${isEn ? 'Cancel' : 'Cancelar'}</button>
+                  ` : ''}
+                  ${isCompleted ? `
+                    <button class="btn btn-secondary btn-sm" onclick="app.openFolder('${task.destination_path || ''}')">${isEn ? 'Open Folder' : 'Abrir Pasta'}</button>
+                    <button class="btn btn-primary btn-sm" onclick="app.switchView('library')">${isEn ? 'View in Library' : 'Ver na Biblioteca'}</button>
+                    <button class="btn btn-ghost btn-sm" onclick="app.cancelDownload('${task.id}', true)">${isEn ? 'Remove' : 'Remover'}</button>
+                  ` : ''}
+                  ${isError ? `
+                    <button class="btn btn-ghost btn-sm" onclick="app.cancelDownload('${task.id}', true)">${isEn ? 'Remove' : 'Remover'}</button>
+                  ` : ''}
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    });
+
+    html += `</div>`;
+    target.innerHTML = html;
+    const btnCat = target.querySelector('#btn-open-catalog-from-dl');
+    if (btnCat) {
+      btnCat.onclick = () => {
+        if (this.bigPictureActive) {
+          this.closeDownloadsModal();
+          this.filterBigPictureCategory('all');
+        } else {
+          this.switchView('catalog');
+        }
+      };
+    }
+    if (this.dom.paginationContainer) this.dom.paginationContainer.innerHTML = '';
+  }
+
+GameLinkerApp.prototype.openDownloadsModal = function() {
+    const modal = document.getElementById('downloads-modal');
+    const body = document.getElementById('downloads-modal-body');
+    if (!modal || !body) return;
+    if (this.bigPictureActive) {
+      modal.classList.add('in-bigpicture');
+      const crumbParent = modal.querySelector('.crumb-parent');
+      if (crumbParent) crumbParent.textContent = 'Big Picture';
+      const backText = document.querySelector('#downloads-modal-back-btn span');
+      if (backText) backText.textContent = this.currentLang === 'en-US' ? 'Back to Big Picture' : 'Voltar ao Big Picture';
+    } else {
+      modal.classList.remove('in-bigpicture');
+      const backText = document.querySelector('#downloads-modal-back-btn span');
+      if (backText) backText.textContent = this.currentLang === 'en-US' ? 'Back' : 'Voltar';
+    }
+    this.renderDownloadsView(body);
+    modal.classList.remove('hidden');
+    document.body.style.overflow = 'hidden';
+  }
+
+GameLinkerApp.prototype.closeDownloadsModal = function() {
+    const modal = document.getElementById('downloads-modal');
+    if (!modal) return;
+    modal.classList.add('hidden');
+    modal.classList.remove('in-bigpicture');
+    document.body.style.overflow = '';
+  }
+
+GameLinkerApp.prototype.clearDownloadsSearch = function() {
+    this.downloadsSearchQuery = '';
+    if (this.dom.searchInput) this.dom.searchInput.value = '';
+    if (this.dom.btnClearSearch) this.dom.btnClearSearch.classList.add('hidden');
+    const group = this.dom.searchInput ? this.dom.searchInput.closest('.search-input-group') : null;
+    if (group) group.classList.remove('has-text');
+    this.renderDownloadsView();
+  }
+
+GameLinkerApp.prototype.updateDownloadsViewLive = function() {
+    const isModalOpen = !document.getElementById('downloads-modal')?.classList.contains('hidden');
+    if (this.currentView !== 'downloads' && !isModalOpen) return;
+    const isEn = this.currentLang === 'en-US';
+
+    (this.torrentTasks || []).forEach(task => {
+      const hashKey = task.infoHash || task.id;
+      let card = document.getElementById(`torrent-card-${hashKey}`);
+      if (!card) {
+        this.renderDownloadsView();
+        return;
+      }
+      const progress = Math.min(100, Math.round((task.progress || 0) * 100));
+      const fill = card.querySelector('.download-progress-fill');
+      if (fill) fill.style.width = `${progress}%`;
+
+      const pill = card.querySelector('.download-task-status-pill');
+      if (pill) {
+        if (task.status === 'paused') {
+          pill.className = 'download-task-status-pill paused';
+          pill.textContent = isEn ? 'Paused' : 'Pausado';
+        } else if (task.status === 'completed') {
+          pill.className = 'download-task-status-pill completed';
+          pill.textContent = isEn ? 'Completed' : 'Concluído';
+        } else if (task.status === 'error') {
+          pill.className = 'download-task-status-pill error';
+          pill.textContent = isEn ? 'Error' : 'Erro';
+        } else {
+          pill.className = 'download-task-status-pill downloading';
+          pill.textContent = `${isEn ? 'Downloading' : 'Baixando'} (${progress}%)`;
+        }
+      }
+
+      const meta = card.querySelector('.download-task-meta-row > div:first-child');
+      if (meta && task.status !== 'completed') {
+        const downloadedStr = this.formatBytes(task.downloaded);
+        const totalStr = task.total > 0 ? this.formatBytes(task.total) : (isEn ? 'Calculating...' : 'Calculando...');
+        const speedMB = ((task.downloadSpeed || 0) / (1024 * 1024)).toFixed(2);
+        const peers = task.numPeers || 0;
+        const eta = this.formatEta(task.timeRemaining);
+        meta.textContent = `${downloadedStr} ${isEn ? 'of' : 'de'} ${totalStr} • ${speedMB} MB/s • 👥 ${peers} peers • ⏱️ ${eta}`;
+      }
+    });
+  }
+
+GameLinkerApp.prototype.updateDownloadCardDOM = function(task) {
+    const card = document.getElementById(`task-card-${task.id}`);
+    if (!card) return;
+    const isEn = this.currentLang === 'en-US';
+    const totalKnown = task.total_bytes > 0;
+    const progress = totalKnown ? Math.min(100, Math.round(task.progress_percent || 0)) : 0;
+
+    const fill = card.querySelector('.download-progress-fill');
+    if (fill) {
+      fill.style.width = `${totalKnown ? progress : 100}%`;
+      fill.classList.toggle('indeterminate', !totalKnown && task.status === 'downloading');
+    }
+
+    const pill = card.querySelector('.download-task-status-pill');
+    if (pill) {
+      if (task.status === 'paused') {
+        pill.className = 'download-task-status-pill paused';
+        pill.textContent = isEn ? 'Paused' : 'Pausado';
+      } else if (task.status === 'completed') {
+        pill.className = 'download-task-status-pill completed';
+        pill.textContent = isEn ? 'Completed' : 'Concluído';
+      } else if (task.status === 'error') {
+        pill.className = 'download-task-status-pill error';
+        pill.textContent = isEn ? 'Error' : 'Erro';
+      } else {
+        pill.className = 'download-task-status-pill downloading';
+        pill.textContent = totalKnown
+          ? `${isEn ? 'Downloading' : 'Baixando'} (${progress}%)`
+          : `${isEn ? 'Downloading' : 'Baixando'} ${this.formatBytes(task.downloaded_bytes)}`;
+      }
+    }
+
+    const meta = card.querySelector('.download-task-meta-row > div:first-child');
+    if (meta) {
+      const speedMB = ((task.speed_bytes_per_sec || 0) / (1024 * 1024)).toFixed(2);
+      if (task.status === 'completed') {
+        meta.textContent = `${isEn ? 'Finished size' : 'Tamanho final'}: ${this.formatBytes(task.downloaded_bytes)}`;
+      } else if (totalKnown) {
+        const eta = this.formatEta(task.time_remaining);
+        meta.textContent = `${this.formatBytes(task.downloaded_bytes)} ${isEn ? 'of' : 'de'} ${this.formatBytes(task.total_bytes)} • ${speedMB} MB/s • ⏱️ ${eta}`;
+      } else {
+        meta.textContent = `${this.formatBytes(task.downloaded_bytes)} • ${speedMB} MB/s • ${isEn ? 'unknown size' : 'tamanho desconhecido'}`;
+      }
+    }
+  }

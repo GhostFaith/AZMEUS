@@ -1,0 +1,266 @@
+/* ==========================================================================
+   Layout do Catálogo com Barra Lateral Fixa
+   ========================================================================== */
+.catalog-layout {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  min-height: 100%;
+  position: relative;
+}
+
+/* Barra Lateral de Filtros (Fixa no Lado Direito - Acompanha 100% do Scroll do Usuário) */
+.catalog-filters-sidebar {
+  width: var(--filters-sidebar-width);
+  min-width: var(--filters-sidebar-width);
+  max-width: var(--filters-sidebar-width);
+  background: #040508;
+  border-left: 1px solid var(--border-subtle);
+  border-right: none;
+  display: flex;
+  flex-direction: column;
+  position: fixed;
+  top: calc(var(--titlebar-height) + var(--topbar-height));
+  right: 0;
+  bottom: 0;
+  height: calc(100vh - var(--titlebar-height) - var(--topbar-height));
+  max-height: calc(100vh - var(--titlebar-height) - var(--topbar-height));
+  overflow-y: auto;
+  overflow-x: hidden;
+  padding: 1rem 1rem 1.5rem;
+  z-index: 85;
+  box-sizing: border-box;
+}
+
+.catalog-filters-sidebar::-webkit-scrollbar {
+  width: 5px;
+}
+
+.catalog-filters-sidebar::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.catalog-filters-sidebar::-webkit-scrollbar-thumb {
+  background: rgba(0, 240, 255, 0.2);
+  border-radius: 4px;
+}
+
+.catalog-filters-sidebar::-webkit-scrollbar-thumb:hover {
+  background: rgba(0, 240, 255, 0.4);
+}
+
+.catalog-filters-sidebar.hidden {
+  display: none !important;
+}
+
+.filters-sidebar-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-bottom: 0.6rem;
+  margin-bottom: 0.75rem;
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.filters-sidebar-title {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: var(--text-white);
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+}
+
+.filters-sidebar-title svg {
+  color: var(--accent-cyan);
+}
+
+.catalog-filters-sidebar .controls-toolbar {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  width: 100%;
+}
+
+.catalog-filters-sidebar .toolbar-left {
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+  width: 100%;
+}
+
+.catalog-filters-sidebar .control-item {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.25rem;
+  width: 100%;
+}
+
+.catalog-filters-sidebar .control-item label {
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.catalog-filters-sidebar .custom-select {
+  width: 100%;
+  height: 32px;
+  background-color: #080a10;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-sm);
+  color: var(--text-primary);
+  font-size: 0.8rem;
+  font-weight: 500;
+  padding: 0 1.75rem 0 0.75rem;
+  transition: all 0.2s ease;
+}
+
+.catalog-filters-sidebar .custom-select:hover,
+.catalog-filters-sidebar .custom-select:focus {
+  border-color: var(--accent-cyan);
+  box-shadow: 0 0 10px rgba(0, 240, 255, 0.15);
+  background-color: #0b0e17;
+}
+
+.catalog-filters-sidebar .year-filter-item {
+  width: 100%;
+  padding-top: 0.15rem;
+}
+
+.catalog-filters-sidebar .year-label-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  margin-bottom: 0.2rem;
+}
+
+.catalog-filters-sidebar .year-badge {
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: var(--accent-cyan);
+}
+
+.catalog-filters-sidebar .dual-range-slider {
+  width: 100%;
+  position: relative;
+  height: 24px;
+}
+
+/* Área de Conteúdo do Catálogo */
+.catalog-content-wrap {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  order: 1;
+  width: 100%;
+  max-width: 100%;
+  box-sizing: border-box;
+}
+
+.catalog-layout .catalog-filters-sidebar:not(.hidden) ~ .catalog-content-wrap {
+  width: calc(100% - var(--filters-sidebar-width));
+  max-width: calc(100% - var(--filters-sidebar-width));
+}
+
+.catalog-layout .catalog-filters-sidebar.hidden ~ .catalog-content-wrap {
+  width: 100% !important;
+  max-width: 100% !important;
+}
+
+/* ==========================================================================
+   Jogos Container (Grid & Lista)
+   ========================================================================== */
+.games-container {
+  width: 100%;
+  height: auto;
+  flex: none;
+  padding: 1.5rem 2rem 1rem;
+  box-sizing: border-box;
+}
+
+@media (max-width: 1250px) {
+  :root {
+    --filters-sidebar-width: 240px;
+  }
+  .catalog-filters-sidebar {
+    width: 240px;
+    min-width: 240px;
+    max-width: 240px;
+    padding: 0.75rem 0.75rem 1rem;
+  }
+  .games-container {
+    padding: 1rem 1.25rem 1rem;
+  }
+}
+
+@media (max-width: 1050px) {
+  :root {
+    --filters-sidebar-width: 210px;
+  }
+  .catalog-filters-sidebar {
+    width: 210px;
+    min-width: 210px;
+    max-width: 210px;
+    padding: 0.65rem 0.65rem 1rem;
+  }
+  .games-container {
+    padding: 0.75rem 0.75rem 0.75rem;
+  }
+}
+
+@media (max-width: 768px) {
+  .games-container {
+    padding: 0.5rem 0.5rem 0.5rem;
+  }
+}
+
+.catalog-content-wrap .pagination-container {
+  margin-top: 0;
+  padding: 2rem 1rem 4rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  background: transparent;
+  clear: both;
+}
+
+.games-container.grid-view .games-grid {
+  display: grid;
+}
+
+.games-container.list-view .games-grid {
+  display: none !important;
+}
+
+.games-container.list-view .games-table-wrapper {
+  display: block;
+  width: 100%;
+}
+
+.games-container.grid-view .games-table-wrapper {
+  display: none !important;
+}
+
+.modal-platform-group-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.6rem 0.85rem;
+  margin-top: 1rem;
+  margin-bottom: 0.5rem;
+  background: rgba(255, 255, 255, 0.05);
+  border-left: 3px solid var(--accent-cyan);
+  border-radius: var(--radius-sm);
+  font-weight: 700;
+  font-size: 0.82rem;
+  color: var(--text-white);
+  letter-spacing: 0.5px;
+}

@@ -1,0 +1,453 @@
+/* ==========================================================================
+   Fase 1: Biblioteca & Gestão de Jogos Instalados (Recomp & Epic Games Style)
+   ========================================================================== */
+.library-section-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 1.25rem 2rem;
+  background-color: #050608;
+  border-bottom: 1px solid var(--border-subtle);
+  flex-wrap: wrap;
+}
+
+.library-header-info {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+
+.library-icon-badge {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  border-radius: var(--radius-md);
+  background: rgba(0, 240, 255, 0.08);
+  border: 1px solid rgba(0, 240, 255, 0.25);
+  font-size: 1.4rem;
+}
+
+.library-header-titles {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+}
+
+.library-title {
+  font-size: 1.35rem;
+  font-weight: 800;
+  color: var(--text-white);
+  line-height: 1.2;
+}
+
+.library-subtitle {
+  font-size: 0.85rem;
+  color: var(--text-secondary);
+}
+
+.library-header-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.library-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  background-color: var(--bg-card);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  overflow: hidden;
+  transition: all 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+  cursor: pointer;
+}
+
+.library-card:hover {
+  transform: translateY(-4px);
+  border-color: rgba(0, 240, 255, 0.4);
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.7), 0 0 20px rgba(0, 240, 255, 0.12);
+}
+
+.library-card.running {
+  border-color: var(--accent-green);
+  box-shadow: 0 0 25px rgba(16, 185, 129, 0.25);
+}
+
+.library-card.missing {
+  border-color: var(--accent-red);
+  opacity: 0.8;
+}
+
+.library-card-status-pill {
+  position: static;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.25rem 0.6rem;
+  border-radius: var(--radius-full);
+  font-size: 0.72rem;
+  font-weight: 700;
+  background: rgba(0, 0, 0, 0.75);
+  backdrop-filter: blur(8px);
+  border: 1px solid var(--border-subtle);
+}
+
+.library-card .library-card-status-pill {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  z-index: 3;
+}
+
+.games-table .library-card-status-pill,
+.library-table .library-card-status-pill,
+.library-title-meta .library-card-status-pill {
+  position: static !important;
+  display: inline-flex !important;
+  margin: 0 !important;
+  vertical-align: middle;
+}
+
+.library-card-status-pill.ready {
+  color: #38bdf8;
+  border-color: rgba(56, 189, 248, 0.3);
+}
+
+.library-card-status-pill.running {
+  color: #34d399;
+  border-color: rgba(52, 211, 153, 0.4);
+}
+
+.library-card-status-pill.missing {
+  color: #f87171;
+  border-color: rgba(248, 113, 113, 0.3);
+}
+
+.library-card-status-pill.not_installed {
+  color: #c084fc;
+  border-color: rgba(192, 132, 252, 0.35);
+  background: rgba(22, 14, 38, 0.85);
+}
+
+.library-filter-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.75rem 2rem;
+  background: #06070a;
+  border-bottom: 1px solid var(--border-subtle);
+  flex-wrap: wrap;
+}
+
+.library-filter-pills {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.library-pill-btn {
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid var(--border-subtle);
+  color: var(--text-secondary);
+  font-size: 0.82rem;
+  font-weight: 600;
+  padding: 0.4rem 0.85rem;
+  border-radius: var(--radius-full);
+  cursor: pointer;
+  transition: all 0.2s ease;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.library-pill-btn:hover {
+  background: rgba(0, 240, 255, 0.08);
+  color: var(--text-white);
+  border-color: rgba(0, 240, 255, 0.3);
+}
+
+.library-pill-btn.active {
+  background: rgba(0, 240, 255, 0.15);
+  color: var(--accent-cyan);
+  border-color: var(--accent-cyan);
+  box-shadow: 0 0 12px rgba(0, 240, 255, 0.2);
+}
+
+.library-search-wrap {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.library-search-input {
+  width: 240px;
+  background: rgba(15, 18, 25, 0.8);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-full);
+  padding: 0.4rem 0.9rem;
+  font-size: 0.82rem;
+  color: var(--text-white);
+  outline: none;
+  transition: all 0.2s ease;
+}
+
+.library-search-input:focus {
+  border-color: var(--accent-cyan);
+  box-shadow: 0 0 10px rgba(0, 240, 255, 0.2);
+}
+
+.status-dot-sm {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+}
+
+.status-dot-sm.ready { background: #38bdf8; }
+.status-dot-sm.not_installed {
+  background: #c084fc;
+  box-shadow: 0 0 6px rgba(192, 132, 252, 0.6);
+}
+.status-dot-sm.running {
+  background: #34d399;
+  box-shadow: 0 0 8px #34d399;
+  animation: pulse-ring 1.5s infinite;
+}
+.status-dot-sm.missing { background: #f87171; }
+
+.btn-play-game {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  width: 100%;
+  padding: 0.65rem 1rem;
+  border-radius: var(--radius-sm);
+  font-size: 0.88rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  background: linear-gradient(135deg, #00f0ff 0%, #0080ff 100%);
+  color: #030406;
+  border: none;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  box-shadow: 0 4px 15px rgba(0, 240, 255, 0.25);
+}
+
+.btn-play-game:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 22px rgba(0, 240, 255, 0.45);
+}
+
+.btn-play-game.btn-kill {
+  background: linear-gradient(135deg, #ef4444 0%, #b91c1c 100%);
+  color: #ffffff;
+  box-shadow: 0 4px 15px rgba(239, 68, 68, 0.35);
+}
+
+.btn-play-game.btn-kill:hover {
+  box-shadow: 0 6px 22px rgba(239, 68, 68, 0.55);
+}
+
+.library-playtime-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 0.78rem;
+  color: var(--text-secondary);
+  padding: 0.35rem 0;
+  border-top: 1px solid rgba(255, 255, 255, 0.05);
+}
+
+/* Badge de jogo instalado no card do catálogo */
+.card-installed-badge {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  z-index: 5;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.25rem 0.65rem;
+  border-radius: var(--radius-full);
+  background: rgba(16, 185, 129, 0.95);
+  color: #ffffff;
+  font-size: 0.72rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  box-shadow: 0 0 12px rgba(16, 185, 129, 0.6);
+  pointer-events: none;
+}
+
+/* ==========================================================================
+   Visualização da Biblioteca em Lista (Tabela Grande e Destacada)
+   ========================================================================== */
+.library-table-wrapper {
+  margin-top: 1rem;
+  width: 100%;
+  max-width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  box-sizing: border-box;
+}
+
+.games-table.library-table {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: auto;
+}
+
+.games-table.library-table th {
+  padding: 0.85rem 1rem;
+  font-size: 0.78rem;
+  letter-spacing: 0.6px;
+  white-space: nowrap;
+}
+
+.games-table.library-table td {
+  padding: 0.85rem 1rem;
+  font-size: 0.9rem;
+  vertical-align: middle;
+}
+
+.games-table.library-table th.col-cover,
+.games-table.library-table td.col-cover {
+  width: 1%;
+  white-space: nowrap;
+}
+
+.games-table.library-table th.col-actions,
+.games-table.library-table td.col-actions {
+  width: 1%;
+  white-space: nowrap;
+  text-align: right;
+}
+
+.games-table.library-table th.col-title,
+.games-table.library-table td.col-title {
+  width: auto;
+  min-width: 110px;
+}
+
+.games-table.library-table th.col-platform,
+.games-table.library-table td.col-platform {
+  width: 1%;
+  white-space: nowrap;
+}
+
+.games-table.library-table th.col-playtime,
+.games-table.library-table td.col-playtime {
+  width: 1%;
+  white-space: nowrap;
+}
+
+.games-table.library-table th.col-status,
+.games-table.library-table td.col-status {
+  width: 1%;
+  white-space: nowrap;
+}
+
+.library-table-cover-wrap {
+  width: 230px;
+  height: 108px;
+  aspect-ratio: 92 / 43;
+  border-radius: var(--radius-sm);
+  overflow: hidden;
+  background: #06080e;
+  border: 1px solid var(--border-subtle);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.6);
+  flex-shrink: 0;
+  cursor: pointer;
+  transition: all 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.library-table-cover-wrap:hover {
+  border-color: var(--accent-cyan) !important;
+  box-shadow: 0 0 18px rgba(0, 240, 255, 0.45) !important;
+  transform: scale(1.03);
+}
+
+.library-table-cover-wrap img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+}
+
+/* Informações que encaixam debaixo do nome em telas menores */
+.library-title-meta {
+  display: none;
+  align-items: center;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+  margin-top: 0.35rem;
+}
+
+.library-title-meta .platform-badge {
+  font-size: 0.66rem;
+  font-weight: 800;
+  padding: 1px 6px;
+  border-radius: var(--radius-xs);
+}
+
+.library-title-meta .meta-playtime-badge {
+  font-size: 0.76rem;
+  color: var(--text-secondary);
+  font-weight: 600;
+}
+
+/* Responsividade da Tabela da Biblioteca (encolhe até encaixar por debaixo do nome) */
+@media (max-width: 1250px) {
+  .games-table.library-table th.col-status,
+  .games-table.library-table td.col-status {
+    display: none !important;
+  }
+}
+
+@media (max-width: 1100px) {
+  .games-table.library-table th.col-playtime,
+  .games-table.library-table td.col-playtime,
+  .games-table.library-table th.col-platform,
+  .games-table.library-table td.col-platform {
+    display: none !important;
+  }
+  .library-title-meta {
+    display: flex !important;
+  }
+  .library-table-cover-wrap {
+    width: 155px;
+    height: 72px;
+  }
+  .games-table.library-table td,
+  .games-table.library-table th {
+    padding: 0.7rem 0.75rem;
+  }
+}
+
+@media (max-width: 800px) {
+  .library-table-cover-wrap {
+    width: 125px;
+    height: 58px;
+  }
+  .games-table.library-table td,
+  .games-table.library-table th {
+    padding: 0.5rem 0.5rem;
+  }
+}
+
+@media (max-width: 600px) {
+  .library-table-cover-wrap {
+    width: 105px;
+    height: 49px;
+  }
+}

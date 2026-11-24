@@ -1,0 +1,428 @@
+/* ==========================================================================
+   Modais: Recomp Launcher Cyber HUD & Fontes
+   ========================================================================== */
+.modal-backdrop {
+  position: fixed;
+  top: 34px;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: calc(100vh - 34px);
+  max-height: calc(100vh - 34px);
+  z-index: 9000;
+  background-color: rgba(0, 0, 0, 0.88);
+  backdrop-filter: blur(24px);
+  -webkit-backdrop-filter: blur(24px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1rem;
+  overflow-y: auto;
+  opacity: 1;
+  transition: opacity 0.2s ease;
+  box-sizing: border-box;
+}
+
+.modal-backdrop.hidden {
+  display: none !important;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.modal-dialog {
+  width: 100%;
+  max-width: 680px;
+  max-height: calc(100vh - 34px - 2.5rem);
+  margin: auto;
+  display: flex;
+  flex-direction: column;
+  background-color: var(--bg-modal);
+  border: 1px solid var(--border-cyan);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-modal);
+  overflow: hidden;
+  position: relative;
+  animation: modal-pop 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.modal-dialog-lg {
+  max-width: 960px;
+}
+
+/* ==========================================================================
+   Full-Page Views (Substituição de Popups por Páginas Dedicadas)
+   ========================================================================== */
+.modal-backdrop.fullpage-view {
+  position: fixed;
+  top: 34px;
+  left: 260px;
+  right: 0;
+  bottom: 0;
+  width: calc(100vw - 260px);
+  height: calc(100vh - 34px);
+  max-height: calc(100vh - 34px);
+  z-index: 500;
+  background-color: var(--bg-app);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: flex-start;
+  padding: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  box-sizing: border-box;
+  animation: fullpageFadeIn 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.modal-backdrop.fullpage-view.hidden {
+  display: none !important;
+}
+
+/* Modo Big Picture Fullscreen Experience para Páginas e Modais */
+.modal-backdrop.fullpage-view.in-bigpicture {
+  position: fixed !important;
+  top: 0 !important;
+  left: 0 !important;
+  right: 0 !important;
+  bottom: 0 !important;
+  width: 100vw !important;
+  height: 100vh !important;
+  max-height: 100vh !important;
+  z-index: 99995 !important;
+  background-color: #030408 !important;
+  animation: bpFullpageEnter 0.26s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@keyframes bpFullpageEnter {
+  from {
+    opacity: 0;
+    transform: scale(1.02);
+    filter: blur(6px);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+    filter: blur(0);
+  }
+}
+
+.modal-backdrop.fullpage-view.in-bigpicture .fullpage-topbar {
+  padding: 1.15rem 3.5rem;
+  background: rgba(3, 4, 8, 0.98);
+  border-bottom: 1px solid rgba(0, 240, 255, 0.28);
+  box-shadow: 0 4px 25px rgba(0, 0, 0, 0.9);
+}
+
+.modal-backdrop.fullpage-view.in-bigpicture .btn-back {
+  padding: 0.55rem 1.25rem;
+  font-size: 0.9rem;
+  background: rgba(0, 240, 255, 0.12);
+  border: 1px solid rgba(0, 240, 255, 0.45);
+  color: var(--accent-cyan);
+  border-radius: 99px;
+  box-shadow: 0 0 16px rgba(0, 240, 255, 0.25);
+}
+
+.modal-backdrop.fullpage-view.in-bigpicture .btn-back:hover {
+  background: rgba(0, 240, 255, 0.25);
+  box-shadow: 0 0 25px rgba(0, 240, 255, 0.5);
+  transform: translateX(-3px);
+}
+
+.modal-backdrop.fullpage-view.in-bigpicture .crumb-parent {
+  color: var(--accent-cyan);
+  font-weight: 800;
+  letter-spacing: 0.5px;
+}
+
+@keyframes fullpageFadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Barra Superior com Botão de Voltar e Breadcrumb */
+.fullpage-topbar {
+  display: flex;
+  align-items: center;
+  gap: 1.25rem;
+  padding: 0.85rem 2.5rem;
+  background: rgba(4, 5, 8, 0.95);
+  backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--border-subtle);
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  flex-shrink: 0;
+}
+
+.btn-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.45rem 1rem;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-sm);
+  color: var(--text-primary);
+  font-size: 0.84rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  user-select: none;
+}
+
+.btn-back:hover {
+  background: rgba(0, 240, 255, 0.12);
+  border-color: var(--accent-cyan);
+  color: var(--accent-cyan);
+  box-shadow: 0 0 12px rgba(0, 240, 255, 0.2);
+  transform: translateX(-3px);
+}
+
+.btn-back svg {
+  transition: transform 0.2s ease;
+}
+
+.btn-back:hover svg {
+  transform: translateX(-2px);
+}
+
+.fullpage-breadcrumbs {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.84rem;
+  font-weight: 600;
+}
+
+.crumb-parent {
+  color: var(--text-muted);
+}
+
+.crumb-separator {
+  color: var(--border-subtle);
+  opacity: 0.6;
+}
+
+.crumb-current {
+  color: var(--text-white);
+  font-weight: 700;
+  max-width: 450px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Modal Dialog em Modo Fullpage */
+.modal-backdrop.fullpage-view .modal-dialog {
+  width: 100% !important;
+  max-width: 100% !important;
+  height: auto;
+  min-height: calc(100% - 54px);
+  max-height: none;
+  margin: 0 !important;
+  background: transparent;
+  border: none;
+  border-radius: 0;
+  box-shadow: none;
+  animation: none;
+  overflow: visible;
+  display: flex;
+  flex-direction: column;
+}
+
+/* Hero Banner em Full-Page */
+.modal-backdrop.fullpage-view .modal-cover-banner {
+  width: 100%;
+  height: 400px;
+  max-height: 48vh;
+  min-height: 320px;
+}
+
+.modal-backdrop.fullpage-view .modal-cover-vignette {
+  background: linear-gradient(to top, var(--bg-app) 0%, rgba(4, 5, 8, 0.55) 45%, rgba(4, 5, 8, 0.2) 75%, transparent 100%),
+              linear-gradient(to right, rgba(4, 5, 8, 0.7) 0%, transparent 20%, transparent 80%, rgba(4, 5, 8, 0.7) 100%);
+}
+
+.modal-backdrop.fullpage-view .modal-header {
+  width: 100%;
+  max-width: 100%;
+  padding: 1.5rem 3rem 1rem;
+  box-sizing: border-box;
+}
+
+.modal-backdrop.fullpage-view .modal-body {
+  width: 100%;
+  max-width: 100%;
+  padding: 1.5rem 3rem 4rem;
+  box-sizing: border-box;
+  overflow: visible;
+  max-height: none;
+  flex: 1;
+}
+
+.modal-backdrop.fullpage-view .sources-tabs-nav {
+  width: 100%;
+  max-width: 100%;
+  padding: 0.75rem 3rem;
+  box-sizing: border-box;
+}
+
+.modal-backdrop.fullpage-view .modal-footer {
+  width: 100%;
+  max-width: 100%;
+  padding: 1.25rem 3rem 2.5rem;
+  box-sizing: border-box;
+  border-top: 1px solid var(--border-subtle);
+  background: #050608;
+  margin-top: auto;
+}
+
+@keyframes modal-pop {
+  0% { transform: scale(0.96); opacity: 0; }
+  100% { transform: scale(1); opacity: 1; }
+}
+
+/* Recomp HUD Modal Banner (Hero SteamGridDB 1920x620) */
+.modal-cover-banner {
+  position: relative;
+  width: 100%;
+  height: 280px;
+  max-height: 38vh;
+  min-height: 220px;
+  background-color: #030406;
+  overflow: hidden;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.modal-cover-backdrop {
+  position: absolute;
+  inset: -20%;
+  width: 140%;
+  height: 140%;
+  object-fit: cover;
+  object-position: center;
+  filter: blur(28px) brightness(0.4) saturate(1.4);
+  pointer-events: none;
+  transform: scale(1.15);
+  transition: opacity 0.4s ease;
+  z-index: 1;
+}
+
+.modal-cover-image {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 25%;
+  transition: opacity 0.3s ease;
+}
+
+/* Quando o modal usa uma capa vertical 2:3 em vez de banner panorâmico 1920x620 */
+.modal-cover-banner.is-vertical .modal-cover-image {
+  width: auto;
+  max-width: 220px;
+  height: 90%;
+  object-fit: contain;
+  border-radius: var(--radius-sm);
+  box-shadow: 0 12px 36px rgba(0, 0, 0, 0.85), 0 0 25px rgba(0, 0, 0, 0.7);
+  z-index: 3;
+}
+
+.modal-cover-placeholder {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: radial-gradient(circle at center, #10131d 0%, #030406 100%);
+  font-size: 4rem;
+  opacity: 0.6;
+  z-index: 1;
+}
+
+.modal-cover-vignette {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to top, var(--bg-modal) 0%, rgba(7, 8, 12, 0.5) 40%, rgba(3, 4, 6, 0.2) 75%, transparent 100%),
+              linear-gradient(to right, rgba(7, 8, 12, 0.6) 0%, transparent 15%, transparent 85%, rgba(7, 8, 12, 0.6) 100%);
+  pointer-events: none;
+  z-index: 4;
+}
+
+/* Container de Logo / Título sobreposto ao Hero no Canto Inferior Esquerdo */
+.modal-hero-logo-container {
+  position: absolute;
+  bottom: 1.5rem;
+  left: 1.75rem;
+  z-index: 5;
+  display: flex;
+  align-items: flex-end;
+  pointer-events: none;
+  max-width: 60%;
+}
+
+.modal-hero-logo-img {
+  max-width: 380px;
+  max-height: 110px;
+  width: auto;
+  height: auto;
+  object-fit: contain;
+  object-position: bottom left;
+  filter: drop-shadow(0 4px 18px rgba(0, 0, 0, 0.95)) drop-shadow(0 1px 4px rgba(0, 0, 0, 0.9));
+  transition: opacity 0.3s ease, transform 0.3s ease;
+}
+
+.modal-hero-title-text {
+  font-family: var(--font-heading);
+  font-size: 1.85rem;
+  font-weight: 800;
+  color: #ffffff;
+  letter-spacing: -0.02em;
+  line-height: 1.15;
+  text-shadow: 0 4px 20px rgba(0, 0, 0, 0.95), 0 2px 6px rgba(0, 0, 0, 0.85);
+  margin: 0;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.modal-install-dir-section {
+  background: rgba(255, 255, 255, 0.02);
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  border-radius: var(--radius-md);
+  padding: 0.85rem 1rem;
+  margin-top: 1rem;
+}
+
+.modal-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 1.25rem 1.5rem 0.75rem;
+  position: relative;
+  z-index: 2;
+}
+
+.modal-title-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+}
+
+.modal-badges-row {
+  display: flex;
