@@ -42,18 +42,18 @@ Bem-vindo ao primeiro release oficial do **AZMEUS** (Dark Gaming Vault & Desktop
 ---
 
 ### 🚀 O que está incluído nesta versão:
-- **Catálogo Universal Agregado (116.169 Jogos)**: Agregação em tempo real de 17 comunidades populares com desduplicação canónica de edições e preservação rigorosa de Remakes e Remasters.
+- **Arquitetura de Catálogo Neutro & Multi-Fonte**: Leitor avançado de feeds JSON adicionados pelo utilizador, com desduplicação canónica inteligente e preservação de Remakes e Remastered como cartões distintos.
 - **Motor Duplo de Download In-Launcher**:
   - Download direto HTTP/HTTPS de alta velocidade com sondas automáticas, barra de progresso real e suporte a pausa/retomada.
   - Cliente WebTorrent P2P integrado com verificação rigorosa de integridade (eliminação do bug de falso 100%).
 - **Modo Big Picture a 60 FPS**: Interface de consola cinematográfica (10-foot UI) com navegação fluida por D-Pad, anéis de foco ciano neon e suporte completo a comandos Xbox e DualSense.
-- **Rastreador Real de Conquistas de Emuladores**:
-  - Varredura em tempo real dos saves dos emuladores mais populares do mercado: **RUNE**, **OnlineFix**, **Goldberg & GSE Saves**, **CODEX** e **FairLight**.
+- **Rastreador Universal de Conquistas**:
+  - Varredura e parsing local de saves e estatísticas de jogo em tempo real.
   - Sincronização automática com metadados e ícones oficiais em alta resolução da Steam.
   - Notificações cyber com chime melódico Web Audio API e subida de nível de perfil do jogador.
-- **Suporte Nativo a PC Recompilations**: Integração com projetos de recompilação estática (Zelda: Majora's Mask PC Recomp) para jogabilidade nativa a 60/120 FPS e suporte a telas ultrawide.
+- **Hub de Recompilações Nacionais de PC**: Integração com projetos de recompilação estática de código aberto (Zelda: Majora's Mask PC Recomp) para jogabilidade nativa a 60/120 FPS e suporte a telas ultrawide (requer ROM do próprio utilizador).
 - **Metadados Visuais SteamGridDB & HowLongToBeat**: Carregamento assíncrono de banners heróicos, logótipos oficiais, capas 92:43 e tempos de conclusão de jogos.
-- **Privacidade Absoluta**: 100% local, construído em Rust & Tauri v2 com zero telemetria.
+- **Privacidade Absoluta & Safe Harbor**: 100% local, construído em Rust & Tauri v2 com zero telemetria e modelo de cliente neutro.
 
 ---
 

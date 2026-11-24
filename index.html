@@ -607,7 +607,13 @@
           <span class="tab-icon">
             <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18h6"/><path d="M10 22h4"/><path d="M15.09 14c.18-.98.65-1.74 1.41-2.5A4.65 4.65 0 0 0 18 8 6 6 0 0 0 6 8c0 1 .23 2.23 1.5 3.5A4.61 4.61 0 0 1 8.91 14"/></svg>
           </span>
-          <span class="tab-text" data-i18n="tabSuggestions">Recommended Sources</span>
+          <span class="tab-text" data-i18n="tabSuggestions">Official Sources</span>
+        </button>
+        <button class="tab-btn" data-tab="tab-hydra" id="tab-btn-hydra">
+          <span class="tab-icon">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+          </span>
+          <span class="tab-text" data-i18n="tabHydra">Hydra Library (Trusted)</span>
         </button>
         <button class="tab-btn" data-tab="tab-url">
           <span class="tab-icon">
@@ -647,6 +653,69 @@
           <div class="cloudflare-notice-card">
             <h4 data-i18n="cfNoticeTitle">ℹ️ Como Adicionar Fontes Externas da Comunidade</h4>
             <p data-i18n="cfNoticeDesc">O AZMEUS é um cliente e leitor neutro. Podes ligar qualquer repositório JSON fornecido por terceiros ou pela comunidade colando o link público (ex: GitHub raw) na aba "Adicionar por URL" ou arrastando um ficheiro .json para a aba "Importar Arquivo .json".</p>
+          </div>
+        </div>
+
+        <!-- Aba Hydra Library: Apenas Fontes Trusted (Verificadas) -->
+        <div id="tab-hydra" class="tab-pane hidden">
+          <div class="hydra-header-bar">
+            <div class="hydra-header-info">
+              <span class="hydra-live-badge">🟢 LIVE • library.hydra.wiki</span>
+              <h3 class="hydra-title" data-i18n="hydraTitle">Repositórios da Comunidade Hydra (Apenas Verificados)</h3>
+              <p class="section-desc" data-i18n="hydraDesc">
+                Fontes da comunidade auditadas e com selo <strong>"Trusted"</strong> oficial do ecossistema Hydra. O AZMEUS conecta-se diretamente a estes repositórios mantendo o teu launcher limpo e seguro.
+              </p>
+            </div>
+            <button id="btn-refresh-hydra" class="btn btn-secondary btn-sm" title="Recarregar fontes de library.hydra.wiki">
+              <span>🔄</span> <span data-i18n="btnRefreshHydra">Atualizar Lista</span>
+            </button>
+          </div>
+
+          <!-- Loading state -->
+          <div id="hydra-loading" class="hydra-loading-state">
+            <div class="spinner"></div>
+            <p data-i18n="hydraLoading">A carregar fontes verificadas da Hydra Library...</p>
+          </div>
+
+          <!-- Grid de fontes trusted da Hydra -->
+          <div class="suggestions-grid" id="hydra-sources-grid"></div>
+
+          <!-- Cloudflare Turnstile Helper Drawer -->
+          <div id="cloudflare-helper-card" class="cloudflare-helper-card hidden">
+            <div class="cf-helper-header">
+              <span class="cf-helper-shield">🛡️</span>
+              <div class="cf-helper-titles">
+                <h4 id="cf-helper-title">Validação Cloudflare Turnstile Necessária</h4>
+                <p id="cf-helper-desc">O domínio <code>hydralinks.cloud</code> requer validação anti-bot no navegador.</p>
+              </div>
+              <button class="btn-close-cf-helper" id="btn-close-cf-helper">&times;</button>
+            </div>
+            <div class="cf-helper-steps">
+              <div class="cf-step">
+                <span class="cf-step-num">1</span>
+                <span>O link foi aberto no teu navegador para passar o Cloudflare.</span>
+              </div>
+              <div class="cf-step">
+                <span class="cf-step-num">2</span>
+                <span>No navegador, clica com o botão direito e seleciona <strong>Salvar como...</strong> (<kbd>Ctrl + S</kbd>) para salvar o ficheiro <code>.json</code>.</span>
+              </div>
+              <div class="cf-step">
+                <span class="cf-step-num">3</span>
+                <span>Clica em <strong>Auto-Detetar</strong> para o AZMEUS importar o ficheiro instantaneamente da tua pasta Downloads!</span>
+              </div>
+            </div>
+            <div class="cf-helper-actions">
+              <button id="btn-cf-detect-downloads" class="btn btn-primary btn-glow">
+                <span>⚡</span> <span data-i18n="btnDetectDownloads">Detetar e Importar do Downloads</span>
+              </button>
+              <button id="btn-cf-open-browser" class="btn btn-secondary">
+                <span>🌐</span> <span data-i18n="btnOpenInBrowser">Abrir Link Novamente</span>
+              </button>
+              <button id="btn-cf-paste-clipboard" class="btn btn-outline">
+                <span>📋</span> <span data-i18n="btnPasteClipboard">Colar do Clipboard</span>
+              </button>
+            </div>
+            <div id="cf-helper-status" class="cf-helper-status hidden"></div>
           </div>
         </div>
 
@@ -1170,7 +1239,7 @@
         </div>
       </div>
 
-      <div class="modal-footer">
+      <div id="settings-modal-footer" class="modal-footer">
         <button id="settings-save-btn" class="btn btn-primary" data-i18n="btnSavePreferences">Save Preferences</button>
       </div>
     </div>

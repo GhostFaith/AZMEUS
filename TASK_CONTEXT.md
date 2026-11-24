@@ -238,6 +238,30 @@
     - **Resolução**: Substituído por `filter: none;`, exibindo os logótipos oficiais com renderização 100% nítida e limpa, sem halos ou efeitos secundários.
     - **Compilação**: Recompilado binário Rust em modo release (`AZMEUS.exe`, 25.6 MB, 24/11/2026 03:25:21) e substituído na raiz do projeto.
 
+23. **Correção Definitiva do Rodapé "Save Preferences" nas Definições (Posicionamento & Visibilidade)**:
+    - **Diagnóstico da Causa Raiz**:
+      1. `.modal-backdrop.fullpage-view .modal-body` herdava `min-height: 0` e possuía `flex: 1` (`flex-basis: 0`), enquanto o container pai `.modal-dialog` tinha `height: auto` e `min-height: calc(100% - 54px)`. Quando a lista de conteúdo ultrapassava a tela (ex: 17 fontes com ~1500px), o flexbox calculava a altura do pai exclusivamente pelo `min-height` da viewport (~700-800px). Como `.modal-body` tinha `overflow: visible`, as fontes excedentes transbordavam visualmente para fora, enquanto `.modal-footer` (`margin-top: auto`) ficava travado nos ~500px iniciais, cortando exatamente no meio da lista das fontes.
+      2. O rodapé com "Save Preferences" era exibido incondicionalmente em todas as abas, incluindo "Fontes & Repositórios", "Backup & Restauração" e "Info & Status", onde não há campos de formulário para salvar (fontes e backups possuem ações próprias imediatas).
+    - **Resolução Implementada**:
+      - Em `styles/modals/modal-base.css`: `.modal-dialog` atualizado para `min-height: calc(100vh - 34px - 54px)` (e `calc(100vh - 54px)` no Big Picture). `.modal-body` reconfigurado para `flex: 1 0 auto; min-height: auto; overflow: visible;`, garantindo que o corpo do modal expanda naturalmente com todo o seu conteúdo e empurre o container sem nenhum colapso flex.
+      - Em `styles/modals/modal-base.css`: `.modal-footer` em fullpage agora conta com `position: sticky; bottom: 0; z-index: 30; background: rgba(5, 6, 8, 0.95); backdrop-filter: blur(16px); box-shadow: 0 -8px 24px rgba(0, 0, 0, 0.6);`, ancorando elegantemente na margem inferior do ecrã com estilo cyber escuro.
+      - Em `js/modals/settings-modal.js`: Em `switchSettingsTab`, adicionada lógica de visibilidade condicional. O rodapé com "Save Preferences" é automaticamente ocultado (`.classList.add('hidden')`) nas abas "Fontes & Repositórios", "Backup & Restauração", "Info & Status" e "Capas & APIs", sendo exibido estritamente onde há preferências a salvar ("Geral & Diretórios" e "Emuladores").
+      - Em `index.html`: Adicionado `id="settings-modal-footer"` para referência semântica.
+      - Em `js/modals/settings-modal.js`: Toast de confirmação localizado para Português e Inglês ("Configurações salvas com sucesso! ⚙️" / "Preferences saved successfully! ⚙️").
+    - **Validação de Compilação**: Bundle JS compilado via `node scripts/build-js.js` (10.013 linhas, 0 erros sintáticos), `node --check server.js` verificado e binário `AZMEUS.exe` recompilado com sucesso via `build-tauri.bat` em modo release (25.6 MB).
+
+24. **Integração Dinâmica da Hydra Library (Filtro Estrito "Trusted" & Assistente Cloudflare Downloads)**:
+    - **Demanda & Blindagem Legal**: Manter o modelo de cliente neutro (100% legal e Safe Harbor DMCA/UE) e permitir à aplicação aceder dinamicamente aos links da biblioteca Hydra (`https://library.hydra.wiki/sources/`), filtrando **estritamente pelas fontes com status "Trusted"** (14 repositórios verificados pela comunidade: FitGirl, SteamRip, Online-Fix, DODI, Free GOG, Redump, ByXatab, Empress, AtopGames, RexaGames, ROMs Português, KaOsKrew, Gamebounty e Tiny-Repacks).
+    - **Backend (`server.js`)**:
+      - `GET /api/hydra/sources`: Consome a API pública `https://api.hydralibrary.com/sources?status=Trusted` com cache em memória de 10 minutos (`?refresh=true` para forçar recarga imediata) e filtro estrito `status.includes('Trusted')`.
+      - `POST /api/sources/detect-downloads`: Inspeciona a pasta de Downloads do utilizador (`os.homedir() + '/Downloads'`) à procura de arquivos manifest `.json` baixados recentemente ou com nome específico, importando e indexando automaticamente para `sources_data/` e `sources.json`.
+      - `POST /api/sources`: Trata bloqueios de Cloudflare Turnstile (HTTP 403 em `hydralinks.cloud`), retornando `{ success: false, cloudflare: true, url, suggestedFileName }` com suporte integrado à importação assistida.
+    - **Frontend & Interface (`index.html`, `js/modals/settings-modal.js`, `styles/modals/settings-sources.css`, `js/core/app-core.js`, `js/constants/i18n.js`)**:
+      - Nova aba nas Definições: `tab-hydra` (`🛡️ Hydra Library (Trusted)`).
+      - Renderização dos 14 repositórios em cartões cyber escuros com emblemas de confiabilidade, contagem de jogos, data de sincronização e ações `[ ➕ Adicionar Fonte ]`, `[ 🌐 Abrir Link ]` e `[ 📋 Copiar URL ]`.
+      - Assistente Cloudflare: Drawer visual inteligente que permite abrir o link no navegador com 1 clique (`[ 🌐 Abrir e Baixar no Navegador ]`) para validar o desafio anti-bot e, com o botão `[ ⚡ Detetar Automático da Pasta Downloads ]`, importar o `.json` salvo sem nenhuma digitação manual de caminhos.
+    - **Validação de Compilação**: Bundle JS compilado via `node scripts/build-js.js` (10.277 linhas, 0 erros sintáticos), `node --check server.js` verificado e endpoint `/api/hydra/sources` testado com sucesso com 14 fontes retornadas.
+
 ---
 
 ## 3. Files Modified & Created

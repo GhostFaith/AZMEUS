@@ -1,7 +1,7 @@
 /**
  * AZMEUS - Multi-Source Desktop Launcher
  * Compiled Modular Bundle (Built from js/ architecture)
- * Generated at: 2026-11-24T03:26:35.121Z
+ * Generated at: 2026-11-24T04:10:26.497Z
  */
 
 // ==========================================================================
@@ -153,6 +153,14 @@ const I18N_DICT = {
     sourcesTitle: 'Fontes de Jogos & Repositórios',
     sourcesSubtitle: 'Adiciona URLs ou importa ficheiros JSON com catálogos externos para expandir o teu lançador.',
     tabSuggestions: 'Fontes Oficiais',
+    tabHydra: '🛡️ Hydra Library (Trusted)',
+    hydraTitle: 'Repositórios da Comunidade Hydra (Apenas Verificados)',
+    hydraDesc: 'Fontes comunitárias auditadas e com selo oficial "Trusted" em library.hydra.wiki. O AZMEUS conecta-se diretamente a estes repositórios.',
+    btnRefreshHydra: 'Atualizar Lista',
+    hydraLoading: 'A carregar fontes verificadas da Hydra Library...',
+    btnDetectDownloads: 'Detetar e Importar do Downloads',
+    btnOpenInBrowser: 'Abrir Link Novamente',
+    btnPasteClipboard: 'Colar do Clipboard',
     tabUrl: 'Adicionar por URL',
     tabUpload: 'Importar Arquivo .json',
     tabPaste: 'Colar JSON',
@@ -305,6 +313,14 @@ const I18N_DICT = {
     sourcesTitle: 'Game Sources & Repositories',
     sourcesSubtitle: 'Add URLs or import JSON game catalogs to expand your library.',
     tabSuggestions: 'Official Sources',
+    tabHydra: '🛡️ Hydra Library (Trusted)',
+    hydraTitle: 'Hydra Community Sources (Trusted Only)',
+    hydraDesc: 'Community repositories audited with the official "Trusted" badge on library.hydra.wiki. AZMEUS connects to these external feeds safely.',
+    btnRefreshHydra: 'Refresh List',
+    hydraLoading: 'Loading trusted sources from Hydra Library...',
+    btnDetectDownloads: 'Detect & Import from Downloads',
+    btnOpenInBrowser: 'Open Link Again',
+    btnPasteClipboard: 'Paste from Clipboard',
     tabUrl: 'Add by URL',
     tabUpload: 'Import .json File',
     tabPaste: 'Paste JSON',
@@ -1392,6 +1408,9 @@ GameLinkerApp.prototype.bindEvents = function() {
             pane.classList.remove('active');
           }
         });
+        if (targetTabId === 'tab-hydra') {
+          this.loadAndRenderHydraSources();
+        }
       });
     });
 
@@ -1449,7 +1468,47 @@ GameLinkerApp.prototype.bindEvents = function() {
       if (quickAddBtn) {
         const url = quickAddBtn.dataset.url;
         const name = quickAddBtn.dataset.name;
-        this.handleAddSourceByUrl(url, name);
+        const suggestedFile = quickAddBtn.dataset.suggestedFile;
+        this.handleAddSourceByUrl(url, name, suggestedFile);
+        return;
+      }
+
+      const copyHydraBtn = e.target.closest('[data-action="copy-hydra-url"]');
+      if (copyHydraBtn && copyHydraBtn.dataset.url) {
+        const isEn = this.currentLang === 'en-US';
+        navigator.clipboard.writeText(copyHydraBtn.dataset.url).then(() => {
+          this.showToast(isEn ? 'Source URL copied to clipboard!' : 'URL da fonte copiada para a área de transferência!', 'success');
+        }).catch(() => {
+          this.showToast(copyHydraBtn.dataset.url, 'info');
+        });
+        return;
+      }
+
+      if (e.target.closest('#btn-refresh-hydra')) {
+        this.loadAndRenderHydraSources(true);
+        return;
+      }
+
+      if (e.target.closest('#btn-cf-detect-downloads')) {
+        this.handleDetectFromDownloads();
+        return;
+      }
+
+      if (e.target.closest('#btn-cf-open-browser')) {
+        if (this.activeCloudflareSource && this.activeCloudflareSource.url) {
+          window.open(this.activeCloudflareSource.url, '_blank');
+        }
+        return;
+      }
+
+      if (e.target.closest('#btn-cf-paste-clipboard')) {
+        this.handlePasteFromClipboard();
+        return;
+      }
+
+      if (e.target.closest('#btn-close-cf-helper')) {
+        const card = document.getElementById('cloudflare-helper-card');
+        if (card) card.classList.add('hidden');
         return;
       }
 
@@ -8289,6 +8348,13 @@ GameLinkerApp.prototype.switchSettingsTab = function(tabId) {
         pane.classList.remove('active');
       }
     });
+
+    // Controlar visibilidade do rodapé de salvar preferências (exibir apenas onde há formulários com opções a salvar)
+    const footer = this.dom.settingsModal.querySelector('.modal-footer');
+    if (footer) {
+      const needsSave = (tabId === 'tab-cfg-general' || tabId === 'tab-cfg-emulators');
+      footer.classList.toggle('hidden', !needsSave);
+    }
   }
 
 GameLinkerApp.prototype.saveSettingsFromForm = function() {
@@ -8306,12 +8372,14 @@ GameLinkerApp.prototype.saveSettingsFromForm = function() {
     };
 
     this.saveSettings(this.settings);
-    this.showToast('Configurações salvas com sucesso! ⚙️', 'success');
+    const msg = this.currentLang === 'en-US' ? 'Preferences saved successfully! ⚙️' : 'Configurações salvas com sucesso! ⚙️';
+    this.showToast(msg, 'success');
   }
 
 GameLinkerApp.prototype.openSourcesModal = function(defaultTabId = null) {
     this.renderSourcesListInModal();
     this.renderRecommendedSources();
+    this.loadAndRenderHydraSources();
 
     if (defaultTabId) {
       const tabBtn = this.dom.sourcesModal.querySelector(`.tab-btn[data-tab="${defaultTabId}"]`);
@@ -8424,22 +8492,27 @@ GameLinkerApp.prototype.renderSourcesInSettings = function() {
     this.dom.cfgSourcesList.innerHTML = html;
   }
 
-GameLinkerApp.prototype.handleAddSourceByUrl = async function(url, name) {
+GameLinkerApp.prototype.handleAddSourceByUrl = async function(url, name, suggestedFileName = null) {
     const targetUrl = (url || this.dom.newSourceUrl.value || '').trim();
     let targetName = (name || this.dom.newSourceName.value || '').trim();
+    const isEn = this.currentLang === 'en-US';
 
     if (!targetUrl) {
-      this.showToast('Por favor, informe a URL do JSON da fonte.', 'error');
+      this.showToast(isEn ? 'Please enter a valid JSON URL.' : 'Por favor, informe a URL do JSON da fonte.', 'error');
       if (this.dom.newSourceUrl) this.dom.newSourceUrl.focus();
       return;
     }
 
     const btn = this.dom.btnAddSource;
-    const originalBtnText = btn.innerHTML;
-    btn.disabled = true;
-    btn.innerHTML = `<span class="spinner" style="width: 14px; height: 14px; border-width: 2px;"></span> Adicionando...`;
+    const originalBtnText = btn ? btn.innerHTML : '';
+    if (btn) {
+      btn.disabled = true;
+      btn.innerHTML = `<span class="spinner" style="width: 14px; height: 14px; border-width: 2px;"></span> ${isEn ? 'Adding...' : 'Adicionando...'}`;
+    }
 
     try {
+      this.showToast(isEn ? 'Checking and downloading source...' : 'A verificar e baixar fonte...', 'info');
+
       const resp = await apiFetch('/api/sources', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -8448,23 +8521,222 @@ GameLinkerApp.prototype.handleAddSourceByUrl = async function(url, name) {
 
       const data = await resp.json();
 
-      if (!resp.ok || !data.success) {
-        throw new Error(data.error || 'Erro ao adicionar fonte.');
+      // Caso o Cloudflare Turnstile exija validação pelo navegador
+      if (data.cloudflare) {
+        this.showCloudflareAssist(targetUrl, targetName, data.suggestedFileName || suggestedFileName);
+        return;
       }
 
-      this.showToast(data.message || 'Fonte adicionada com sucesso!', 'success');
+      if (!resp.ok || !data.success) {
+        throw new Error(data.error || (isEn ? 'Error adding source.' : 'Erro ao adicionar fonte.'));
+      }
+
+      this.showToast(data.message || (isEn ? `Source added successfully! (${data.totalGames || ''} games)` : `Fonte adicionada com sucesso! (${data.totalGames || ''} jogos)`), 'success');
       if (this.dom.newSourceUrl) this.dom.newSourceUrl.value = '';
       if (this.dom.newSourceName) this.dom.newSourceName.value = '';
 
       await this.loadSourcesList();
       await this.loadData();
       this.renderSourcesListInModal();
+      this.renderSourcesInSettings();
+      this.loadAndRenderHydraSources();
     } catch (err) {
       console.error(err);
-      this.showToast(err.message || 'Falha ao adicionar fonte.', 'error');
+      this.showToast(err.message || (isEn ? 'Failed to add source.' : 'Falha ao adicionar fonte.'), 'error');
     } finally {
-      btn.disabled = false;
-      btn.innerHTML = originalBtnText;
+      if (btn) {
+        btn.disabled = false;
+        btn.innerHTML = originalBtnText;
+      }
+    }
+  }
+
+GameLinkerApp.prototype.showCloudflareAssist = function(url, name, suggestedFileName) {
+    const isEn = this.currentLang === 'en-US';
+    const card = document.getElementById('cloudflare-helper-card');
+    const fileName = suggestedFileName || (url.split('/').pop().endsWith('.json') ? url.split('/').pop() : 'source.json');
+
+    // Abre o link oficial no navegador externo padrão para o Cloudflare validar
+    window.open(url, '_blank');
+
+    this.activeCloudflareSource = { url, name, fileName };
+
+    if (card) {
+      card.classList.remove('hidden');
+      card.scrollIntoView({ behavior: 'smooth', block: 'center' });
+
+      const statusBox = document.getElementById('cf-helper-status');
+      if (statusBox) {
+        statusBox.className = 'cf-helper-status hidden';
+        statusBox.textContent = '';
+      }
+    }
+
+    this.showToast(
+      isEn
+        ? `Link opened in browser. Save it (Ctrl+S) and click "Detect from Downloads"!`
+        : `Link aberto no navegador. Salva o ficheiro (Ctrl+S) e clica em "Detetar do Downloads"!`,
+      'info'
+    );
+  }
+
+GameLinkerApp.prototype.handleDetectFromDownloads = async function() {
+    const active = this.activeCloudflareSource || {};
+    const isEn = this.currentLang === 'en-US';
+    const statusBox = document.getElementById('cf-helper-status');
+
+    this.showToast(isEn ? 'Checking Downloads folder...' : 'A verificar pasta Downloads...', 'info');
+
+    try {
+      const res = await apiFetch('/api/sources/detect-downloads', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          fileName: active.fileName,
+          url: active.url,
+          name: active.name
+        })
+      });
+
+      const data = await res.json();
+      if (!res.ok || !data.success) {
+        if (statusBox) {
+          statusBox.className = 'cf-helper-status error';
+          statusBox.textContent = data.error || (isEn ? 'File not found in Downloads folder yet.' : 'Ficheiro ainda não encontrado na pasta Downloads.');
+          statusBox.classList.remove('hidden');
+        }
+        this.showToast(data.error || (isEn ? 'File not found in Downloads folder.' : 'Ficheiro ainda não encontrado.'), 'warning');
+        return;
+      }
+
+      if (statusBox) {
+        statusBox.className = 'cf-helper-status success';
+        statusBox.textContent = isEn
+          ? `✓ Detected "${data.detectedFile}"! Imported ${data.source ? data.source.gameCount : ''} games.`
+          : `✓ Ficheiro "${data.detectedFile}" detetado! Importados ${data.source ? data.source.gameCount : ''} jogos.`;
+        statusBox.classList.remove('hidden');
+      }
+
+      this.showToast(isEn ? `Source "${data.source?.name}" imported successfully!` : `Fonte "${data.source?.name}" importada com sucesso!`, 'success');
+
+      setTimeout(() => {
+        const card = document.getElementById('cloudflare-helper-card');
+        if (card) card.classList.add('hidden');
+      }, 2500);
+
+      await this.loadSourcesList();
+      await this.loadData();
+      this.renderSourcesListInModal();
+      this.renderSourcesInSettings();
+      this.loadAndRenderHydraSources();
+    } catch (err) {
+      console.error(err);
+      if (statusBox) {
+        statusBox.className = 'cf-helper-status error';
+        statusBox.textContent = err.message;
+        statusBox.classList.remove('hidden');
+      }
+      this.showToast(err.message, 'error');
+    }
+  }
+
+GameLinkerApp.prototype.handlePasteFromClipboard = async function() {
+    const isEn = this.currentLang === 'en-US';
+    try {
+      const text = await navigator.clipboard.readText();
+      if (!text || (!text.includes('downloads') && !text.includes('games') && !text.includes('name'))) {
+        this.showToast(isEn ? 'Clipboard does not contain valid JSON.' : 'A área de transferência não contém um JSON de catálogo válido.', 'warning');
+        return;
+      }
+      const active = this.activeCloudflareSource || {};
+      await this.handleImportJsonText(text, active.name || 'Fonte Importada');
+      const card = document.getElementById('cloudflare-helper-card');
+      if (card) card.classList.add('hidden');
+    } catch (err) {
+      this.showToast(isEn ? 'Failed to read clipboard.' : 'Falha ao ler área de transferência.', 'error');
+    }
+  }
+
+GameLinkerApp.prototype.loadAndRenderHydraSources = async function(forceRefresh = false) {
+    const container = document.getElementById('hydra-sources-grid');
+    const loading = document.getElementById('hydra-loading');
+    if (!container) return;
+
+    const isEn = this.currentLang === 'en-US';
+    if (loading) loading.classList.remove('hidden');
+
+    try {
+      const url = `/api/hydra/sources${forceRefresh ? '?refresh=true' : ''}`;
+      const res = await apiFetch(url);
+      const data = await res.json();
+
+      if (loading) loading.classList.add('hidden');
+
+      if (!res.ok || !data.success || !Array.isArray(data.sources)) {
+        throw new Error(data.error || 'Erro ao consultar Hydra Library');
+      }
+
+      const sources = data.sources;
+      if (sources.length === 0) {
+        container.innerHTML = `
+          <p style="color: var(--text-muted); font-size: 0.9rem; padding: 2rem; text-align: center;">
+            ${isEn ? 'No trusted sources found at library.hydra.wiki.' : 'Nenhuma fonte com selo Trusted encontrada no library.hydra.wiki.'}
+          </p>
+        `;
+        return;
+      }
+
+      let html = '';
+      sources.forEach(src => {
+        const isAlreadyAdded = (this.sources || []).some(s => s.url && s.url.toLowerCase() === src.url.toLowerCase());
+        const countFormatted = (src.gamesCount || 0).toLocaleString(isEn ? 'en-US' : 'pt-BR');
+
+        html += `
+          <div class="suggestion-card" data-hydra-id="${src.id}">
+            <div class="sugg-header">
+              <span class="sugg-title">${this.escapeHtml(src.title)}</span>
+              <span class="tag-badge" style="background: rgba(16, 185, 129, 0.15); color: #34d399; border: 1px solid rgba(16, 185, 129, 0.35);">
+                🛡️ Trusted • ${countFormatted} ${isEn ? 'games' : 'jogos'}
+              </span>
+            </div>
+            <p class="sugg-desc">${this.escapeHtml(src.description || (isEn ? 'Verified community repository from Hydra Library.' : 'Repositório verificado da comunidade Hydra.'))}</p>
+            <div class="suggestion-actions">
+              ${isAlreadyAdded ? `
+                <span class="tag-badge format">✓ ${isEn ? 'Already Added' : 'Já Adicionada'}</span>
+              ` : `
+                <button class="btn btn-primary btn-sm btn-quick-add" 
+                        data-url="${this.escapeHtml(src.url)}" 
+                        data-name="${this.escapeHtml(src.title)}" 
+                        data-suggested-file="${this.escapeHtml(src.suggestedFileName || 'source.json')}">
+                  ➕ ${isEn ? 'Add Source' : 'Adicionar Fonte'}
+                </button>
+              `}
+              <a href="${this.escapeHtml(src.url)}" target="_blank" rel="noopener noreferrer" class="btn btn-outline btn-sm" title="${isEn ? 'Open JSON link directly in browser' : 'Abrir link direto do JSON no navegador'}">
+                🌐 ${isEn ? 'Open Link' : 'Abrir Link'}
+              </a>
+              <button class="btn btn-secondary btn-sm" data-action="copy-hydra-url" data-url="${this.escapeHtml(src.url)}" title="${isEn ? 'Copy URL to clipboard' : 'Copiar URL para a área de transferência'}">
+                📋
+              </button>
+            </div>
+          </div>
+        `;
+      });
+
+      container.innerHTML = html;
+    } catch (err) {
+      if (loading) loading.classList.add('hidden');
+      console.error('[Hydra Sources Error]', err);
+      container.innerHTML = `
+        <div style="padding: 2rem; text-align: center; color: var(--text-muted); grid-column: 1 / -1;">
+          <p style="color: #f87171; font-weight: 600; margin-bottom: 0.5rem;">
+            ${isEn ? 'Failed to fetch sources from library.hydra.wiki' : 'Falha ao conectar à Hydra Library'}
+          </p>
+          <p style="font-size: 0.85rem; margin-bottom: 1rem;">${this.escapeHtml(err.message)}</p>
+          <button class="btn btn-secondary btn-sm" onclick="app.loadAndRenderHydraSources(true)">
+            🔄 ${isEn ? 'Try Again' : 'Tentar Novamente'}
+          </button>
+        </div>
+      `;
     }
   }
 

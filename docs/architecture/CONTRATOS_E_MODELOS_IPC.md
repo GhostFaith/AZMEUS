@@ -44,7 +44,7 @@ interface Game {
   hash?: string;
   /** ID da fonte à qual o item pertence */
   sourceId: string;
-  /** Nome legível da fonte (ex: "Rutracker Consoles", "FitGirl Repacks") */
+  /** Nome legível da fonte (ex: "Meus Jogos GOG", "RecompLauncher Hub") */
   sourceName: string;
 }
 ```
