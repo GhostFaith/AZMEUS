@@ -285,6 +285,20 @@
       - Bundle compilado via `node scripts/build-js.js` (10.457 linhas, 0 erros).
       - `node --check server.js` validado e testado com sucesso no servidor ativo na porta 3000.
 
+27. **Resolução da Abertura de Links Externos no Navegador (Eliminação do Bloqueio do WebView2 no Tauri)**:
+    - **Diagnóstico da Causa Raiz**: No ambiente desktop Tauri v2 (que utiliza o motor Microsoft Edge WebView2 no Windows), chamadas a `window.open(url, '_blank')` e links `<a target="_blank">` são suprimidas por padrão pelo WebView2. Por isso, o navegador do sistema não abria ao clicar no botão.
+    - **Resolução Implementada**:
+      - **Backend Node (`server.js`)**: Criado o endpoint `POST /api/open-external-url` que aciona `cmd.exe /c start "" "<url>"` com validação rigorosa de protocolo HTTP/HTTPS, acionando o navegador padrão do Windows de forma nativa.
+      - **Backend Tauri Rust (`src-tauri/src/lib.rs`)**: Adicionado o comando nativo `app_open_url` no `invoke_handler` para redundância direta em Rust.
+      - **Frontend Centralizado (`js/core/app-core.js`, `js/modals/settings-modal.js`)**:
+        - Implementado `GameLinkerApp.prototype.openExternalUrl(url)` com fallback automático em cascata.
+        - Substituídas todas as chamadas de `window.open` por `this.openExternalUrl(url)`.
+        - Adicionado interceptor de cliques global para todos os links `a[target="_blank"]` e botões de abertura externa.
+    - **Validação & Recompilação**:
+      - JS compilado via `node scripts/build-js.js` (10.505 linhas, 0 erros).
+      - Recompilado binário de produção `AZMEUS.exe` (25.6 MB, release otimizado) via `build-tauri.bat`.
+      - Servidor Node reiniciado com a nova rota ativa e aplicação `AZMEUS.exe` em execução.
+
 ---
 
 ## 3. Files Modified & Created

@@ -325,7 +325,7 @@ GameLinkerApp.prototype.handleAddSourceByUrl = async function(url, name, suggest
     const isEn = this.currentLang === 'en-US';
 
     // 1. Abre a URL no navegador externo padrão para o utilizador resolver o desafio
-    window.open(challenge.url, '_blank');
+    this.openExternalUrl(challenge.url);
 
     // 2. Transição visual para a tela de escuta do radar
     const stagePrompt = document.getElementById('cf-prompt-stage');
@@ -424,7 +424,7 @@ GameLinkerApp.prototype.showCloudflareAssist = function(url, name, suggestedFile
     const fileName = suggestedFileName || (url.split('/').pop().endsWith('.json') ? url.split('/').pop() : 'source.json');
 
     // Abre o link oficial no navegador externo padrão para o Cloudflare validar
-    window.open(url, '_blank');
+    this.openExternalUrl(url);
 
     this.activeCloudflareSource = { url, name, fileName };
 
