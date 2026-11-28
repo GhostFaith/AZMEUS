@@ -53,14 +53,19 @@ Designed as a **neutral client architecture** (following the Stremio / Hydra / K
 - [Node.js](https://nodejs.org/) (v18+)
 - [Rust & Cargo](https://rustup.rs/) (for Tauri desktop compilation)
 
-### Development
-1. Start the auxiliary backend:
-   ```bash
+### Development & Running on a New Machine
+1. Install Node.js dependencies:
+   ```cmd
+   npm install
+   ```
+2. Build the frontend bundle & start the auxiliary backend:
+   ```cmd
+   npm run build
    node server.js
    ```
-   Open `http://localhost:3000` in your web browser.
+   Open `http://localhost:3000` in your web browser, or run `start-desktop.bat`.
 
-2. Compile and run the native desktop version:
+3. Compile and run the native desktop version (Windows):
    ```cmd
    build-tauri.bat
    ```

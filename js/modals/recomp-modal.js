@@ -50,6 +50,7 @@ GameLinkerApp.prototype.openRecompSetupModal = async function(game, customInstal
     const playBtn = document.getElementById('recomp-modal-play-btn');
     if (playBtn) playBtn.classList.add('hidden');
 
+    modal.classList.toggle('in-bigpicture', !!this.bigPictureActive);
     modal.classList.remove('hidden');
     document.body.style.overflow = 'hidden';
 
@@ -98,7 +99,8 @@ GameLinkerApp.prototype.openRecompSetupModal = async function(game, customInstal
           playBtn.classList.remove('hidden');
           playBtn.onclick = () => {
             this.closeRecompSetupModal();
-            const inst = this.library.find(i => i.game_id === String(game.id) || (i.title && i.title.toLowerCase().includes('ocarina')));
+            const gTitle = (game.title || '').toLowerCase();
+            const inst = this.library.find(i => i.game_id === String(game.id) || (gTitle && i.title && i.title.toLowerCase() === gTitle));
             if (inst) this.launchGame(inst.id);
           };
         }

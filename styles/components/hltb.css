@@ -11,6 +11,25 @@
   padding: 0.6rem 1rem;
   margin-bottom: 1.1rem;
   box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.3);
+  transition: border-color 0.25s ease, opacity 0.25s ease;
+}
+
+.modal-hltb-bar.hidden {
+  display: none !important;
+}
+
+.modal-hltb-bar.is-loading {
+  border-color: rgba(0, 240, 255, 0.45);
+}
+
+.modal-hltb-bar.is-loading .hltb-val {
+  color: rgba(56, 189, 248, 0.85);
+  animation: hltbPulse 1.1s ease-in-out infinite;
+}
+
+@keyframes hltbPulse {
+  0%, 100% { opacity: 0.45; }
+  50% { opacity: 1; }
 }
 
 .hltb-col {

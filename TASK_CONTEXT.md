@@ -1,11 +1,11 @@
 # AZMEUS — Task & Session Continuity Context (TASK_CONTEXT.md)
 
-*Last Updated: 2026-11-23*
+*Last Updated: 2026-11-26*
 
 ---
 
 ## 1. Current Project State
-- **Status**: Production-ready, fully compiling, legally shielded (neutral open client model), and actively running on local port `3000`.
+- **Status**: Production-ready, optimized (RAM, startup, rendering & HTTP gzip), compiled (`AZMEUS.exe`), backed up at `d:\Code Antigravity\AZMEUS_Backup_2026-11-26`, and verified with 38/38 API tests + headless Edge CDP suite.
 - **Desktop Wrapper**: Tauri v2 (`AZMEUS.exe`) compiles cleanly via `build-tauri.bat`.
 - **Catalog Architecture**: Neutral client model (Stremio / Hydra model). 0 bundled piracy sources. Clean by default, with support for official legal recompilations (RecompLauncher Hub) and user-added external JSON repositories.
 - **Architecture**: Modular CSS (`styles/`), modular JavaScript (`js/`), automated zero-dependency bundler (`scripts/build-js.js`), and permanent AI documentation (`AGENTS.md` + `docs/ai-context/`).
@@ -88,6 +88,20 @@
     - **Pausa, Retoma e Cancelamento Imediato de Downloads**:
       - Em `server.js`: No evento `torrent.on('download')`, foi adicionada a verificação `if (task.status !== 'paused') task.status = 'downloading';` para impedir que pacotes de rede revertam downloads pausados. O endpoint `/api/torrent/pause`, `/api/torrent/resume` e `/api/torrent/cancel` passaram a resolver tarefas tanto por `id` como por `infoHash`.
       - Em `js/services/downloads.js`: Removido o bloqueio síncrono `confirm(...)` nos botões de cancelar, efetuando o cancelamento e atualização da interface de forma instantânea (0ms).
+
+13. **Persistência Universal de Artes, Big Picture Dual-Shelf Paridade/Sem Sobreposição & Auditoria de Velocidade/RAM (`/goal`)**:
+    - **Persistência Completa de Artes Personalizadas (`Heavy Rain` e variantes)**:
+      - `server.js`: `cleanTitleForSearch` expandido para limpar tags de release (`steamrip.com`, `elamigos`, `codex`, `skidrow`, `reloaded`, `rune`, `tenoke`, `goldberg`); `POST /api/steamgrid/select` passou a aceitar `extraTitles`, atualizar todas as variantes normalizadas em `covers_cache.json` / `heroes_cache.json` / `logos_cache.json` e sincronizar todos os itens correspondentes em `library_installations.json` devolvendo `updatedLibraryItems`.
+      - `js/modals/game-details.js` e `js/storage/storage.js`: Corrigida assinatura de `saveInstallation(inLib, { silent: true })`, envio de `extraTitles`, aplicação imediata de `applyClientArtOverrides()` no `loadLibrary()` e encerramento limpo do `#artwork-picker-modal` com `closeArtworkPickerModal()` via `Escape`.
+    - **Big Picture `🏠 Início` Paridade Visual e Zero Sobreposição (`styles/pages/bigpicture.css`)**:
+      - Títulos `Os Meus Jogos` e `Jogos em Destaque` agora exibem apenas o título da fila atualmente selecionada (`display: none !important` no cabeçalho da fila inativa).
+      - Tamanhos unificados com `clamp(216px, 14.2vw, 250px)` e `scale(1.17) translateY(-8px)` (`293x439px` em 1080p) em `Início` e `Em Destaque`.
+      - Fila inferior inativa (`bp-home-focus-my .bp-carousel-wrap`) reposicionada acima do Spotlight (`bottom: 245px; height: 168px`) com gradiente radial de desvanecimento simétrico à fila superior.
+    - **Otimização de Bugs, Velocidade e RAM**:
+      - `index.html`: Removida importação duplicada de `style.css` sobre `styles/main.css`.
+      - `server.js`: Fast boot com `ensureCombinedDataReadyOnBoot()` reutilizando `rt_ps.json` sem re-parsear 14 fontes no boot; compressão `zlib` gzip em memória para `/rt_ps.json` (`83.58 MB` -> gzip); remoção da retenção permanente de `combinedDataCache` no heap do Node e remoção de escrita síncrona de `data.js` (`~83.58 MB`); gravação debounced assíncrona dos caches com flush garantido em `SIGINT`/`SIGTERM`.
+      - `js/core/app-core.js`, `js/storage/storage.js`, `js/views/home-view.js`, `js/views/catalog-view.js`, `js/views/library-view.js`, `js/views/bigpicture-view.js`, `js/services/downloads.js`: Índice O(1) em memória para `getGameInLibrary` (`rebuildLibraryIndex`), cache O(N) em passo único para prateleiras da Home (eliminando 3 ordenações de 34.603 itens), zero-copy + lazy `_searchBlob` em `applyFiltersAndSort`, correção de deteção de filtro por ano (`minYear`/`maxYear`), debounce em busca/sliders, busca O(1) de favoritos na Biblioteca, array `EMPTY_TAGS` partilhado, relógio do Big Picture inativo fora de modo Big Picture e polling adaptativo de downloads/sessões em repouso.
+      - Verificação final: `test_api_suite.js` **38/38 Passed**, CDP Edge `0` erros JS, `loadMs` `~1.35s–1.40s`, `jsHeapMB` reduzido para `122 MB` (`132 MB` pós-busca), `homeFirstMs` `4.1ms`, `search` em cache `9.9ms`.
       - Em `src-tauri/src/lib.rs`: Adicionados cabeçalhos HTTP padrão (`Accept`, `Accept-Language`, `Accept-Encoding: identity`) para streams DDL e suavizada a verificação de integridade para evitar falhas falsas em transferências chunked ou estimadas.
     - **Responsividade do Grid Mode**: Em `styles/components/cards.css`, `.games-grid` agora utiliza breakpoints fluidos (`minmax(200px, 1fr)` em telas normais, `minmax(220px, 1fr)` a 1200px e `minmax(240px, 1fr)` a 1600px), com ações de card unificadas para manter o alinhamento inferior perfeito.
     - **Validação de Compilação**: Bundle compilado com `node scripts/build-js.js` (8.929 linhas, 0 erros), `node --check server.js` verificado e `cargo check` em `src-tauri` executado com sucesso através da unidade virtual `subst X:`. Servidor auxiliar ativo na porta 3000.
@@ -299,6 +313,65 @@
       - Recompilado binário de produção `AZMEUS.exe` (25.6 MB, release otimizado) via `build-tauri.bat`.
       - Servidor Node reiniciado com a nova rota ativa e aplicação `AZMEUS.exe` em execução.
 
+28. **Auditoria Completa de Botões Mortos, Automação Pós-Download, System Tray, Emuladores, Throttling, HLTB Real, Cloud Saves & Migração Rust**:
+    - **Backup em Pasta À Parte**: Criada cópia limpa de segurança em `d:\Code Antigravity\AZMEUS_Backup_2026-11-25` (154 ficheiros fonte, configurações, assets e docs).
+    - **Auditoria e Correção de Botões Mortos & Bugs de Frontend**:
+      - Substituídas chamadas inexistentes `app.openSettings('sources')` por `app.openSettingsModal('tab-cfg-sources')` / `app.openSourcesModal('tab-hydra')` em `index.html`, `js/views/catalog-view.js`, `js/views/home-view.js` e `js/core/app-core.js`, adicionando também o botão `#btn-open-sources-hub` nas Definições para acesso direto ao `#sources-modal`.
+      - Corrigidos `TypeError` em `js/modals/game-details.js` (`this.handleSetupRecomp` -> `this.openRecompSetupModal`), `js/views/home-view.js` (`this.launchInstalledGame` -> `this.launchGame(item.id)` e desbloqueio de `[data-action="toggle-fav"]` na lista), e `js/views/bigpicture-view.js` (`this.pauseDirectDownload`/`resumeDirectDownload` -> `this.pauseDownload`/`resumeDownload`).
+      - Corrigido `#btn-reset-filters` duplicado no estado vazio do catálogo (`#btn-empty-reset-filters`), erro de mapeamento `en` vs `en-US` em `js/modals/settings-modal.js`, abas Capas & APIs lendo/exibindo no `#settings-modal` (`#cfg-api-test-result`), atalho `/` ignorado dentro de inputs, `Escape` e comando `B` fechando qualquer modal aberto, e manipulação segura de `fav_*` na Biblioteca.
+      - Eliminado risco de escape de barras invertidas do Windows e aspas em `onclick="..."` em `js/views/downloads-view.js` (`data-action="open-folder"`) e `js/modals/game-details.js` (`data-uri`, `data-secret-desc`, `this.value`).
+      - Ligados `#profile-ach-filter-pills` (Todas/Desbloqueadas/Bloqueadas) e `#btn-sync-save-cloud` + corrigidos payloads de `/api/saves/list`, `/api/saves/backup` e `/api/saves/restore` em `js/modals/profiles-modal.js` e `js/modals/game-details.js`.
+    - **Automação Pós-Download & Discord RPC**:
+      - Adicionado `POST /api/post-download/inspect` e `inspectGameFolderArtifacts()` + escape seguro PowerShell/7-Zip em `server.js`.
+      - Em `js/services/downloads.js` e `js/views/downloads-view.js`, downloads concluídos disparam extração automática (se `autoExtract`), mostram botões contextuais (`📦 Extrair`, `💿 Montar ISO`, `🔗 Vincular`, `📁 Abrir Pasta`) e vinculam automaticamente `.exe`/ROMs na Biblioteca.
+      - Adicionado `POST /api/discord/presence` em `server.js`, disparado por `launchGame()` e limpo em `killGame()` / `game://session-ended`.
+    - **System Tray, `closeOnLaunch` & Temas Visuais**:
+      - Habilitada feature `tray-icon` no `src-tauri/Cargo.toml` e implementado `TrayIconBuilder` + comandos `app_hide_to_tray` e `app_show_from_tray` em `src-tauri/src/lib.rs`, com ocultação/restauração automática quando `settings.closeOnLaunch` está ativo.
+      - Adicionados temas reais (`oled`, `obsidian`, `neon-violet`) em `styles/base/variables.css`, `index.html` e `applyTheme()` em `js/core/app-core.js`.
+    - **Emuladores (Auto-Deteção, Presets & Runner de ROMs/ISOs)**:
+      - Adicionado `GET /api/emulators/detect` em `server.js` e UI de presets/auto-deteção em `#tab-cfg-emulators` (`#btn-detect-emulators`, `#btn-apply-emu-presets`, `cfg-emu-args-*`).
+      - `launchGame()` em `js/core/app-core.js`, `server.js` e `src-tauri/src/lib.rs` deteta ROMs/ISOs e executa automaticamente o emulador configurado com os respetivos argumentos CLI.
+    - **Bandwidth Throttling & HowLongToBeat Real**:
+      - Limites `maxDownloadKBps` e `maxUploadKBps` aplicados em tempo real no WebTorrent (`throttleDownload`/`throttleUpload`), no stream DDL de `server.js` e no loop `reqwest` de `src-tauri/src/lib.rs`.
+      - Substituído mock de hash em `getHowLongToBeatData()` por consulta real ao endpoint `/api/search/site/init` + `/api/search/site` do HowLongToBeat com cache persistente em `hltb_cache.json`.
+    - **Cloud Saves Multi-Provedor (Google Drive / OneDrive / Pasta Personalizada)**:
+      - `/api/saves/cloud/*` suporta auto-deteção de Google Drive / OneDrive ou pasta personalizada (`#input-cloud-sync-folder`), sincronização bi-direcional (`pushed`/`pulled`) e abertura direta da pasta de snapshots (`#btn-cloud-open-folder`).
+    - **Migração Rust (`ADR-002`)**:
+      - Adicionado comando nativo `fetch_game_cover` em `src-tauri/src/lib.rs` (SteamGridDB + fallback Steam Store) com fallback automático em `js/services/api.js`.
+
+29. **Correções de HLTB, Cancelamento de Torrents, Seeding / "Nunca Semear", Importação JSON e Big Picture Home + Comando**:
+    - **HLTB sem estado antigo (`js/modals/game-details.js`)**: Ao abrir um jogo em `#game-modal`, `#modal-hltb-bar` é ocultado e limpo imediatamente antes da requisição, e respostas assíncronas antigas são ignoradas se `activeModalGame.id` já tiver mudado.
+    - **Cancelamento de Torrents & Indicador de Seeding / "Nunca Semear" (`server.js`, `js/services/downloads.js`, `js/views/downloads-view.js`, `index.html`, `js/modals/settings-modal.js`, `js/storage/storage.js`)**:
+      - Em `server.js`: Adicionados `activeTorrentInstances` e `cancelledTorrentKeys` para localizar e destruir instâncias WebTorrent tanto por `taskId` quanto por `infoHash` ou `uri`, impedindo callbacks tardios de ressuscitar torrents cancelados; adicionada proteção de tombstone (5s) em `pollTorrents()`.
+      - Adicionado estado explícito `seeding` (`🌱 Semeando (↑ X MB/s)`) com bytes enviados, botão `[ ⏹️ Parar Seeding ]` (`/api/torrent/stop-seeding`) e checkbox **Nunca semear torrents após concluir (`#cfg-never-seed`)** nas Definições.
+    - **Importação de Ficheiros `.json` Válidos (`server.js`, `js/core/app-core.js`, `index.html`)**:
+      - Corrigido desencontro em `POST /api/sources/import` que lia apenas `body.content` enquanto o frontend enviava `{ jsonText, name }` (`body.content ?? body.jsonText ?? body.data`), adicionada remoção de UTF-8 BOM (`\uFEFF`), suporte a chaves `data`/`list`/`torrents` em `extractDownloadsFromRawJson()`, reset de `#file-input` após leitura e atalho direto `[ 📁 Importar .JSON ]` (`#btn-cfg-import-json`) nas Definições.
+    - **Modo Big Picture: Home, Filtros, Logos Proporcionais & Navegação Total por Comando (`index.html`, `styles/pages/bigpicture.css`, `js/views/bigpicture-view.js`, `js/components/gamepad.js`)**:
+      - Criada a aba padrão **`🏠 Início`** (`data-cat="home"`) com duas prateleiras horizontais: **📚 Os Meus Jogos** em cima e **🔥 Jogos em Destaque** em baixo.
+      - Adicionados filtros inline (`#bp-filter-platform`, `#bp-filter-type`, `#bp-filter-sort`, `#bp-filter-reset`) combináveis com a pesquisa/OSK.
+      - Logótipos compactos/quadrados (ex: Zelda) detetam proporção `< 1.95` no `onload` e exibem emblema ampliado (`98px`) ao lado do título legível (`.bp-logo-emblem` + `.bp-title-beside-emblem`), mantendo wordmarks largas (ex: Mirror's Edge Catalyst) em tela limpa.
+      - Implementada navegação por zonas no comando (`navigateBigPictureZone` / `activateBigPictureFocusedElement` / `backBigPictureZone`) cobrindo Topbar (Pesquisa, Downloads, Definições, Perfil, Sair), Categorias, Filtros, Prateleiras/Carrossel, Ações do Spotlight e todos os modais.
+
+30. **Importação Multi-JSON, Remoção Total de Recomendações, Art Picker SteamGridDB, Home Cards, HLTB Loading & Big Picture Renovado**:
+    - **Importação Múltipla de JSONs (`index.html`, `js/core/app-core.js`, `js/modals/settings-modal.js`)**: `#file-input` ganhou `multiple`, e `processUploadedFiles()` importa vários `.json` de uma só vez (via seletor ou drag-and-drop) com refresh único de catálogo e toast consolidado.
+    - **Zero Fontes Recomendadas (`index.html`, `js/constants/platforms.js`, `js/views/catalog-view.js`, `js/views/home-view.js`, `js/modals/settings-modal.js`, `js/core/app-core.js`)**: Removidas completamente as abas `#tab-suggestions`, `#tab-hydra` ("Hydra Hub"), lista `RECOMMENDED_SOURCES` e botões de adição recomendada; o utilizador adiciona apenas URLs próprias ou ficheiros `.json`.
+    - **Test Connection com Campo em Branco (`server.js`, `js/services/api.js`, `index.html`)**: `/api/config/test` testa automaticamente com a chave padrão integrada quando o input está vazio (`usedDefault: true`) e exibe dica explícita nas definições de API SteamGridDB.
+    - **Exportação de Backup com Escolha de Pasta (`server.js`, `js/storage/storage.js`)**: `exportBackup()` abre diálogo nativo Windows (`GET /api/dialog/save-file` -> `POST /api/backup/export-to-path`) para o utilizador escolher o destino e mostra o caminho exato no toast de confirmação.
+    - **HLTB Visível em Carregamento (`styles/components/hltb.css`, `js/modals/game-details.js`)**: `#modal-hltb-bar` mantém-se visível desde a abertura do modal com animação `.is-loading` (`⏳ ...`) antes de preencher valores ou `N/D`.
+    - **Cards do Menu Home & Bug PC Recomp (`js/views/home-view.js`, `styles/pages/home.css`, `styles/modals/game-details.css`)**: Alinhado layout em grelha dos cards da Home (pílulas compactas sem quebras de linha, títulos 2 linhas, ações alinhadas) e corrigido `.modal-recomp-highlight-card.hidden { display: none !important; }` para não surgir em jogos sem Recomp.
+    - **Definições por Jogo + Seletor de Arte SteamGridDB (`server.js`, `index.html`, `js/modals/game-details.js`, `js/modals/local-game-modal.js`, `styles/modals/game-details.css`)**: A página do jogo inclui `Configurar`, `Abrir Pasta`, resumo do executável/pasta/download e gaveta interativa para escolher Capa (Grid), Banner (Hero) e Logótipo a partir de todas as opções do SteamGridDB (`/api/steamgrid/assets` e `/api/steamgrid/select`).
+    - **Big Picture Início (`index.html`, `styles/pages/bigpicture.css`, `js/views/bigpicture-view.js`)**: No `🏠 Início`, a fila superior mostra **Os Meus Jogos** ordenados por recentemente jogados (`last_played_at`), e logo abaixo fica o carrossel horizontal grande centrado no ecrã para **Jogos em Destaque**, acessível carregando Para Baixo no comando/teclado.
+
+31. **Correções de UX, Modal Personalizado, Disney/Pixar Matching, Apagar Todas as Fontes & Centralização Big Picture**:
+    - **Gestor Importar / Colar JSON & Progresso Multi-Ficheiro (`styles/modals/modal-base.css`, `styles/modals/recomp-setup.css`, `styles/modals/settings-sources.css`, `index.html`, `js/modals/settings-modal.js`, `js/core/app-core.js`)**: Corrigida sobreposição (`z-index: 100010`/`100020`), estado explícito de separadores em `openSourcesModal()`, CSS sintático em `recomp-setup.css` e barra de progresso em tempo real (`#upload-status` e `#cfg-upload-status`) para importação múltipla de `.json` tanto nas Definições quanto no modal dedicado.
+    - **Confirmações Temáticas AZMEUS (`index.html`, `styles/modals/modal-base.css`, `js/components/toast.js`, `js/modals/profiles-modal.js`, `js/services/downloads.js`, `js/storage/storage.js`, `js/modals/settings-modal.js`)**: Criado `#azmeus-confirm-modal` via `showConfirmModal()` e removidas todas as chamadas nativas `confirm()` (`localhost:3000 says`).
+    - **Botão "Apagar Todas as Fontes" (`index.html`, `js/modals/settings-modal.js`, `js/core/app-core.js`, `server.js`)**: Adicionado `#btn-cfg-delete-all-sources` ao lado de Sincronizar Tudo com confirmação Sim/Não personalizada e rota `DELETE /api/sources`.
+    - **Correspondência Disney / Pixar no SteamGridDB (`server.js`)**: Adicionados `stripStudioPrefixForArt()`, `buildArtSearchQueries()`, `scoreArtCandidateName()` e `searchSteamStoreAppId()` para priorizar o título real do jogo (ex: *Ratatouille*, *WALL-E*) e rejeitar correspondências falsas por estúdio (ex: *Brave*), além de limpeza de entradas erradas em cache.
+    - **Persistência Completa de Artes Personalizadas & Big Picture Home Final (`server.js`, `src-tauri/src/lib.rs`, `js/services/api.js`, `js/core/app-core.js`, `js/modals/game-details.js`, `styles/pages/bigpicture.css`)**:
+      - Adicionado `GET /api/logos/cache` em `server.js`, campo `logo_url` na struct `Installation` em `lib.rs`, e pré-carregamento unificado de `covers`/`heroes`/`logos` antes de `loadData()` com `applyClientArtOverrides()` + `saveInstallation()` para persistir alterações após fechar e reabrir a app.
+      - No Big Picture `🏠 Início`, a fila ativa ocupa o mesmo tamanho (`220px`, `scale(1.16)`) e posição central exata da aba `Em Destaque`, enquanto a fila inativa (`112px`) recua para trás (`z-index: 5`) com filtro de desvanecimento radial forte (`radial-gradient`) para nunca atrapalhar texto nem logótipo.
+    - **Modal Dedicado Change Art com Botão Salvar & Embedding Tauri (`index.html`, `styles/modals/game-details.css`, `js/modals/game-details.js`, `server.js`, `src-tauri/build.rs`)**: Alterado Change Art para modal centrado (`#artwork-picker-modal`) com pré-seleção em separadores e botão **💾 Salvar Alterações**; corrigido `ReferenceError: loadLibrary is not defined` em `POST /api/steamgrid/select` (`getLibraryInstallations()`); e adicionadas diretivas `cargo:rerun-if-changed` em `src-tauri/build.rs` para re-embutir sempre o frontend atualizado no `AZMEUS.exe`.
+
 ---
 
 ## 3. Files Modified & Created
@@ -348,6 +421,6 @@
 ---
 
 ## 6. Next Planned Tasks
-1. **Cloud Saves Sync Testing**: Test Google Drive / OneDrive snapshot creation with live game save directories.
-2. **Additional Emulator Command Presets**: Add auto-configuration profiles for DuckStation (PS1), PCSX2 (PS2), RPCS3 (PS3), and Ryujinx (Switch) in the Settings Modal.
-3. **Optional Torrent Bandwidth Throttling**: Add max download/upload rate limiters in Settings for constrained networks.
+1. **Full Node.js Sidecar Retirement (`ADR-002` Final Phase)**: Progressively migrate remaining WebTorrent/source scraping routes if moving to pure Rust P2P (`librqbit` or standalone sidecar).
+2. **Real OAuth2 Cloud Token Flow**: Optional direct REST OAuth2 integration for Google Drive/OneDrive without relying on desktop sync clients.
+3. **Interactive UI & Gamepad Regression Smoke Check**: Manual playthrough testing across Big Picture + Tray + Emulator ROMs.

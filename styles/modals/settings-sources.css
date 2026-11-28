@@ -118,7 +118,46 @@
 }
 
 .tab-pane.hidden {
-  display: none;
+  display: none !important;
+}
+
+.upload-progress-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+  padding: 0.85rem 1rem;
+  background: rgba(0, 240, 255, 0.06);
+  border: 1px solid rgba(0, 240, 255, 0.3);
+  border-radius: var(--radius-sm);
+  color: var(--text-white);
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.upload-progress-wrap.hidden {
+  display: none !important;
+}
+
+.upload-progress-top {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+}
+
+.upload-progress-track {
+  width: 100%;
+  height: 7px;
+  border-radius: 99px;
+  background: rgba(255, 255, 255, 0.08);
+  overflow: hidden;
+}
+
+.upload-progress-fill {
+  height: 100%;
+  width: 0%;
+  border-radius: 99px;
+  background: linear-gradient(90deg, #00f0ff, #a855f7);
+  transition: width 0.25s ease;
 }
 
 .settings-info-card {

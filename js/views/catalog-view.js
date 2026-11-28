@@ -22,32 +22,32 @@ GameLinkerApp.prototype.renderGamesList = function() {
           <h2 class="empty-title">${isEn ? 'Your Catalog is Clean' : 'O Teu Catálogo Está Limpo'}</h2>
           <p class="empty-desc">
             ${isEn
-              ? 'AZMEUS operates as a neutral, open-source media reader and launcher with no pre-bundled copyrighted content. Add community JSON sources in Settings or enable the official legal Recomp Hub below.'
-              : 'O AZMEUS opera como um cliente e navegador neutro de código aberto, sem conteúdos protegidos por direitos de autor incorporados. Adiciona fontes comunitárias JSON nas Definições ou ativa o Recomp Hub oficial abaixo.'}
+              ? 'AZMEUS operates as a neutral, open-source media reader and launcher with no pre-bundled or recommended external sources. Import your own JSON files or add a custom URL in Settings.'
+              : 'O AZMEUS opera como um cliente neutro e privado, sem fontes externas pré-embutidas nem recomendações. Importa os teus próprios ficheiros JSON ou adiciona uma URL personalizada nas Definições.'}
           </p>
           
           <div class="empty-quick-add-grid">
             <div class="empty-quick-card">
-              <div class="quick-card-badge">100% LEGAL • RECOMP</div>
-              <h4 class="quick-card-title">⚡ RecompLauncher Hub</h4>
-              <p class="quick-card-desc">${isEn ? 'Native PC recompilations and open-source community ports (Zelda, Sonic, etc.). Requires user-provided ROM.' : 'Portes nativos de PC e recompilações de código aberto (Zelda, Sonic, etc.). Requer a ROM legal do utilizador.'}</p>
-              <button class="btn btn-primary btn-sm btn-quick-catalog-add" data-url="https://recomplauncher.com/pc-catalog.json" data-name="RecompLauncher Hub">
-                ${isEn ? '➕ Enable Recomp Hub' : '➕ Ativar Recomp Hub'}
+              <div class="quick-card-badge">JSON LOCAL</div>
+              <h4 class="quick-card-title">📁 ${isEn ? 'Import .JSON Files' : 'Importar Ficheiros .JSON'}</h4>
+              <p class="quick-card-desc">${isEn ? 'Import one or multiple JSON catalog files directly from your computer.' : 'Importa um ou vários ficheiros JSON de catálogo diretamente do teu computador.'}</p>
+              <button class="btn btn-primary btn-sm" onclick="app.openSourcesModal('tab-upload')">
+                ${isEn ? '📁 Import JSON' : '📁 Importar JSON'}
               </button>
             </div>
 
             <div class="empty-quick-card">
-              <div class="quick-card-badge">EXTERNAL SOURCES</div>
-              <h4 class="quick-card-title">🌐 ${isEn ? 'Add Community Source' : 'Adicionar Fonte Comunitária'}</h4>
-              <p class="quick-card-desc">${isEn ? 'Import or paste external game catalog JSON links in Settings.' : 'Importa ou cola URLs de catálogos externos JSON nas Definições.'}</p>
-              <button class="btn btn-secondary btn-sm" onclick="app.openSettings('sources')">
-                ${isEn ? '⚙️ Open Sources Settings' : '⚙️ Abrir Definições'}
+              <div class="quick-card-badge">CUSTOM URL</div>
+              <h4 class="quick-card-title">🌐 ${isEn ? 'Add Source by URL' : 'Adicionar por URL'}</h4>
+              <p class="quick-card-desc">${isEn ? 'Connect custom JSON repository URLs or paste raw JSON in Sources.' : 'Associa os teus próprios links JSON ou cola JSON diretamente nas Fontes.'}</p>
+              <button class="btn btn-secondary btn-sm" onclick="app.openSourcesModal('tab-url')">
+                ${isEn ? '🔗 Add URL' : '🔗 Adicionar URL'}
               </button>
             </div>
           </div>
 
-          <button id="btn-empty-open-sources" class="btn btn-secondary btn-lg" style="margin-top: 1.5rem;" onclick="app.openSettings('sources')">
-            <span>⚙️ ${isEn ? 'Manage Sources & Settings' : 'Gerir Fontes Externas & Definições'}</span>
+          <button id="btn-empty-open-sources" class="btn btn-secondary btn-lg" style="margin-top: 1.5rem;" onclick="app.openSourcesModal('tab-upload')">
+            <span>⚙️ ${isEn ? 'Manage Sources & Settings' : 'Gerir Fontes & Definições'}</span>
           </button>
         </div>
       `;
@@ -60,10 +60,10 @@ GameLinkerApp.prototype.renderGamesList = function() {
           <div class="empty-icon">🔍🎮</div>
           <div class="empty-title">Nenhum jogo encontrado com os filtros atuais</div>
           <p>Tente alterar o termo de busca ou redefinir os filtros de plataforma e tipo de download.</p>
-          <button id="btn-reset-filters" class="btn btn-secondary">Limpar Filtros e Busca</button>
+          <button id="btn-empty-reset-filters" class="btn btn-secondary">Limpar Filtros e Busca</button>
         </div>
       `;
-      const btnReset = document.getElementById('btn-reset-filters');
+      const btnReset = document.getElementById('btn-empty-reset-filters');
       if (btnReset) {
         btnReset.addEventListener('click', () => {
           this.searchQuery = '';
@@ -149,7 +149,7 @@ GameLinkerApp.prototype.renderGridView = function(items) {
       const targetAttr = isDirect ? 'target="_blank" rel="noopener noreferrer"' : '';
       const mirrorsCount = game.uris.length;
 
-      const cleanTitle = this.cleanGameTitle(game.title || '').toLowerCase().trim();
+      const cleanTitle = game._cleanLower || this.cleanGameTitle(game.title || '').toLowerCase().trim();
       const rawTitle = (game.title || '').toLowerCase().trim();
       const cachedCover = game.coverUrl || this.clientCoverCache.get(cleanTitle) || this.clientCoverCache.get(rawTitle);
       const hasPreloadedCover = !!cachedCover;
@@ -293,7 +293,7 @@ GameLinkerApp.prototype.renderListView = function(items) {
       const downloadBtnText = isDirect ? '📥 Baixar' : '⚡ Magnet';
       const targetAttr = isDirect ? 'target="_blank" rel="noopener noreferrer"' : '';
 
-      const cleanTitle = this.cleanGameTitle(game.title || '').toLowerCase().trim();
+      const cleanTitle = game._cleanLower || this.cleanGameTitle(game.title || '').toLowerCase().trim();
       const rawTitle = (game.title || '').toLowerCase().trim();
       const heroCached = game.bannerUrl || this.clientHeroCache.get(cleanTitle) || this.clientHeroCache.get(rawTitle);
       const cachedCover = heroCached || game.coverUrl || this.clientCoverCache.get(cleanTitle) || this.clientCoverCache.get(rawTitle);
@@ -560,8 +560,8 @@ GameLinkerApp.prototype.resetAllFilters = function() {
 GameLinkerApp.prototype.applyFiltersAndSort = function(resetPage = true) {
     if (resetPage) this.currentPage = 1;
 
-    // Clone do array para garantir que a ordenação NUNCA modifique this.allGames in-place
-    let list = this.allGames.slice();
+    // Referência zero-copy inicial; clona apenas se precisar ordenar fora de popularity-desc
+    let list = this.allGames;
 
     if (this.showOnlyFavorites) {
       list = list.filter(g => this.favorites.has(g.id));
@@ -595,12 +595,14 @@ GameLinkerApp.prototype.applyFiltersAndSort = function(resetPage = true) {
     if (this.searchQuery) {
       const terms = this.normalizeText(this.searchQuery).split(/\s+/).filter(Boolean);
       list = list.filter(game => {
-        let sourcesText = '';
-        if (game.sources) {
-          sourcesText = game.sources.map(s => `${s.rawTitle} ${s.sourceName} ${s.platform} ${s.version || ''}`).join(' ');
+        if (!game._searchBlob) {
+          let sourcesText = '';
+          if (game.sources && game.sources.length > 1) {
+            sourcesText = game.sources.map(s => `${s.rawTitle !== game.title ? s.rawTitle : ''} ${s.sourceName !== game.sourceName ? s.sourceName : ''} ${s.version || ''}`).join(' ');
+          }
+          game._searchBlob = `${game.normalizedTitle || ''} ${game.title || ''} ${(game.platforms || [game.platform || '']).join(' ')} ${(game.tags || []).join(' ')} ${this.normalizeText(game.sourceName || '')} ${sourcesText}`.toLowerCase();
         }
-        const fullString = `${game.normalizedTitle} ${game.title} ${game.platform} ${(game.platforms || []).join(' ')} ${game.tags.join(' ')} ${this.normalizeText(game.sourceName)} ${sourcesText}`.toLowerCase();
-        return terms.every(term => fullString.includes(term));
+        return terms.every(term => game._searchBlob.includes(term));
       });
     }
 
@@ -616,9 +618,13 @@ GameLinkerApp.prototype.applyFiltersAndSort = function(resetPage = true) {
       });
     }
 
+    if (this.currentSort && this.currentSort !== 'popularity-desc' && list === this.allGames) {
+      list = list.slice();
+    }
+
     switch (this.currentSort) {
       case 'popularity-desc':
-        list.sort((a, b) => (b.popularity || 0) - (a.popularity || 0));
+        // this.allGames já é mantido pré-ordenado por popularity desc no processData()
         break;
       case 'popularity-asc':
         list.sort((a, b) => (a.popularity || 0) - (b.popularity || 0));
@@ -658,8 +664,8 @@ GameLinkerApp.prototype.applyFiltersAndSort = function(resetPage = true) {
       (this.currentGenre && this.currentGenre !== 'all') ||
       (this.currentSort && this.currentSort !== 'popularity-desc') ||
       (this.searchQuery && this.searchQuery.trim() !== '') ||
-      (this.yearMin && this.yearMin > 1980) ||
-      (this.yearMax && this.yearMax < 2026)
+      ((this.minYear || this.yearMin || 1980) > 1980) ||
+      ((this.maxYear || this.yearMax || 2026) < 2026)
     );
     if (this.dom.btnResetFilters) {
       if (isFiltered) this.dom.btnResetFilters.classList.remove('hidden');

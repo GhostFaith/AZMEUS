@@ -6,7 +6,6 @@
   <meta name="referrer" content="no-referrer">
   <title>AZMEUS</title>
   <link rel="stylesheet" href="styles/main.css">
-  <link rel="stylesheet" href="style.css">
   <link rel="icon" type="image/png" href="icons/icon.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -332,31 +331,31 @@
           </div>
           <h2 class="empty-title" data-i18n="emptyTitle">Your Catalog is Clean</h2>
           <p class="empty-desc" data-i18n="emptyDesc">
-            No active sources at the moment. Choose one of the official community sources below with 1 click or add your own JSON repositories.
+            No active sources at the moment. Add your own JSON repository URLs or import local .json files below.
           </p>
           
           <div class="empty-quick-add-grid">
             <div class="empty-quick-card">
-              <div class="quick-card-badge">100% LEGAL • RECOMP</div>
-              <h4 class="quick-card-title">RecompLauncher Hub</h4>
-              <p class="quick-card-desc">Over 1,930 native PC ports & open-source recompilations (Zelda, Sonic, etc.). Requires user's own game ROM.</p>
-              <button class="btn btn-primary btn-sm btn-quick-catalog-add" data-url="https://recomplauncher.com/pc-catalog.json" data-name="RecompLauncher Hub">
-                Add Recomp Hub
+              <div class="quick-card-badge">JSON LOCAL</div>
+              <h4 class="quick-card-title">Import .JSON Files</h4>
+              <p class="quick-card-desc">Import one or multiple JSON catalog files directly from your computer.</p>
+              <button class="btn btn-primary btn-sm" onclick="app.openSourcesModal('tab-upload')">
+                Import .json Files
               </button>
             </div>
 
             <div class="empty-quick-card">
               <div class="quick-card-badge">EXTERNAL SOURCES</div>
-              <h4 class="quick-card-title">Community Repositories</h4>
-              <p class="quick-card-desc">Connect custom JSON repositories or external community-maintained source URLs.</p>
-              <button class="btn btn-secondary btn-sm" onclick="app.openSettings('sources')">
+              <h4 class="quick-card-title">Custom Source URL</h4>
+              <p class="quick-card-desc">Connect custom JSON repositories or paste raw JSON directly in Sources.</p>
+              <button class="btn btn-secondary btn-sm" onclick="app.openSettingsModal('tab-cfg-sources')">
                 Open Settings
               </button>
             </div>
           </div>
 
-          <button id="btn-empty-open-sources" class="btn btn-secondary btn-lg" style="margin-top: 1.5rem;" data-i18n="emptyViewAllSources" onclick="app.openSettings('sources')">
-            <span>Manage External Sources & Settings</span>
+          <button id="btn-empty-open-sources" class="btn btn-secondary btn-lg" style="margin-top: 1.5rem;" data-i18n="emptyViewAllSources" onclick="app.openSourcesModal('tab-upload')">
+            <span>Manage Sources & Settings</span>
           </button>
         </div>
       </main>
@@ -418,6 +417,15 @@
           <a id="modal-download-link" href="#" class="hidden" style="display: none !important;"></a>
         </div>
         <div class="action-bar-right">
+          <button id="modal-configure-btn" class="btn btn-secondary btn-lg" title="Configurar executável, argumentos e pasta do jogo">
+            <span>⚙️</span> <span id="modal-configure-btn-label">Configurar</span>
+          </button>
+          <button id="modal-open-folder-btn" class="btn btn-secondary btn-lg hidden" title="Abrir pasta local do jogo / download">
+            <span>📂</span> <span id="modal-open-folder-btn-label">Abrir Pasta</span>
+          </button>
+          <button id="modal-customize-art-btn" class="btn btn-secondary btn-lg" title="Escolher Capa, Banner e Logótipo no SteamGridDB">
+            <span>🎨</span> <span id="modal-customize-art-btn-label">Alterar Arte</span>
+          </button>
           <button id="modal-fav-btn" class="btn btn-secondary btn-lg" data-i18n="favoriteBtn">
             <span>⭐</span> <span>Favorito</span>
           </button>
@@ -487,6 +495,21 @@
             <button type="button" class="btn btn-primary btn-recomp-highlight-btn" id="btn-recomp-highlight-action">
               ⚡ Executar PC Recomp
             </button>
+          </div>
+        </div>
+
+        <!-- Secção de Definições do Jogo & Pasta / Downloads -->
+        <div class="modal-section modal-game-settings-card" id="modal-game-settings-card">
+          <div class="section-label-row">
+            <span class="meta-label" id="modal-game-settings-heading">⚙️ DEFINIÇÕES DO JOGO & DOWNLOADS</span>
+            <div style="display: flex; gap: 0.45rem; flex-wrap: wrap;">
+              <button type="button" id="modal-settings-configure-btn" class="btn btn-secondary btn-sm">⚙️ Configurar Jogo</button>
+              <button type="button" id="modal-settings-folder-btn" class="btn btn-secondary btn-sm hidden">📂 Abrir Pasta</button>
+              <button type="button" id="modal-settings-art-btn" class="btn btn-primary btn-sm">🎨 Personalizar Arte (SteamGridDB)</button>
+            </div>
+          </div>
+          <div class="modal-game-settings-summary" id="modal-game-settings-summary">
+            <!-- Preenchido dinamicamente (caminho do executável, pasta de trabalho, download ativo/concluído) -->
           </div>
         </div>
 
@@ -603,19 +626,7 @@
 
       <!-- Navegação por Abas Fixa (Não rola com o conteúdo interno do modal) -->
       <div class="sources-tabs-nav">
-        <button class="tab-btn active" data-tab="tab-suggestions">
-          <span class="tab-icon">
-            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18h6"/><path d="M10 22h4"/><path d="M15.09 14c.18-.98.65-1.74 1.41-2.5A4.65 4.65 0 0 0 18 8 6 6 0 0 0 6 8c0 1 .23 2.23 1.5 3.5A4.61 4.61 0 0 1 8.91 14"/></svg>
-          </span>
-          <span class="tab-text" data-i18n="tabSuggestions">Official Sources</span>
-        </button>
-        <button class="tab-btn" data-tab="tab-hydra" id="tab-btn-hydra">
-          <span class="tab-icon">
-            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
-          </span>
-          <span class="tab-text" data-i18n="tabHydra">Hydra Library (Trusted)</span>
-        </button>
-        <button class="tab-btn" data-tab="tab-url">
+        <button class="tab-btn active" data-tab="tab-url">
           <span class="tab-icon">
             <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
           </span>
@@ -625,7 +636,7 @@
           <span class="tab-icon">
             <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>
           </span>
-          <span class="tab-text" data-i18n="tabUpload">Import .json File</span>
+          <span class="tab-text" data-i18n="tabUpload">Import .json Files</span>
         </button>
         <button class="tab-btn" data-tab="tab-paste">
           <span class="tab-icon">
@@ -642,85 +653,8 @@
       </div>
 
       <div class="modal-body">
-        <!-- Aba 1: Fontes Recomendadas da Comunidade -->
-        <div id="tab-suggestions" class="tab-pane active">
-          <p class="section-desc" data-i18n="sourcesDescCommunity">Click to add any of the official community sources compatible with AZMEUS and Hydra:</p>
-
-          <div class="suggestions-grid" id="recommended-sources-grid">
-            <!-- Gerado dinamicamente com todas as fontes solicitadas pelo usuário -->
-          </div>
-
-          <div class="cloudflare-notice-card">
-            <h4 data-i18n="cfNoticeTitle">ℹ️ Como Adicionar Fontes Externas da Comunidade</h4>
-            <p data-i18n="cfNoticeDesc">O AZMEUS é um cliente e leitor neutro. Podes ligar qualquer repositório JSON fornecido por terceiros ou pela comunidade colando o link público (ex: GitHub raw) na aba "Adicionar por URL" ou arrastando um ficheiro .json para a aba "Importar Arquivo .json".</p>
-          </div>
-        </div>
-
-        <!-- Aba Hydra Library: Apenas Fontes Trusted (Verificadas) -->
-        <div id="tab-hydra" class="tab-pane hidden">
-          <div class="hydra-header-bar">
-            <div class="hydra-header-info">
-              <span class="hydra-live-badge">🟢 LIVE • library.hydra.wiki</span>
-              <h3 class="hydra-title" data-i18n="hydraTitle">Repositórios da Comunidade Hydra (Apenas Verificados)</h3>
-              <p class="section-desc" data-i18n="hydraDesc">
-                Fontes da comunidade auditadas e com selo <strong>"Trusted"</strong> oficial do ecossistema Hydra. O AZMEUS conecta-se diretamente a estes repositórios mantendo o teu launcher limpo e seguro.
-              </p>
-            </div>
-            <button id="btn-refresh-hydra" class="btn btn-secondary btn-sm" title="Recarregar fontes de library.hydra.wiki">
-              <span>🔄</span> <span data-i18n="btnRefreshHydra">Atualizar Lista</span>
-            </button>
-          </div>
-
-          <!-- Loading state -->
-          <div id="hydra-loading" class="hydra-loading-state">
-            <div class="spinner"></div>
-            <p data-i18n="hydraLoading">A carregar fontes verificadas da Hydra Library...</p>
-          </div>
-
-          <!-- Grid de fontes trusted da Hydra -->
-          <div class="suggestions-grid" id="hydra-sources-grid"></div>
-
-          <!-- Cloudflare Turnstile Helper Drawer -->
-          <div id="cloudflare-helper-card" class="cloudflare-helper-card hidden">
-            <div class="cf-helper-header">
-              <span class="cf-helper-shield">🛡️</span>
-              <div class="cf-helper-titles">
-                <h4 id="cf-helper-title">Validação Cloudflare Turnstile Necessária</h4>
-                <p id="cf-helper-desc">O domínio <code>hydralinks.cloud</code> requer validação anti-bot no navegador.</p>
-              </div>
-              <button class="btn-close-cf-helper" id="btn-close-cf-helper">&times;</button>
-            </div>
-            <div class="cf-helper-steps">
-              <div class="cf-step">
-                <span class="cf-step-num">1</span>
-                <span>O link foi aberto no teu navegador para passar o Cloudflare.</span>
-              </div>
-              <div class="cf-step">
-                <span class="cf-step-num">2</span>
-                <span>No navegador, clica com o botão direito e seleciona <strong>Salvar como...</strong> (<kbd>Ctrl + S</kbd>) para salvar o ficheiro <code>.json</code>.</span>
-              </div>
-              <div class="cf-step">
-                <span class="cf-step-num">3</span>
-                <span>Clica em <strong>Auto-Detetar</strong> para o AZMEUS importar o ficheiro instantaneamente da tua pasta Downloads!</span>
-              </div>
-            </div>
-            <div class="cf-helper-actions">
-              <button id="btn-cf-detect-downloads" class="btn btn-primary btn-glow">
-                <span>⚡</span> <span data-i18n="btnDetectDownloads">Detetar e Importar do Downloads</span>
-              </button>
-              <button id="btn-cf-open-browser" class="btn btn-secondary">
-                <span>🌐</span> <span data-i18n="btnOpenInBrowser">Abrir Link Novamente</span>
-              </button>
-              <button id="btn-cf-paste-clipboard" class="btn btn-outline">
-                <span>📋</span> <span data-i18n="btnPasteClipboard">Colar do Clipboard</span>
-              </button>
-            </div>
-            <div id="cf-helper-status" class="cf-helper-status hidden"></div>
-          </div>
-        </div>
-
-        <!-- Aba 2: Adicionar via URL -->
-        <div id="tab-url" class="tab-pane hidden">
+        <!-- Aba 1: Adicionar via URL -->
+        <div id="tab-url" class="tab-pane active">
           <div class="add-source-card">
             <div class="add-source-form">
               <div class="form-group flex-1">
@@ -754,26 +688,32 @@
           </div>
         </div>
 
-        <!-- Aba 3: Upload / Importar Arquivo JSON Local -->
+        <!-- Aba 2: Upload / Importar Arquivos JSON Locais (Suporte Multi-Arquivo) -->
         <div id="tab-upload" class="tab-pane hidden">
           <div class="add-source-card">
             <div class="drop-zone" id="drop-zone">
               <span class="drop-icon">📁</span>
-              <p class="drop-title" data-i18n="dropTitle">Drag and drop <strong>.json</strong> file here</p>
-              <p class="drop-sub" data-i18n="dropSub">or click to browse from your computer</p>
-              <input type="file" id="file-input" accept=".json" class="hidden">
+              <p class="drop-title" data-i18n="dropTitle">Drag and drop one or more <strong>.json</strong> files here</p>
+              <p class="drop-sub" data-i18n="dropSub">or click to select multiple files from your computer</p>
+              <input type="file" id="file-input" accept=".json" multiple class="hidden">
               <button type="button" id="btn-choose-file" class="btn btn-secondary btn-sm" style="margin-top: 0.5rem;" data-i18n="btnChooseJson">
-                Choose .json File
+                Choose .json Files
               </button>
             </div>
             <div class="upload-progress-wrap hidden" id="upload-status">
-              <span id="upload-status-text">Processing file...</span>
+              <div class="upload-progress-top">
+                <span class="spinner" style="width: 14px; height: 14px; border-width: 2px;"></span>
+                <span id="upload-status-text">A processar ficheiros...</span>
+              </div>
+              <div class="upload-progress-track">
+                <div class="upload-progress-fill" id="upload-progress-fill" style="width: 0%;"></div>
+              </div>
             </div>
-            <p class="input-hint" data-i18n="hintDrop">Import any compatible .json catalog file stored on your computer.</p>
+            <p class="input-hint" data-i18n="hintDrop">Select or drag multiple .json catalog files at once to import them in a single batch.</p>
           </div>
         </div>
 
-        <!-- Aba 4: Colar JSON Diretamente -->
+        <!-- Aba 3: Colar JSON Diretamente -->
         <div id="tab-paste" class="tab-pane hidden">
           <div class="add-source-card">
             <div class="form-group" style="margin-bottom: 0.5rem;">
@@ -807,12 +747,15 @@
                   </span>
                   <span id="api-key-masked" class="masked-key-text">2e70•••••••••••••••••••••••••84ad</span>
                 </div>
-                <button id="btn-test-api-key" class="btn btn-secondary btn-sm" title="Test SteamGridDB API key">
+                <button id="btn-test-api-key" class="btn btn-secondary btn-sm" title="Test SteamGridDB API key (blank uses AZMEUS default key)">
                   <span data-i18n="btnTestConnection">Test Connection</span>
                 </button>
               </div>
               <p style="font-size: 0.85rem; color: var(--text-secondary); margin: 0;" data-i18n="keySecurityNotice">
                 <strong>Key Security:</strong> The default API key is securely protected on the local backend server and never exposed to the public internet. All covers are fetched safely through the local proxy.
+              </p>
+              <p class="input-hint" style="margin-top: 0.45rem; color: var(--accent-cyan);">
+                💡 Dica: Se o campo da chave personalizada estiver em branco, clicar em <strong>Test Connection</strong> testa automaticamente a ligação usando a chave padrão do AZMEUS.
               </p>
               <div id="api-test-result" style="margin-top: 0.5rem; font-size: 0.85rem; display: none;"></div>
             </div>
@@ -1155,6 +1098,31 @@
             </label>
           </div>
 
+          <div class="form-group">
+            <label for="cfg-auto-extract" class="checkbox-label" style="display: flex; align-items: center; gap: 0.5rem; cursor: pointer;">
+              <input type="checkbox" id="cfg-auto-extract" checked>
+              <span>Extrair automaticamente ficheiros compactados (.zip/.rar/.7z) ao concluir download</span>
+            </label>
+          </div>
+
+          <div class="form-group">
+            <label for="cfg-never-seed" class="checkbox-label" style="display: flex; align-items: center; gap: 0.5rem; cursor: pointer;">
+              <input type="checkbox" id="cfg-never-seed">
+              <span>Nunca semear (Seeding) torrents após concluir o download</span>
+            </label>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group flex-1">
+              <label for="cfg-max-dl-kbps">Limite Máximo de Download (KB/s):</label>
+              <input type="number" id="cfg-max-dl-kbps" class="form-input" min="0" step="128" placeholder="0 = Ilimitado (ex: 5120 = 5 MB/s)">
+            </div>
+            <div class="form-group flex-1">
+              <label for="cfg-max-ul-kbps">Limite Máximo de Upload Torrent (KB/s):</label>
+              <input type="number" id="cfg-max-ul-kbps" class="form-input" min="0" step="64" placeholder="0 = Ilimitado (ex: 512)">
+            </div>
+          </div>
+
           <div class="form-row">
             <div class="form-group flex-1">
               <label for="cfg-language" data-i18n="cfgLanguageLabel">Interface Language:</label>
@@ -1167,6 +1135,8 @@
               <label for="cfg-theme" data-i18n="lblVisualTheme">Visual Theme:</label>
               <select id="cfg-theme" class="custom-select">
                 <option value="oled" selected>Dark OLED Pure (#000000)</option>
+                <option value="obsidian">Obsidian Cyber Slate (#090d16)</option>
+                <option value="neon-violet">Neon Synthwave Violet (#0c0714)</option>
               </select>
             </div>
           </div>
@@ -1185,18 +1155,34 @@
               <div class="input-with-action">
                 <input type="url" id="cfg-source-url-input" class="form-input flex-1" placeholder="https://exemplo.com/catalogo.json">
                 <button type="button" id="btn-cfg-add-source-url" class="btn btn-primary btn-sm">➕ Adicionar Fonte</button>
+                <button type="button" id="btn-cfg-import-json" class="btn btn-secondary btn-sm" title="Selecionar e importar um ou vários ficheiros .json locais">📁 Importar .JSON</button>
+                <button type="button" id="btn-open-sources-hub" class="btn btn-secondary btn-sm" title="Abrir gestor completo de upload múltiplo e colagem JSON">📋 Importar / Colar JSON</button>
+              </div>
+              <div class="upload-progress-wrap hidden" id="cfg-upload-status" style="margin-top: 0.75rem;">
+                <div class="upload-progress-top">
+                  <span class="spinner" style="width: 14px; height: 14px; border-width: 2px;"></span>
+                  <span id="cfg-upload-status-text">A processar ficheiros...</span>
+                </div>
+                <div class="upload-progress-track">
+                  <div class="upload-progress-fill" id="cfg-upload-progress-fill" style="width: 0%;"></div>
+                </div>
               </div>
             </div>
 
             <!-- Bloco 2: Lista Completa de Fontes Ativas (Em baixo com espaço amplo) -->
             <div class="sources-list-section">
-              <div style="display: flex; justify-content: space-between; align-items: center;">
+              <div style="display: flex; justify-content: space-between; align-items: center; gap: 0.75rem; flex-wrap: wrap;">
                 <h3 style="font-size: 1.05rem; font-weight: 700; color: var(--text-white); margin: 0; display: flex; align-items: center; gap: 0.5rem;">
                   <span>📦</span> <span>Fontes Ativas e Repositórios (<span id="cfg-sources-count" style="color: var(--accent-cyan);">0</span>)</span>
                 </h3>
-                <button type="button" id="btn-cfg-sync-all-sources" class="btn btn-secondary btn-sm" style="display: inline-flex; align-items: center; gap: 0.4rem;">
-                  <span>🔄</span> <span data-i18n="btnSyncAllSources">Sincronizar Todas as Fontes</span>
-                </button>
+                <div style="display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap;">
+                  <button type="button" id="btn-cfg-sync-all-sources" class="btn btn-secondary btn-sm" style="display: inline-flex; align-items: center; gap: 0.4rem;">
+                    <span>🔄</span> <span data-i18n="btnSyncAllSources">Sincronizar Todas as Fontes</span>
+                  </button>
+                  <button type="button" id="btn-cfg-delete-all-sources" class="btn btn-danger btn-sm" style="display: inline-flex; align-items: center; gap: 0.4rem;">
+                    <span>🗑️</span> <span data-i18n="btnDeleteAllSources">Apagar Todas as Fontes</span>
+                  </button>
+                </div>
               </div>
 
               <!-- Lista Expandida sem limitação de 280px -->
@@ -1209,39 +1195,50 @@
 
         <!-- Aba 2: Emuladores por Console -->
         <div id="tab-cfg-emulators" class="tab-pane hidden">
-          <p class="section-desc" data-i18n="hintEmulators">Configure emulator executable paths to launch ROMs and ISOs directly:</p>
+          <div style="display: flex; justify-content: space-between; align-items: center; gap: 0.75rem; flex-wrap: wrap; margin-bottom: 1rem;">
+            <p class="section-desc" style="margin: 0;" data-i18n="hintEmulators">Configure emulator executable paths to launch ROMs and ISOs directly:</p>
+            <div style="display: flex; gap: 0.5rem;">
+              <button type="button" id="btn-detect-emulators" class="btn btn-secondary btn-sm">🔍 Detetar Emuladores no PC</button>
+              <button type="button" id="btn-apply-emu-presets" class="btn btn-secondary btn-sm">⚡ Aplicar Presets Padrão</button>
+            </div>
+          </div>
           <div class="form-group">
-            <label for="cfg-emu-ps2">PlayStation 2 (PCSX2):</label>
+            <label for="cfg-emu-ps2">PlayStation 2 (PCSX2): <span class="badge badge-subtle" style="font-size:0.7rem;">Preset: -batch -fullscreen</span></label>
             <div class="input-with-action">
-              <input type="text" id="cfg-emu-ps2" class="form-input flex-1" placeholder="C:\Emulators\PCSX2\pcsx2.exe">
+              <input type="text" id="cfg-emu-ps2" class="form-input flex-1" placeholder="C:\Emulators\PCSX2\pcsx2-qt.exe">
+              <input type="text" id="cfg-emu-args-ps2" class="form-input" style="max-width: 210px;" placeholder="-batch -fullscreen">
               <button type="button" class="btn btn-secondary btn-sm btn-browse" data-browse-for="cfg-emu-ps2" data-i18n="btnBrowse">📁 Browse...</button>
             </div>
           </div>
           <div class="form-group">
-            <label for="cfg-emu-ps1">PlayStation 1 (DuckStation):</label>
+            <label for="cfg-emu-ps1">PlayStation 1 (DuckStation): <span class="badge badge-subtle" style="font-size:0.7rem;">Preset: -batch -fullscreen</span></label>
             <div class="input-with-action">
-              <input type="text" id="cfg-emu-ps1" class="form-input flex-1" placeholder="C:\Emulators\DuckStation\duckstation.exe">
+              <input type="text" id="cfg-emu-ps1" class="form-input flex-1" placeholder="C:\Emulators\DuckStation\duckstation-qt-x64-ReleaseLTCG.exe">
+              <input type="text" id="cfg-emu-args-ps1" class="form-input" style="max-width: 210px;" placeholder="-batch -fullscreen">
               <button type="button" class="btn btn-secondary btn-sm btn-browse" data-browse-for="cfg-emu-ps1" data-i18n="btnBrowse">📁 Browse...</button>
             </div>
           </div>
           <div class="form-group">
-            <label for="cfg-emu-ps3">PlayStation 3 (RPCS3):</label>
+            <label for="cfg-emu-ps3">PlayStation 3 (RPCS3): <span class="badge badge-subtle" style="font-size:0.7rem;">Preset: --no-gui</span></label>
             <div class="input-with-action">
               <input type="text" id="cfg-emu-ps3" class="form-input flex-1" placeholder="C:\Emulators\RPCS3\rpcs3.exe">
+              <input type="text" id="cfg-emu-args-ps3" class="form-input" style="max-width: 210px;" placeholder="--no-gui">
               <button type="button" class="btn btn-secondary btn-sm btn-browse" data-browse-for="cfg-emu-ps3" data-i18n="btnBrowse">📁 Browse...</button>
             </div>
           </div>
           <div class="form-group">
-            <label for="cfg-emu-switch">Nintendo Switch (Ryujinx / Yuzu):</label>
+            <label for="cfg-emu-switch">Nintendo Switch (Ryujinx / Yuzu): <span class="badge badge-subtle" style="font-size:0.7rem;">Preset: --fullscreen</span></label>
             <div class="input-with-action">
               <input type="text" id="cfg-emu-switch" class="form-input flex-1" placeholder="C:\Emulators\Ryujinx\Ryujinx.exe">
+              <input type="text" id="cfg-emu-args-switch" class="form-input" style="max-width: 210px;" placeholder="--fullscreen">
               <button type="button" class="btn btn-secondary btn-sm btn-browse" data-browse-for="cfg-emu-switch" data-i18n="btnBrowse">📁 Browse...</button>
             </div>
           </div>
           <div class="form-group">
-            <label for="cfg-emu-snes">Retro / SNES / GBA (RetroArch / Snes9x):</label>
+            <label for="cfg-emu-snes">Retro / SNES / GBA (RetroArch / Snes9x): <span class="badge badge-subtle" style="font-size:0.7rem;">Preset: -f</span></label>
             <div class="input-with-action">
               <input type="text" id="cfg-emu-snes" class="form-input flex-1" placeholder="C:\Emulators\RetroArch\retroarch.exe">
+              <input type="text" id="cfg-emu-args-snes" class="form-input" style="max-width: 210px;" placeholder="-f">
               <button type="button" class="btn btn-secondary btn-sm btn-browse" data-browse-for="cfg-emu-snes" data-i18n="btnBrowse">📁 Browse...</button>
             </div>
           </div>
@@ -1255,12 +1252,14 @@
               <div class="input-with-action">
                 <input type="password" id="cfg-steamgrid-api-key" class="form-input flex-1" placeholder="Paste your API key here...">
               </div>
-              <p class="input-hint" data-i18n="hintSteamGridKey">By default, AZMEUS includes a protected key and official Steam Store fallback.</p>
+              <p class="input-hint" data-i18n="hintSteamGridKey">Deixe o campo em branco para usar e testar a ligação com a chave padrão integrada do AZMEUS (ou insira a sua própria chave API).</p>
             </div>
-            <div style="margin-top: 0.75rem; display: flex; gap: 0.5rem;">
+            <div style="margin-top: 0.75rem; display: flex; gap: 0.5rem; align-items: center; flex-wrap: wrap;">
               <button id="btn-cfg-save-api-key" class="btn btn-primary btn-sm" data-i18n="btnSaveKey">Save Key</button>
               <button id="btn-cfg-test-api-key" class="btn btn-secondary btn-sm" data-i18n="btnTestConnection">Test Connection</button>
+              <span style="font-size: 0.76rem; color: var(--text-muted);">💡 Em branco = testa com a chave padrão do AZMEUS</span>
             </div>
+            <div id="cfg-api-test-result" class="input-hint" style="margin-top: 0.65rem; display: none;"></div>
           </div>
         </div>
 
@@ -1636,14 +1635,23 @@
                 <span class="cloud-status-badge" id="cloud-connection-status">A verificar...</span>
               </div>
 
-              <div id="cloud-connect-form" style="display: flex; gap: 0.5rem; align-items: flex-end;">
-                <div class="form-group flex-1" style="display: flex; flex-direction: column; gap: 0.35rem;">
-                  <label style="font-size: 0.75rem; color: var(--text-muted); font-weight: 600;">EMAIL DA CONTA GOOGLE</label>
-                  <input type="email" id="input-gdrive-email" class="form-input" placeholder="exemplo@gmail.com">
+              <div id="cloud-connect-form" style="display: flex; flex-direction: column; gap: 0.75rem;">
+                <div style="display: flex; gap: 0.5rem; align-items: flex-end;">
+                  <div class="form-group flex-1" style="display: flex; flex-direction: column; gap: 0.35rem; margin: 0;">
+                    <label style="font-size: 0.75rem; color: var(--text-muted); font-weight: 600;">EMAIL DA CONTA CLOUD (GOOGLE DRIVE / ONEDRIVE)</label>
+                    <input type="email" id="input-gdrive-email" class="form-input" placeholder="exemplo@gmail.com">
+                  </div>
+                  <button type="button" class="btn btn-primary" id="btn-gdrive-connect" style="white-space: nowrap;">
+                    🔗 Conectar Cloud
+                  </button>
                 </div>
-                <button type="button" class="btn btn-primary" id="btn-gdrive-connect" style="white-space: nowrap;">
-                  🔗 Conectar Google Drive
-                </button>
+                <div class="form-group" style="display: flex; flex-direction: column; gap: 0.35rem; margin: 0;">
+                  <label style="font-size: 0.75rem; color: var(--text-muted); font-weight: 600;">PASTA DE SINCRONIZAÇÃO (AUTO-DETETADA OU PERSONALIZADA)</label>
+                  <div class="input-with-action">
+                    <input type="text" id="input-cloud-sync-folder" class="form-input flex-1" placeholder="Detetada automaticamente (OneDrive / Google Drive)">
+                    <button type="button" class="btn btn-secondary btn-sm" id="btn-browse-cloud-folder">📁 Escolher Pasta</button>
+                  </div>
+                </div>
               </div>
 
               <div id="cloud-connected-info" class="hidden" style="margin-top: 1rem; padding-top: 1rem; border-top: 1px solid var(--border-subtle); display: flex; justify-content: space-between; align-items: center;">
@@ -1744,7 +1752,7 @@
       </div>
 
       <div class="bp-topbar-right">
-        <div class="bp-gamepad-pill" id="bp-gamepad-pill">
+        <div class="bp-gamepad-pill hidden" id="bp-gamepad-pill">
           <span class="bp-status-dot"></span>
           <span id="bp-controller-status-text">🎮 Comando Conectado</span>
         </div>
@@ -1775,16 +1783,54 @@
 
     <!-- Category Filter Shelf Bar -->
     <div class="bp-category-bar">
-      <button type="button" class="bp-cat-btn active" data-cat="hot">🔥 Em Destaque</button>
-      <button type="button" class="bp-cat-btn" data-cat="library">📚 Minha Biblioteca</button>
-      <button type="button" class="bp-cat-btn" data-cat="recomp">⚡ Portes PC Recomp</button>
-      <button type="button" class="bp-cat-btn" data-cat="all">🌐 Todos os Jogos</button>
-      <button type="button" class="bp-cat-btn" data-cat="downloads">📥 Downloads</button>
+      <div class="bp-cat-tabs" id="bp-cat-tabs">
+        <button type="button" class="bp-cat-btn active" data-cat="home">🏠 Início</button>
+        <button type="button" class="bp-cat-btn" data-cat="hot">🔥 Em Destaque</button>
+        <button type="button" class="bp-cat-btn" data-cat="library">📚 Minha Biblioteca</button>
+        <button type="button" class="bp-cat-btn" data-cat="recomp">⚡ Portes PC Recomp</button>
+        <button type="button" class="bp-cat-btn" data-cat="all">🌐 Todos os Jogos</button>
+        <button type="button" class="bp-cat-btn" data-cat="downloads">📥 Downloads</button>
+      </div>
+      <div class="bp-filters-inline" id="bp-filters-inline">
+        <select id="bp-filter-platform" class="bp-filter-select" title="Filtrar por Plataforma">
+          <option value="all">🎮 Todas Consolas</option>
+        </select>
+        <select id="bp-filter-type" class="bp-filter-select" title="Filtrar por Tipo">
+          <option value="all">📦 Todos Tipos</option>
+          <option value="magnet">🧲 Torrent</option>
+          <option value="direct">📥 Direto (DDL)</option>
+          <option value="installed">✔ Instalados</option>
+        </select>
+        <select id="bp-filter-sort" class="bp-filter-select" title="Ordenar por">
+          <option value="popularity-desc">🔥 Populares</option>
+          <option value="rating-desc">⭐ Melhor Nota</option>
+          <option value="year-desc">📅 Mais Recentes</option>
+          <option value="title-asc">🔤 A - Z</option>
+        </select>
+        <button type="button" id="bp-filter-reset" class="bp-filter-reset hidden" title="Limpar filtros">✕ Limpar</button>
+      </div>
     </div>
 
-    <!-- Main Stage: Carousel and Highlighted Game Info -->
-    <main class="bp-main-stage">
-      <div class="bp-carousel-wrap">
+    <!-- Main Stage: Top Recently Played Row (Home), Large Centered Carousel, and Focused Game Spotlight -->
+    <main class="bp-main-stage" id="bp-main-stage">
+      <div class="bp-home-shelves hidden" id="bp-home-shelves">
+        <section class="bp-shelf-section" data-shelf="my">
+          <div class="bp-shelf-header">
+            <span>📚 OS MEUS JOGOS • RECENTES</span>
+            <span class="bp-shelf-count" id="bp-home-my-count">0</span>
+          </div>
+          <div class="bp-shelf-viewport" id="bp-home-my-wrap">
+            <div class="bp-shelf-track" id="bp-home-my-track"></div>
+          </div>
+        </section>
+      </div>
+
+      <div class="bp-carousel-section-head hidden" id="bp-carousel-heading">
+        <span>🔥 JOGOS EM DESTAQUE</span>
+        <span class="bp-shelf-count" id="bp-home-featured-count">0</span>
+      </div>
+
+      <div class="bp-carousel-wrap" id="bp-carousel-wrap">
         <div class="bp-carousel-track" id="bp-carousel-track">
           <!-- Big Picture Cards gerados dinamicamente -->
         </div>
@@ -1855,6 +1901,49 @@
       <div class="bp-hint-item"><kbd>D-Pad / Analógico</kbd> <span>Navegar</span></div>
       <div class="bp-hint-item"><kbd>Esc / F11</kbd> <span>Sair</span></div>
     </footer>
+  </div>
+
+  <!-- Modal Seletor de Arte SteamGridDB (Popup no Ecrã com Botão Salvar) -->
+  <div id="artwork-picker-modal" class="modal-backdrop hidden">
+    <div class="modal-dialog artwork-picker-dialog">
+      <div class="modal-header artwork-picker-header">
+        <div style="display: flex; flex-direction: column; gap: 0.25rem; min-width: 0; flex: 1;">
+          <h2 class="modal-title" id="artwork-picker-title" style="margin: 0;">🎨 Personalizar Arte (SteamGridDB)</h2>
+          <p class="modal-subtitle" id="artwork-picker-game-title" style="margin: 0;">Selecione Capa, Banner e Logótipo</p>
+        </div>
+        <button type="button" id="artwork-picker-close-btn" class="modal-close" title="Fechar">&times;</button>
+      </div>
+      <div class="sources-tabs-nav" id="modal-artwork-type-tabs" style="padding: 0.65rem 1.5rem;">
+        <button type="button" class="artwork-tab-btn active" data-art-type="grid">🖼️ Capa (Grid)</button>
+        <button type="button" class="artwork-tab-btn" data-art-type="hero">🌅 Banner (Hero)</button>
+        <button type="button" class="artwork-tab-btn" data-art-type="logo">✨ Logótipo (Logo)</button>
+      </div>
+      <div class="modal-body artwork-picker-body">
+        <div id="modal-artwork-picker-status" class="input-hint" style="margin-bottom: 0.75rem;"></div>
+        <div id="modal-artwork-picker-grid" class="modal-artwork-picker-grid"></div>
+      </div>
+      <div class="modal-footer artwork-picker-footer">
+        <span id="artwork-picker-pending-count" style="font-size: 0.8rem; color: var(--accent-cyan); margin-right: auto;"></span>
+        <button type="button" id="artwork-picker-cancel-btn" class="btn btn-secondary">Cancelar</button>
+        <button type="button" id="artwork-picker-save-btn" class="btn btn-primary btn-glow">💾 Salvar Alterações</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Custom Themed Confirmation Dialog (Substitui confirm/alert nativos) -->
+  <div id="azmeus-confirm-modal" class="modal-backdrop hidden">
+    <div class="modal-dialog confirm-dialog" id="azmeus-confirm-dialog">
+      <div class="confirm-header">
+        <div class="confirm-icon-badge" id="azmeus-confirm-icon">💬</div>
+        <h3 class="modal-title" id="azmeus-confirm-title" style="margin: 0; flex: 1;">Confirmar Ação</h3>
+        <button type="button" id="azmeus-confirm-close" class="modal-close" title="Fechar">&times;</button>
+      </div>
+      <div class="confirm-body" id="azmeus-confirm-message"></div>
+      <div class="confirm-footer">
+        <button type="button" id="azmeus-confirm-cancel" class="btn btn-secondary">Não</button>
+        <button type="button" id="azmeus-confirm-ok" class="btn btn-primary">Sim</button>
+      </div>
+    </div>
   </div>
 
   <!-- Toast Notification Container -->

@@ -85,6 +85,11 @@ GameLinkerApp.prototype.handleSaveGameForm = async function() {
     if (editId) {
       const existing = this.library.find(i => i.id === editId);
       if (existing) {
+        installation.game_id = existing.game_id || installation.game_id;
+        installation.banner_url = existing.banner_url || null;
+        installation.logo_url = existing.logo_url || null;
+        installation.uris = existing.uris || [];
+        installation.file_size = existing.file_size || '';
         installation.added_at = existing.added_at;
         installation.total_play_time_seconds = existing.total_play_time_seconds || 0;
         installation.last_played_at = existing.last_played_at;
@@ -93,6 +98,10 @@ GameLinkerApp.prototype.handleSaveGameForm = async function() {
 
     await this.saveInstallation(installation);
     this.closeAddGameModal();
+    if (this.activeModalGame && this.dom.modal && !this.dom.modal.classList.contains('hidden')) {
+      this.renderModalGameInfo?.(this.activeModalGame, this.activeModalSource || this.activeModalGame);
+      this.renderModalGameSettingsSection?.(this.activeModalGame);
+    }
   }
 
 GameLinkerApp.prototype.pickFile = async function(title = 'Select executable or game file') {

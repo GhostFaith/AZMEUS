@@ -42,8 +42,6 @@ const PLATFORM_CONFIG = {
 
 const TOP_PILL_PLATFORMS = ['all', 'pc', 'recomp', 'ns', 'ps4', 'ps2', 'ps1', 'ps3', 'x360', 'ps5', 'psp', 'psv', 'dc', 'wii', 'other'];
 
-// Fontes padrão 100% legais (Modelo Stremio / Hydra Launcher)
-// O launcher nasce limpo sem fontes protegidas por direitos de autor incorporadas.
-const RECOMMENDED_SOURCES = [
-  { id: 'recomp', name: 'RecompLauncher Hub', url: 'https://recomplauncher.com/pc-catalog.json', desc: 'Repositório oficial de código aberto com recompilações nativas de PC e portes da comunidade (requer ROM legal do próprio utilizador para extração de assets).', badge: '100% Legal • Recomp', type: 'direct' }
-];
+// Fontes externas: o launcher nasce 100% limpo e sem recomendações pré-embutidas.
+// Toda e qualquer fonte deve ser adicionada manualmente pelo utilizador (URL ou JSON).
+const RECOMMENDED_SOURCES = [];

@@ -50,6 +50,8 @@ pub struct Installation {
     pub cover_url: Option<String>,
     #[serde(default)]
     pub banner_url: Option<String>,
+    #[serde(default)]
+    pub logo_url: Option<String>,
     #[serde(default = "default_added_at")]
     pub added_at: String,
     #[serde(default)]
@@ -108,6 +110,8 @@ pub struct DownloadTask {
     pub status: String, // "downloading", "paused", "completed", "error", "cancelled"
     #[serde(default)]
     pub error_message: Option<String>,
+    #[serde(default)]
+    pub max_download_kbps: u64,
 }
 
 pub struct DownloadController {
@@ -298,6 +302,8 @@ fn launch_game(
     app: AppHandle,
     state: State<'_, AppState>,
     id: String,
+    emulator_path: Option<String>,
+    emulator_args: Option<String>,
 ) -> Result<Session, String> {
     let lib_path = get_library_file_path(&app);
     let mut items = load_library_from_disk(&lib_path);
@@ -394,26 +400,49 @@ fn launch_game(
             .unwrap_or_else(|| PathBuf::from(".")),
     };
 
-    let mut cmd = Command::new(&exe_path);
-    cmd.current_dir(&working_dir);
-
-    // Adicionar argumentos de lançamento se fornecidos
-    if let Some(args_str) = &installation.launch_arguments {
-        let trimmed = args_str.trim();
-        if !trimmed.is_empty() {
-            for arg in parse_command_arguments(trimmed) {
-                cmd.arg(arg);
+    let mut cmd = if let Some(ref emu_exe_raw) = emulator_path {
+        let emu_exe = PathBuf::from(emu_exe_raw.trim());
+        if !emu_exe.exists() {
+            return Err(format!("Emulador não encontrado no caminho: {}", emu_exe_raw));
+        }
+        let emu_wd = emu_exe.parent().map(|p| p.to_path_buf()).unwrap_or_else(|| working_dir.clone());
+        let mut c = Command::new(&emu_exe);
+        c.current_dir(&emu_wd);
+        if let Some(ref e_args) = emulator_args {
+            for arg in parse_command_arguments(e_args.trim()) {
+                c.arg(arg);
             }
         }
-    }
-
-    // Se houver arquivo alvo (ROM / ISO), adiciona como argumento
-    if let Some(target) = &installation.target_file_path {
-        let trimmed = target.trim();
-        if !trimmed.is_empty() {
-            cmd.arg(trimmed);
+        if let Some(args_str) = &installation.launch_arguments {
+            for arg in parse_command_arguments(args_str.trim()) {
+                c.arg(arg);
+            }
         }
-    }
+        c.arg(&exe_path);
+        c
+    } else {
+        let mut c = Command::new(&exe_path);
+        c.current_dir(&working_dir);
+
+        // Adicionar argumentos de lançamento se fornecidos
+        if let Some(args_str) = &installation.launch_arguments {
+            let trimmed = args_str.trim();
+            if !trimmed.is_empty() {
+                for arg in parse_command_arguments(trimmed) {
+                    c.arg(arg);
+                }
+            }
+        }
+
+        // Se houver arquivo alvo (ROM / ISO), adiciona como argumento
+        if let Some(target) = &installation.target_file_path {
+            let trimmed = target.trim();
+            if !trimmed.is_empty() {
+                c.arg(trimmed);
+            }
+        }
+        c
+    };
 
     let mut child = cmd
         .spawn()
@@ -718,6 +747,12 @@ fn start_download(
         let mut downloaded = 0u64;
         let mut last_emit = Instant::now();
         let mut bytes_since_last_emit = 0u64;
+        let max_kbps = {
+            let t = task_ref.lock().unwrap();
+            t.max_download_kbps
+        };
+        let mut window_start = Instant::now();
+        let mut window_bytes = 0u64;
 
         loop {
             if cancel_flag_clone.load(Ordering::Relaxed) {
@@ -755,6 +790,23 @@ fn start_download(
                     }
                     downloaded += n as u64;
                     bytes_since_last_emit += n as u64;
+
+                    if max_kbps > 0 {
+                        window_bytes += n as u64;
+                        let max_bps = max_kbps * 1024;
+                        let expected_secs = window_bytes as f64 / max_bps as f64;
+                        let actual_secs = window_start.elapsed().as_secs_f64();
+                        if expected_secs > actual_secs {
+                            let sleep_ms = ((expected_secs - actual_secs) * 1000.0).min(1000.0) as u64;
+                            if sleep_ms > 5 {
+                                std::thread::sleep(Duration::from_millis(sleep_ms));
+                            }
+                        }
+                        if window_start.elapsed() >= Duration::from_secs(1) {
+                            window_start = Instant::now();
+                            window_bytes = 0;
+                        }
+                    }
 
                     let elapsed = last_emit.elapsed();
                     if elapsed.as_millis() >= 200 {
@@ -1478,9 +1530,103 @@ fn app_close(window: tauri::Window) {
     let _ = window.close();
 }
 
+fn percent_encode_query(input: &str) -> String {
+    let mut out = String::with_capacity(input.len() * 2);
+    for b in input.as_bytes() {
+        match b {
+            b'A'..=b'Z' | b'a'..=b'z' | b'0'..=b'9' | b'-' | b'_' | b'.' | b'~' => out.push(*b as char),
+            b' ' => out.push_str("%20"),
+            _ => out.push_str(&format!("%{:02X}", b)),
+        }
+    }
+    out
+}
+
+#[tauri::command]
+async fn fetch_game_cover(title: String, api_key: Option<String>) -> Result<Option<String>, String> {
+    tauri::async_runtime::spawn_blocking(move || {
+        let trimmed = title.trim();
+        if trimmed.is_empty() {
+            return Ok(None);
+        }
+        let client = reqwest::blocking::Client::builder()
+            .timeout(Duration::from_secs(8))
+            .user_agent("AZMEUS/1.0")
+            .build()
+            .map_err(|e| e.to_string())?;
+
+        if let Some(key) = api_key.filter(|k| !k.trim().is_empty()) {
+            let search_url = format!(
+                "https://www.steamgriddb.com/api/v2/search/autocomplete/{}",
+                percent_encode_query(trimmed)
+            );
+            if let Ok(resp) = client
+                .get(&search_url)
+                .header(reqwest::header::AUTHORIZATION, format!("Bearer {}", key.trim()))
+                .send()
+            {
+                if resp.status().is_success() {
+                    if let Ok(body) = resp.text() {
+                        if let Ok(json) = serde_json::from_str::<serde_json::Value>(&body) {
+                            if let Some(id) = json["data"].as_array().and_then(|a| a.first()).and_then(|g| g["id"].as_u64()) {
+                                let grid_url = format!("https://www.steamgriddb.com/api/v2/grids/game/{}?dimensions=600x900,460x215", id);
+                                if let Ok(g_resp) = client
+                                    .get(&grid_url)
+                                    .header(reqwest::header::AUTHORIZATION, format!("Bearer {}", key.trim()))
+                                    .send()
+                                {
+                                    if let Ok(g_body) = g_resp.text() {
+                                        if let Ok(g_json) = serde_json::from_str::<serde_json::Value>(&g_body) {
+                                            if let Some(url) = g_json["data"].as_array().and_then(|a| a.first()).and_then(|u| u["url"].as_str()) {
+                                                return Ok(Some(url.to_string()));
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
+        // Fallback para Steam Store Search API
+        let steam_url = format!(
+            "https://store.steampowered.com/api/storesearch/?term={}&l=english&cc=US",
+            percent_encode_query(trimmed)
+        );
+        if let Ok(resp) = client.get(&steam_url).send() {
+            if resp.status().is_success() {
+                if let Ok(body) = resp.text() {
+                    if let Ok(json) = serde_json::from_str::<serde_json::Value>(&body) {
+                        if let Some(app_id) = json["items"].as_array().and_then(|a| a.first()).and_then(|it| it["id"].as_u64()) {
+                            return Ok(Some(format!("https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/{}/library_600x900.jpg", app_id)));
+                        }
+                    }
+                }
+            }
+        }
+        Ok(None)
+    })
+    .await
+    .map_err(|e| format!("Erro na thread de busca de capa: {}", e))?
+}
+
 #[tauri::command]
 fn app_is_maximized(window: tauri::Window) -> bool {
     window.is_maximized().unwrap_or(false)
+}
+
+#[tauri::command]
+fn app_hide_to_tray(window: tauri::Window) {
+    let _ = window.hide();
+}
+
+#[tauri::command]
+fn app_show_from_tray(window: tauri::Window) {
+    let _ = window.show();
+    let _ = window.unminimize();
+    let _ = window.set_focus();
 }
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
@@ -1508,6 +1654,67 @@ pub fn run() {
                 .level(log::LevelFilter::Info)
                 .build(),
         )
+        .setup(|app| {
+            use tauri::menu::{Menu, MenuItem};
+            use tauri::tray::{MouseButton, MouseButtonState, TrayIconBuilder, TrayIconEvent};
+
+            let show_item = MenuItem::with_id(app, "tray_show", "Abrir AZMEUS", true, None::<&str>)?;
+            let hide_item = MenuItem::with_id(app, "tray_hide", "Minimizar para Tray", true, None::<&str>)?;
+            let quit_item = MenuItem::with_id(app, "tray_quit", "Sair do AZMEUS", true, None::<&str>)?;
+            let menu = Menu::with_items(app, &[&show_item, &hide_item, &quit_item])?;
+
+            let mut tray_builder = TrayIconBuilder::new()
+                .menu(&menu)
+                .tooltip("AZMEUS Gaming Vault & Launcher")
+                .on_menu_event(|app_handle, event| {
+                    match event.id.as_ref() {
+                        "tray_show" => {
+                            if let Some(win) = app_handle.get_webview_window("main") {
+                                let _ = win.show();
+                                let _ = win.unminimize();
+                                let _ = win.set_focus();
+                            }
+                        }
+                        "tray_hide" => {
+                            if let Some(win) = app_handle.get_webview_window("main") {
+                                let _ = win.hide();
+                            }
+                        }
+                        "tray_quit" => {
+                            terminate_spawned_backend();
+                            app_handle.exit(0);
+                        }
+                        _ => {}
+                    }
+                })
+                .on_tray_icon_event(|tray, event| {
+                    if let TrayIconEvent::Click {
+                        button: MouseButton::Left,
+                        button_state: MouseButtonState::Up,
+                        ..
+                    } = event
+                    {
+                        let app_handle = tray.app_handle();
+                        if let Some(win) = app_handle.get_webview_window("main") {
+                            let is_visible = win.is_visible().unwrap_or(false);
+                            if is_visible {
+                                let _ = win.unminimize();
+                                let _ = win.set_focus();
+                            } else {
+                                let _ = win.show();
+                                let _ = win.unminimize();
+                                let _ = win.set_focus();
+                            }
+                        }
+                    }
+                });
+
+            if let Some(icon) = app.default_window_icon() {
+                tray_builder = tray_builder.icon(icon.clone());
+            }
+            let _ = tray_builder.build(app)?;
+            Ok(())
+        })
         .on_window_event(|_window, event| {
             if let tauri::WindowEvent::Destroyed = event {
                 terminate_spawned_backend();
@@ -1536,7 +1743,10 @@ pub fn run() {
             app_set_fullscreen,
             app_close,
             app_is_maximized,
-            app_open_url
+            app_hide_to_tray,
+            app_show_from_tray,
+            app_open_url,
+            fetch_game_cover
         ])
         .run(tauri::generate_context!())
         .expect("error while building tauri application");
