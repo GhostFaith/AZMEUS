@@ -24,6 +24,7 @@ rt_ps.json
 covers_cache.json
 heroes_cache.json
 logos_cache.json
+hltb_cache.json
 steam_appids_cache.json
 achievements_cache/
 library_installations.json

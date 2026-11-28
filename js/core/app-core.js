@@ -198,6 +198,7 @@ class GameLinkerApp {
 
 GameLinkerApp.prototype.init = async function() {
     this.initSplashScreen();
+    this.applyTheme(this.settings?.theme || 'oled');
     this.initTitlebar();
     this.setupCoverObserver();
     this.bindEvents();
@@ -226,11 +227,14 @@ GameLinkerApp.prototype.init = async function() {
       }
     }
 
-    this.preloadCoversCache();
+    await this.preloadCoversCache();
     await this.loadLibrary();
     await this.loadConfig();
     await this.loadSourcesList();
     await this.loadData();
+    if (this.clientCoverCache.size === 0 && this.clientHeroCache.size === 0 && this.clientLogoCache.size === 0) {
+      setTimeout(() => { this.preloadCoversCache(); }, 1200);
+    }
     await this.initProfilesEngine();
     this.startRunningSessionsMonitor();
     this.initGamepadNavigation();
@@ -440,6 +444,7 @@ GameLinkerApp.prototype.loadData = async function() {
 
     if (window.RT_GAMES_DATA && window.RT_GAMES_DATA.downloads) {
       this.processData(window.RT_GAMES_DATA);
+      try { delete window.RT_GAMES_DATA; } catch { window.RT_GAMES_DATA = null; }
       return;
     }
 
@@ -456,6 +461,7 @@ GameLinkerApp.prototype.processData = function(data) {
 
     this.gamesById = new Map();
     const canonicalMap = new Map();
+    const EMPTY_TAGS = Object.freeze([]);
 
     for (let index = 0; index < rawDownloads.length; index++) {
       const item = rawDownloads[index];
@@ -494,7 +500,8 @@ GameLinkerApp.prototype.processData = function(data) {
       }
       const normalizedTitle = this.normalizeText(cleanTitle || rawTitle);
       const forumUrl = this.extractForumUrl(item.descriptionHtml);
-      const tags = this.extractTags(rawTitle);
+      const extractedTags = this.extractTags(rawTitle);
+      const tags = extractedTags.length > 0 ? extractedTags : EMPTY_TAGS;
       const hash = this.extractInfoHash(primaryUri);
       const version = this.extractVersion(rawTitle);
 
@@ -506,6 +513,7 @@ GameLinkerApp.prototype.processData = function(data) {
       const popularity = typeof item.popularity === 'number' ? item.popularity : 1000;
       const rating = typeof item.rating === 'number' ? item.rating : 4.5;
 
+      const descHtml = (item.descriptionHtml && (!item.url || item.descriptionHtml !== `<a href="${item.url}">Link</a>`)) ? item.descriptionHtml : '';
       const sourceEntry = {
         id: gameId,
         numericIndex: index,
@@ -521,7 +529,6 @@ GameLinkerApp.prototype.processData = function(data) {
         sizeBytes,
         platform,
         version,
-        descriptionHtml: item.descriptionHtml,
         forumUrl,
         tags,
         hash,
@@ -531,12 +538,14 @@ GameLinkerApp.prototype.processData = function(data) {
       };
 
       if (!canonicalMap.has(canonicalKey)) {
+        const cleanDisplay = cleanTitle || rawTitle;
         const canonicalGame = {
           id: gameId,
           canonicalKey,
-          title: cleanTitle || rawTitle,
+          title: cleanDisplay,
           rawTitle,
           normalizedTitle,
+          _cleanLower: cleanDisplay.toLowerCase().trim(),
           coverUrl: item.coverUrl || item.posterUrl || null,
           bannerUrl: item.bannerUrl || null,
           uris,
@@ -554,7 +563,7 @@ GameLinkerApp.prototype.processData = function(data) {
           genre,
           popularity,
           rating,
-          descriptionHtml: item.descriptionHtml,
+          descriptionHtml: descHtml,
           forumUrl,
           tags,
           hash,
@@ -568,6 +577,7 @@ GameLinkerApp.prototype.processData = function(data) {
         this.gamesById.set(String(gameId), canonicalGame);
       } else {
         const existing = canonicalMap.get(canonicalKey);
+        if (!existing.descriptionHtml && descHtml) existing.descriptionHtml = descHtml;
         existing.sources.push(sourceEntry);
         if (!existing.platforms.includes(platform)) {
           existing.platforms.push(platform);
@@ -716,6 +726,9 @@ GameLinkerApp.prototype.processData = function(data) {
     }
 
     this.allGames = Array.from(canonicalMap.values());
+    this.allGames.sort((a, b) => (b.popularity || 0) - (a.popularity || 0));
+    this._homeShelvesCache = null;
+    this.applyClientArtOverrides();
 
     this.platformCounts = {};
     for (const g of this.allGames) {
@@ -736,6 +749,46 @@ GameLinkerApp.prototype.processData = function(data) {
     } else {
       this.applyFiltersAndSort();
     }
+  }
+
+GameLinkerApp.prototype.getCachedArtUrl = function(cacheMap, title, preCleanLower, preCanonKey) {
+    if (!cacheMap || !title) return '';
+    const raw = String(title).trim();
+    const rawLower = raw.toLowerCase();
+    const clean = preCleanLower || (this.cleanGameTitle ? this.cleanGameTitle(raw).toLowerCase().trim() : rawLower);
+    const canon = preCanonKey || (this.canonicalGameTitle ? this.canonicalGameTitle(raw).toLowerCase().trim() : clean);
+    return cacheMap.get(rawLower) || cacheMap.get(clean) || cacheMap.get(canon) || cacheMap.get(raw) || '';
+  }
+
+GameLinkerApp.prototype.applyClientArtOverrides = function() {
+    const hasCover = this.clientCoverCache && this.clientCoverCache.size > 0;
+    const hasHero = this.clientHeroCache && this.clientHeroCache.size > 0;
+    const hasLogo = this.clientLogoCache && this.clientLogoCache.size > 0;
+    if (!hasCover && !hasHero && !hasLogo) return;
+
+    if (Array.isArray(this.allGames)) {
+      for (let i = 0; i < this.allGames.length; i++) {
+        const g = this.allGames[i];
+        if (!g || !g.title) continue;
+        const cl = g._cleanLower || '';
+        const ck = g.canonicalKey || '';
+        if (hasCover) { const c = this.getCachedArtUrl(this.clientCoverCache, g.title, cl, ck); if (c) g.coverUrl = c; }
+        if (hasHero) { const h = this.getCachedArtUrl(this.clientHeroCache, g.title, cl, ck); if (h) g.bannerUrl = h; }
+        if (hasLogo) { const l = this.getCachedArtUrl(this.clientLogoCache, g.title, cl, ck); if (l) g.logoUrl = l; }
+      }
+    }
+    if (Array.isArray(this.library)) {
+      for (const item of this.library) {
+        if (!item || !item.title) continue;
+        const c = hasCover ? this.getCachedArtUrl(this.clientCoverCache, item.title) : '';
+        const h = hasHero ? this.getCachedArtUrl(this.clientHeroCache, item.title) : '';
+        const l = hasLogo ? this.getCachedArtUrl(this.clientLogoCache, item.title) : '';
+        if (c) item.cover_url = c;
+        if (h) item.banner_url = h;
+        if (l) item.logo_url = l;
+      }
+    }
+    this._homeShelvesCache = null;
   }
 
 GameLinkerApp.prototype.getGameById = function(id) {
@@ -844,6 +897,7 @@ GameLinkerApp.prototype.getGameById = function(id) {
   }
 
 GameLinkerApp.prototype.bindEvents = function() {
+    let searchDebounceTimer = null;
     this.dom.searchInput.addEventListener('input', e => {
       this.searchQuery = e.target.value.trim();
       const group = this.dom.searchInput.closest('.search-input-group');
@@ -855,16 +909,26 @@ GameLinkerApp.prototype.bindEvents = function() {
         if (group) group.classList.remove('has-text');
       }
 
-      if (this.currentView === 'downloads') {
-        this.downloadsSearchQuery = this.searchQuery.toLowerCase();
-        this.renderDownloadsView();
-      } else if (this.currentView === 'library') {
-        this.librarySearch = this.searchQuery;
-        this.renderLibraryView();
-      } else if (this.currentView === 'home' && this.searchQuery) {
-        this.switchView('catalog');
+      if (searchDebounceTimer) clearTimeout(searchDebounceTimer);
+      const runSearch = () => {
+        if (this.currentView === 'downloads') {
+          this.downloadsSearchQuery = this.searchQuery.toLowerCase();
+          this.renderDownloadsView();
+        } else if (this.currentView === 'library') {
+          this.librarySearch = this.searchQuery;
+          this.renderLibraryView();
+        } else if (this.currentView === 'home' && this.searchQuery) {
+          this.switchView('catalog');
+        } else {
+          this.applyFiltersAndSort();
+        }
+      };
+
+      if (!this.searchQuery) {
+        runSearch();
       } else {
-        this.applyFiltersAndSort();
+        const delay = (this.currentView === 'library' || this.currentView === 'downloads') ? 70 : 140;
+        searchDebounceTimer = setTimeout(runSearch, delay);
       }
     });
 
@@ -888,17 +952,41 @@ GameLinkerApp.prototype.bindEvents = function() {
     });
 
     window.addEventListener('keydown', e => {
-      if ((e.ctrlKey && e.key.toLowerCase() === 'k') || (e.key === '/' && document.activeElement !== this.dom.searchInput)) {
+      const ae = document.activeElement;
+      const isTyping = ae && (ae.tagName === 'INPUT' || ae.tagName === 'TEXTAREA' || ae.tagName === 'SELECT' || ae.isContentEditable);
+      if ((e.ctrlKey && e.key.toLowerCase() === 'k') || (e.key === '/' && !isTyping)) {
         e.preventDefault();
-        this.dom.searchInput.focus();
-        this.dom.searchInput.select();
+        this.dom.searchInput?.focus();
+        this.dom.searchInput?.select();
       } else if (e.key === 'Escape') {
-        if (!this.dom.sourcesModal.classList.contains('hidden')) {
+        const isOpen = (id) => {
+          const el = document.getElementById(id);
+          return el && !el.classList.contains('hidden');
+        };
+        if (isOpen('azmeus-confirm-modal')) {
+          document.getElementById('azmeus-confirm-cancel')?.click();
+        } else if (isOpen('artwork-picker-modal')) {
+          this.closeArtworkPickerModal?.();
+        } else if (isOpen('cloudflare-challenge-modal')) {
+          this.closeCloudflareChallengeModal?.();
+        } else if (isOpen('recomp-setup-modal')) {
+          this.closeRecompSetupModal?.();
+        } else if (isOpen('scan-games-modal')) {
+          this.closeScanModal?.();
+        } else if (isOpen('add-game-modal')) {
+          this.closeAddGameModal?.();
+        } else if (isOpen('downloads-modal')) {
+          this.closeDownloadsModal?.();
+        } else if (this.dom.sourcesModal && !this.dom.sourcesModal.classList.contains('hidden')) {
           this.closeSourcesModal();
-        } else if (!this.dom.modal.classList.contains('hidden')) {
+        } else if (this.dom.modal && !this.dom.modal.classList.contains('hidden')) {
           this.closeModal();
+        } else if (isOpen('profiles-modal')) {
+          this.closeProfilesModal?.();
+        } else if (this.dom.settingsModal && !this.dom.settingsModal.classList.contains('hidden')) {
+          this.closeSettingsModal();
         } else if (this.searchQuery) {
-          this.dom.btnClearSearch.click();
+          this.dom.btnClearSearch?.click();
         }
       }
     });
@@ -942,6 +1030,7 @@ GameLinkerApp.prototype.bindEvents = function() {
     }
 
     if (this.dom.yearMinRange && this.dom.yearMaxRange) {
+      let yearDebounce = null;
       const updateYearSlider = () => {
         let min = parseInt(this.dom.yearMinRange.value, 10);
         let max = parseInt(this.dom.yearMaxRange.value, 10);
@@ -966,7 +1055,8 @@ GameLinkerApp.prototype.bindEvents = function() {
           const isEn = this.currentLang === 'en-US';
           this.dom.yearRangeDisplay.textContent = `${min} ${isEn ? 'to' : 'a'} ${max}`;
         }
-        this.applyFiltersAndSort();
+        if (yearDebounce) clearTimeout(yearDebounce);
+        yearDebounce = setTimeout(() => this.applyFiltersAndSort(), 90);
       };
 
       this.dom.yearMinRange.addEventListener('input', updateYearSlider);
@@ -1030,7 +1120,7 @@ GameLinkerApp.prototype.bindEvents = function() {
       }
     });
 
-    if (this.dom.btnManageSources) this.dom.btnManageSources.addEventListener('click', () => this.openSourcesModal('tab-suggestions'));
+    if (this.dom.btnManageSources) this.dom.btnManageSources.addEventListener('click', () => this.openSourcesModal('tab-url'));
     if (this.dom.btnSettings) this.dom.btnSettings.addEventListener('click', () => this.openSourcesModal('tab-settings'));
     if (this.dom.sourcesCloseBtn) this.dom.sourcesCloseBtn.addEventListener('click', () => this.closeSourcesModal());
     if (this.dom.sourcesDoneBtn) this.dom.sourcesDoneBtn.addEventListener('click', () => this.closeSourcesModal());
@@ -1056,9 +1146,6 @@ GameLinkerApp.prototype.bindEvents = function() {
             pane.classList.remove('active');
           }
         });
-        if (targetTabId === 'tab-hydra') {
-          this.loadAndRenderHydraSources();
-        }
       });
     });
 
@@ -1069,8 +1156,8 @@ GameLinkerApp.prototype.bindEvents = function() {
 
     this.dom.btnChooseFile.addEventListener('click', () => this.dom.fileInput.click());
     this.dom.fileInput.addEventListener('change', e => {
-      const file = e.target.files && e.target.files[0];
-      if (file) this.processUploadedFile(file);
+      const files = e.target.files ? Array.from(e.target.files) : [];
+      if (files.length > 0) this.processUploadedFiles(files);
     });
 
     this.dom.dropZone.addEventListener('dragover', e => {
@@ -1085,8 +1172,8 @@ GameLinkerApp.prototype.bindEvents = function() {
     this.dom.dropZone.addEventListener('drop', e => {
       e.preventDefault();
       this.dom.dropZone.classList.remove('dragover');
-      const file = e.dataTransfer.files && e.dataTransfer.files[0];
-      if (file) this.processUploadedFile(file);
+      const files = e.dataTransfer.files ? Array.from(e.dataTransfer.files) : [];
+      if (files.length > 0) this.processUploadedFiles(files);
     });
 
     this.dom.btnPasteImport.addEventListener('click', () => {
@@ -1275,9 +1362,39 @@ GameLinkerApp.prototype.bindEvents = function() {
       });
     }
 
+    if (this.dom.cfgSourceUrlInput) {
+      this.dom.cfgSourceUrlInput.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          this.handleAddSourceFromSettings();
+        }
+      });
+    }
+
+    const btnOpenSourcesHub = document.getElementById('btn-open-sources-hub');
+    if (btnOpenSourcesHub) {
+      btnOpenSourcesHub.addEventListener('click', () => {
+        this.openSourcesModal('tab-upload');
+      });
+    }
+
+    const btnCfgImportJson = document.getElementById('btn-cfg-import-json');
+    if (btnCfgImportJson && this.dom.fileInput) {
+      btnCfgImportJson.addEventListener('click', () => {
+        this.dom.fileInput.click();
+      });
+    }
+
     if (this.dom.btnCfgSyncAllSources) {
       this.dom.btnCfgSyncAllSources.addEventListener('click', () => {
         this.handleSyncAllSources();
+      });
+    }
+
+    const btnCfgDeleteAllSources = document.getElementById('btn-cfg-delete-all-sources');
+    if (btnCfgDeleteAllSources) {
+      btnCfgDeleteAllSources.addEventListener('click', () => {
+        this.handleDeleteAllSources();
       });
     }
 
@@ -1405,17 +1522,19 @@ GameLinkerApp.prototype.bindEvents = function() {
     });
 
     if (this.dom.btnCfgSaveApiKey) {
-      this.dom.btnCfgSaveApiKey.addEventListener('click', () => {
+      this.dom.btnCfgSaveApiKey.addEventListener('click', async () => {
         const key = this.dom.cfgSteamgridApiKey ? this.dom.cfgSteamgridApiKey.value.trim() : '';
         if (this.dom.steamgridApiKey) this.dom.steamgridApiKey.value = key;
-        this.saveConfig();
-        this.showToast('Chave SteamGridDB salva com sucesso! 🖼️', 'success');
+        const ok = await this.saveConfig();
+        if (ok && this.dom.cfgSteamgridApiKey) this.dom.cfgSteamgridApiKey.value = '';
       });
     }
 
     if (this.dom.btnCfgTestApiKey) {
       this.dom.btnCfgTestApiKey.addEventListener('click', () => {
-        this.testApiKey();
+        const key = this.dom.cfgSteamgridApiKey ? this.dom.cfgSteamgridApiKey.value.trim() : '';
+        const cfgResultEl = document.getElementById('cfg-api-test-result');
+        this.testApiKey(key, cfgResultEl);
       });
     }
 
@@ -1664,7 +1783,13 @@ GameLinkerApp.prototype.bindEvents = function() {
       if (editInstBtn) {
         e.preventDefault();
         e.stopPropagation();
-        this.openAddGameModal(editInstBtn.dataset.instId);
+        const instId = editInstBtn.dataset.instId;
+        if (instId && instId.startsWith('fav_')) {
+          const favGame = this.getGameById(instId.slice(4));
+          this.openAddGameModal(null, favGame || { title: '' });
+        } else {
+          this.openAddGameModal(instId);
+        }
         return;
       }
 
@@ -1726,17 +1851,10 @@ GameLinkerApp.prototype.bindEvents = function() {
         return;
       }
 
-      const quickCatalogAdd = e.target.closest('.btn-quick-catalog-add');
-      if (quickCatalogAdd) {
-        const url = quickCatalogAdd.dataset.url;
-        const name = quickCatalogAdd.dataset.name;
-        this.handleAddSourceByUrl(url, name);
-        return;
-      }
-
       const emptyOpen = e.target.closest('#btn-empty-open-sources');
       if (emptyOpen) {
-        this.openSourcesModal();
+        e.stopPropagation();
+        this.openSourcesModal('tab-upload');
         return;
       }
 
@@ -1865,6 +1983,12 @@ GameLinkerApp.prototype.initTauriListeners = async function() {
           const payload = event.payload || {};
           const { installationId, durationSeconds, totalPlayTimeSeconds } = payload;
           if (installationId) this.runningSessions.delete(installationId);
+          this.stopAchievementMonitor();
+          apiFetch('/api/discord/presence', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ active: false })
+          }).catch(() => {});
           
           const target = this.library.find(i => i.id === installationId);
           if (target) {
@@ -1881,6 +2005,9 @@ GameLinkerApp.prototype.initTauriListeners = async function() {
           const mins = Math.max(1, Math.round((durationSeconds || 0) / 60));
           const playtimeLabel = target ? this.formatPlaytime(target.total_play_time_seconds) : '';
           this.showToast(`Sessão finalizada (+${mins} min jogados). ${playtimeLabel ? 'Tempo total: ' + playtimeLabel : ''}`, 'info');
+          if (this.settings?.closeOnLaunch && window.__TAURI__?.core) {
+            window.__TAURI__.core.invoke('app_show_from_tray').catch(() => {});
+          }
           await this.loadLibrary();
         });
 
@@ -1911,9 +2038,11 @@ GameLinkerApp.prototype.initTauriListeners = async function() {
             task.status = 'completed';
             task.progress_percent = 100;
             task.speed_bytes_per_sec = 0;
+            if (p.filePath) task.file_path = p.filePath;
             this.updateDownloadsBadge();
             if (this.currentView === 'downloads') this.renderDownloadsView();
             this.showToast(`Download de "${task.title}" concluído com sucesso! 🎮`, 'success');
+            this.handlePostDownloadCompleted(task);
           }
         });
 
@@ -2041,22 +2170,75 @@ GameLinkerApp.prototype.switchView = function(viewName) {
     }
   }
 
+GameLinkerApp.prototype.resolveEmulatorForInstallation = function(inst) {
+    if (!inst || !inst.executable_path) return null;
+    const isRom = /\.(iso|bin|cue|chd|cso|nsp|xci|z64|n64|v64|sfc|smc|gba|pkg|wbfs|rvz)$/i.test(inst.executable_path);
+    if (!isRom) return null;
+
+    const plat = (inst.platform || '').toLowerCase();
+    const ext = (inst.executable_path.split('.').pop() || '').toLowerCase();
+    let emuKey = null;
+    if (plat === 'ps1' || plat === 'psx') emuKey = 'ps1';
+    else if (plat === 'ps2') emuKey = 'ps2';
+    else if (plat === 'ps3') emuKey = 'ps3';
+    else if (plat === 'ns' || plat === 'switch') emuKey = 'switch';
+    else if (['snes', 'gba', 'n64', 'nes', 'retro'].includes(plat)) emuKey = 'snes';
+    else if (['nsp', 'xci'].includes(ext)) emuKey = 'switch';
+    else if (['z64', 'n64', 'v64', 'sfc', 'smc', 'gba'].includes(ext)) emuKey = 'snes';
+    else if (['chd', 'cso', 'iso', 'bin', 'cue'].includes(ext)) emuKey = 'ps2';
+
+    if (!emuKey) return null;
+    const emuPath = this.settings?.emulators?.[emuKey] || '';
+    const defaultArgs = { ps1: '-batch -fullscreen', ps2: '-batch -fullscreen', ps3: '--no-gui', switch: '--fullscreen', snes: '-f' };
+    const emuArgs = this.settings?.emulatorArgs?.[emuKey] ?? defaultArgs[emuKey] ?? '';
+    return { emuKey, emuPath, emuArgs };
+  }
+
 GameLinkerApp.prototype.launchGame = async function(installationId) {
     const inst = this.library.find(i => i.id === installationId);
     if (!inst) return;
+    const isEn = this.currentLang === 'en-US';
 
     if (this.runningSessions.has(installationId)) {
       // Já está em execução: solicitar encerramento seguro
       return this.killGame(installationId);
     }
 
+    const emuInfo = this.resolveEmulatorForInstallation(inst);
+    if (emuInfo && !emuInfo.emuPath) {
+      this.showToast(
+        isEn
+          ? `Configure the ${emuInfo.emuKey.toUpperCase()} emulator path in Settings to launch this ROM.`
+          : `Configure o caminho do emulador (${emuInfo.emuKey.toUpperCase()}) nas Definições para iniciar esta ROM.`,
+        'warning'
+      );
+      this.openSettingsModal('tab-cfg-emulators');
+      return;
+    }
+
+    const notifyLaunchSuccess = () => {
+      this.startAchievementMonitor(inst);
+      apiFetch('/api/discord/presence', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ active: true, title: inst.title, platform: inst.platform || 'PC', startTime: Date.now() })
+      }).catch(() => {});
+      if (this.settings?.closeOnLaunch && window.__TAURI__?.core) {
+        window.__TAURI__.core.invoke('app_hide_to_tray').catch(() => {});
+      }
+      if (this.currentView === 'library') this.renderLibraryView();
+    };
+
     if (window.__TAURI__ && window.__TAURI__.core) {
       try {
         this.showToast(`Iniciando ${inst.title}... 🚀`, 'info');
-        const session = await window.__TAURI__.core.invoke('launch_game', { id: installationId });
+        const session = await window.__TAURI__.core.invoke('launch_game', {
+          id: installationId,
+          emulatorPath: emuInfo ? emuInfo.emuPath : null,
+          emulatorArgs: emuInfo ? emuInfo.emuArgs : null
+        });
         this.runningSessions.set(installationId, session.id);
-        this.startAchievementMonitor(inst);
-        if (this.currentView === 'library') this.renderLibraryView();
+        notifyLaunchSuccess();
       } catch (e) {
         this.showToast(`Falha ao iniciar jogo: ${e}`, 'error');
       }
@@ -2066,13 +2248,16 @@ GameLinkerApp.prototype.launchGame = async function(installationId) {
         const res = await apiFetch('/api/library/launch', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ id: installationId })
+          body: JSON.stringify({
+            id: installationId,
+            emulatorPath: emuInfo ? emuInfo.emuPath : null,
+            emulatorArgs: emuInfo ? emuInfo.emuArgs : null
+          })
         });
         const data = await res.json();
         if (data.success) {
           this.runningSessions.set(installationId, `sess_${data.pid}`);
-          this.startAchievementMonitor(inst);
-          if (this.currentView === 'library') this.renderLibraryView();
+          notifyLaunchSuccess();
         } else {
           this.showToast(data.error || 'Falha ao iniciar jogo', 'error');
         }
@@ -2087,6 +2272,11 @@ GameLinkerApp.prototype.killGame = async function(installationId) {
     if (!sessionId) return;
     const isEn = this.currentLang === 'en-US';
     this.stopAchievementMonitor();
+    apiFetch('/api/discord/presence', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ active: false })
+    }).catch(() => {});
     if (window.__TAURI__ && window.__TAURI__.core) {
       try {
         await window.__TAURI__.core.invoke('kill_game', { sessionId });
@@ -2183,6 +2373,9 @@ GameLinkerApp.prototype.startRunningSessionsMonitor = function() {
     if (!this.runningSessions) this.runningSessions = new Map();
 
     const checkStatus = async () => {
+      if (document.hidden && (!this.runningSessions || this.runningSessions.size === 0) && !this.activeModalGame) {
+        return;
+      }
       try {
         const res = await apiFetch('/api/library/running-status');
         if (!res.ok) return;
@@ -2235,6 +2428,16 @@ GameLinkerApp.prototype.startRunningSessionsMonitor = function() {
 
     this._runningMonitorInterval = setInterval(checkStatus, 2500);
     checkStatus();
+  }
+
+GameLinkerApp.prototype.applyTheme = function(themeName) {
+    const allowed = new Set(['oled', 'obsidian', 'neon-violet']);
+    const chosen = allowed.has(themeName) ? themeName : 'oled';
+    if (chosen === 'oled') {
+      document.body.removeAttribute('data-theme');
+    } else {
+      document.body.setAttribute('data-theme', chosen);
+    }
   }
 
 GameLinkerApp.prototype.setLanguage = function(lang) {
@@ -2428,29 +2631,135 @@ GameLinkerApp.prototype.updateBatchBar = function() {
   }
 
 GameLinkerApp.prototype.processUploadedFile = function(file) {
-    if (!file.name.endsWith('.json')) {
-      this.showToast('Por favor, selecione um arquivo com extensão .json', 'error');
+    return this.processUploadedFiles(file ? [file] : []);
+  }
+
+GameLinkerApp.prototype.processUploadedFiles = async function(fileList) {
+    const files = Array.from(fileList || []).filter(Boolean);
+    if (files.length === 0) return;
+
+    const isEn = this.currentLang === 'en-US';
+    const jsonFiles = files.filter(f => f.name.toLowerCase().endsWith('.json'));
+    if (jsonFiles.length === 0) {
+      this.showToast(isEn ? 'Please select at least one .json file.' : 'Por favor, selecione pelo menos um ficheiro com extensão .json.', 'error');
+      if (this.dom.fileInput) this.dom.fileInput.value = '';
       return;
     }
-    this.dom.uploadStatus.classList.remove('hidden');
-    this.dom.uploadStatusText.textContent = `Lendo "${file.name}" (${(file.size / (1024 * 1024)).toFixed(2)} MB)...`;
 
-    const reader = new FileReader();
-    reader.onload = async event => {
-      try {
-        const text = event.target.result;
-        const sourceName = file.name.replace(/\.json$/i, '');
-        await this.handleImportJsonText(text, sourceName);
-        this.dom.uploadStatus.classList.add('hidden');
-      } catch (err) {
-        console.error(err);
-        this.showToast('Erro ao processar arquivo: ' + err.message, 'error');
-        this.dom.uploadStatus.classList.add('hidden');
+    const skippedCount = files.length - jsonFiles.length;
+    const uploadFillEl = document.getElementById('upload-progress-fill');
+    const cfgStatusWrap = document.getElementById('cfg-upload-status');
+    const cfgStatusText = document.getElementById('cfg-upload-status-text');
+    const cfgFillEl = document.getElementById('cfg-upload-progress-fill');
+
+    const updateUploadProgressUI = (msg, pct = 0, show = true) => {
+      const clampedPct = Math.max(0, Math.min(100, Math.round(pct)));
+      [
+        { wrap: this.dom.uploadStatus, text: this.dom.uploadStatusText, fill: uploadFillEl },
+        { wrap: cfgStatusWrap, text: cfgStatusText, fill: cfgFillEl }
+      ].forEach(slot => {
+        if (!slot.wrap) return;
+        if (show) {
+          slot.wrap.classList.remove('hidden');
+          if (slot.text) slot.text.textContent = msg;
+          if (slot.fill) slot.fill.style.width = `${clampedPct}%`;
+        } else {
+          slot.wrap.classList.add('hidden');
+        }
+      });
+    };
+
+    updateUploadProgressUI(
+      isEn ? `Preparing ${jsonFiles.length} JSON file(s)...` : `A preparar ${jsonFiles.length} ficheiro(s) JSON...`,
+      5,
+      true
+    );
+
+    const readFileAsText = (file) => new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = ev => resolve(ev.target.result);
+      reader.onerror = () => reject(new Error(`Falha ao ler "${file.name}".`));
+      reader.readAsText(file);
+    });
+
+    let importedCount = 0;
+    let totalGamesImported = 0;
+    const errors = [];
+
+    try {
+      for (let i = 0; i < jsonFiles.length; i++) {
+        const file = jsonFiles[i];
+        const sizeMb = (file.size / (1024 * 1024)).toFixed(2);
+        const startPct = Math.max(8, Math.round((i / jsonFiles.length) * 100));
+        updateUploadProgressUI(
+          isEn
+            ? `Importing ${i + 1}/${jsonFiles.length}: "${file.name}" (${sizeMb} MB)...`
+            : `A importar ${i + 1}/${jsonFiles.length}: "${file.name}" (${sizeMb} MB)...`,
+          startPct,
+          true
+        );
+        try {
+          const text = await readFileAsText(file);
+          const sourceName = file.name.replace(/\.json$/i, '');
+          const result = await this.handleImportJsonText(text, sourceName, { silent: jsonFiles.length > 1 });
+          if (result && result.success) {
+            importedCount++;
+            totalGamesImported += Number(result.totalGames || 0);
+          } else {
+            errors.push(`${file.name}: ${(result && result.error) || 'Erro'}`);
+          }
+        } catch (err) {
+          errors.push(`${file.name}: ${err.message}`);
+        }
+        updateUploadProgressUI(
+          isEn
+            ? `Processed ${i + 1}/${jsonFiles.length}: "${file.name}"`
+            : `Processado ${i + 1}/${jsonFiles.length}: "${file.name}"`,
+          Math.round(((i + 1) / jsonFiles.length) * 100),
+          true
+        );
       }
-    };
-    reader.onerror = () => {
-      this.showToast('Falha ao ler o arquivo local.', 'error');
-      this.dom.uploadStatus.classList.add('hidden');
-    };
-    reader.readAsText(file);
+
+      if (jsonFiles.length > 1 && importedCount > 0) {
+        await this.loadSourcesList();
+        await this.loadData();
+        this.renderSourcesListInModal?.();
+        this.renderSourcesInSettings?.();
+      } else if (importedCount > 0) {
+        this.renderSourcesInSettings?.();
+      }
+
+      if (importedCount > 0) {
+        updateUploadProgressUI(
+          isEn
+            ? `✓ Finished! ${importedCount}/${jsonFiles.length} JSON file(s) imported.`
+            : `✓ Concluído! ${importedCount}/${jsonFiles.length} ficheiro(s) JSON importado(s).`,
+          100,
+          true
+        );
+      }
+
+      if (jsonFiles.length > 1 || errors.length > 0 || skippedCount > 0) {
+        if (importedCount > 0 && errors.length === 0) {
+          this.showToast(
+            isEn
+              ? `Imported ${importedCount} JSON files (${totalGamesImported.toLocaleString()} entries)!`
+              : `${importedCount} ficheiros JSON importados (${totalGamesImported.toLocaleString()} jogos)!`,
+            'success'
+          );
+        } else if (importedCount > 0) {
+          this.showToast(
+            isEn
+              ? `Imported ${importedCount}/${jsonFiles.length} JSON files. Failed: ${errors[0]}`
+              : `Importados ${importedCount}/${jsonFiles.length} JSONs. Falhou: ${errors[0]}`,
+            'warning'
+          );
+        } else if (errors.length > 0) {
+          this.showToast(errors[0], 'error');
+        }
+      }
+    } finally {
+      setTimeout(() => updateUploadProgressUI('', 0, false), 1600);
+      if (this.dom.fileInput) this.dom.fileInput.value = '';
+    }
   }

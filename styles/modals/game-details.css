@@ -556,8 +556,12 @@
 }
 
 /* Card Destaque PC Recomp Integrado */
+.modal-recomp-highlight-card.hidden {
+  display: none !important;
+}
+
 .modal-recomp-highlight-card {
-  display: flex !important;
+  display: flex;
   align-items: center !important;
   justify-content: space-between !important;
   gap: 1.5rem !important;
@@ -953,4 +957,177 @@
   padding: 1px 5px;
   border-radius: 3px;
   color: #94a3b8;
+}
+
+/* ==========================================================================
+   Secção de Definições do Jogo & Seletor de Arte SteamGridDB no Modal
+   ========================================================================== */
+.modal-game-settings-card {
+  background: rgba(15, 23, 42, 0.45);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: var(--radius-md);
+  padding: 0.95rem 1.15rem;
+  margin-bottom: 1.15rem;
+}
+
+.modal-game-settings-summary {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 0.65rem;
+  margin-top: 0.55rem;
+}
+
+.modal-setting-pill {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  border-radius: var(--radius-sm);
+  padding: 0.55rem 0.75rem;
+  min-width: 0;
+}
+
+.modal-setting-pill-label {
+  font-size: 0.66rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--text-muted);
+}
+
+.modal-setting-pill-val {
+  font-size: 0.8rem;
+  font-family: var(--font-mono);
+  color: var(--text-primary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+#artwork-picker-modal {
+  z-index: 100040 !important;
+}
+
+.artwork-picker-dialog {
+  max-width: 900px !important;
+  width: 94% !important;
+  max-height: 86vh !important;
+  background: linear-gradient(165deg, #0b0f1c 0%, #06080f 100%) !important;
+  border: 1px solid rgba(0, 240, 255, 0.35) !important;
+  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.92), 0 0 38px rgba(0, 240, 255, 0.16) !important;
+}
+
+.artwork-picker-header {
+  padding: 1.15rem 1.5rem 0.9rem !important;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  background: rgba(6, 8, 14, 0.75);
+}
+
+.artwork-picker-body {
+  padding: 1rem 1.5rem 1.25rem;
+  overflow-y: auto;
+  flex: 1 1 auto;
+  min-height: 260px;
+}
+
+.artwork-picker-footer {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.75rem;
+  padding: 0.95rem 1.5rem;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  background: rgba(4, 6, 12, 0.9);
+}
+
+.artwork-type-tabs {
+  display: inline-flex;
+  gap: 0.4rem;
+  flex-wrap: wrap;
+}
+
+.artwork-tab-btn {
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  color: var(--text-secondary);
+  font-size: 0.8rem;
+  font-weight: 700;
+  padding: 0.42rem 0.85rem;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.artwork-tab-btn:hover {
+  border-color: rgba(0, 240, 255, 0.5);
+  color: #fff;
+}
+
+.artwork-tab-btn.active {
+  background: rgba(0, 240, 255, 0.18);
+  border-color: var(--accent-cyan);
+  color: #ffffff;
+}
+
+.modal-artwork-picker-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 0.85rem;
+  padding-right: 0.25rem;
+}
+
+.modal-artwork-picker-grid.is-hero {
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+}
+
+.artwork-choice-card {
+  position: relative;
+  border-radius: var(--radius-sm);
+  border: 2px solid rgba(255, 255, 255, 0.1);
+  background: #06080f;
+  overflow: hidden;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  transition: transform 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.artwork-choice-card:hover {
+  transform: translateY(-2px);
+  border-color: rgba(0, 240, 255, 0.65);
+}
+
+.artwork-choice-card.selected {
+  border-color: #10b981;
+  box-shadow: 0 0 14px rgba(16, 185, 129, 0.45);
+}
+
+.artwork-choice-thumb {
+  width: 100%;
+  height: 150px;
+  object-fit: cover;
+  display: block;
+  background: #0b0f1a;
+}
+
+.modal-artwork-picker-grid.is-hero .artwork-choice-thumb {
+  height: 100px;
+}
+
+.modal-artwork-picker-grid.is-logo .artwork-choice-thumb {
+  height: 100px;
+  object-fit: contain;
+  padding: 0.5rem;
+  background: repeating-conic-gradient(#121722 0% 25%, #0b0f17 0% 50%) 50% / 14px 14px;
+}
+
+.artwork-choice-meta {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0.3rem 0.45rem;
+  font-size: 0.68rem;
+  color: var(--text-muted);
+  background: rgba(0, 0, 0, 0.65);
 }

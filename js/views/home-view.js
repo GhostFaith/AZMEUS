@@ -21,9 +21,9 @@ GameLinkerApp.prototype.renderHomeView = function() {
                 : 'A tua central de jogos e lançador desktop universal. O AZMEUS nasce 100% limpo sem catálogos externos protegidos embutidos (em conformidade estrita com o Safe Harbor). Adiciona repositórios comunitários em Definições ou organiza os teus jogos locais na Biblioteca.'}
             </p>
             <div class="home-hero-actions">
-              <button class="btn btn-primary btn-glow" onclick="app.openSettings('sources')">
-                <span>⚙️</span>
-                <span>${isEn ? 'Add External Sources' : 'Adicionar Fontes Externas'}</span>
+              <button class="btn btn-primary btn-glow" onclick="app.openSourcesModal('tab-upload')">
+                <span>📁</span>
+                <span>${isEn ? 'Import JSON / Sources' : 'Importar JSON / Fontes'}</span>
               </button>
               <button class="btn btn-secondary" onclick="app.switchView('library')">
                 <span>📁</span>
@@ -36,66 +36,81 @@ GameLinkerApp.prototype.renderHomeView = function() {
       return;
     }
 
-    // 0. Escolher um grande jogo de destaque (Spotlight Game) para o Hero Banner
-    let spotlightGame = null;
-    if (this.allGames && this.allGames.length > 0) {
-      spotlightGame = this.allGames.find(g => g.popularity >= 96000 && (g.bannerUrl || g.coverUrl)) ||
-                      this.allGames.find(g => g.popularity >= 96000) ||
-                      this.allGames.find(g => g.bannerUrl) ||
-                      this.allGames[0];
+    // Cache em O(N) único das prateleiras para evitar ordenar 34k jogos 3x a cada troca de view
+    const cacheLen = this.allGames.length;
+    if (!this._homeShelvesCache || this._homeShelvesCache.len !== cacheLen) {
+      let spotlightGame = null;
+      const seenHot = new Set(), hotNowGames = [];
+      const seenRecomp = new Set(), recompGames = [];
+      const topCandidates = [];
+      const recentCandidates = [];
+      const recompKeywords = ['longshot', 'zelda', 'jak and daxter', 'jak ii', 'spider-man 2', 'dino crisis', 'sonic cd', 'racer', 'perfect dark', 'mario 64', 'wipeout'];
+
+      for (let i = 0; i < this.allGames.length; i++) {
+        const g = this.allGames[i];
+        const key = g.canonicalKey || g._cleanLower || (g.title || '').toLowerCase().trim();
+        if (!key) continue;
+
+        if (!spotlightGame && (g.popularity || 0) >= 96000 && (g.bannerUrl || g.coverUrl)) spotlightGame = g;
+
+        // allGames já está pré-ordenado por popularity desc no processData()
+        if (hotNowGames.length < 8 && !seenHot.has(key)) {
+          seenHot.add(key);
+          hotNowGames.push(g);
+        }
+
+        if ((g.rating || 0) >= 4.8) {
+          topCandidates.push(g);
+        }
+
+        if (recompGames.length < 8 && !seenRecomp.has(key)) {
+          const lower = g._cleanLower || (g.title || '').toLowerCase();
+          if (g.is_recomp || g.platform === 'recomp' || recompKeywords.some(kw => lower.includes(kw))) {
+            seenRecomp.add(key);
+            recompGames.push(g);
+          }
+        }
+
+        const ts = g.timestamp || 0;
+        if (ts > 0) {
+          if (recentCandidates.length < 64) {
+            recentCandidates.push(g);
+          } else if (ts > (recentCandidates[recentCandidates.length - 1].timestamp || 0)) {
+            recentCandidates.push(g);
+            recentCandidates.sort((a, b) => (b.timestamp || 0) - (a.timestamp || 0));
+            recentCandidates.length = 64;
+          }
+        }
+      }
+
+      if (!spotlightGame) {
+        spotlightGame = hotNowGames[0] || this.allGames[0] || null;
+      }
+
+      topCandidates.sort((a, b) => (b.rating || 0) - (a.rating || 0));
+      const seenTop = new Set(), topWeekGames = [];
+      for (const g of topCandidates) {
+        const key = g.canonicalKey || g._cleanLower;
+        if (!key || seenTop.has(key)) continue;
+        seenTop.add(key);
+        topWeekGames.push(g);
+        if (topWeekGames.length >= 8) break;
+      }
+
+      recentCandidates.sort((a, b) => (b.timestamp || 0) - (a.timestamp || 0));
+      const seenRecent = new Set(), recentGames = [];
+      for (const g of recentCandidates) {
+        const key = g.canonicalKey || g._cleanLower;
+        if (!key || seenRecent.has(key)) continue;
+        seenRecent.add(key);
+        recentGames.push(g);
+        if (recentGames.length >= 8) break;
+      }
+
+      this._homeShelvesCache = { len: cacheLen, spotlightGame, hotNowGames, topWeekGames, recompGames, recentGames };
     }
 
-    // 1. Hot Now: Top popularidade com títulos únicos (Grandes Blockbusters AAA)
-    const seenHot = new Set();
-    const hotNowGames = [];
-    const sortedByPop = this.allGames.slice().sort((a, b) => (b.popularity || 0) - (a.popularity || 0));
-    for (const g of sortedByPop) {
-      const key = this.canonicalGameKey(g.title || '') || (g.title || '').toLowerCase().trim();
-      if (!key || seenHot.has(key)) continue;
-      seenHot.add(key);
-      hotNowGames.push(g);
-      if (hotNowGames.length >= 8) break;
-    }
-
-    // 2. Top Games of the Week: Alta avaliação (>= 4.8)
-    const seenTop = new Set();
-    const topWeekGames = [];
-    const sortedByRating = this.allGames.slice().sort((a, b) => (b.rating || 0) - (a.rating || 0));
-    for (const g of sortedByRating) {
-      if ((g.rating || 0) < 4.8) continue;
-      const key = this.canonicalGameKey(g.title || '') || (g.title || '').toLowerCase().trim();
-      if (!key || seenTop.has(key)) continue;
-      seenTop.add(key);
-      topWeekGames.push(g);
-      if (topWeekGames.length >= 8) break;
-    }
-
-    // 3. Portes Nativos & Comunidade PC Recomp (Prateleira dedicada exclusivamente a projetos Recomp)
-    const recompKeywords = ['longshot', 'zelda', 'jak and daxter', 'jak ii', 'spider-man 2', 'dino crisis', 'sonic cd', 'racer', 'perfect dark', 'mario 64', 'wipeout'];
-    const seenRecomp = new Set();
-    const recompGames = [];
-    for (const g of this.allGames) {
-      const lower = (g.title || '').toLowerCase();
-      const isRecompMatch = g.is_recomp || g.platform === 'recomp' || recompKeywords.some(kw => lower.includes(kw));
-      if (!isRecompMatch) continue;
-      const key = this.canonicalGameKey(g.title || '') || (g.title || '').toLowerCase().trim();
-      if (!key || seenRecomp.has(key)) continue;
-      seenRecomp.add(key);
-      recompGames.push(g);
-      if (recompGames.length >= 8) break;
-    }
-
-    // 4. Recém-Adicionados & Lançamentos Recentes
-    const seenRecent = new Set();
-    const recentGames = [];
-    const sortedByDate = this.allGames.slice().sort((a, b) => (b.timestamp || 0) - (a.timestamp || 0));
-    for (const g of sortedByDate) {
-      const key = this.canonicalGameKey(g.title || '') || (g.title || '').toLowerCase().trim();
-      if (!key || seenRecent.has(key)) continue;
-      seenRecent.add(key);
-      recentGames.push(g);
-      if (recentGames.length >= 8) break;
-    }
+    const { spotlightGame, hotNowGames, topWeekGames, recompGames, recentGames } = this._homeShelvesCache;
 
     const spotlightHeroBg = spotlightGame && (spotlightGame.bannerUrl || spotlightGame.coverUrl)
       ? `background: linear-gradient(90deg, rgba(3, 4, 8, 0.96) 0%, rgba(3, 4, 8, 0.88) 45%, rgba(3, 4, 8, 0.35) 100%), url('${this.escapeHtml(spotlightGame.bannerUrl || spotlightGame.coverUrl)}') right center / cover no-repeat;`
@@ -223,7 +238,7 @@ GameLinkerApp.prototype.renderHomeView = function() {
         const g = this.allGames.find(x => String(x.id) === String(gid));
         if (g) {
           const item = this.isGameInstalled(g);
-          if (item) this.launchInstalledGame(item);
+          if (item) this.launchGame(item.id);
         }
       });
     });
@@ -231,7 +246,7 @@ GameLinkerApp.prototype.renderHomeView = function() {
     // Conectar cliques nos cards e botões 'Ver Detalhes' da Home
     this.dom.container.querySelectorAll('.game-card, [data-action="view-details"]').forEach(el => {
       el.addEventListener('click', e => {
-        if (e.target.closest('.btn-recomp-setup-trigger, [data-action="play-game"]')) return;
+        if (e.target.closest('.btn-recomp-setup-trigger, [data-action="play-game"], [data-action="toggle-fav"]')) return;
         e.preventDefault();
         e.stopPropagation();
         const gid = el.dataset.id || el.closest('[data-id]')?.dataset.id;
@@ -278,8 +293,12 @@ GameLinkerApp.prototype.renderHomeCard = function(game) {
       actionBtnHtml = `<button class="btn btn-secondary btn-sm" data-action="view-details" data-id="${this.escapeHtml(String(game.id))}">🔍 ${isEn ? 'View Details' : 'Ver Detalhes'}</button>`;
     }
 
-    const favBtnHtml = this.viewMode === 'list'
+    const shortPlatform = (game.platform || 'PC').toUpperCase();
+    const listFavBtnHtml = this.viewMode === 'list'
       ? `<button class="btn btn-secondary btn-sm btn-icon ${isFav ? 'active' : ''}" data-action="toggle-fav" data-id="${this.escapeHtml(String(game.id))}" title="Favorito"><span>${isFav ? '⭐' : '☆'}</span></button>`
+      : '';
+    const gridFavBtnHtml = this.viewMode !== 'list'
+      ? `<button class="btn btn-secondary btn-sm btn-icon btn-fav-card ${isFav ? 'active' : ''}" data-action="toggle-fav" data-id="${this.escapeHtml(String(game.id))}" title="${isEn ? 'Favorite' : 'Favorito'}"><span>${isFav ? '⭐' : '☆'}</span></button>`
       : '';
 
     return `
@@ -293,7 +312,7 @@ GameLinkerApp.prototype.renderHomeCard = function(game) {
           <div class="card-badges-overlay">
             <span class="card-platform-badge ${game.platform}">
               <span>${cfg.icon || '🎮'}</span>
-              <span>${this.escapeHtml(cfg.badge)}</span>
+              <span>${this.escapeHtml(shortPlatform)}</span>
             </span>
             <span class="card-rating-badge">★ ${ratingVal}</span>
           </div>
@@ -304,19 +323,18 @@ GameLinkerApp.prototype.renderHomeCard = function(game) {
               ${this.escapeHtml(game.title)}
             </h3>
             <div class="card-meta">
-              <span class="platform-badge" style="background: ${cfg.bg}; color: ${cfg.color};">${cfg.badge}</span>
+              <span class="platform-badge" style="background: ${cfg.bg}; color: ${cfg.color};" title="${this.escapeHtml(cfg.badge)}">${this.escapeHtml(shortPlatform)}</span>
               <span class="rating-badge">★ ${ratingVal}</span>
-              <span>•</span>
+              <span class="meta-dot">•</span>
               <span class="meta-year">${game.year || 2024}</span>
-              <span>•</span>
-              <span class="meta-genre">${this.escapeHtml(game.genre || 'Action')}</span>
-              ${game.fileSize && game.fileSize !== '0 B' ? `<span>•</span><span class="meta-size">${game.fileSize}</span>` : ''}
-              ${sourcesCount > 1 ? `<span class="sources-count-badge">📦 ${sourcesCount} ${isEn ? 'sources' : 'fontes'}</span>` : ''}
+              <span class="meta-dot">•</span>
+              <span class="meta-genre" title="${this.escapeHtml(game.genre || 'Action')}">${this.escapeHtml(game.genre || 'Action')}</span>
+              ${sourcesCount > 1 ? `<span class="sources-count-badge">📦 ${sourcesCount}</span>` : ''}
             </div>
           </div>
           <div class="card-actions">
             ${actionBtnHtml}
-            ${favBtnHtml}
+            ${listFavBtnHtml || gridFavBtnHtml}
           </div>
         </div>
       </article>

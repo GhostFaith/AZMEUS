@@ -27,37 +27,39 @@ GameLinkerApp.prototype.renderLibraryView = function() {
 
     const libraryFavs = this.library.filter(i => isItemFav(i));
 
-    // Incluir jogos favoritados no catálogo que ainda não foram adicionados à biblioteca
+    // Incluir jogos favoritados no catálogo via lookup O(1) em gamesById (evita varrer 34k jogos)
     const catalogFavs = [];
-    if (this.favorites.size > 0 && Array.isArray(this.allGames)) {
+    if (this.favorites.size > 0 && this.gamesById) {
       const existingIds = new Set(this.library.map(i => String(i.game_id || i.id)));
       const existingTitles = new Set(this.library.map(i => this.cleanGameTitle(i.title || '').toLowerCase().trim()));
+      const seenFavGames = new Set();
 
-      this.allGames.forEach(g => {
-        if (this.favorites.has(g.id)) {
-          const cTitle = this.cleanGameTitle(g.title || '').toLowerCase().trim();
-          if (!existingIds.has(String(g.id)) && !existingTitles.has(cTitle)) {
-            catalogFavs.push({
-              id: 'fav_' + g.id,
-              game_id: String(g.id),
-              title: g.title,
-              platform: g.platform || 'pc',
-              executable_path: '',
-              working_dir: '',
-              launch_arguments: '',
-              cover_url: g.coverUrl || this.clientCoverCache.get(cTitle) || '',
-              banner_url: g.bannerUrl || '',
-              added_at: new Date().toISOString(),
-              total_play_time_seconds: 0,
-              last_played_at: null,
-              status: 'not_installed',
-              uris: g.uris || [],
-              file_size: g.fileSize || '',
-              is_recomp: g.is_recomp || g.platform === 'recomp'
-            });
-          }
+      for (const favKey of this.favorites) {
+        const g = this.gamesById.get(String(favKey));
+        if (!g || seenFavGames.has(g.id)) continue;
+        seenFavGames.add(g.id);
+        const cTitle = g._cleanLower || this.cleanGameTitle(g.title || '').toLowerCase().trim();
+        if (!existingIds.has(String(g.id)) && !existingTitles.has(cTitle)) {
+          catalogFavs.push({
+            id: 'fav_' + g.id,
+            game_id: String(g.id),
+            title: g.title,
+            platform: g.platform || 'pc',
+            executable_path: '',
+            working_dir: '',
+            launch_arguments: '',
+            cover_url: g.coverUrl || this.clientCoverCache.get(cTitle) || '',
+            banner_url: g.bannerUrl || '',
+            added_at: new Date().toISOString(),
+            total_play_time_seconds: 0,
+            last_played_at: null,
+            status: 'not_installed',
+            uris: g.uris || [],
+            file_size: g.fileSize || '',
+            is_recomp: g.is_recomp || g.platform === 'recomp'
+          });
         }
-      });
+      }
     }
 
     const allFavItems = [...libraryFavs, ...catalogFavs];

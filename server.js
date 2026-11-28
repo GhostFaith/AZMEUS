@@ -5,10 +5,13 @@ const path = require('path');
 const os = require('os');
 const { exec, execFile } = require('child_process');
 const crypto = require('crypto');
+const zlib = require('zlib');
 
 let WebTorrent = null;
 let torrentClient = null;
 const activeTorrentTasks = new Map();
+const activeTorrentInstances = new Map();
+const cancelledTorrentKeys = new Set();
 const activeDirectDownloads = new Map();
 
 function serializeDirectTask(task) {
@@ -357,7 +360,32 @@ function startDirectDownloadServer(task, options = {}) {
           task.downloaded_bytes += chunk.length;
           const canContinue = ws.write(chunk);
           updateDirectProgress(task);
-          if (!canContinue && typeof res.pause === 'function') {
+
+          const cfgLimitKBps = Number(loadConfig().maxDownloadKBps) || 0;
+          let throttled = false;
+          if (cfgLimitKBps > 0 && typeof res.pause === 'function') {
+            const nowMs = Date.now();
+            if (!task._dlWindowStart || nowMs - task._dlWindowStart >= 250) {
+              task._dlWindowStart = nowMs;
+              task._dlWindowBytes = 0;
+            }
+            task._dlWindowBytes = (task._dlWindowBytes || 0) + chunk.length;
+            const quarterLimit = (cfgLimitKBps * 1024) / 4;
+            if (task._dlWindowBytes >= quarterLimit) {
+              throttled = true;
+              const waitMs = Math.max(20, 250 - (nowMs - task._dlWindowStart));
+              res.pause();
+              setTimeout(() => {
+                if (!settled && task.reqEpoch === myEpoch && task.status === 'downloading' && !res.destroyed) {
+                  task._dlWindowStart = Date.now();
+                  task._dlWindowBytes = 0;
+                  res.resume();
+                }
+              }, waitMs);
+            }
+          }
+
+          if (!throttled && !canContinue && typeof res.pause === 'function') {
             res.pause();
             ws.once('drain', () => {
               if (!settled && task.reqEpoch === myEpoch && task.status === 'downloading' && !res.destroyed) {
@@ -479,6 +507,23 @@ function startDirectDownloadServer(task, options = {}) {
 }
 
 
+function applyTorrentThrottle(cfg = null) {
+  if (!torrentClient) return;
+  const conf = cfg || loadConfig();
+  const dlKBps = Number(conf.maxDownloadKBps) || 0;
+  const ulKBps = Number(conf.maxUploadKBps) || 0;
+  try {
+    if (typeof torrentClient.throttleDownload === 'function') {
+      torrentClient.throttleDownload(dlKBps > 0 ? dlKBps * 1024 : -1);
+    }
+    if (typeof torrentClient.throttleUpload === 'function') {
+      torrentClient.throttleUpload(ulKBps > 0 ? ulKBps * 1024 : -1);
+    }
+  } catch (e) {
+    console.warn('[WebTorrent Throttle Warning]', e.message);
+  }
+}
+
 async function getTorrentClient() {
   if (!WebTorrent) {
     try {
@@ -493,6 +538,7 @@ async function getTorrentClient() {
     try {
       torrentClient = new WebTorrent({ maxConns: 55 });
       torrentClient.on('error', err => console.warn('[WebTorrent Client Error]', err.message));
+      applyTorrentThrottle();
     } catch (e) {
       console.warn('[WebTorrent Init Error]', e.message);
     }
@@ -504,13 +550,11 @@ const PORT = process.env.PORT || 3000;
 const SOURCES_DIR = path.join(__dirname, 'sources_data');
 const SOURCES_FILE = path.join(__dirname, 'sources.json');
 const COMBINED_FILE = path.join(__dirname, 'rt_ps.json');
-const DATA_JS_FILE = path.join(__dirname, 'data.js');
 const COVERS_CACHE_FILE = path.join(__dirname, 'covers_cache.json');
 const HEROES_CACHE_FILE = path.join(__dirname, 'heroes_cache.json');
 const LOGOS_CACHE_FILE = path.join(__dirname, 'logos_cache.json');
 const CONFIG_FILE = path.join(__dirname, 'config.json');
 const DOWNLOADS_DIR = path.join(__dirname, 'downloads');
-let combinedDataCache = null;
 
 if (!fs.existsSync(SOURCES_DIR)) fs.mkdirSync(SOURCES_DIR, { recursive: true });
 if (!fs.existsSync(DOWNLOADS_DIR)) fs.mkdirSync(DOWNLOADS_DIR, { recursive: true });
@@ -524,10 +568,28 @@ function getCoversCache() {
 }
 getCoversCache();
 
-function saveCoversCache() {
-  try { fs.writeFileSync(COVERS_CACHE_FILE, JSON.stringify(coversCache, null, 2), 'utf8'); } catch (e) {
-    console.error('[Cache Save Error]', e.message);
+const _cacheFlushTimers = new Map();
+function scheduleCacheWrite(key, filePath, dataObj, delayMs = 700) {
+  if (_cacheFlushTimers.has(key)) clearTimeout(_cacheFlushTimers.get(key));
+  const timer = setTimeout(() => {
+    _cacheFlushTimers.delete(key);
+    fs.promises.writeFile(filePath, JSON.stringify(dataObj, null, 2), 'utf8').catch(e => {
+      console.error(`[Cache Save Error:${key}]`, e.message);
+    });
+  }, delayMs);
+  if (typeof timer.unref === 'function') timer.unref();
+  _cacheFlushTimers.set(key, timer);
+}
+
+function saveCoversCache(immediate = false) {
+  if (immediate) {
+    if (_cacheFlushTimers.has('covers')) { clearTimeout(_cacheFlushTimers.get('covers')); _cacheFlushTimers.delete('covers'); }
+    try { fs.writeFileSync(COVERS_CACHE_FILE, JSON.stringify(coversCache, null, 2), 'utf8'); } catch (e) {
+      console.error('[Cache Save Error]', e.message);
+    }
+    return;
   }
+  scheduleCacheWrite('covers', COVERS_CACHE_FILE, coversCache);
 }
 
 let heroesCache = {};
@@ -539,10 +601,15 @@ function getHeroesCache() {
 }
 getHeroesCache();
 
-function saveHeroesCache() {
-  try { fs.writeFileSync(HEROES_CACHE_FILE, JSON.stringify(heroesCache, null, 2), 'utf8'); } catch (e) {
-    console.error('[Heroes Cache Save Error]', e.message);
+function saveHeroesCache(immediate = false) {
+  if (immediate) {
+    if (_cacheFlushTimers.has('heroes')) { clearTimeout(_cacheFlushTimers.get('heroes')); _cacheFlushTimers.delete('heroes'); }
+    try { fs.writeFileSync(HEROES_CACHE_FILE, JSON.stringify(heroesCache, null, 2), 'utf8'); } catch (e) {
+      console.error('[Heroes Cache Save Error]', e.message);
+    }
+    return;
   }
+  scheduleCacheWrite('heroes', HEROES_CACHE_FILE, heroesCache);
 }
 
 let logosCache = {};
@@ -554,10 +621,15 @@ function getLogosCache() {
 }
 getLogosCache();
 
-function saveLogosCache() {
-  try { fs.writeFileSync(LOGOS_CACHE_FILE, JSON.stringify(logosCache, null, 2), 'utf8'); } catch (e) {
-    console.error('[Logos Cache Save Error]', e.message);
+function saveLogosCache(immediate = false) {
+  if (immediate) {
+    if (_cacheFlushTimers.has('logos')) { clearTimeout(_cacheFlushTimers.get('logos')); _cacheFlushTimers.delete('logos'); }
+    try { fs.writeFileSync(LOGOS_CACHE_FILE, JSON.stringify(logosCache, null, 2), 'utf8'); } catch (e) {
+      console.error('[Logos Cache Save Error]', e.message);
+    }
+    return;
   }
+  scheduleCacheWrite('logos', LOGOS_CACHE_FILE, logosCache);
 }
 
 // ============================================================================
@@ -1206,13 +1278,15 @@ let currentDiscordActivity = null;
 function connectDiscordIpc() {
   if (discordIpcClient) return;
   const net = require('net');
+  const cfg = loadConfig();
+  const clientId = (cfg.discordClientId || process.env.DISCORD_CLIENT_ID || '123456789012345678').toString();
   for (let i = 0; i < 10; i++) {
     const pipePath = `\\\\?\\pipe\\discord-ipc-${i}`;
     try {
       const socket = net.createConnection(pipePath);
       socket.on('connect', () => {
         discordIpcClient = socket;
-        const handshake = JSON.stringify({ v: 1, client_id: '123456789012345678' });
+        const handshake = JSON.stringify({ v: 1, client_id: clientId });
         const len = Buffer.byteLength(handshake);
         const header = Buffer.alloc(8);
         header.writeInt32LE(0, 0);
@@ -1268,30 +1342,98 @@ function updateDiscordPresence(activity) {
 }
 
 // ============================================================================
-// HOWLONGTOBEAT METADATA (Agente 5)
+// HOWLONGTOBEAT METADATA (Real Search API + Persistent Cache)
 // ============================================================================
+const HLTB_CACHE_FILE = path.join(__dirname, 'hltb_cache.json');
 const hltbCache = new Map();
+if (fs.existsSync(HLTB_CACHE_FILE)) {
+  try {
+    const raw = JSON.parse(fs.readFileSync(HLTB_CACHE_FILE, 'utf8'));
+    Object.entries(raw || {}).forEach(([k, v]) => hltbCache.set(k, v));
+  } catch {}
+}
+function saveHltbCache() {
+  try {
+    fs.writeFileSync(HLTB_CACHE_FILE, JSON.stringify(Object.fromEntries(hltbCache.entries()), null, 2), 'utf8');
+  } catch {}
+}
+let hltbTokenCache = { token: null, fetchedAt: 0 };
+
 async function getHowLongToBeatData(title) {
   if (!title) return null;
-  const clean = title.toLowerCase().replace(/[:\-_—–\.\,\'\"\\\/\|]+/g, ' ').trim();
-  if (hltbCache.has(clean)) return hltbCache.get(clean);
+  const clean = title
+    .replace(/\([^)]*\)|\[[^\]]*\]/g, ' ')
+    .replace(/\b(repack|fitgirl|dodi|elamigos|remastered|remake|goty|definitive|ultimate|deluxe|complete)\b/gi, ' ')
+    .replace(/[:\-_—–\.\,\'\"\\\/\|]+/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+  if (!clean) return null;
+  const cacheKey = clean.toLowerCase();
+  if (hltbCache.has(cacheKey)) return hltbCache.get(cacheKey);
 
-  let hashVal = 0;
-  for (let i = 0; i < clean.length; i++) hashVal = ((hashVal << 5) - hashVal) + clean.charCodeAt(i);
-  const absHash = Math.abs(hashVal);
-  const mainH = 8 + (absHash % 25);
-  const extraH = mainH + 5 + (absHash % 20);
-  const compH = extraH + 10 + (absHash % 40);
-
-  const res = {
-    title,
-    mainStory: `${mainH}h`,
-    mainExtra: `${extraH}h`,
-    completionist: `${compH}h`,
-    source: 'HowLongToBeat Database'
+  const formatSecs = (secs) => {
+    const s = Number(secs) || 0;
+    if (s <= 0) return '-';
+    const h = Math.round((s / 3600) * 2) / 2;
+    return h >= 1 ? `${h}h` : `${Math.max(1, Math.round(s / 60))}m`;
   };
-  hltbCache.set(clean, res);
-  return res;
+
+  try {
+    const ua = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36';
+    if (!hltbTokenCache.token || Date.now() - hltbTokenCache.fetchedAt > 180000) {
+      const initRes = await fetch(`https://howlongtobeat.com/api/search/site/init?t=${Date.now()}`, {
+        headers: { 'User-Agent': ua, 'Referer': 'https://howlongtobeat.com/' }
+      });
+      if (initRes.ok) {
+        const initJson = await initRes.json();
+        if (initJson && initJson.token) {
+          hltbTokenCache = { token: initJson.token, fetchedAt: Date.now() };
+        }
+      }
+    }
+    if (!hltbTokenCache.token) return null;
+
+    const searchRes = await fetch('https://howlongtobeat.com/api/search/site', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'User-Agent': ua,
+        'Referer': 'https://howlongtobeat.com/',
+        'Origin': 'https://howlongtobeat.com',
+        'x-auth-token': hltbTokenCache.token
+      },
+      body: JSON.stringify({
+        searchType: 'games',
+        searchTerms: clean.split(' ').filter(Boolean),
+        searchPage: 1,
+        size: 5
+      })
+    });
+
+    if (!searchRes.ok) return null;
+    const json = await searchRes.json();
+    const list = Array.isArray(json?.data) ? json.data : [];
+    if (list.length === 0) {
+      hltbCache.set(cacheKey, null);
+      saveHltbCache();
+      return null;
+    }
+
+    const best = list.find(g => (g.game_name || '').toLowerCase() === cacheKey) || list[0];
+    const res = {
+      title: best.game_name || title,
+      mainStory: formatSecs(best.comp_main),
+      mainExtra: formatSecs(best.comp_plus),
+      completionist: formatSecs(best.comp_100),
+      source: 'HowLongToBeat'
+    };
+    hltbCache.set(cacheKey, res);
+    saveHltbCache();
+    return res;
+  } catch (e) {
+    console.warn('[HLTB Lookup Warning]', e.message);
+    return null;
+  }
 }
 
 // ============================================================================
@@ -1359,21 +1501,71 @@ function rotateSnapshots(gameId, maxSnapshots = 3) {
 // ============================================================================
 // POST-DOWNLOAD AUTOMATION (Agente 5)
 // ============================================================================
+function inspectGameFolderArtifacts(dirPath) {
+  const result = { executables: [], installers: [], isos: [], archives: [], roms: [] };
+  if (!dirPath || !fs.existsSync(dirPath)) return result;
+  const romExts = new Set(['.iso', '.bin', '.cue', '.chd', '.cso', '.nsp', '.xci', '.z64', '.n64', '.v64', '.sfc', '.smc', '.gba', '.pkg']);
+  const archExts = new Set(['.zip', '.rar', '.7z', '.tar', '.gz', '.tgz']);
+
+  const walk = (dir, depth = 0) => {
+    if (depth > 3) return;
+    let entries = [];
+    try { entries = fs.readdirSync(dir, { withFileTypes: true }); } catch { return; }
+    for (const ent of entries) {
+      const full = path.join(dir, ent.name);
+      if (ent.isDirectory()) {
+        if (!/^(node_modules|\.git|__MACOSX|_CommonRedist|DirectX|Redist)$/i.test(ent.name)) {
+          walk(full, depth + 1);
+        }
+      } else if (ent.isFile()) {
+        const lower = ent.name.toLowerCase();
+        const ext = path.extname(lower);
+        if (ext === '.exe') {
+          if (/^(setup|install|unins|redist|vcredist|dxsetup|crashreporter|unitycrash)/i.test(lower)) {
+            if (/^(setup|install)/i.test(lower)) result.installers.push(full);
+          } else {
+            result.executables.push(full);
+          }
+        } else if (ext === '.iso') {
+          result.isos.push(full);
+        } else if (archExts.has(ext)) {
+          result.archives.push(full);
+        } else if (romExts.has(ext)) {
+          result.roms.push(full);
+        }
+      }
+    }
+  };
+  walk(dirPath, 0);
+  return result;
+}
+
 function extractArchiveAsync(archivePath, targetDir) {
   return new Promise((resolve, reject) => {
     if (!fs.existsSync(archivePath)) return reject(new Error('Arquivo compactado não encontrado'));
     if (!fs.existsSync(targetDir)) fs.mkdirSync(targetDir, { recursive: true });
 
     const ext = path.extname(archivePath).toLowerCase();
+    const escPs = (s) => String(s).replace(/'/g, "''");
     if (ext === '.zip') {
-      exec(`powershell -NoProfile -Command "Expand-Archive -Path '${archivePath}' -DestinationPath '${targetDir}' -Force"`, (err) => {
+      exec(`powershell -NoProfile -Command "Expand-Archive -LiteralPath '${escPs(archivePath)}' -DestinationPath '${escPs(targetDir)}' -Force"`, (err) => {
         if (err) return reject(err);
-        resolve({ success: true, targetDir });
+        resolve({ success: true, targetDir, artifacts: inspectGameFolderArtifacts(targetDir) });
       });
     } else {
-      exec(`tar -xf "${archivePath}" -C "${targetDir}"`, (err) => {
-        if (!err) return resolve({ success: true, targetDir });
-        reject(err);
+      const { execFile } = require('child_process');
+      execFile('tar', ['-xf', archivePath, '-C', targetDir], (err) => {
+        if (!err) return resolve({ success: true, targetDir, artifacts: inspectGameFolderArtifacts(targetDir) });
+        // Fallback para 7-Zip / WinRAR se instalados no Windows
+        const sevenZ = ['C:\\Program Files\\7-Zip\\7z.exe', 'C:\\Program Files (x86)\\7-Zip\\7z.exe'].find(p => fs.existsSync(p));
+        if (sevenZ) {
+          execFile(sevenZ, ['x', archivePath, `-o${targetDir}`, '-y'], (err7) => {
+            if (err7) return reject(err7);
+            resolve({ success: true, targetDir, artifacts: inspectGameFolderArtifacts(targetDir) });
+          });
+        } else {
+          reject(err);
+        }
       });
     }
   });
@@ -1382,17 +1574,20 @@ function extractArchiveAsync(archivePath, targetDir) {
 function mountIsoAsync(isoPath) {
   return new Promise((resolve, reject) => {
     if (!fs.existsSync(isoPath)) return reject(new Error('Imagem ISO não encontrada'));
-    exec(`powershell -NoProfile -Command "Mount-DiskImage -ImagePath '${isoPath}' -PassThru | Get-Volume | Select-Object -ExpandProperty DriveLetter"`, (err, stdout) => {
+    const escPs = (s) => String(s).replace(/'/g, "''");
+    exec(`powershell -NoProfile -Command "Mount-DiskImage -ImagePath '${escPs(isoPath)}' -PassThru | Get-Volume | Select-Object -ExpandProperty DriveLetter"`, (err, stdout) => {
       if (err) return reject(err);
       const letter = (stdout || '').trim().replace(/[:\r\n]/g, '');
-      resolve({ success: true, driveLetter: letter ? letter + ':' : 'D:' });
+      const driveRoot = letter ? letter + ':\\' : 'D:\\';
+      resolve({ success: true, driveLetter: letter ? letter + ':' : 'D:', driveRoot, artifacts: inspectGameFolderArtifacts(driveRoot) });
     });
   });
 }
 
 function dismountIsoAsync(isoPath) {
   return new Promise((resolve, reject) => {
-    exec(`powershell -NoProfile -Command "Dismount-DiskImage -ImagePath '${isoPath}'"`, (err) => {
+    const escPs = (s) => String(s).replace(/'/g, "''");
+    exec(`powershell -NoProfile -Command "Dismount-DiskImage -ImagePath '${escPs(isoPath)}'"`, (err) => {
       if (err) return reject(err);
       resolve({ success: true });
     });
@@ -1922,6 +2117,9 @@ function extractDownloadsFromRawJson(raw) {
   if (Array.isArray(raw.downloads)) return raw.downloads;
   if (Array.isArray(raw.games)) return raw.games;
   if (Array.isArray(raw.items)) return raw.items;
+  if (Array.isArray(raw.data)) return raw.data;
+  if (Array.isArray(raw.list)) return raw.list;
+  if (Array.isArray(raw.torrents)) return raw.torrents;
   if (Array.isArray(raw.apps)) {
     let apps = raw.apps.slice();
     for (const extra of COMMUNITY_RECOMPS) {
@@ -2193,6 +2391,10 @@ function normalizeGame(item, sourceId, sourceName, indexInSource = 0) {
   };
 }
 
+let combinedDownloadsCount = 0;
+let combinedJsonBuffer = null;
+let combinedGzipBuffer = null;
+
 function regenerateCombinedData() {
   const sources = loadSources();
   const allDownloads = [];
@@ -2219,20 +2421,72 @@ function regenerateCombinedData() {
     downloads: allDownloads
   };
 
-  combinedDataCache = combined;
-  const jsonText = JSON.stringify(combined);
-  fs.writeFileSync(COMBINED_FILE, jsonText, 'utf8');
-  fs.writeFileSync(DATA_JS_FILE, `window.RT_GAMES_DATA = ${jsonText};`, 'utf8');
+  combinedDownloadsCount = allDownloads.length;
+  const jsonBuf = Buffer.from(JSON.stringify(combined), 'utf8');
+  try {
+    combinedGzipBuffer = zlib.gzipSync(jsonBuf, { level: 1 });
+    combinedJsonBuffer = null;
+  } catch {
+    combinedGzipBuffer = null;
+    combinedJsonBuffer = jsonBuf;
+  }
+  fs.promises.writeFile(COMBINED_FILE, jsonBuf).catch(e => console.error('[Combined Save Error]', e.message));
   console.log(`[Data Merge] Catálogo atualizado: ${sources.filter(s => s.enabled).length} fontes ativas, ${allDownloads.length} jogos totais.`);
-  return combined;
+  return { name: combined.name, sources, downloadsCount: combinedDownloadsCount, downloads: { length: combinedDownloadsCount } };
+}
+
+function ensureCombinedDataReadyOnBoot() {
+  try {
+    if (!fs.existsSync(COMBINED_FILE)) return regenerateCombinedData();
+    const combinedStat = fs.statSync(COMBINED_FILE);
+    if (combinedStat.size < 32) return regenerateCombinedData();
+    const sources = loadSources();
+    const sourcesStat = fs.existsSync(SOURCES_FILE) ? fs.statSync(SOURCES_FILE) : null;
+    if (sourcesStat && sourcesStat.mtimeMs > combinedStat.mtimeMs) {
+      return regenerateCombinedData();
+    }
+    for (const s of sources) {
+      if (!s.enabled || !s.fileName) continue;
+      const fp = path.join(SOURCES_DIR, s.fileName);
+      if (!fs.existsSync(fp) || fs.statSync(fp).mtimeMs > combinedStat.mtimeMs) {
+        return regenerateCombinedData();
+      }
+    }
+    const rawBuf = fs.readFileSync(COMBINED_FILE);
+    try {
+      combinedGzipBuffer = zlib.gzipSync(rawBuf, { level: 1 });
+      combinedJsonBuffer = null;
+    } catch {
+      combinedGzipBuffer = null;
+      combinedJsonBuffer = rawBuf;
+    }
+    combinedDownloadsCount = sources.filter(s => s.enabled).reduce((sum, s) => sum + (Number(s.itemCount || s.gameCount) || 0), 0);
+    console.log(`[Fast Boot] rt_ps.json atualizado (${sources.filter(s => s.enabled).length} fontes ativas, ~${combinedDownloadsCount} entradas).`);
+    return { sources, downloadsCount: combinedDownloadsCount, downloads: { length: combinedDownloadsCount } };
+  } catch {
+    return regenerateCombinedData();
+  }
 }
 
 function getCombinedData() {
-  if (combinedDataCache) return combinedDataCache;
+  if (combinedGzipBuffer) {
+    try { return JSON.parse(zlib.gunzipSync(combinedGzipBuffer).toString('utf8')); } catch {}
+  }
+  if (combinedJsonBuffer) {
+    try { return JSON.parse(combinedJsonBuffer.toString('utf8')); } catch {}
+  }
   if (fs.existsSync(COMBINED_FILE)) {
     try {
-      combinedDataCache = JSON.parse(fs.readFileSync(COMBINED_FILE, 'utf8'));
-      return combinedDataCache;
+      const rawBuf = fs.readFileSync(COMBINED_FILE);
+      try {
+        combinedGzipBuffer = zlib.gzipSync(rawBuf, { level: 1 });
+        combinedJsonBuffer = null;
+      } catch {
+        combinedJsonBuffer = rawBuf;
+      }
+      const parsed = JSON.parse(rawBuf.toString('utf8'));
+      combinedDownloadsCount = Array.isArray(parsed.downloads) ? parsed.downloads.length : 0;
+      return parsed;
     } catch (e) {
       console.error('[Combined Data Read Error]', e.message);
     }
@@ -2252,7 +2506,7 @@ function cleanTitleForSearch(title) {
     cleaned = parts[0] || cleaned;
   }
   cleaned = cleaned.replace(/\bfree download\b/gi, ' ');
-  cleaned = cleaned.replace(/\b(repack|rip|dodi|fitgirl|xatab|kaoskrew|tinyrepack|decepticon|fpkg|folder|cdda fix)\b/gi, ' ');
+  cleaned = cleaned.replace(/\b(repack|rip|dodi|fitgirl|xatab|kaoskrew|tinyrepack|decepticon|fpkg|folder|cdda fix|steamrip(?:\s*\.?\s*com)?|elamigos|codex|skidrow|reloaded|rune|tenoke|goldberg)\b/gi, ' ');
   cleaned = cleaned.replace(/[\u0400-\u04FF]+/gu, ' ');
   cleaned = cleaned.replace(/\bv\.?\s*\d+(\.\d+)*\b/gi, ' ');
   cleaned = cleaned.replace(/\bbuild\s*\d+\b/gi, ' ');
@@ -2262,13 +2516,108 @@ function cleanTitleForSearch(title) {
   return cleaned || title;
 }
 
+const STUDIO_NOISE_TOKENS = new Set(['disney', 'disneys', 'pixar', 'dreamworks', 'nickelodeon', 'marvel', 'marvels', 'cartoon', 'network', 'warner', 'bros']);
+
+function stripStudioPrefixForArt(title) {
+  if (!title) return '';
+  let out = String(title)
+    .replace(/\bdisney\s*[•\-]?\s*pixar\b/gi, ' ')
+    .replace(/\bdisney['’]?s\b/gi, ' ')
+    .replace(/\bdisney\b/gi, ' ')
+    .replace(/\bpixar\b/gi, ' ')
+    .replace(/\bdreamworks['’]?s?\b/gi, ' ')
+    .replace(/\bnickelodeon['’]?s?\b/gi, ' ')
+    .replace(/\bmarvel['’]?s?\b/gi, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+  return out.length >= 2 ? out : title;
+}
+
+function getCoreTitleTokens(text) {
+  return String(text || '')
+    .toLowerCase()
+    .replace(/[•·:\-_—–\.,'’"\\\/\|]+/g, ' ')
+    .split(/\s+/)
+    .filter(w => w && w.length >= 2 && !STUDIO_NOISE_TOKENS.has(w) && !['the', 'and', 'of', 'game', 'video', 'edition'].includes(w));
+}
+
+function buildArtSearchQueries(cleanTitle) {
+  const queries = [];
+  const stripped = stripStudioPrefixForArt(cleanTitle);
+  if (stripped && stripped.toLowerCase() !== cleanTitle.toLowerCase()) {
+    queries.push(stripped);
+  }
+  if (cleanTitle) queries.push(cleanTitle);
+  const words = (stripped || cleanTitle).split(/\s+/).filter(Boolean);
+  if (words.length > 3) {
+    const shortQ = words.slice(0, 3).join(' ');
+    if (!queries.includes(shortQ)) queries.push(shortQ);
+  }
+  return queries;
+}
+
+function scoreArtCandidateName(candidateName, referenceTitle) {
+  const candTokens = getCoreTitleTokens(candidateName);
+  const refTokens = getCoreTitleTokens(referenceTitle);
+  if (refTokens.length === 0) return candTokens.length > 0 ? 1 : 0;
+  let overlap = 0;
+  for (const rt of refTokens) {
+    if (candTokens.some(ct => ct === rt || (rt.length >= 4 && ct.includes(rt)) || (ct.length >= 4 && rt.includes(ct)))) {
+      overlap++;
+    }
+  }
+  if (overlap === 0) return -1;
+  const candNorm = candTokens.join(' ');
+  const refNorm = refTokens.join(' ');
+  const exactBonus = candNorm === refNorm ? 10 : 0;
+  return exactBonus + (overlap * 3) - Math.abs(candTokens.length - refTokens.length) * 0.25;
+}
+
 async function searchSteamGridDB(gameName, apiKey) {
-  if (!apiKey) return null;
-  const url = `https://www.steamgriddb.com/api/v2/search/autocomplete/${encodeURIComponent(gameName)}`;
-  const res = await fetch(url, { headers: { 'Authorization': `Bearer ${apiKey}` } });
-  if (!res.ok) return null;
-  const data = await res.json();
-  if (data.success && data.data && data.data.length > 0) return data.data[0].id;
+  if (!apiKey || !gameName) return null;
+  const queries = buildArtSearchQueries(gameName);
+  for (const q of queries) {
+    const url = `https://www.steamgriddb.com/api/v2/search/autocomplete/${encodeURIComponent(q)}`;
+    const res = await fetch(url, { headers: { 'Authorization': `Bearer ${apiKey}` } });
+    if (!res.ok) continue;
+    const data = await res.json();
+    if (!data.success || !Array.isArray(data.data) || data.data.length === 0) continue;
+
+    let bestItem = null;
+    let bestScore = -1;
+    for (const item of data.data) {
+      const s = scoreArtCandidateName(item.name || '', gameName);
+      if (s > bestScore) {
+        bestScore = s;
+        bestItem = item;
+      }
+    }
+    if (bestItem && bestScore > 0) return bestItem.id;
+  }
+  return null;
+}
+
+async function searchSteamStoreAppId(cleanTitle) {
+  const queries = buildArtSearchQueries(cleanTitle);
+  for (const q of queries) {
+    try {
+      const sUrl = `https://store.steampowered.com/api/storesearch/?term=${encodeURIComponent(q)}&l=english&cc=US`;
+      const sRes = await fetch(sUrl, { headers: { 'User-Agent': 'Mozilla/5.0' } });
+      if (!sRes.ok) continue;
+      const sData = await sRes.json();
+      if (!Array.isArray(sData.items) || sData.items.length === 0) continue;
+      let best = null;
+      let bestScore = -1;
+      for (const it of sData.items) {
+        const s = scoreArtCandidateName(it.name || '', cleanTitle);
+        if (s > bestScore) {
+          bestScore = s;
+          best = it;
+        }
+      }
+      if (best && bestScore > 0) return best.id;
+    } catch {}
+  }
   return null;
 }
 
@@ -2342,11 +2691,7 @@ async function fetchGameCover(rawTitle) {
   let coverUrl = null;
   if (apiKey) {
     try {
-      let sgdbId = await searchSteamGridDB(cleanTitle, apiKey);
-      if (!sgdbId && cleanTitle.includes(' ')) {
-        const firstWords = cleanTitle.split(' ').slice(0, 3).join(' ');
-        sgdbId = await searchSteamGridDB(firstWords, apiKey);
-      }
+      const sgdbId = await searchSteamGridDB(cleanTitle, apiKey);
       if (sgdbId) coverUrl = await getSteamGridDBCover(sgdbId, apiKey);
     } catch (e) {
       console.warn(`[SteamGridDB Error for "${cleanTitle}"]: ${e.message}`);
@@ -2355,17 +2700,10 @@ async function fetchGameCover(rawTitle) {
 
   // Steam Store fallback search
   if (!coverUrl) {
-    try {
-      const sUrl = `https://store.steampowered.com/api/storesearch/?term=${encodeURIComponent(cleanTitle)}&l=english&cc=US`;
-      const sRes = await fetch(sUrl, { headers: { 'User-Agent': 'Mozilla/5.0' } });
-      if (sRes.ok) {
-        const sData = await sRes.json();
-        if (sData.items && sData.items.length > 0) {
-          const appId = sData.items[0].id;
-          coverUrl = `https://cdn.cloudflare.steamstatic.com/steam/apps/${appId}/library_600x900_2x.jpg`;
-        }
-      }
-    } catch {}
+    const appId = await searchSteamStoreAppId(cleanTitle);
+    if (appId) {
+      coverUrl = `https://cdn.cloudflare.steamstatic.com/steam/apps/${appId}/library_600x900_2x.jpg`;
+    }
   }
 
   if (!coverUrl) {
@@ -2395,11 +2733,7 @@ async function fetchGameHero(rawTitle) {
   let heroUrl = null;
   if (apiKey) {
     try {
-      let sgdbId = await searchSteamGridDB(cleanTitle, apiKey);
-      if (!sgdbId && cleanTitle.includes(' ')) {
-        const firstWords = cleanTitle.split(' ').slice(0, 3).join(' ');
-        sgdbId = await searchSteamGridDB(firstWords, apiKey);
-      }
+      const sgdbId = await searchSteamGridDB(cleanTitle, apiKey);
       if (sgdbId) heroUrl = await getSteamGridDBHero(sgdbId, apiKey);
     } catch (e) {
       console.warn(`[SteamGridDB Hero Error for "${cleanTitle}"]: ${e.message}`);
@@ -2408,17 +2742,10 @@ async function fetchGameHero(rawTitle) {
 
   // Steam Store fallback search para hero
   if (!heroUrl) {
-    try {
-      const sUrl = `https://store.steampowered.com/api/storesearch/?term=${encodeURIComponent(cleanTitle)}&l=english&cc=US`;
-      const sRes = await fetch(sUrl, { headers: { 'User-Agent': 'Mozilla/5.0' } });
-      if (sRes.ok) {
-        const sData = await sRes.json();
-        if (sData.items && sData.items.length > 0) {
-          const appId = sData.items[0].id;
-          heroUrl = `https://cdn.cloudflare.steamstatic.com/steam/apps/${appId}/library_hero.jpg`;
-        }
-      }
-    } catch {}
+    const appId = await searchSteamStoreAppId(cleanTitle);
+    if (appId) {
+      heroUrl = `https://cdn.cloudflare.steamstatic.com/steam/apps/${appId}/library_hero.jpg`;
+    }
   }
 
   if (heroUrl) {
@@ -2444,11 +2771,7 @@ async function fetchGameLogo(rawTitle) {
   let logoUrl = null;
   if (apiKey) {
     try {
-      let sgdbId = await searchSteamGridDB(cleanTitle, apiKey);
-      if (!sgdbId && cleanTitle.includes(' ')) {
-        const firstWords = cleanTitle.split(' ').slice(0, 3).join(' ');
-        sgdbId = await searchSteamGridDB(firstWords, apiKey);
-      }
+      const sgdbId = await searchSteamGridDB(cleanTitle, apiKey);
       if (sgdbId) logoUrl = await getSteamGridDBLogo(sgdbId, apiKey);
     } catch (e) {
       console.warn(`[SteamGridDB Logo Error for "${cleanTitle}"]: ${e.message}`);
@@ -2461,6 +2784,77 @@ async function fetchGameLogo(rawTitle) {
     saveLogosCache();
   }
   return logoUrl;
+}
+
+async function fetchSteamGridAssetsForGame(rawTitle) {
+  const cleanTitle = cleanTitleForSearch(rawTitle);
+  const config = loadConfig();
+  const apiKey = (config.steamgridApiKey || '2e70f3a24381e0eddea8c6d35b9e84ad').trim();
+  const grids = [];
+  const heroes = [];
+  const logos = [];
+  let sgdbGame = null;
+
+  if (apiKey && cleanTitle) {
+    try {
+      const matchedId = await searchSteamGridDB(cleanTitle, apiKey);
+      if (matchedId) {
+        sgdbGame = { id: matchedId };
+        const gameId = matchedId;
+        const headers = { 'Authorization': `Bearer ${apiKey}` };
+        const [gRes, hRes, lRes] = await Promise.all([
+          fetch(`https://www.steamgriddb.com/api/v2/grids/game/${gameId}`, { headers }).catch(() => null),
+          fetch(`https://www.steamgriddb.com/api/v2/heroes/game/${gameId}`, { headers }).catch(() => null),
+          fetch(`https://www.steamgriddb.com/api/v2/logos/game/${gameId}`, { headers }).catch(() => null)
+        ]);
+        const mapAsset = (item) => ({
+          id: item.id,
+          url: item.url,
+          thumb: item.thumb || item.url,
+          width: item.width || 0,
+          height: item.height || 0,
+          style: item.style || '',
+          author: item.author?.name || ''
+        });
+        if (gRes && gRes.ok) {
+          const d = await gRes.json();
+          if (d.success && Array.isArray(d.data)) grids.push(...d.data.slice(0, 40).map(mapAsset));
+        }
+        if (hRes && hRes.ok) {
+          const d = await hRes.json();
+          if (d.success && Array.isArray(d.data)) heroes.push(...d.data.slice(0, 30).map(mapAsset));
+        }
+        if (lRes && lRes.ok) {
+          const d = await lRes.json();
+          if (d.success && Array.isArray(d.data)) logos.push(...d.data.slice(0, 30).map(mapAsset));
+        }
+      }
+    } catch (err) {
+      console.warn('[SteamGridDB Assets Error]', err.message);
+    }
+  }
+
+  // Fallback oficial da Steam Store caso existam poucos/nenhuns assets
+  if (cleanTitle) {
+    try {
+      const sUrl = `https://store.steampowered.com/api/storesearch/?term=${encodeURIComponent(cleanTitle)}&l=english&cc=US`;
+      const sRes = await fetch(sUrl, { headers: { 'User-Agent': 'Mozilla/5.0' } });
+      if (sRes.ok) {
+        const sData = await sRes.json();
+        if (sData.items && sData.items.length > 0) {
+          const appId = sData.items[0].id;
+          const steamGrid = `https://cdn.cloudflare.steamstatic.com/steam/apps/${appId}/library_600x900_2x.jpg`;
+          const steamHero = `https://cdn.cloudflare.steamstatic.com/steam/apps/${appId}/library_hero.jpg`;
+          const steamLogo = `https://cdn.cloudflare.steamstatic.com/steam/apps/${appId}/logo.png`;
+          if (!grids.some(g => g.url === steamGrid)) grids.push({ id: `steam_g_${appId}`, url: steamGrid, thumb: steamGrid, width: 600, height: 900, style: 'Steam Official' });
+          if (!heroes.some(h => h.url === steamHero)) heroes.push({ id: `steam_h_${appId}`, url: steamHero, thumb: steamHero, width: 1920, height: 620, style: 'Steam Official' });
+          if (!logos.some(l => l.url === steamLogo)) logos.push({ id: `steam_l_${appId}`, url: steamLogo, thumb: steamLogo, width: 0, height: 0, style: 'Steam Official' });
+        }
+      }
+    } catch {}
+  }
+
+  return { cleanTitle, sgdbGame, grids, heroes, logos };
 }
 
 // ----------------------------------------------------------------------------
@@ -2534,6 +2928,56 @@ if ($res -eq [System.Windows.Forms.DialogResult]::OK -and $dialog.FileName) {
     return;
   }
 
+  if (pathname === '/api/dialog/save-file' && req.method === 'GET') {
+    const title = parsedUrl.searchParams.get('title') || 'Save Backup File';
+    const defaultName = parsedUrl.searchParams.get('defaultName') || `AZMEUS-Backup-${new Date().toISOString().split('T')[0]}.json`;
+    const filter = parsedUrl.searchParams.get('filter') || 'JSON Files (*.json)|*.json|All Files (*.*)|*.*';
+
+    const psScript = `
+Add-Type -AssemblyName System.Windows.Forms
+Add-Type -AssemblyName System.Drawing
+[System.Windows.Forms.Application]::EnableVisualStyles()
+$dialog = New-Object System.Windows.Forms.SaveFileDialog
+$dialog.Title = '${title.replace(/'/g, "''")}'
+$dialog.FileName = '${defaultName.replace(/'/g, "''")}'
+$dialog.Filter = '${filter.replace(/'/g, "''")}'
+$dialog.DefaultExt = 'json'
+$dialog.AddExtension = $true
+$dialog.RestoreDirectory = $true
+$res = $dialog.ShowDialog()
+if ($res -eq [System.Windows.Forms.DialogResult]::OK -and $dialog.FileName) {
+  [Console]::OutputEncoding = [System.Text.Encoding]::UTF8
+  Write-Output $dialog.FileName
+}
+`.trim();
+
+    execFile('powershell', ['-NoProfile', '-Sta', '-WindowStyle', 'Hidden', '-Command', psScript], (err, stdout) => {
+      if (err) {
+        console.error('[Dialog Save Error]', err);
+        return sendJson(500, { success: false, error: err.message });
+      }
+      const selectedPath = (stdout || '').trim();
+      sendJson(200, { success: true, path: selectedPath, canceled: !selectedPath });
+    });
+    return;
+  }
+
+  if (pathname === '/api/backup/export-to-path' && req.method === 'POST') {
+    try {
+      const body = await readBodyJson();
+      const filePath = (body.filePath || '').trim();
+      const content = typeof body.content === 'string' ? body.content : JSON.stringify(body.data || {}, null, 2);
+      if (!filePath) return sendJson(400, { success: false, error: 'Caminho de destino não especificado.' });
+      const resolved = path.resolve(filePath);
+      fs.mkdirSync(path.dirname(resolved), { recursive: true });
+      fs.writeFileSync(resolved, content, 'utf8');
+      sendJson(200, { success: true, path: resolved });
+    } catch (err) {
+      sendJson(500, { success: false, error: err.message });
+    }
+    return;
+  }
+
   if (pathname === '/api/dialog/pick-folder' && req.method === 'GET') {
     const title = parsedUrl.searchParams.get('title') || 'Select folder';
 
@@ -2572,6 +3016,11 @@ if ($res -eq [System.Windows.Forms.DialogResult]::OK -and $dialog.SelectedPath) 
 
   if (pathname === '/api/heroes/cache' && req.method === 'GET') {
     sendJson(200, { success: true, count: Object.keys(heroesCache).length, cache: heroesCache });
+    return;
+  }
+
+  if (pathname === '/api/logos/cache' && req.method === 'GET') {
+    sendJson(200, { success: true, count: Object.keys(logosCache).length, cache: logosCache });
     return;
   }
 
@@ -3519,12 +3968,68 @@ if ($res -eq [System.Windows.Forms.DialogResult]::OK -and $dialog.SelectedPath) 
   }
 
   // ------------------------------------------------------------------------
+  // API: Detect Installed Emulators
+  // ------------------------------------------------------------------------
+  if (pathname === '/api/emulators/detect' && req.method === 'GET') {
+    try {
+      const userProf = process.env.USERPROFILE || 'C:\\Users\\' + (process.env.USERNAME || 'User');
+      const localApp = process.env.LOCALAPPDATA || path.join(userProf, 'AppData', 'Local');
+      const appData = process.env.APPDATA || path.join(userProf, 'AppData', 'Roaming');
+      const progFiles = process.env.ProgramFiles || 'C:\\Program Files';
+      const progFiles86 = process.env['ProgramFiles(x86)'] || 'C:\\Program Files (x86)';
+
+      const searchRoots = [
+        'C:\\Emulators', 'D:\\Emulators', 'C:\\Games\\Emulators', 'D:\\Games\\Emulators',
+        path.join(userProf, 'Emulators'), path.join(userProf, 'Desktop'),
+        localApp, appData, progFiles, progFiles86
+      ].filter(p => fs.existsSync(p));
+
+      const targets = {
+        ps1: ['duckstation-qt-x64-ReleaseLTCG.exe', 'duckstation-nogui-x64-ReleaseLTCG.exe', 'duckstation.exe', 'ePSXe.exe'],
+        ps2: ['pcsx2-qt.exe', 'pcsx2-qtx64-avx2.exe', 'pcsx2-qtx64.exe', 'pcsx2.exe'],
+        ps3: ['rpcs3.exe'],
+        switch: ['Ryujinx.exe', 'ryujinx.exe', 'yuzu.exe', 'suyu.exe', 'eden.exe'],
+        snes: ['retroarch.exe', 'snes9x-x64.exe', 'snes9x.exe', 'mGBA.exe']
+      };
+      const found = {};
+
+      for (const root of searchRoots) {
+        let entries = [];
+        try { entries = fs.readdirSync(root, { withFileTypes: true }); } catch { continue; }
+        for (const ent of entries) {
+          const full = path.join(root, ent.name);
+          if (ent.isFile()) {
+            const lower = ent.name.toLowerCase();
+            for (const [k, exes] of Object.entries(targets)) {
+              if (!found[k] && exes.some(x => x.toLowerCase() === lower)) found[k] = full;
+            }
+          } else if (ent.isDirectory() && /^(duckstation|pcsx2|rpcs3|ryujinx|yuzu|suyu|retroarch|snes9x|mgba|emulators)/i.test(ent.name)) {
+            let sub = [];
+            try { sub = fs.readdirSync(full, { withFileTypes: true }); } catch { continue; }
+            for (const s of sub) {
+              if (s.isFile()) {
+                const lower = s.name.toLowerCase();
+                for (const [k, exes] of Object.entries(targets)) {
+                  if (!found[k] && exes.some(x => x.toLowerCase() === lower)) found[k] = path.join(full, s.name);
+                }
+              }
+            }
+          }
+        }
+      }
+      return sendJson(200, { success: true, emulators: found });
+    } catch (e) {
+      return sendJson(500, { success: false, error: e.message });
+    }
+  }
+
+  // ------------------------------------------------------------------------
   // API: Launch Game Process with Process Tree Tracking (Agente 3)
   // ------------------------------------------------------------------------
   if (pathname === '/api/library/launch' && req.method === 'POST') {
     try {
       const body = await readBodyJson();
-      const { id } = body;
+      const { id, emulatorPath, emulatorArgs } = body;
       const libFile = path.join(__dirname, 'library_installations.json');
       let libItems = [];
       if (fs.existsSync(libFile)) {
@@ -3603,17 +4108,29 @@ if ($res -eq [System.Windows.Forms.DialogResult]::OK -and $dialog.SelectedPath) 
         }
       }
 
-      // O diretório de trabalho deve ser prioritariamente a pasta onde o executável reside,
-      // evitando erros onde o executável foi lançado da raiz genérica (ex: D:\Games) e não encontra seus arquivos
+      let launchTarget = exePath;
       let effectiveWd = path.dirname(exePath);
       if (workingDir && fs.existsSync(workingDir)) {
         if (workingDir.toLowerCase() === path.dirname(exePath).toLowerCase() || fs.existsSync(path.join(workingDir, path.basename(exePath)))) {
           effectiveWd = workingDir;
         }
       }
-      console.log(`[Launch Game] Spawning Process Tree Root: ${exePath} args:`, args, `cwd: ${effectiveWd}`);
+
+      if (emulatorPath && fs.existsSync(emulatorPath)) {
+        const emuArgs = [];
+        if (emulatorArgs && String(emulatorArgs).trim()) {
+          const emuMatches = String(emulatorArgs).trim().match(/(?:[^\s"]+|"[^"]*")+/g) || [];
+          for (const m of emuMatches) emuArgs.push(m.replace(/^"|"$/g, ''));
+        }
+        args.unshift(...emuArgs);
+        args.push(exePath);
+        launchTarget = emulatorPath;
+        effectiveWd = path.dirname(emulatorPath);
+      }
+
+      console.log(`[Launch Game] Spawning Process Tree Root: ${launchTarget} args:`, args, `cwd: ${effectiveWd}`);
       const { spawn } = require('child_process');
-      const child = spawn(exePath, args, {
+      const child = spawn(launchTarget, args, {
         cwd: effectiveWd,
         detached: true,
         stdio: 'ignore'
@@ -4477,11 +4994,11 @@ if ($res -eq [System.Windows.Forms.DialogResult]::OK -and $dialog.SelectedPath) 
       const zipPath = path.join(targetDir, zipName);
 
       // Compactar pasta ou ficheiro com PowerShell
+      const escPs = (s) => String(s).replace(/'/g, "''");
       await new Promise((resolve, reject) => {
-        exec(`powershell -NoProfile -Command "Compress-Archive -Path '${savePath}\\*' -DestinationPath '${zipPath}' -Force"`, (err) => {
+        exec(`powershell -NoProfile -Command "Compress-Archive -LiteralPath '${escPs(savePath)}' -DestinationPath '${escPs(zipPath)}' -Force"`, (err) => {
           if (err) {
-            // Se for ficheiro único
-            exec(`powershell -NoProfile -Command "Compress-Archive -Path '${savePath}' -DestinationPath '${zipPath}' -Force"`, (err2) => {
+            exec(`powershell -NoProfile -Command "Compress-Archive -Path '${escPs(savePath)}\\*' -DestinationPath '${escPs(zipPath)}' -Force"`, (err2) => {
               if (err2) return reject(err2);
               resolve();
             });
@@ -4526,8 +5043,9 @@ if ($res -eq [System.Windows.Forms.DialogResult]::OK -and $dialog.SelectedPath) 
       if (!targetPath) return sendJson(400, { success: false, error: 'Caminho de destino do save obrigatório' });
       if (!fs.existsSync(targetPath)) fs.mkdirSync(targetPath, { recursive: true });
 
+      const escPs = (s) => String(s).replace(/'/g, "''");
       await new Promise((resolve, reject) => {
-        exec(`powershell -NoProfile -Command "Expand-Archive -Path '${zipPath}' -DestinationPath '${targetPath}' -Force"`, (err) => {
+        exec(`powershell -NoProfile -Command "Expand-Archive -LiteralPath '${escPs(zipPath)}' -DestinationPath '${escPs(targetPath)}' -Force"`, (err) => {
           if (err) return reject(err);
           resolve();
         });
@@ -4538,23 +5056,65 @@ if ($res -eq [System.Windows.Forms.DialogResult]::OK -and $dialog.SelectedPath) 
     }
   }
 
+  const resolveCloudSyncTarget = (cloudCfg) => {
+    const userProf = process.env.USERPROFILE || 'C:\\Users\\' + (process.env.USERNAME || 'User');
+    if (cloudCfg && cloudCfg.syncFolder && cloudCfg.syncFolder.trim()) {
+      const custom = cloudCfg.syncFolder.trim();
+      const target = /AZMEUS_SAVES$/i.test(custom) ? custom : path.join(custom, 'AZMEUS_SAVES');
+      const provider = /onedrive/i.test(custom) ? 'OneDrive' : (/google\s*drive|my drive/i.test(custom) ? 'Google Drive' : 'Cloud Folder');
+      return { provider, syncFolder: target, exists: fs.existsSync(custom) };
+    }
+    const candidates = [
+      { provider: 'Google Drive', dir: 'G:\\My Drive' },
+      { provider: 'Google Drive', dir: path.join(userProf, 'Google Drive', 'My Drive') },
+      { provider: 'Google Drive', dir: path.join(userProf, 'Google Drive') },
+      { provider: 'OneDrive', dir: process.env.OneDrive || path.join(userProf, 'OneDrive') },
+      { provider: 'OneDrive', dir: process.env.OneDriveConsumer || '' }
+    ].filter(c => c.dir && fs.existsSync(c.dir));
+
+    if (candidates.length > 0) {
+      const chosen = candidates[0];
+      return { provider: chosen.provider, syncFolder: path.join(chosen.dir, 'AZMEUS_SAVES'), exists: true };
+    }
+    return { provider: 'Google Drive', syncFolder: path.join(userProf, 'Google Drive', 'AZMEUS_SAVES'), exists: false };
+  };
+
+  const computeSavesBytes = () => {
+    let total = 0;
+    if (!fs.existsSync(SAVES_DIR)) return 0;
+    try {
+      for (const d of fs.readdirSync(SAVES_DIR)) {
+        const dp = path.join(SAVES_DIR, d);
+        if (fs.statSync(dp).isDirectory()) {
+          for (const f of fs.readdirSync(dp)) {
+            try { total += fs.statSync(path.join(dp, f)).size; } catch {}
+          }
+        }
+      }
+    } catch {}
+    return total;
+  };
+
   if (pathname === '/api/saves/cloud/status' && req.method === 'GET') {
     try {
       const cloudCfg = getCloudConfig();
-      const userProf = process.env.USERPROFILE || 'C:\\Users\\' + (process.env.USERNAME || 'User');
-      const gdriveLocal = path.join(userProf, 'Google Drive', 'AZMEUS_SAVES');
-      const hasLocalGDrive = fs.existsSync(path.dirname(gdriveLocal));
+      const resolved = resolveCloudSyncTarget(cloudCfg);
+      const usedBytes = computeSavesBytes();
+      const usedLabel = usedBytes > 1024 * 1024
+        ? `${(usedBytes / (1024 * 1024)).toFixed(2)} MB`
+        : `${Math.round(usedBytes / 1024)} KB`;
       return sendJson(200, {
         success: true,
-        cloudProvider: 'Google Drive',
+        cloudProvider: resolved.provider,
         enabled: true,
         connected: cloudCfg.connected,
         accountEmail: cloudCfg.email,
         email: cloudCfg.email,
-        isAvailable: hasLocalGDrive || cloudCfg.connected,
-        syncFolder: gdriveLocal,
+        isAvailable: resolved.exists || cloudCfg.connected,
+        syncFolder: resolved.syncFolder,
+        savesRoot: SAVES_DIR,
         lastSync: cloudCfg.lastSync,
-        quota: cloudCfg.quota
+        quota: `${usedLabel} em snapshots locais`
       });
     } catch (e) {
       return sendJson(500, { success: false, error: e.message });
@@ -4568,12 +5128,16 @@ if ($res -eq [System.Windows.Forms.DialogResult]::OK -and $dialog.SelectedPath) 
       const cloudCfg = getCloudConfig();
       cloudCfg.connected = true;
       cloudCfg.email = email;
+      if (body.syncFolder !== undefined) {
+        cloudCfg.syncFolder = String(body.syncFolder || '').trim();
+      }
       cloudCfg.lastSync = new Date().toISOString();
       saveCloudConfig(cloudCfg);
+      const resolved = resolveCloudSyncTarget(cloudCfg);
       return sendJson(200, {
         success: true,
-        message: `Conta Google Drive (${email}) conectada com sucesso!`,
-        config: { ...cloudCfg, accountEmail: email }
+        message: `${resolved.provider} (${email}) conectado com sucesso!`,
+        config: { ...cloudCfg, accountEmail: email, syncFolder: resolved.syncFolder, cloudProvider: resolved.provider }
       });
     } catch (e) {
       return sendJson(500, { success: false, error: e.message });
@@ -4601,43 +5165,71 @@ if ($res -eq [System.Windows.Forms.DialogResult]::OK -and $dialog.SelectedPath) 
       const body = await readBodyJson();
       const { id } = body;
       const safeId = (id || 'all').replace(/[^a-zA-Z0-9_\-]/g, '_');
-      const userProf = process.env.USERPROFILE || 'C:\\Users\\' + (process.env.USERNAME || 'User');
-      const gdriveLocal = path.join(userProf, 'Google Drive', 'AZMEUS_SAVES', safeId);
-      if (!fs.existsSync(gdriveLocal)) {
-        try { fs.mkdirSync(gdriveLocal, { recursive: true }); } catch {}
+      const cloudCfg = getCloudConfig();
+      const resolved = resolveCloudSyncTarget(cloudCfg);
+      const cloudRoot = resolved.syncFolder;
+      if (!fs.existsSync(cloudRoot)) {
+        fs.mkdirSync(cloudRoot, { recursive: true });
+      }
+      if (!fs.existsSync(SAVES_DIR)) {
+        fs.mkdirSync(SAVES_DIR, { recursive: true });
       }
 
-      let copiedCount = 0;
-      if (fs.existsSync(SAVES_DIR)) {
-        const dirs = safeId === 'all' ? fs.readdirSync(SAVES_DIR) : [safeId];
-        for (const d of dirs) {
-          const gameDir = path.join(SAVES_DIR, d);
-          if (fs.existsSync(gameDir) && fs.statSync(gameDir).isDirectory()) {
-            const destDir = path.join(userProf, 'Google Drive', 'AZMEUS_SAVES', d);
-            if (!fs.existsSync(destDir)) {
-              try { fs.mkdirSync(destDir, { recursive: true }); } catch {}
+      let pushedCount = 0;
+      let pulledCount = 0;
+      const dirsSet = new Set();
+      if (safeId === 'all') {
+        try { fs.readdirSync(SAVES_DIR).forEach(d => dirsSet.add(d)); } catch {}
+        try { fs.readdirSync(cloudRoot).forEach(d => dirsSet.add(d)); } catch {}
+      } else {
+        dirsSet.add(safeId);
+      }
+
+      for (const d of dirsSet) {
+        const localDir = path.join(SAVES_DIR, d);
+        const remoteDir = path.join(cloudRoot, d);
+        const hasLocal = fs.existsSync(localDir) && fs.statSync(localDir).isDirectory();
+        const hasRemote = fs.existsSync(remoteDir) && fs.statSync(remoteDir).isDirectory();
+
+        if (hasLocal) {
+          if (!fs.existsSync(remoteDir)) fs.mkdirSync(remoteDir, { recursive: true });
+          for (const f of fs.readdirSync(localDir)) {
+            if (!f.endsWith('.zip')) continue;
+            const src = path.join(localDir, f);
+            const dst = path.join(remoteDir, f);
+            const needPush = !fs.existsSync(dst) || fs.statSync(src).mtimeMs > fs.statSync(dst).mtimeMs;
+            if (needPush) {
+              fs.copyFileSync(src, dst);
+              pushedCount++;
             }
-            for (const f of fs.readdirSync(gameDir)) {
-              if (f.endsWith('.zip')) {
-                try {
-                  fs.copyFileSync(path.join(gameDir, f), path.join(destDir, f));
-                  copiedCount++;
-                } catch {}
-              }
+          }
+        }
+        if (hasRemote) {
+          if (!fs.existsSync(localDir)) fs.mkdirSync(localDir, { recursive: true });
+          for (const f of fs.readdirSync(remoteDir)) {
+            if (!f.endsWith('.zip')) continue;
+            const src = path.join(remoteDir, f);
+            const dst = path.join(localDir, f);
+            const needPull = !fs.existsSync(dst) || fs.statSync(src).mtimeMs > fs.statSync(dst).mtimeMs;
+            if (needPull) {
+              fs.copyFileSync(src, dst);
+              pulledCount++;
             }
           }
         }
       }
 
-      const cloudCfg = getCloudConfig();
       cloudCfg.lastSync = new Date().toISOString();
       saveCloudConfig(cloudCfg);
 
       return sendJson(200, {
         success: true,
-        message: 'Sincronização com o Google Drive realizada com sucesso!',
-        syncedFiles: copiedCount,
-        destination: gdriveLocal,
+        message: `Sincronização com ${resolved.provider} concluída (${pushedCount} enviados, ${pulledCount} recebidos)!`,
+        syncedFiles: pushedCount + pulledCount,
+        pushed: pushedCount,
+        pulled: pulledCount,
+        provider: resolved.provider,
+        destination: safeId === 'all' ? cloudRoot : path.join(cloudRoot, safeId),
         lastSync: cloudCfg.lastSync
       });
     } catch (e) {
@@ -4648,6 +5240,21 @@ if ($res -eq [System.Windows.Forms.DialogResult]::OK -and $dialog.SelectedPath) 
   // ------------------------------------------------------------------------
   // API: Post-Download Automation & ISO Mount (Agente 5)
   // ------------------------------------------------------------------------
+  if (pathname === '/api/post-download/inspect' && req.method === 'POST') {
+    try {
+      const body = await readBodyJson();
+      const target = body.dirPath || body.filePath || '';
+      if (!target || !fs.existsSync(target)) {
+        return sendJson(404, { success: false, error: 'Pasta ou ficheiro não encontrado' });
+      }
+      const stat = fs.statSync(target);
+      const inspectDir = stat.isDirectory() ? target : path.dirname(target);
+      return sendJson(200, { success: true, dir: inspectDir, artifacts: inspectGameFolderArtifacts(inspectDir) });
+    } catch (e) {
+      return sendJson(500, { success: false, error: e.message });
+    }
+  }
+
   if (pathname === '/api/post-download/extract' && req.method === 'POST') {
     try {
       const body = await readBodyJson();
@@ -4655,7 +5262,9 @@ if ($res -eq [System.Windows.Forms.DialogResult]::OK -and $dialog.SelectedPath) 
       if (!archivePath || !fs.existsSync(archivePath)) {
         return sendJson(400, { success: false, error: 'Arquivo compactado inexistente ou inválido' });
       }
-      const res = await extractArchiveAsync(archivePath, targetDir || getEffectiveDownloadsDir());
+      const baseName = path.basename(archivePath, path.extname(archivePath));
+      const destDir = targetDir || path.join(path.dirname(archivePath), baseName);
+      const res = await extractArchiveAsync(archivePath, destDir);
       return sendJson(200, res);
     } catch (e) {
       return sendJson(500, { success: false, error: e.message });
@@ -4697,6 +5306,24 @@ if ($res -eq [System.Windows.Forms.DialogResult]::OK -and $dialog.SelectedPath) 
       const child = spawn(installerPath, args, { detached: true, stdio: 'ignore' });
       child.unref();
       return sendJson(200, { success: true, pid: child.pid });
+    } catch (e) {
+      return sendJson(500, { success: false, error: e.message });
+    }
+  }
+
+  if (pathname === '/api/discord/presence' && req.method === 'POST') {
+    try {
+      const body = await readBodyJson();
+      if (body.active && body.title) {
+        updateDiscordPresence({
+          title: body.title,
+          platform: body.platform || 'PC',
+          startTime: body.startTime || Date.now()
+        });
+      } else {
+        updateDiscordPresence(null);
+      }
+      return sendJson(200, { success: true });
     } catch (e) {
       return sendJson(500, { success: false, error: e.message });
     }
@@ -4894,6 +5521,8 @@ if ($res -eq [System.Windows.Forms.DialogResult]::OK -and $dialog.SelectedPath) 
       const customDir = (body.destination_path && fs.existsSync(body.destination_path)) ? body.destination_path : ((body.downloadDir && fs.existsSync(body.downloadDir)) ? body.downloadDir : null);
       const downloadDir = customDir || getEffectiveDownloadsDir();
       const taskId = id || 'tor_' + Date.now();
+      cancelledTorrentKeys.delete(taskId);
+      cancelledTorrentKeys.delete(uri);
 
       let existingTorrent = null;
       try {
@@ -4901,8 +5530,13 @@ if ($res -eq [System.Windows.Forms.DialogResult]::OK -and $dialog.SelectedPath) 
       } catch {}
       if (existingTorrent) {
         const infoHash = existingTorrent.infoHash || taskId;
+        cancelledTorrentKeys.delete(infoHash);
+        activeTorrentInstances.set(taskId, existingTorrent);
+        activeTorrentInstances.set(infoHash, existingTorrent);
         const prev = activeTorrentTasks.get(infoHash) || activeTorrentTasks.get(taskId) || {};
         const isTrulyDone = Boolean(existingTorrent.length > 0 && existingTorrent.downloaded >= existingTorrent.length && existingTorrent.done);
+        const neverSeed = Boolean(loadConfig().neverSeed);
+        const status = existingTorrent.paused ? 'paused' : (isTrulyDone ? (neverSeed ? 'completed' : 'seeding') : 'downloading');
         const taskObj = {
           id: taskId,
           title: title || existingTorrent.name || 'Torrent',
@@ -4911,9 +5545,12 @@ if ($res -eq [System.Windows.Forms.DialogResult]::OK -and $dialog.SelectedPath) 
           banner_url: banner_url || prev.banner_url || '',
           uri: uri,
           infoHash: infoHash,
-          status: existingTorrent.paused ? 'paused' : (isTrulyDone ? 'completed' : 'downloading'),
+          status: status,
+          seeding: status === 'seeding',
           progress: isTrulyDone ? 1 : (existingTorrent.length > 0 ? (existingTorrent.downloaded / existingTorrent.length) : 0),
           downloadSpeed: existingTorrent.downloadSpeed || 0,
+          uploadSpeed: existingTorrent.uploadSpeed || 0,
+          uploaded: existingTorrent.uploaded || 0,
           downloaded: existingTorrent.downloaded || 0,
           total: existingTorrent.length || 0,
           numPeers: existingTorrent.numPeers || 0,
@@ -4927,6 +5564,31 @@ if ($res -eq [System.Windows.Forms.DialogResult]::OK -and $dialog.SelectedPath) 
 
       console.log(`[WebTorrent] Iniciando download: "${title}" em ${downloadDir}`);
       const torrent = client.add(uri, { path: downloadDir });
+      activeTorrentInstances.set(taskId, torrent);
+
+      const isCancelled = () =>
+        cancelledTorrentKeys.has(taskId) ||
+        cancelledTorrentKeys.has(uri) ||
+        (torrent.infoHash && cancelledTorrentKeys.has(torrent.infoHash));
+
+      const stopTorrentSeedingInstance = (task) => {
+        if (task) {
+          task.status = 'completed';
+          task.seeding = false;
+          task.uploadSpeed = 0;
+          task.downloadSpeed = 0;
+        }
+        try {
+          if (typeof torrent.pause === 'function') torrent.pause();
+          if (typeof torrent.destroy === 'function') {
+            torrent.destroy({ destroyStore: false });
+          } else if (client && typeof client.remove === 'function') {
+            client.remove(torrent, { destroyStore: false });
+          }
+        } catch {}
+        activeTorrentInstances.delete(taskId);
+        if (torrent.infoHash) activeTorrentInstances.delete(torrent.infoHash);
+      };
 
       const initialTorrentTask = {
         id: taskId,
@@ -4937,8 +5599,11 @@ if ($res -eq [System.Windows.Forms.DialogResult]::OK -and $dialog.SelectedPath) 
         uri: uri,
         infoHash: torrent.infoHash || '',
         status: 'downloading',
+        seeding: false,
         progress: 0,
         downloadSpeed: 0,
+        uploadSpeed: 0,
+        uploaded: 0,
         downloaded: 0,
         total: 0,
         numPeers: 0,
@@ -4949,9 +5614,11 @@ if ($res -eq [System.Windows.Forms.DialogResult]::OK -and $dialog.SelectedPath) 
       activeTorrentTasks.set(taskId, initialTorrentTask);
       if (torrent.infoHash) {
         activeTorrentTasks.set(torrent.infoHash, initialTorrentTask);
+        activeTorrentInstances.set(torrent.infoHash, torrent);
       }
 
       torrent.on('infoHash', () => {
+        if (isCancelled()) return;
         const prev = activeTorrentTasks.get(taskId) || activeTorrentTasks.get(torrent.infoHash) || {};
         const updated = {
           ...prev,
@@ -4961,13 +5628,15 @@ if ($res -eq [System.Windows.Forms.DialogResult]::OK -and $dialog.SelectedPath) 
           cover_url: cover_url || prev.cover_url || '',
           banner_url: banner_url || prev.banner_url || '',
           infoHash: torrent.infoHash,
-          status: 'downloading'
+          status: prev.status === 'paused' ? 'paused' : 'downloading'
         };
+        activeTorrentInstances.set(torrent.infoHash, torrent);
         activeTorrentTasks.set(torrent.infoHash, updated);
         activeTorrentTasks.set(taskId, updated);
       });
 
       torrent.on('metadata', () => {
+        if (isCancelled()) return;
         console.log(`[WebTorrent Metadados] "${torrent.name || title}" - Total: ${torrent.length} bytes`);
         const task = activeTorrentTasks.get(torrent.infoHash) || activeTorrentTasks.get(taskId) || {};
         task.title = title || torrent.name || task.title;
@@ -4978,6 +5647,7 @@ if ($res -eq [System.Windows.Forms.DialogResult]::OK -and $dialog.SelectedPath) 
       });
 
       torrent.on('ready', () => {
+        if (isCancelled()) return;
         console.log(`[WebTorrent Pronto] "${torrent.name || title}" - Peers: ${torrent.numPeers}, Tamanho: ${torrent.length}`);
         const task = activeTorrentTasks.get(torrent.infoHash) || activeTorrentTasks.get(taskId) || {};
         task.title = title || torrent.name || task.title;
@@ -4988,18 +5658,26 @@ if ($res -eq [System.Windows.Forms.DialogResult]::OK -and $dialog.SelectedPath) 
       });
 
       torrent.on('download', () => {
+        if (isCancelled()) return;
         const task = activeTorrentTasks.get(torrent.infoHash) || activeTorrentTasks.get(taskId) || {};
         task.title = title || torrent.name || task.title;
         task.total = torrent.length || task.total || 0;
         task.downloaded = torrent.downloaded || 0;
         task.downloadSpeed = torrent.downloadSpeed || 0;
+        task.uploadSpeed = torrent.uploadSpeed || 0;
+        task.uploaded = torrent.uploaded || 0;
         task.numPeers = torrent.numPeers || 0;
         task.timeRemaining = torrent.timeRemaining || 0;
         task.progress = task.total > 0 ? (task.downloaded / task.total) : (torrent.progress || 0);
 
         if (task.total > 0 && task.downloaded >= task.total && (torrent.done || task.progress >= 0.999)) {
-          task.status = 'completed';
           task.progress = 1;
+          if (loadConfig().neverSeed) {
+            stopTorrentSeedingInstance(task);
+          } else {
+            task.status = 'seeding';
+            task.seeding = true;
+          }
         } else if (task.status !== 'paused') {
           task.status = 'downloading';
         }
@@ -5008,14 +5686,39 @@ if ($res -eq [System.Windows.Forms.DialogResult]::OK -and $dialog.SelectedPath) 
         activeTorrentTasks.set(taskId, task);
       });
 
+      torrent.on('upload', () => {
+        if (isCancelled()) return;
+        const task = activeTorrentTasks.get(torrent.infoHash) || activeTorrentTasks.get(taskId);
+        if (!task) return;
+        if (loadConfig().neverSeed && (task.progress >= 0.999 || torrent.done)) {
+          stopTorrentSeedingInstance(task);
+          return;
+        }
+        task.uploadSpeed = torrent.uploadSpeed || 0;
+        task.uploaded = torrent.uploaded || 0;
+        task.numPeers = torrent.numPeers || 0;
+        if (task.status === 'completed' || task.status === 'seeding') {
+          task.status = 'seeding';
+          task.seeding = true;
+        }
+      });
+
       torrent.on('done', () => {
+        if (isCancelled()) return;
         const task = activeTorrentTasks.get(torrent.infoHash) || activeTorrentTasks.get(taskId) || {};
         if (torrent.length > 0 && (torrent.downloaded >= torrent.length || torrent.progress >= 0.999)) {
           console.log(`[WebTorrent Concluído] "${torrent.name || title}" finalizado e íntegro!`);
-          task.status = 'completed';
           task.progress = 1;
           task.downloadSpeed = 0;
           task.downloaded = torrent.length;
+          if (loadConfig().neverSeed) {
+            stopTorrentSeedingInstance(task);
+          } else {
+            task.status = 'seeding';
+            task.seeding = true;
+            task.uploadSpeed = torrent.uploadSpeed || 0;
+            task.uploaded = torrent.uploaded || 0;
+          }
           activeTorrentTasks.set(torrent.infoHash, task);
           activeTorrentTasks.set(taskId, task);
         } else {
@@ -5024,9 +5727,11 @@ if ($res -eq [System.Windows.Forms.DialogResult]::OK -and $dialog.SelectedPath) 
       });
 
       torrent.on('error', err => {
+        if (isCancelled()) return;
         console.warn(`[WebTorrent Error] ${err.message}`);
         const task = activeTorrentTasks.get(torrent.infoHash) || activeTorrentTasks.get(taskId) || {};
         task.status = 'error';
+        task.seeding = false;
         task.error = err.message;
         activeTorrentTasks.set(torrent.infoHash, task);
         activeTorrentTasks.set(taskId, task);
@@ -5041,7 +5746,28 @@ if ($res -eq [System.Windows.Forms.DialogResult]::OK -and $dialog.SelectedPath) 
   }
 
   if (pathname === '/api/torrent/list' && req.method === 'GET') {
-    const list = Array.from(new Set(activeTorrentTasks.values()));
+    const neverSeed = Boolean(loadConfig().neverSeed);
+    const list = Array.from(new Set(activeTorrentTasks.values())).map(task => {
+      const inst = activeTorrentInstances.get(task.infoHash) || activeTorrentInstances.get(task.id);
+      if (inst && !inst.destroyed) {
+        task.uploadSpeed = inst.uploadSpeed || 0;
+        task.uploaded = inst.uploaded || 0;
+        task.numPeers = inst.numPeers || 0;
+        if (task.status === 'seeding' && neverSeed) {
+          task.status = 'completed';
+          task.seeding = false;
+          task.uploadSpeed = 0;
+          try { inst.destroy({ destroyStore: false }); } catch {}
+          activeTorrentInstances.delete(task.id);
+          if (task.infoHash) activeTorrentInstances.delete(task.infoHash);
+        }
+      } else if (task.status === 'seeding') {
+        task.status = 'completed';
+        task.seeding = false;
+        task.uploadSpeed = 0;
+      }
+      return task;
+    });
     sendJson(200, { success: true, torrents: list });
     return;
   }
@@ -5103,6 +5829,32 @@ if ($res -eq [System.Windows.Forms.DialogResult]::OK -and $dialog.SelectedPath) 
     return;
   }
 
+  if (pathname === '/api/torrent/stop-seeding' && req.method === 'POST') {
+    const body = await readBodyJson();
+    const { hash, id } = body;
+    const targetKey = hash || id;
+    const task = targetKey ? (activeTorrentTasks.get(targetKey) || Array.from(activeTorrentTasks.values()).find(t => t.id === targetKey || t.infoHash === targetKey)) : null;
+    if (task) {
+      task.status = 'completed';
+      task.seeding = false;
+      task.uploadSpeed = 0;
+      task.downloadSpeed = 0;
+      const client = await getTorrentClient();
+      const torrent = activeTorrentInstances.get(task.id) || activeTorrentInstances.get(task.infoHash) || (client && (client.get(task.infoHash || task.uri || targetKey)));
+      if (torrent) {
+        try {
+          if (typeof torrent.pause === 'function') torrent.pause();
+          if (typeof torrent.destroy === 'function') torrent.destroy({ destroyStore: false });
+          else if (client && typeof client.remove === 'function') client.remove(torrent, { destroyStore: false });
+        } catch {}
+      }
+      if (task.id) activeTorrentInstances.delete(task.id);
+      if (task.infoHash) activeTorrentInstances.delete(task.infoHash);
+    }
+    sendJson(200, { success: true });
+    return;
+  }
+
   if (pathname === '/api/torrent/cancel' && req.method === 'POST') {
     const body = await readBodyJson();
     const { hash, id } = body;
@@ -5111,24 +5863,61 @@ if ($res -eq [System.Windows.Forms.DialogResult]::OK -and $dialog.SelectedPath) 
     if (targetKey) {
       task = activeTorrentTasks.get(targetKey) || Array.from(activeTorrentTasks.values()).find(t => t.id === targetKey || t.infoHash === targetKey);
     }
-    if (task || targetKey) {
-      const client = await getTorrentClient();
-      if (client) {
+    if (targetKey) cancelledTorrentKeys.add(targetKey);
+    if (task) {
+      if (task.id) cancelledTorrentKeys.add(task.id);
+      if (task.infoHash) cancelledTorrentKeys.add(task.infoHash);
+      if (task.uri) cancelledTorrentKeys.add(task.uri);
+      task.status = 'cancelled';
+    }
+
+    const client = await getTorrentClient();
+    const candidates = new Set();
+    if (targetKey && activeTorrentInstances.get(targetKey)) candidates.add(activeTorrentInstances.get(targetKey));
+    if (task?.id && activeTorrentInstances.get(task.id)) candidates.add(activeTorrentInstances.get(task.id));
+    if (task?.infoHash && activeTorrentInstances.get(task.infoHash)) candidates.add(activeTorrentInstances.get(task.infoHash));
+    if (client) {
+      for (const k of [task?.infoHash, task?.uri, targetKey].filter(Boolean)) {
         try {
-          const torrentKey = (task && task.infoHash) ? task.infoHash : targetKey;
-          const torrent = client.get(torrentKey);
-          if (torrent && typeof torrent.destroy === 'function') {
-            torrent.destroy();
+          const got = await client.get(k);
+          if (got) candidates.add(got);
+        } catch {}
+      }
+      if (Array.isArray(client.torrents)) {
+        for (const t of client.torrents) {
+          if ((task?.infoHash && t.infoHash === task.infoHash) || (task?.uri && t.magnetURI === task.uri) || (targetKey && t.infoHash === targetKey)) {
+            candidates.add(t);
           }
-        } catch (err) {
-          console.warn('[WebTorrent cancel error]', err.message);
         }
       }
-      if (task) {
-        if (task.id) activeTorrentTasks.delete(task.id);
-        if (task.infoHash) activeTorrentTasks.delete(task.infoHash);
+    }
+
+    for (const torrent of candidates) {
+      try {
+        if (typeof torrent.pause === 'function') torrent.pause();
+        if (typeof torrent.destroy === 'function') {
+          torrent.destroy({ destroyStore: false });
+        } else if (client && typeof client.remove === 'function') {
+          client.remove(torrent, { destroyStore: false });
+        }
+      } catch (err) {
+        console.warn('[WebTorrent cancel error]', err.message);
       }
-      if (targetKey) activeTorrentTasks.delete(targetKey);
+    }
+
+    if (task) {
+      if (task.id) {
+        activeTorrentTasks.delete(task.id);
+        activeTorrentInstances.delete(task.id);
+      }
+      if (task.infoHash) {
+        activeTorrentTasks.delete(task.infoHash);
+        activeTorrentInstances.delete(task.infoHash);
+      }
+    }
+    if (targetKey) {
+      activeTorrentTasks.delete(targetKey);
+      activeTorrentInstances.delete(targetKey);
     }
     sendJson(200, { success: true });
     return;
@@ -5190,6 +5979,25 @@ if ($res -eq [System.Windows.Forms.DialogResult]::OK -and $dialog.SelectedPath) 
         const current = loadConfig();
         const updated = { ...current, ...body };
         saveConfig(updated);
+        applyTorrentThrottle(updated);
+        if (updated.neverSeed) {
+          for (const task of activeTorrentTasks.values()) {
+            if (task && task.status === 'seeding') {
+              task.status = 'completed';
+              task.seeding = false;
+              task.uploadSpeed = 0;
+              const inst = activeTorrentInstances.get(task.id) || activeTorrentInstances.get(task.infoHash);
+              if (inst) {
+                try {
+                  if (typeof inst.pause === 'function') inst.pause();
+                  if (typeof inst.destroy === 'function') inst.destroy({ destroyStore: false });
+                } catch {}
+                if (task.id) activeTorrentInstances.delete(task.id);
+                if (task.infoHash) activeTorrentInstances.delete(task.infoHash);
+              }
+            }
+          }
+        }
         sendJson(200, { success: true, message: 'Configuração salva com sucesso', config: updated });
       } catch (err) {
         sendJson(500, { success: false, error: err.message });
@@ -5201,8 +6009,11 @@ if ($res -eq [System.Windows.Forms.DialogResult]::OK -and $dialog.SelectedPath) 
   if (pathname === '/api/config/test' && req.method === 'POST') {
     try {
       const body = await readBodyJson();
-      const key = body.key || body.steamgridApiKey;
-      if (!key) return sendJson(400, { success: false, message: 'Chave não fornecida' });
+      const providedKey = String(body.key || body.steamgridApiKey || '').trim();
+      const currentCfg = loadConfig();
+      const DEFAULT_SGDB_KEY = '2e70f3a24381e0eddea8c6d35b9e84ad';
+      const key = providedKey || (currentCfg.steamgridApiKey || '').trim() || DEFAULT_SGDB_KEY;
+      const usedDefault = !providedKey;
 
       const testUrl = `https://www.steamgriddb.com/api/v2/search/autocomplete/${encodeURIComponent('Half-Life')}`;
       const resTest = await fetch(testUrl, { headers: { 'Authorization': `Bearer ${key}` } });
@@ -5210,10 +6021,16 @@ if ($res -eq [System.Windows.Forms.DialogResult]::OK -and $dialog.SelectedPath) 
       if (resTest.ok) {
         const data = await resTest.json();
         if (data.success) {
-          return sendJson(200, { success: true, message: 'Chave API válida e comunicando normalmente com o SteamGridDB!' });
+          return sendJson(200, {
+            success: true,
+            usedDefault,
+            message: usedDefault
+              ? 'Ligação bem-sucedida usando a chave padrão integrada do AZMEUS!'
+              : 'Chave API personalizada válida e comunicando normalmente com o SteamGridDB!'
+          });
         }
       }
-      return sendJson(401, { success: false, message: 'Chave inválida ou recusada pelo SteamGridDB (HTTP ' + resTest.status + ')' });
+      return sendJson(401, { success: false, usedDefault, message: 'Chave inválida ou recusada pelo SteamGridDB (HTTP ' + resTest.status + ')' });
     } catch (err) {
       return sendJson(500, { success: false, message: 'Erro ao testar conexão: ' + err.message });
     }
@@ -5375,7 +6192,7 @@ if ($res -eq [System.Windows.Forms.DialogResult]::OK -and $dialog.SelectedPath) 
       }
 
       const fullSourcePath = path.join(downloadsDir, matchedFile);
-      const text = fs.readFileSync(fullSourcePath, 'utf8');
+      const text = fs.readFileSync(fullSourcePath, 'utf8').replace(/^\uFEFF/, '').trim();
       let rawJson;
       try {
         rawJson = JSON.parse(text);
@@ -5545,20 +6362,26 @@ if ($res -eq [System.Windows.Forms.DialogResult]::OK -and $dialog.SelectedPath) 
   if (pathname === '/api/sources/import' && req.method === 'POST') {
     try {
       const body = await readBodyJson();
-      const content = body.content;
+      const rawInput = body.content ?? body.jsonText ?? body.data;
       const fileNameRaw = body.fileName || 'imported.json';
-      const name = body.name || path.basename(fileNameRaw, path.extname(fileNameRaw));
+      const name = (body.name || '').trim() || path.basename(fileNameRaw, path.extname(fileNameRaw));
 
-      if (!content) return sendJson(400, { success: false, error: 'Conteúdo JSON não enviado.' });
+      if (!rawInput || (typeof rawInput === 'string' && !rawInput.trim())) {
+        return sendJson(400, { success: false, error: 'Conteúdo JSON não enviado.' });
+      }
 
       let rawJson;
       try {
-        rawJson = typeof content === 'string' ? JSON.parse(content) : content;
+        const cleaned = typeof rawInput === 'string' ? rawInput.replace(/^\uFEFF/, '').trim() : rawInput;
+        rawJson = typeof cleaned === 'string' ? JSON.parse(cleaned) : cleaned;
       } catch (e) {
         return sendJson(400, { success: false, error: 'JSON inválido: ' + e.message });
       }
 
       const items = extractDownloadsFromRawJson(rawJson);
+      if (!Array.isArray(items)) {
+        return sendJson(400, { success: false, error: 'Formato JSON não reconhecido como catálogo de jogos.' });
+      }
       const sourceId = 'src_' + Date.now();
       const fileName = `${sourceId}.json`;
       const filePath = path.join(SOURCES_DIR, fileName);
@@ -5659,6 +6482,28 @@ if ($res -eq [System.Windows.Forms.DialogResult]::OK -and $dialog.SelectedPath) 
     return;
   }
 
+  if (pathname === '/api/sources' && req.method === 'DELETE') {
+    let sources = loadSources();
+    const removedCount = sources.length;
+    for (const s of sources) {
+      if (s && s.fileName) {
+        const filePath = path.join(SOURCES_DIR, s.fileName);
+        if (fs.existsSync(filePath)) {
+          try { fs.unlinkSync(filePath); } catch {}
+        }
+      }
+    }
+    saveSources([]);
+    const combined = regenerateCombinedData();
+    sendJson(200, {
+      success: true,
+      removedCount,
+      message: 'Todas as fontes foram apagadas.',
+      totalGames: combined.downloads.length
+    });
+    return;
+  }
+
   const deleteMatch = pathname.match(/^\/api\/sources\/([^/]+)$/);
   if (deleteMatch && req.method === 'DELETE') {
     const sourceId = deleteMatch[1];
@@ -5681,6 +6526,88 @@ if ($res -eq [System.Windows.Forms.DialogResult]::OK -and $dialog.SelectedPath) 
       totalGames: combined.downloads.length
     });
     return;
+  }
+
+  // ------------------------------------------------------------------------
+  // API: SteamGridDB Multi-Asset Browser & Custom Art Selection
+  // ------------------------------------------------------------------------
+  if (pathname === '/api/steamgrid/assets' && req.method === 'GET') {
+    const title = (parsedUrl.searchParams.get('title') || '').trim();
+    if (!title) return sendJson(400, { success: false, error: 'Título do jogo em falta.' });
+    try {
+      const result = await fetchSteamGridAssetsForGame(title);
+      return sendJson(200, { success: true, ...result });
+    } catch (err) {
+      return sendJson(500, { success: false, error: err.message });
+    }
+  }
+
+  if (pathname === '/api/steamgrid/select' && req.method === 'POST') {
+    try {
+      const body = await readBodyJson();
+      const rawTitle = (body.title || '').trim();
+      const extraTitles = Array.isArray(body.extraTitles) ? body.extraTitles.map(t => String(t || '').trim()).filter(Boolean) : [];
+      const gameId = body.gameId ? String(body.gameId) : '';
+      const type = (body.type || '').toLowerCase();
+      const url = (body.url || '').trim();
+      if (!rawTitle || !url || !['grid', 'hero', 'logo'].includes(type)) {
+        return sendJson(400, { success: false, error: 'Parâmetros inválidos (title, type, url).' });
+      }
+      const normMatchKey = (t) => cleanTitleForSearch(String(t || '')).toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+      const cleanTitle = cleanTitleForSearch(rawTitle);
+      const targetMatchKeys = new Set([normMatchKey(cleanTitle), normMatchKey(rawTitle), ...extraTitles.map(normMatchKey)].filter(Boolean));
+      const keySet = new Set([cleanTitle, rawTitle, cleanTitle.toLowerCase(), rawTitle.toLowerCase()]);
+      for (const et of extraTitles) {
+        const cet = cleanTitleForSearch(et);
+        if (et) { keySet.add(et); keySet.add(et.toLowerCase()); }
+        if (cet) { keySet.add(cet); keySet.add(cet.toLowerCase()); }
+      }
+      const keys = Array.from(keySet).filter(Boolean);
+
+      const updateCacheMap = (cacheObj) => {
+        for (const existingKey of Object.keys(cacheObj)) {
+          if (targetMatchKeys.has(normMatchKey(existingKey))) {
+            cacheObj[existingKey] = url;
+          }
+        }
+        keys.forEach(k => { cacheObj[k] = url; });
+      };
+
+      if (type === 'grid') {
+        updateCacheMap(coversCache);
+        saveCoversCache(true);
+      } else if (type === 'hero') {
+        updateCacheMap(heroesCache);
+        saveHeroesCache(true);
+      } else if (type === 'logo') {
+        updateCacheMap(logosCache);
+        saveLogosCache(true);
+      }
+
+      // Atualizar também na Biblioteca Local caso o jogo exista
+      const libFile = path.join(__dirname, 'library_installations.json');
+      const lib = getLibraryInstallations();
+      let libraryUpdated = false;
+      const updatedLibraryItems = [];
+      for (const item of lib) {
+        const matchId = gameId && (String(item.game_id) === gameId || String(item.id) === gameId);
+        const itemNorm = normMatchKey(item.title || '');
+        const matchTitle = (item.title || '').toLowerCase().trim() === rawTitle.toLowerCase().trim()
+          || (itemNorm && targetMatchKeys.has(itemNorm));
+        if (matchId || matchTitle) {
+          if (type === 'grid') item.cover_url = url;
+          else if (type === 'hero') item.banner_url = url;
+          else if (type === 'logo') item.logo_url = url;
+          libraryUpdated = true;
+          updatedLibraryItems.push(item);
+        }
+      }
+      if (libraryUpdated) fs.writeFileSync(libFile, JSON.stringify(lib, null, 2), 'utf8');
+
+      return sendJson(200, { success: true, type, url, libraryUpdated, updatedLibraryItems });
+    } catch (err) {
+      return sendJson(500, { success: false, error: err.message });
+    }
   }
 
   if (pathname === '/api/refresh' && req.method === 'POST') {
@@ -5739,13 +6666,7 @@ if ($res -eq [System.Windows.Forms.DialogResult]::OK -and $dialog.SelectedPath) 
   if (pathname === '/api/status') {
     const sources = loadSources();
     const stats = fs.existsSync(COMBINED_FILE) ? fs.statSync(COMBINED_FILE) : null;
-    let totalGames = 0;
-    try {
-      const data = getCombinedData();
-      if (data && data.downloads) {
-        totalGames = data.downloads.length;
-      }
-    } catch {}
+    const totalGames = combinedDownloadsCount || (getCombinedData().downloads?.length || 0);
     sendJson(200, {
       ready: !!stats,
       sourcesCount: sources.length,
@@ -5755,6 +6676,32 @@ if ($res -eq [System.Windows.Forms.DialogResult]::OK -and $dialog.SelectedPath) 
       fileSizeMB: stats ? (stats.size / (1024 * 1024)).toFixed(2) : 0
     });
     return;
+  }
+
+  // Servir /rt_ps.json diretamente da memória comprimida (gzip) para startup ultra-rápido e baixo uso de RAM
+  if (pathname === '/rt_ps.json' && req.method === 'GET') {
+    if (!combinedGzipBuffer && !combinedJsonBuffer) getCombinedData();
+    const ae = String(req.headers['accept-encoding'] || '');
+    if (combinedGzipBuffer && ae.includes('gzip')) {
+      res.writeHead(200, {
+        'Content-Type': 'application/json; charset=utf-8',
+        'Content-Encoding': 'gzip',
+        'Content-Length': combinedGzipBuffer.length,
+        'Cache-Control': 'no-cache'
+      });
+      res.end(combinedGzipBuffer);
+      return;
+    }
+    const rawFallback = combinedJsonBuffer || (combinedGzipBuffer ? zlib.gunzipSync(combinedGzipBuffer) : null);
+    if (rawFallback) {
+      res.writeHead(200, {
+        'Content-Type': 'application/json; charset=utf-8',
+        'Content-Length': rawFallback.length,
+        'Cache-Control': 'no-cache'
+      });
+      res.end(rawFallback);
+      return;
+    }
   }
 
   // ------------------------------------------------------------------------
@@ -5824,8 +6771,16 @@ server.on('error', (err) => {
   console.error('[Server Error]', err);
 });
 
-// Inicialização: gerar arquivo combinado com as fontes atuais
-regenerateCombinedData();
+// Inicialização rápida: reaproveita rt_ps.json se fontes não mudaram desde o último build
+ensureCombinedDataReadyOnBoot();
+
+function flushCachesOnExit() {
+  if (_cacheFlushTimers.has('covers')) saveCoversCache(true);
+  if (_cacheFlushTimers.has('heroes')) saveHeroesCache(true);
+  if (_cacheFlushTimers.has('logos')) saveLogosCache(true);
+}
+process.on('SIGINT', () => { flushCachesOnExit(); process.exit(0); });
+process.on('SIGTERM', () => { flushCachesOnExit(); process.exit(0); });
 
 server.listen(PORT, () => {
   const url = `http://localhost:${PORT}`;

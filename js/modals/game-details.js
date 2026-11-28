@@ -58,7 +58,7 @@ GameLinkerApp.prototype.openModal = async function(id) {
         if (recompActionBtn) {
           recompActionBtn.onclick = () => {
             const recompSrc = game.sources?.find(s => s.is_recomp || s.platform === 'recomp') || game;
-            this.handleSetupRecomp(recompSrc.id || game.id);
+            this.openRecompSetupModal(recompSrc);
           };
         }
       } else {
@@ -66,37 +66,68 @@ GameLinkerApp.prototype.openModal = async function(id) {
       }
     }
 
-    // Consulta HowLongToBeat (Agente 5)
+    // Consulta HowLongToBeat (Agente 5) - Sempre visível com indicador visual de carregamento
     const hltbBar = document.getElementById('modal-hltb-bar');
     if (hltbBar) {
+      const isEnLang = this.currentLang === 'en-US';
+      const ms = document.getElementById('hltb-main-story');
+      const me = document.getElementById('hltb-main-extra');
+      const mc = document.getElementById('hltb-completionist');
+      const badgeEl = hltbBar.querySelector('.hltb-badge-source');
+
+      hltbBar.classList.remove('hidden');
+      hltbBar.classList.add('is-loading');
+      if (ms) ms.textContent = '⏳ ...';
+      if (me) me.textContent = '⏳ ...';
+      if (mc) mc.textContent = '⏳ ...';
+      if (badgeEl) badgeEl.textContent = isEnLang ? 'HLTB ⏳ Loading...' : 'HLTB ⏳ A carregar...';
+
+      const requestedGameId = game.id;
       apiFetch(`/api/hltb?title=${encodeURIComponent(game.title)}`)
         .then(r => r.json())
         .then(data => {
+          if (!this.activeModalGame || String(this.activeModalGame.id) !== String(requestedGameId)) return;
+          hltbBar.classList.remove('is-loading');
           if (data.success && data.hltb) {
-            const ms = document.getElementById('hltb-main-story');
-            const me = document.getElementById('hltb-main-extra');
-            const mc = document.getElementById('hltb-completionist');
-            if (ms) ms.textContent = data.hltb.mainStory || '-';
-            if (me) me.textContent = data.hltb.mainExtra || '-';
-            if (mc) mc.textContent = data.hltb.completionist || '-';
-            hltbBar.classList.remove('hidden');
+            if (ms) ms.textContent = data.hltb.mainStory || 'N/D';
+            if (me) me.textContent = data.hltb.mainExtra || 'N/D';
+            if (mc) mc.textContent = data.hltb.completionist || 'N/D';
+            if (badgeEl) badgeEl.textContent = 'HLTB ⏱️';
           } else {
-            hltbBar.classList.add('hidden');
+            if (ms) ms.textContent = 'N/D';
+            if (me) me.textContent = 'N/D';
+            if (mc) mc.textContent = 'N/D';
+            if (badgeEl) badgeEl.textContent = isEnLang ? 'HLTB • N/A' : 'HLTB • Sem dados';
           }
-        }).catch(() => hltbBar.classList.add('hidden'));
+        }).catch(() => {
+          if (this.activeModalGame && String(this.activeModalGame.id) === String(requestedGameId)) {
+            hltbBar.classList.remove('is-loading');
+            if (ms) ms.textContent = 'N/D';
+            if (me) me.textContent = 'N/D';
+            if (mc) mc.textContent = 'N/D';
+            if (badgeEl) badgeEl.textContent = isEnLang ? 'HLTB • Unavailable' : 'HLTB • Indisponível';
+          }
+        });
     }
 
     // Consulta Saves e Snapshots do Jogo (Agente 4)
     const savesSection = document.getElementById('modal-saves-section');
     if (savesSection) {
       savesSection.classList.remove('hidden');
-      apiFetch(`/api/saves/detect?title=${encodeURIComponent(game.title)}&gameId=${encodeURIComponent(game.id)}`)
+      const instForSaves = this.getGameInLibrary(game);
+      const wd = instForSaves?.working_dir || '';
+      this.activeModalSavePath = '';
+      apiFetch(`/api/saves/detect?title=${encodeURIComponent(game.title)}&gameId=${encodeURIComponent(game.id)}&workingDir=${encodeURIComponent(wd)}`)
         .then(r => r.json())
         .then(data => {
           const pathEl = document.getElementById('saves-detected-path');
           const tagEl = document.getElementById('saves-status-tag');
-          if (data.success && data.detected && data.primarySavePath) {
-            if (pathEl) pathEl.textContent = data.primarySavePath;
+          const resolvedSavePath = typeof data.primarySavePath === 'string'
+            ? data.primarySavePath
+            : (data.primarySavePath && data.primarySavePath.path) || '';
+          this.activeModalSavePath = resolvedSavePath;
+          if (data.success && data.detected && resolvedSavePath) {
+            if (pathEl) pathEl.textContent = resolvedSavePath;
             if (tagEl) {
               tagEl.textContent = 'Save Local Detetado';
               tagEl.style.background = 'rgba(34, 197, 94, 0.15)';
@@ -216,11 +247,11 @@ GameLinkerApp.prototype.openModal = async function(id) {
 
     // Buscar Hero oficial do SteamGridDB para o topo do modal (imagem de alta resolução 1920x620)
     const clean = this.canonicalGameTitle(game.title).toLowerCase().trim();
-    let heroCached = this.clientHeroCache.get(clean) || this.clientHeroCache.get(game.title);
+    let heroCached = this.getCachedArtUrl(this.clientHeroCache, game.title);
     if (!heroCached && game.bannerUrl && !game.bannerUrl.includes('/grid/') && !game.bannerUrl.includes('/thumb/')) {
       heroCached = game.bannerUrl;
     }
-    const logoCached = this.clientLogoCache.get(clean) || this.clientLogoCache.get(game.title) || game.logoUrl;
+    const logoCached = this.getCachedArtUrl(this.clientLogoCache, game.title) || game.logoUrl;
 
     if (logoCached) {
       setModalLogo(logoCached);
@@ -385,6 +416,10 @@ GameLinkerApp.prototype.openModal = async function(id) {
       this.copyToClipboard(targetUri, this.t('toastLinkCopied'));
     };
 
+    // Secção de Definições do Jogo, Pasta, Downloads e Personalização de Arte (SteamGridDB)
+    this.renderModalGameSettingsSection(game);
+    this.initModalArtworkPicker(game);
+
     const crumbTitle = document.getElementById('modal-crumb-title');
     if (crumbTitle) crumbTitle.textContent = game.title;
     const crumbParent = document.getElementById('modal-crumb-parent');
@@ -535,7 +570,7 @@ GameLinkerApp.prototype.renderModalSourcesList = function(game, activeSource, se
       sourceItemsHtml += `
         <label class="multi-dropdown-item">
           <span style="display: flex; align-items: center; gap: 0.45rem;">
-            <input type="checkbox" value="${this.escapeHtml(sName)}" ${isChecked ? 'checked' : ''} onchange="app.toggleModalSourceCheck('${this.escapeHtml(sName)}', this.checked)">
+            <input type="checkbox" value="${this.escapeHtml(sName)}" ${isChecked ? 'checked' : ''} onchange="app.toggleModalSourceCheck(this.value, this.checked)">
             <span>📡 ${this.escapeHtml(sName)}</span>
           </span>
           <span class="multi-item-count">${count}</span>
@@ -882,7 +917,7 @@ GameLinkerApp.prototype.renderModalGameInfo = function(game, source) {
             <span class="mirror-url-text" title="${this.escapeHtml(uri)}">${this.escapeHtml(label)}</span>
           </div>
           <div class="mirror-actions">
-            <button type="button" class="btn ${btnClass} btn-sm" onclick="app.downloadUriFromModal('${this.escapeHtml(uri)}')" title="${isEn ? 'Download in Launcher' : 'Baixar no Launcher'}">
+            <button type="button" class="btn ${btnClass} btn-sm" data-uri="${this.escapeHtml(uri)}" onclick="app.downloadUriFromModal(this.dataset.uri)" title="${isEn ? 'Download in Launcher' : 'Baixar no Launcher'}">
               <span>${isMag ? (isEn ? '⚡ In-Launcher' : '⚡ No Launcher') : (isEn ? '📥 In-Launcher' : '📥 No Launcher')}</span>
             </button>
             <button type="button" class="btn btn-secondary btn-sm" data-action="copy-link" data-link="${this.escapeHtml(uri)}" title="${isEn ? 'Copy Link' : 'Copiar Link'}">
@@ -1114,7 +1149,7 @@ GameLinkerApp.prototype.loadModalGameAchievements = async function(game) {
               <span class="game-achievement-rarity ${rarityClass}">${rarityLabel}</span>
             </div>
             <div class="game-achievement-desc">${displayDesc}</div>
-            ${isSecret ? `<span class="game-achievement-secret-hint" onclick="const p = this.previousElementSibling; p.textContent = '${this.escapeHtml(a.description || 'Sem descrição')}'; this.remove();">👁️ Revelar Segredo</span>` : ''}
+            ${isSecret ? `<span class="game-achievement-secret-hint" data-secret-desc="${this.escapeHtml(a.description || 'Sem descrição')}" onclick="const p = this.previousElementSibling; p.textContent = this.dataset.secretDesc; this.remove();">👁️ Revelar Segredo</span>` : ''}
             <div class="game-achievement-bottom">
               <span class="game-achievement-xp">+${a.xp || a.points || 50} XP</span>
               <div style="display: flex; align-items: center; gap: 0.4rem;">
@@ -1129,6 +1164,392 @@ GameLinkerApp.prototype.loadModalGameAchievements = async function(game) {
 
     grid.innerHTML = html;
   };
+
+/* ==========================================================================
+   Definições do Jogo & Seletor de Arte SteamGridDB (Grid / Hero / Logo)
+   ========================================================================== */
+GameLinkerApp.prototype.renderModalGameSettingsSection = function(game) {
+  if (!game) return;
+  const isEn = this.currentLang === 'en-US';
+  const inLibrary = this.getGameInLibrary(game);
+  const folderPath = (inLibrary && (inLibrary.working_dir || inLibrary.executable_path)) || '';
+
+  // Procurar download ativo ou concluído para este jogo
+  const canon = this.canonicalGameTitle ? this.canonicalGameTitle(game.title || '').toLowerCase() : (game.title || '').toLowerCase();
+  const dlTask = (this.downloads || []).find(d => String(d.game_id) === String(game.id) || (d.title || '').toLowerCase() === (game.title || '').toLowerCase())
+    || (this.torrentTasks || []).find(t => String(t.game_id) === String(game.id) || (this.canonicalGameTitle ? this.canonicalGameTitle(t.title || '').toLowerCase() === canon : false));
+
+  const downloadFolder = folderPath || (dlTask && (dlTask.destination_path || dlTask.path)) || '';
+  const configureAction = () => {
+    const inst = this.getGameInLibrary(game);
+    if (inst) this.openAddGameModal(inst.id);
+    else this.openAddGameModal(null, game);
+  };
+  const openFolderAction = () => {
+    if (downloadFolder) this.openFolder(downloadFolder);
+    else this.showToast(isEn ? 'No folder configured for this game yet.' : 'Nenhuma pasta configurada para este jogo ainda.', 'info');
+  };
+
+  // Botões na Action Bar
+  const topCfgBtn = document.getElementById('modal-configure-btn');
+  const topCfgLabel = document.getElementById('modal-configure-btn-label');
+  const topFolderBtn = document.getElementById('modal-open-folder-btn');
+  const topFolderLabel = document.getElementById('modal-open-folder-btn-label');
+  const cardCfgBtn = document.getElementById('modal-settings-configure-btn');
+  const cardFolderBtn = document.getElementById('modal-settings-folder-btn');
+  const cardArtBtn = document.getElementById('modal-settings-art-btn');
+  const topArtBtn = document.getElementById('modal-customize-art-btn');
+  const topArtLabel = document.getElementById('modal-customize-art-btn-label');
+
+  if (topCfgLabel) topCfgLabel.textContent = isEn ? 'Configure' : 'Configurar';
+  if (topFolderLabel) topFolderLabel.textContent = isEn ? 'Open Folder' : 'Abrir Pasta';
+  if (topArtLabel) topArtLabel.textContent = isEn ? 'Change Art' : 'Alterar Arte';
+
+  if (topCfgBtn) topCfgBtn.onclick = configureAction;
+  if (cardCfgBtn) {
+    cardCfgBtn.textContent = isEn ? '⚙️ Configure Game' : '⚙️ Configurar Jogo';
+    cardCfgBtn.onclick = configureAction;
+  }
+
+  [topFolderBtn, cardFolderBtn].forEach(btn => {
+    if (!btn) return;
+    if (downloadFolder) {
+      btn.classList.remove('hidden');
+      btn.onclick = openFolderAction;
+    } else {
+      btn.classList.add('hidden');
+    }
+  });
+  if (cardFolderBtn) cardFolderBtn.textContent = isEn ? '📂 Open Folder' : '📂 Abrir Pasta';
+
+  const openArtPickerModal = () => {
+    this.openArtworkPickerModal(game);
+  };
+  if (topArtBtn) topArtBtn.onclick = openArtPickerModal;
+  if (cardArtBtn) {
+    cardArtBtn.textContent = isEn ? '🎨 Customize Art (SteamGridDB)' : '🎨 Personalizar Arte (SteamGridDB)';
+    cardArtBtn.onclick = openArtPickerModal;
+  }
+
+  // Sumário visual das definições e download do jogo
+  const summaryEl = document.getElementById('modal-game-settings-summary');
+  const headingEl = document.getElementById('modal-game-settings-heading');
+  if (headingEl) headingEl.textContent = isEn ? '⚙️ GAME SETTINGS, FOLDER & DOWNLOADS' : '⚙️ DEFINIÇÕES DO JOGO, PASTA & DOWNLOADS';
+
+  if (summaryEl) {
+    const exeVal = inLibrary?.executable_path || (isEn ? 'Not configured' : 'Não configurado');
+    const dirVal = downloadFolder || (this.settings?.downloadDir || 'D:\\Games');
+    let dlStatusVal = isEn ? 'No active transfer' : 'Sem transferência ativa';
+    if (dlTask) {
+      const pct = Math.round(dlTask.progress || 0);
+      dlStatusVal = `${(dlTask.status || 'active').toUpperCase()} (${pct}%)`;
+    } else if (inLibrary?.executable_path) {
+      dlStatusVal = isEn ? 'Installed & Ready' : 'Instalado e Pronto';
+    }
+    const argsVal = inLibrary?.launch_arguments || (isEn ? 'Default (none)' : 'Padrão (nenhum)');
+
+    summaryEl.innerHTML = `
+      <div class="modal-setting-pill">
+        <span class="modal-setting-pill-label">${isEn ? 'Executable' : 'Executável'}</span>
+        <span class="modal-setting-pill-val" title="${this.escapeHtml(exeVal)}">${this.escapeHtml(exeVal)}</span>
+      </div>
+      <div class="modal-setting-pill">
+        <span class="modal-setting-pill-label">${isEn ? 'Game / Download Folder' : 'Pasta do Jogo / Download'}</span>
+        <span class="modal-setting-pill-val" title="${this.escapeHtml(dirVal)}">${this.escapeHtml(dirVal)}</span>
+      </div>
+      <div class="modal-setting-pill">
+        <span class="modal-setting-pill-label">${isEn ? 'Download / Install Status' : 'Estado de Download / Instalação'}</span>
+        <span class="modal-setting-pill-val">${this.escapeHtml(dlStatusVal)}</span>
+      </div>
+      <div class="modal-setting-pill">
+        <span class="modal-setting-pill-label">${isEn ? 'Launch Arguments' : 'Argumentos de Arranque'}</span>
+        <span class="modal-setting-pill-val" title="${this.escapeHtml(argsVal)}">${this.escapeHtml(argsVal)}</span>
+      </div>
+    `;
+  }
+};
+
+GameLinkerApp.prototype.closeArtworkPickerModal = function() {
+  const modal = document.getElementById('artwork-picker-modal');
+  if (!modal) return;
+  modal.classList.add('hidden');
+  modal.classList.remove('in-bigpicture');
+};
+
+GameLinkerApp.prototype.initModalArtworkPicker = function(game) {
+  const modal = document.getElementById('artwork-picker-modal');
+  const closeBtn = document.getElementById('artwork-picker-close-btn');
+  const cancelBtn = document.getElementById('artwork-picker-cancel-btn');
+  const saveBtn = document.getElementById('artwork-picker-save-btn');
+  const tabsWrap = document.getElementById('modal-artwork-type-tabs');
+  if (!modal) return;
+
+  modal.classList.add('hidden');
+  modal.classList.remove('in-bigpicture');
+  this.modalArtworkCache = null;
+  this.activeModalArtType = 'grid';
+  this.stagedModalArtwork = {};
+
+  const closePicker = () => this.closeArtworkPickerModal();
+  if (closeBtn) closeBtn.onclick = closePicker;
+  if (cancelBtn) cancelBtn.onclick = closePicker;
+  modal.onclick = (e) => {
+    if (e.target === modal) closePicker();
+  };
+
+  if (saveBtn) {
+    saveBtn.onclick = () => this.saveStagedArtworkChanges(game);
+  }
+
+  if (tabsWrap) {
+    tabsWrap.querySelectorAll('.artwork-tab-btn').forEach(btn => {
+      btn.classList.toggle('active', btn.dataset.artType === 'grid');
+      btn.onclick = () => {
+        const artType = btn.dataset.artType || 'grid';
+        this.activeModalArtType = artType;
+        tabsWrap.querySelectorAll('.artwork-tab-btn').forEach(b => b.classList.toggle('active', b === btn));
+        this.loadModalArtworkOptions(game, artType);
+      };
+    });
+  }
+};
+
+GameLinkerApp.prototype.openArtworkPickerModal = function(game) {
+  const modal = document.getElementById('artwork-picker-modal');
+  if (!modal || !game) return;
+  const isEn = this.currentLang === 'en-US';
+  this.stagedModalArtwork = {};
+  this.activeModalArtType = 'grid';
+
+  const titleEl = document.getElementById('artwork-picker-title');
+  const subEl = document.getElementById('artwork-picker-game-title');
+  const cancelBtn = document.getElementById('artwork-picker-cancel-btn');
+  const saveBtn = document.getElementById('artwork-picker-save-btn');
+  if (titleEl) titleEl.textContent = isEn ? '🎨 Change Game Art (SteamGridDB)' : '🎨 Personalizar Arte (SteamGridDB)';
+  if (subEl) subEl.textContent = game.title || '';
+  if (cancelBtn) cancelBtn.textContent = isEn ? 'Cancel' : 'Cancelar';
+  if (saveBtn) saveBtn.textContent = isEn ? '💾 Save Changes' : '💾 Salvar Alterações';
+
+  const tabsWrap = document.getElementById('modal-artwork-type-tabs');
+  if (tabsWrap) {
+    tabsWrap.querySelectorAll('.artwork-tab-btn').forEach(b => b.classList.toggle('active', b.dataset.artType === 'grid'));
+  }
+
+  this.updateArtworkPickerPendingCount();
+  modal.classList.toggle('in-bigpicture', !!this.bigPictureActive);
+  modal.classList.remove('hidden');
+  this.loadModalArtworkOptions(game, 'grid');
+};
+
+GameLinkerApp.prototype.updateArtworkPickerPendingCount = function() {
+  const el = document.getElementById('artwork-picker-pending-count');
+  if (!el) return;
+  const isEn = this.currentLang === 'en-US';
+  const count = Object.keys(this.stagedModalArtwork || {}).length;
+  el.textContent = count > 0
+    ? (isEn ? `${count} change(s) ready to save` : `${count} alteração(ões) pronta(s) para salvar`)
+    : (isEn ? 'Select options and click Save' : 'Seleciona as opções e clica em Salvar');
+};
+
+GameLinkerApp.prototype.loadModalArtworkOptions = async function(game, artType = 'grid') {
+  const gridEl = document.getElementById('modal-artwork-picker-grid');
+  const statusEl = document.getElementById('modal-artwork-picker-status');
+  const isEn = this.currentLang === 'en-US';
+  if (!gridEl || !game) return;
+
+  if (!this.modalArtworkCache || this.modalArtworkCache.gameId !== game.id) {
+    if (statusEl) statusEl.innerHTML = `<span class="spinner" style="width:12px;height:12px;border-width:2px;"></span> ${isEn ? 'Loading SteamGridDB options...' : 'A carregar opções disponíveis no SteamGridDB...'}`;
+    gridEl.innerHTML = '';
+    try {
+      const res = await apiFetch(`/api/steamgrid/assets?title=${encodeURIComponent(game.title)}`);
+      const data = await res.json();
+      if (!res.ok || !data.success) throw new Error(data.error || 'Falha ao consultar SteamGridDB.');
+      this.modalArtworkCache = { gameId: game.id, data };
+    } catch (err) {
+      if (statusEl) statusEl.textContent = err.message;
+      return;
+    }
+  }
+
+  const assets = this.modalArtworkCache.data || {};
+  const items = artType === 'hero' ? (assets.heroes || []) : (artType === 'logo' ? (assets.logos || []) : (assets.grids || []));
+  gridEl.className = `modal-artwork-picker-grid ${artType === 'hero' ? 'is-hero' : (artType === 'logo' ? 'is-logo' : '')}`;
+
+  if (items.length === 0) {
+    if (statusEl) statusEl.textContent = isEn ? 'No options found for this artwork category.' : 'Nenhuma opção encontrada para esta categoria no SteamGridDB.';
+    gridEl.innerHTML = '';
+    return;
+  }
+
+  const clean = this.canonicalGameTitle ? this.canonicalGameTitle(game.title || '').toLowerCase().trim() : (game.title || '').toLowerCase().trim();
+  const stagedUrl = this.stagedModalArtwork?.[artType];
+  const savedUrl = artType === 'hero'
+    ? (this.clientHeroCache.get(clean) || game.bannerUrl || '')
+    : (artType === 'logo' ? (this.clientLogoCache.get(clean) || game.logoUrl || '') : (this.clientCoverCache.get(clean) || game.coverUrl || ''));
+  const currentUrl = stagedUrl || savedUrl;
+
+  if (statusEl) {
+    statusEl.textContent = isEn
+      ? `${items.length} options found on SteamGridDB. Pick an image below and click Save Changes:`
+      : `${items.length} opções no SteamGridDB. Escolhe uma imagem abaixo e clica em Salvar Alterações:`;
+  }
+
+  gridEl.innerHTML = items.map((item, idx) => {
+    const isSel = currentUrl && item.url === currentUrl;
+    const isStaged = stagedUrl && item.url === stagedUrl;
+    const dims = (item.width && item.height) ? `${item.width}×${item.height}` : (item.style || 'SteamGridDB');
+    return `
+      <div class="artwork-choice-card ${isSel ? 'selected' : ''}" data-art-idx="${idx}" title="${this.escapeHtml(dims)}">
+        <img class="artwork-choice-thumb" src="${this.escapeHtml(item.thumb || item.url)}" alt="" loading="lazy">
+        <div class="artwork-choice-meta">
+          <span>${this.escapeHtml(dims)}</span>
+          <span>${isStaged ? '✔ Selecionada' : (isSel ? '✔ Atual' : 'Escolher')}</span>
+        </div>
+      </div>
+    `;
+  }).join('');
+
+  gridEl.querySelectorAll('.artwork-choice-card').forEach(card => {
+    card.onclick = () => {
+      const idx = parseInt(card.dataset.artIdx, 10);
+      const picked = items[idx];
+      if (!picked || !picked.url) return;
+      if (!this.stagedModalArtwork) this.stagedModalArtwork = {};
+      this.stagedModalArtwork[artType] = picked.url;
+      this.updateArtworkPickerPendingCount();
+      this.loadModalArtworkOptions(game, artType);
+    };
+  });
+};
+
+GameLinkerApp.prototype.saveStagedArtworkChanges = async function(game) {
+  const isEn = this.currentLang === 'en-US';
+  const entries = Object.entries(this.stagedModalArtwork || {});
+  if (entries.length === 0) {
+    this.showToast(isEn ? 'Select at least one image before saving.' : 'Seleciona pelo menos uma imagem antes de salvar.', 'info');
+    return;
+  }
+
+  const saveBtn = document.getElementById('artwork-picker-save-btn');
+  const origText = saveBtn ? saveBtn.textContent : '';
+  if (saveBtn) {
+    saveBtn.disabled = true;
+    saveBtn.textContent = isEn ? '⏳ Saving...' : '⏳ A guardar...';
+  }
+
+  try {
+    for (const [artType, url] of entries) {
+      await this.applyModalSelectedArtwork(game, artType, url, { silent: true });
+    }
+    const modal = document.getElementById('artwork-picker-modal');
+    if (modal) {
+      modal.classList.add('hidden');
+      modal.classList.remove('in-bigpicture');
+    }
+    this.stagedModalArtwork = {};
+    this.showToast(isEn ? 'Game artwork saved successfully! 🎨' : 'Arte do jogo salva com sucesso! 🎨', 'success');
+  } catch (err) {
+    this.showToast(err.message || 'Erro ao salvar arte.', 'error');
+  } finally {
+    if (saveBtn) {
+      saveBtn.disabled = false;
+      saveBtn.textContent = origText;
+    }
+  }
+};
+
+GameLinkerApp.prototype.applyModalSelectedArtwork = async function(game, artType, url, options = {}) {
+  const isEn = this.currentLang === 'en-US';
+  const silent = !!(options && options.silent);
+  try {
+    const inLib = this.getGameInLibrary(game);
+    const extraTitles = [
+      game.title,
+      game.rawTitle,
+      inLib?.title,
+      ...(Array.isArray(game.sources) ? game.sources.map(s => s?.rawTitle || s?.title) : [])
+    ].filter(Boolean);
+
+    const res = await apiFetch('/api/steamgrid/select', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ title: game.title, gameId: game.id, type: artType, url, extraTitles })
+    });
+    const data = await res.json();
+    if (!res.ok || !data.success) throw new Error(data.error || 'Erro ao guardar arte.');
+
+    const normKey = (t) => (this.cleanGameTitle ? this.cleanGameTitle(t || '') : String(t || ''))
+      .toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+    const cleanCanon = this.canonicalGameTitle ? this.canonicalGameTitle(game.title || '').toLowerCase().trim() : (game.title || '').toLowerCase().trim();
+    const cleanBasic = this.cleanGameTitle ? this.cleanGameTitle(game.title || '').toLowerCase().trim() : cleanCanon;
+    const rawLower = (game.title || '').toLowerCase().trim();
+    const matchNorms = new Set([normKey(game.title), ...extraTitles.map(normKey)].filter(Boolean));
+
+    const cacheTarget = artType === 'hero' ? this.clientHeroCache : (artType === 'logo' ? this.clientLogoCache : this.clientCoverCache);
+    for (const existingKey of cacheTarget.keys()) {
+      if (matchNorms.has(normKey(existingKey))) {
+        cacheTarget.set(existingKey, url);
+      }
+    }
+    extraTitles.forEach(et => {
+      const lc = String(et).toLowerCase().trim();
+      const cb = this.cleanGameTitle ? this.cleanGameTitle(et).toLowerCase().trim() : lc;
+      [et, lc, cb].filter(Boolean).forEach(k => cacheTarget.set(k, url));
+    });
+    [cleanCanon, cleanBasic, rawLower, game.title].filter(Boolean).forEach(k => cacheTarget.set(k, url));
+
+    if (artType === 'grid') game.coverUrl = url;
+    else if (artType === 'hero') game.bannerUrl = url;
+    else if (artType === 'logo') game.logoUrl = url;
+
+    if (inLib) {
+      if (artType === 'grid') inLib.cover_url = url;
+      else if (artType === 'hero') inLib.banner_url = url;
+      else if (artType === 'logo') inLib.logo_url = url;
+      await this.saveInstallation(inLib, { silent: true });
+    }
+    if (Array.isArray(data.updatedLibraryItems)) {
+      for (const srvItem of data.updatedLibraryItems) {
+        if (inLib && srvItem.id === inLib.id) continue;
+        await this.saveInstallation(srvItem, { silent: true });
+      }
+    }
+    this.applyClientArtOverrides?.();
+
+    // Atualizar visual imediatamente no Modal
+    if (artType === 'hero' || (artType === 'grid' && !this.clientHeroCache.get(cleanCanon))) {
+      const backdropEl = document.getElementById('modal-cover-backdrop');
+      if (backdropEl) { backdropEl.src = url; backdropEl.classList.remove('hidden'); }
+      if (this.dom.modalCoverImg) {
+        this.dom.modalCoverImg.src = url;
+        this.dom.modalCoverImg.classList.remove('hidden');
+      }
+      if (this.dom.modalCoverBanner) this.dom.modalCoverBanner.classList.add('has-cover');
+      if (this.dom.modalCoverPlaceholder) {
+        this.dom.modalCoverPlaceholder.classList.add('hidden');
+        this.dom.modalCoverPlaceholder.style.display = 'none';
+      }
+    } else if (artType === 'logo' && this.dom.modalHeroLogoImg) {
+      this.dom.modalHeroLogoImg.src = url;
+      this.dom.modalHeroLogoImg.classList.remove('hidden');
+      if (this.dom.modalHeroTitleText) this.dom.modalHeroTitleText.classList.add('hidden');
+    }
+
+    // Atualizar views em segundo plano
+    if (this.currentView === 'home') this.renderHomeView?.();
+    else if (this.currentView === 'library') this.renderLibraryView?.();
+    else this.render?.();
+    if (this.bigPictureActive) this.updateBigPictureSpotlight?.(game);
+
+    if (!silent) {
+      const typeNames = { grid: isEn ? 'Cover' : 'Capa', hero: 'Banner', logo: isEn ? 'Logo' : 'Logótipo' };
+      this.showToast(isEn ? `${typeNames[artType]} updated successfully! 🎨` : `${typeNames[artType]} atualizado com sucesso! 🎨`, 'success');
+    }
+  } catch (err) {
+    if (!silent) this.showToast(err.message || 'Erro ao aplicar arte.', 'error');
+    else throw err;
+  }
+};
 
 // Fechar dropdowns multi-seleção ao clicar fora
 document.addEventListener('click', (e) => {

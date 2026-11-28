@@ -159,8 +159,111 @@
 
 .home-shelf-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(215px, 1fr));
   gap: 1.25rem;
+}
+
+/* Home View Grid Mode Card Alignment & Clean Typography */
+.home-shelf-grid .game-card {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  overflow: hidden;
+}
+
+.home-shelf-grid .game-card .card-content {
+  padding: 0.78rem 0.9rem 0.9rem;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  flex: 1;
+  gap: 0.55rem;
+  min-width: 0;
+}
+
+.home-shelf-grid .game-card .card-info-main {
+  display: flex;
+  flex-direction: column;
+  gap: 0.42rem;
+  min-width: 0;
+  flex: 1;
+}
+
+.home-shelf-grid .game-card .card-title {
+  margin: 0;
+  font-size: 0.95rem;
+  font-weight: 700;
+  line-height: 1.3;
+  color: var(--text-white);
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  min-height: 2.6em;
+}
+
+.home-shelf-grid .game-card .card-meta {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  flex-wrap: nowrap;
+  gap: 0.38rem;
+  font-size: 0.74rem;
+  color: var(--text-muted);
+  margin-top: auto;
+  padding-top: 0.45rem;
+  border-top: 1px solid rgba(255, 255, 255, 0.06);
+  min-width: 0;
+  overflow: hidden;
+}
+
+.home-shelf-grid .game-card .card-meta .platform-badge,
+.home-shelf-grid .game-card .card-meta .rating-badge,
+.home-shelf-grid .game-card .card-meta .meta-year,
+.home-shelf-grid .game-card .card-meta .meta-dot,
+.home-shelf-grid .game-card .card-meta .sources-count-badge {
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.home-shelf-grid .game-card .card-meta .platform-badge {
+  padding: 0.14rem 0.42rem;
+  font-size: 0.68rem;
+  font-weight: 800;
+  border-radius: 4px;
+  letter-spacing: 0.03em;
+}
+
+.home-shelf-grid .game-card .card-meta .rating-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.18rem;
+  padding: 0.14rem 0.4rem;
+  border-radius: 4px;
+  font-size: 0.7rem;
+  font-weight: 700;
+  color: #fbbf24;
+  background: rgba(245, 158, 11, 0.12);
+}
+
+.home-shelf-grid .game-card .card-meta .meta-genre {
+  min-width: 0;
+  flex: 1 1 auto;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.home-shelf-grid .game-card .card-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  margin-top: 0.2rem;
+}
+
+.home-shelf-grid .game-card .card-actions .btn {
+  height: 34px;
+  font-size: 0.8rem;
 }
 
 /* Home view in list mode (SteamGrid 92:43 Horizontal Style) */

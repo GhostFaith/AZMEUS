@@ -18,10 +18,8 @@ GameLinkerApp.prototype.initProfilesEngine = async function() {
     }
 
     const modal = document.getElementById('profiles-modal');
-    const closeBtn = document.getElementById('profiles-modal-close-btn');
     const backBtn = document.getElementById('profiles-back-btn');
     const doneBtn = document.getElementById('profiles-modal-done-btn');
-    if (closeBtn) closeBtn.onclick = () => this.closeProfilesModal();
     if (backBtn) backBtn.onclick = () => this.closeProfilesModal();
     if (doneBtn) doneBtn.onclick = () => this.closeProfilesModal();
 
@@ -146,27 +144,37 @@ GameLinkerApp.prototype.initProfilesEngine = async function() {
       };
     }
 
-    // Vincular Google Drive Cloud Saves
+    // Vincular Cloud Saves (Google Drive / OneDrive / Pasta Cloud)
+    const browseCloudBtn = document.getElementById('btn-browse-cloud-folder');
+    if (browseCloudBtn) {
+      browseCloudBtn.onclick = async () => {
+        const picked = await this.pickFolder(this.currentLang === 'en-US' ? 'Select cloud sync folder (Google Drive / OneDrive)' : 'Selecione a pasta de sincronização (Google Drive / OneDrive)');
+        const folderInput = document.getElementById('input-cloud-sync-folder');
+        if (picked && folderInput) folderInput.value = picked;
+      };
+    }
+
     const btnGDriveConnect = document.getElementById('btn-gdrive-connect');
     if (btnGDriveConnect) {
       btnGDriveConnect.onclick = async () => {
         const email = document.getElementById('input-gdrive-email')?.value?.trim();
+        const syncFolder = document.getElementById('input-cloud-sync-folder')?.value?.trim() || '';
         if (!email) {
-          this.showToast('Introduza o seu email da conta Google!', 'error');
+          this.showToast('Introduza o seu email da conta cloud!', 'error');
           return;
         }
         try {
           const res = await apiFetch('/api/saves/cloud/connect', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ email })
+            body: JSON.stringify({ email, syncFolder })
           });
           const data = await res.json();
           if (data.success) {
-            this.showToast(`Google Drive vinculado com sucesso (${data.config.accountEmail})!`, 'success');
+            this.showToast(`${data.config?.cloudProvider || 'Cloud'} vinculado com sucesso (${data.config.accountEmail})!`, 'success');
             await this.refreshCloudUI();
           } else {
-            this.showToast(data.error || 'Erro ao conectar Google Drive', 'error');
+            this.showToast(data.error || 'Erro ao conectar Cloud Saves', 'error');
           }
         } catch (e) {
           this.showToast('Erro de ligação: ' + e.message, 'error');
@@ -174,7 +182,7 @@ GameLinkerApp.prototype.initProfilesEngine = async function() {
       };
     }
 
-    // Desconectar Google Drive
+    // Desconectar Cloud
     const btnGDriveDisconnect = document.getElementById('btn-gdrive-disconnect');
     if (btnGDriveDisconnect) {
       btnGDriveDisconnect.onclick = async () => {
@@ -182,7 +190,7 @@ GameLinkerApp.prototype.initProfilesEngine = async function() {
           const res = await apiFetch('/api/saves/cloud/disconnect', { method: 'POST' });
           const data = await res.json();
           if (data.success) {
-            this.showToast('Google Drive desconectado.', 'info');
+            this.showToast('Cloud Saves desconectado.', 'info');
             await this.refreshCloudUI();
           }
         } catch (e) {
@@ -191,17 +199,24 @@ GameLinkerApp.prototype.initProfilesEngine = async function() {
       };
     }
 
-    // Sincronização Google Drive Manual
+    // Sincronização Cloud Manual
     const cloudSyncBtn = document.getElementById('btn-cloud-manual-sync');
     if (cloudSyncBtn) {
       cloudSyncBtn.onclick = async () => {
-        this.showToast('A sincronizar com Google Drive Cloud...', 'info');
+        this.showToast('A sincronizar snapshots na nuvem...', 'info');
         try {
-          const res = await apiFetch('/api/saves/cloud/sync', { method: 'POST' });
+          const res = await apiFetch('/api/saves/cloud/sync', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ id: 'all' })
+          });
           const data = await res.json();
           if (data.success) {
-            this.showToast(`Sincronização concluída! (${data.synced} saves na nuvem)`, 'success');
+            const count = data.syncedFiles ?? ((data.pushed || 0) + (data.pulled || 0));
+            this.showToast(`Sincronização concluída! (${count} ficheiro(s) sincronizado(s) em ${data.provider || 'Cloud'})`, 'success');
             await this.refreshCloudUI();
+          } else {
+            this.showToast(data.error || 'Falha na sincronização.', 'error');
           }
         } catch (e) {
           this.showToast(`Erro na sincronização: ${e.message}`, 'error');
@@ -213,7 +228,11 @@ GameLinkerApp.prototype.initProfilesEngine = async function() {
     const openFolderBtn = document.getElementById('btn-cloud-open-folder');
     if (openFolderBtn) {
       openFolderBtn.onclick = () => {
-        this.showToast('Pasta de snapshots locais: %APPDATA%\\AZMEUS\\save_backups', 'info');
+        if (this.lastCloudSavesRoot) {
+          this.openFolder(this.lastCloudSavesRoot);
+        } else {
+          this.showToast('Pasta de snapshots: backups\\saves', 'info');
+        }
       };
     }
   }
@@ -390,20 +409,25 @@ GameLinkerApp.prototype.refreshCloudUI = async function() {
       const quotaText = document.getElementById('gdrive-quota-text');
       const statCloud = document.getElementById('stat-cloud-status');
       const emailInput = document.getElementById('input-gdrive-email');
+      const folderInput = document.getElementById('input-cloud-sync-folder');
+      if (data.savesRoot) this.lastCloudSavesRoot = data.savesRoot;
+      if (folderInput && data.syncFolder && !folderInput.value) {
+        folderInput.value = data.syncFolder;
+      }
 
       if (data.connected) {
         if (statusBadge) {
-          statusBadge.textContent = '🟢 Conectado';
+          statusBadge.textContent = `🟢 Conectado (${data.cloudProvider || 'Cloud'})`;
           statusBadge.style.background = 'rgba(34, 197, 94, 0.15)';
           statusBadge.style.color = '#4ade80';
           statusBadge.style.borderColor = 'rgba(34, 197, 94, 0.3)';
         }
         if (connectForm) connectForm.classList.add('hidden');
         if (connectedInfo) connectedInfo.classList.remove('hidden');
-        if (connectedEmail) connectedEmail.textContent = data.accountEmail || 'conta@google.com';
-        if (quotaText) quotaText.textContent = data.quota || '18.4 MB / 15.0 GB';
+        if (connectedEmail) connectedEmail.textContent = `${data.accountEmail || 'conta@cloud'} • ${data.syncFolder || ''}`;
+        if (quotaText) quotaText.textContent = data.quota || '0 KB em snapshots locais';
         if (statCloud) {
-          statCloud.textContent = '🟢 Google Drive';
+          statCloud.textContent = `🟢 ${data.cloudProvider || 'Cloud'}`;
           statCloud.style.color = '#4ade80';
         }
         if (emailInput) emailInput.value = data.accountEmail || '';
@@ -513,6 +537,25 @@ GameLinkerApp.prototype.renderAchievementsList = async function() {
         });
       }
 
+      // Configurar filtros de estado (Todas / Desbloqueadas / Bloqueadas)
+      this.profileAchStatusFilter = this.profileAchStatusFilter || 'all';
+      if (filterPills) {
+        const isEn = this.currentLang === 'en-US';
+        filterPills.innerHTML = `
+          <button type="button" class="game-ach-filter-pill ${this.profileAchStatusFilter === 'all' ? 'active' : ''}" data-status="all">${isEn ? 'All' : 'Todas'}</button>
+          <button type="button" class="game-ach-filter-pill ${this.profileAchStatusFilter === 'unlocked' ? 'active' : ''}" data-status="unlocked">${isEn ? 'Unlocked' : 'Desbloqueadas'}</button>
+          <button type="button" class="game-ach-filter-pill ${this.profileAchStatusFilter === 'locked' ? 'active' : ''}" data-status="locked">${isEn ? 'Locked' : 'Bloqueadas'}</button>
+        `;
+        filterPills.querySelectorAll('.game-ach-filter-pill').forEach(btn => {
+          btn.onclick = () => {
+            filterPills.querySelectorAll('.game-ach-filter-pill').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            this.profileAchStatusFilter = btn.dataset.status || 'all';
+            this.renderProfileFilteredAchievements();
+          };
+        });
+      }
+
       // Configurar pesquisa
       if (searchInput) {
         searchInput.value = '';
@@ -533,6 +576,7 @@ GameLinkerApp.prototype.renderAchievementsList = async function() {
     if (!gridEl) return;
 
     const selectedAppId = this.profileSelectedGameAppId || 'all';
+    const statusFilter = this.profileAchStatusFilter || 'all';
     const query = this.profileAchievementsQuery || '';
 
     let list = [];
@@ -541,6 +585,12 @@ GameLinkerApp.prototype.renderAchievementsList = async function() {
     } else {
       const selectedGame = (this.profileGamesList || []).find(g => String(g.appId) === selectedAppId);
       list = selectedGame ? selectedGame.achievements : [];
+    }
+
+    if (statusFilter === 'unlocked') {
+      list = list.filter(a => !!a.unlocked);
+    } else if (statusFilter === 'locked') {
+      list = list.filter(a => !a.unlocked);
     }
 
     if (query) {
@@ -650,43 +700,66 @@ GameLinkerApp.prototype.triggerAchievement = async function(achievementId) {
 GameLinkerApp.prototype.refreshSavesList = async function(gameId) {
     const container = document.getElementById('saves-snapshots-container');
     if (!container) return;
+    let latestSnapshot = null;
 
     try {
-      const res = await apiFetch(`/api/saves/list?gameId=${encodeURIComponent(gameId)}`);
-      if (!res.ok) return;
-      const data = await res.json();
-      const snapshots = data.snapshots || [];
+      const res = await apiFetch(`/api/saves/list?id=${encodeURIComponent(gameId)}`);
+      if (res.ok) {
+        const data = await res.json();
+        const snapshots = data.snapshots || [];
+        latestSnapshot = snapshots[0] || null;
 
-      if (snapshots.length === 0) {
-        container.innerHTML = '<span style="font-size: 0.74rem; color: var(--text-muted);">Nenhum snapshot de save guardado ainda.</span>';
-      } else {
-        let html = '';
-        snapshots.forEach(s => {
-          html += `
-            <div class="snapshot-item">
-              <span>💾 Snapshot: ${this.formatDate(s.created_at)}</span>
-              <span style="font-family: var(--font-mono); color: var(--accent-cyan); font-size: 0.7rem;">${s.size || 'ZIP'}</span>
-            </div>
-          `;
-        });
-        container.innerHTML = html;
+        if (snapshots.length === 0) {
+          container.innerHTML = '<span style="font-size: 0.74rem; color: var(--text-muted);">Nenhum snapshot de save guardado ainda.</span>';
+        } else {
+          let html = '';
+          snapshots.forEach(s => {
+            const dt = s.created_at || (s.time ? new Date(s.time).toISOString() : '');
+            const sz = typeof s.size === 'number' ? this.formatBytes(s.size) : (s.size || 'ZIP');
+            html += `
+              <div class="snapshot-item">
+                <span>💾 ${this.escapeHtml(s.file || 'Snapshot')}: ${dt ? this.formatDate(dt) : ''}</span>
+                <span style="font-family: var(--font-mono); color: var(--accent-cyan); font-size: 0.7rem;">${sz}</span>
+              </div>
+            `;
+          });
+          container.innerHTML = html;
+        }
       }
     } catch (e) {}
+
+    const resolveSavePath = async () => {
+      if (this.activeModalSavePath) return this.activeModalSavePath;
+      const picked = await this.pickFolder(this.currentLang === 'en-US' ? 'Select game save folder' : 'Selecione a pasta de saves do jogo');
+      if (picked) {
+        this.activeModalSavePath = picked;
+        const pathEl = document.getElementById('saves-detected-path');
+        if (pathEl) pathEl.textContent = picked;
+      }
+      return picked;
+    };
 
     const backupBtn = document.getElementById('btn-create-save-snapshot');
     if (backupBtn) {
       backupBtn.onclick = async () => {
+        const savePath = await resolveSavePath();
+        if (!savePath) {
+          this.showToast('Selecione a pasta de saves para criar o snapshot.', 'warning');
+          return;
+        }
         this.showToast('A criar snapshot de save...', 'info');
         try {
           const res = await apiFetch('/api/saves/backup', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ gameId })
+            body: JSON.stringify({ id: gameId, title: this.activeModalGame?.title || gameId, savePath })
           });
           const data = await res.json();
           if (data.success) {
             this.showToast('Snapshot de save criado com sucesso!', 'success');
             this.refreshSavesList(gameId);
+          } else {
+            this.showToast(data.error || 'Falha ao criar snapshot.', 'error');
           }
         } catch (err) {
           this.showToast(`Erro ao criar snapshot: ${err.message}`, 'error');
@@ -694,15 +767,55 @@ GameLinkerApp.prototype.refreshSavesList = async function(gameId) {
       };
     }
 
+    const syncCloudBtn = document.getElementById('btn-sync-save-cloud');
+    if (syncCloudBtn) {
+      syncCloudBtn.onclick = async () => {
+        const orig = syncCloudBtn.innerHTML;
+        syncCloudBtn.disabled = true;
+        syncCloudBtn.innerHTML = '⏳ A sincronizar...';
+        try {
+          const res = await apiFetch('/api/saves/cloud/sync', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ id: gameId })
+          });
+          const data = await res.json();
+          if (data.success) {
+            this.showToast(`☁️ ${data.syncedFiles || 0} snapshot(s) sincronizado(s) com sucesso!`, 'success');
+          } else {
+            this.showToast(data.error || 'Erro ao sincronizar save na nuvem.', 'error');
+          }
+        } catch (err) {
+          this.showToast(`Erro na sincronização: ${err.message}`, 'error');
+        } finally {
+          syncCloudBtn.disabled = false;
+          syncCloudBtn.innerHTML = orig;
+        }
+      };
+    }
+
     const restoreBtn = document.getElementById('btn-restore-save-snapshot');
     if (restoreBtn) {
       restoreBtn.onclick = async () => {
-        if (!confirm('Deseja restaurar o snapshot mais recente?')) return;
+        if (!latestSnapshot || !latestSnapshot.file) {
+          this.showToast('Nenhum snapshot disponível para restaurar.', 'warning');
+          return;
+        }
+        const targetPath = await resolveSavePath();
+        if (!targetPath) return;
+        const okRestore = await this.showConfirmModal({
+          title: 'Restaurar Snapshot de Save',
+          message: 'Deseja restaurar o snapshot mais recente para este jogo?',
+          confirmText: 'Sim, restaurar',
+          cancelText: 'Não',
+          icon: '⏮️'
+        });
+        if (!okRestore) return;
         try {
           const res = await apiFetch('/api/saves/restore', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ gameId })
+            body: JSON.stringify({ id: gameId, backupFile: latestSnapshot.file, targetPath })
           });
           const data = await res.json();
           if (data.success) {

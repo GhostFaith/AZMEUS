@@ -2,12 +2,17 @@
  * AZMEUS - API Client & SteamGridDB Metadata Proxy Services
  */
 
-GameLinkerApp.prototype.testApiKey = async function() {
-    const customKey = (this.dom.steamgridApiKey.value || '').trim();
-    const resultBox = this.dom.apiTestResult;
+GameLinkerApp.prototype.testApiKey = async function(overrideKey = null, targetResultEl = null) {
+    const customKey = (overrideKey !== null ? overrideKey : (this.dom.steamgridApiKey?.value || '')).trim();
+    const isEn = this.currentLang === 'en-US';
+    const resultBox = targetResultEl || this.dom.apiTestResult;
     if (resultBox) {
       resultBox.style.display = 'block';
-      resultBox.innerHTML = '<span style="color: var(--accent-cyan);"><span class="spinner" style="width: 12px; height: 12px; border-width: 2px;"></span> Testando conexão com SteamGridDB...</span>';
+      resultBox.innerHTML = `<span style="color: var(--accent-cyan);"><span class="spinner" style="width: 12px; height: 12px; border-width: 2px;"></span> ${
+        customKey
+          ? (isEn ? 'Testing custom key on SteamGridDB...' : 'Testando chave personalizada no SteamGridDB...')
+          : (isEn ? 'Blank field — testing with AZMEUS default key...' : 'Campo em branco — testando com a chave padrão do AZMEUS...')
+      }</span>`;
     }
 
     try {
@@ -19,16 +24,18 @@ GameLinkerApp.prototype.testApiKey = async function() {
       const data = await resp.json();
       if (resultBox) {
         if (resp.ok && data.success) {
-          resultBox.innerHTML = `<span style="color: #10b981; font-weight: 600;">✓ ${data.message}</span>`;
-          this.showToast('SteamGridDB: Conexão bem-sucedida!', 'success');
+          resultBox.innerHTML = `<span style="color: #10b981; font-weight: 600;">✓ ${this.escapeHtml(data.message)}</span>`;
+          this.showToast(data.usedDefault
+            ? (isEn ? 'SteamGridDB: Connected using AZMEUS default key!' : 'SteamGridDB: Ligação OK com a chave padrão do AZMEUS!')
+            : (isEn ? 'SteamGridDB: Connection successful!' : 'SteamGridDB: Conexão bem-sucedida!'), 'success');
         } else {
-          resultBox.innerHTML = `<span style="color: #ef4444; font-weight: 600;">✗ ${data.message || 'Falha ao conectar.'}</span>`;
-          this.showToast('Erro ao testar chave no SteamGridDB.', 'error');
+          resultBox.innerHTML = `<span style="color: #ef4444; font-weight: 600;">✗ ${this.escapeHtml(data.message || 'Falha ao conectar.')}</span>`;
+          this.showToast(isEn ? 'Error testing SteamGridDB connection.' : 'Erro ao testar chave no SteamGridDB.', 'error');
         }
       }
     } catch (e) {
       if (resultBox) {
-        resultBox.innerHTML = `<span style="color: #ef4444;">Erro ao testar chave: ${e.message}</span>`;
+        resultBox.innerHTML = `<span style="color: #ef4444;">Erro ao testar chave: ${this.escapeHtml(e.message)}</span>`;
       }
     }
   }
@@ -112,48 +119,62 @@ GameLinkerApp.prototype.loadCoverForElement = async function(title, imgEl, wrapE
           this.clientCoverCache.set(clean, coverUrl);
           this.clientCoverCache.set(cleanGame, coverUrl);
           applyCover(coverUrl);
+          return;
         }
       }
     } catch (e) {
-      // Ignora silenciosamente, mantém o placeholder elegante
+      // Fallback nativo Rust se o servidor auxiliar estiver offline
+    }
+
+    if (window.__TAURI__ && window.__TAURI__.core) {
+      try {
+        const rustCover = await window.__TAURI__.core.invoke('fetch_game_cover', {
+          title,
+          apiKey: this.settings?.steamgridApiKey || null
+        });
+        if (rustCover) {
+          this.clientCoverCache.set(clean, rustCover);
+          this.clientCoverCache.set(cleanGame, rustCover);
+          applyCover(rustCover);
+        }
+      } catch {}
     }
   }
 
 GameLinkerApp.prototype.preloadCoversCache = async function() {
-    try {
-      const resp = await apiFetch('/api/covers/cache');
-      if (resp.ok) {
-        const json = await resp.json();
-        if (json.success && json.cache) {
-          for (const [k, v] of Object.entries(json.cache)) {
-            const url = typeof v === 'string' ? v : (v && v.url ? v.url : '');
-            if (url) {
-              const rawKey = k.toLowerCase().trim();
-              const cleanKey = this.cleanGameTitle(k).toLowerCase().trim();
-              this.clientCoverCache.set(rawKey, url);
-              if (cleanKey) this.clientCoverCache.set(cleanKey, url);
-            }
-          }
-        }
+    const populateMapFromCacheObj = (targetMap, cacheObj) => {
+      if (!targetMap || !cacheObj) return;
+      for (const [k, v] of Object.entries(cacheObj)) {
+        const url = typeof v === 'string' ? v : (v && v.url ? v.url : '');
+        if (!url) continue;
+        const rawKey = k.toLowerCase().trim();
+        const cleanKey = this.cleanGameTitle ? this.cleanGameTitle(k).toLowerCase().trim() : rawKey;
+        const canonKey = this.canonicalGameTitle ? this.canonicalGameTitle(k).toLowerCase().trim() : cleanKey;
+        if (rawKey) targetMap.set(rawKey, url);
+        if (cleanKey) targetMap.set(cleanKey, url);
+        if (canonKey) targetMap.set(canonKey, url);
       }
-    } catch {}
+    };
 
     try {
-      const respH = await apiFetch('/api/heroes/cache');
-      if (respH.ok) {
-        const jsonH = await respH.json();
-        if (jsonH.success && jsonH.cache) {
-          for (const [k, v] of Object.entries(jsonH.cache)) {
-            const url = typeof v === 'string' ? v : (v && v.url ? v.url : '');
-            if (url) {
-              const rawKey = k.toLowerCase().trim();
-              const cleanKey = this.cleanGameTitle(k).toLowerCase().trim();
-              this.clientHeroCache.set(rawKey, url);
-              if (cleanKey) this.clientHeroCache.set(cleanKey, url);
-            }
-          }
-        }
+      const [rC, rH, rL] = await Promise.allSettled([
+        apiFetch('/api/covers/cache'),
+        apiFetch('/api/heroes/cache'),
+        apiFetch('/api/logos/cache')
+      ]);
+      if (rC.status === 'fulfilled' && rC.value.ok) {
+        const j = await rC.value.json();
+        if (j.success && j.cache) populateMapFromCacheObj(this.clientCoverCache, j.cache);
       }
+      if (rH.status === 'fulfilled' && rH.value.ok) {
+        const j = await rH.value.json();
+        if (j.success && j.cache) populateMapFromCacheObj(this.clientHeroCache, j.cache);
+      }
+      if (rL.status === 'fulfilled' && rL.value.ok) {
+        const j = await rL.value.json();
+        if (j.success && j.cache) populateMapFromCacheObj(this.clientLogoCache, j.cache);
+      }
+      this.applyClientArtOverrides?.();
     } catch {}
   }
 

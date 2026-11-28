@@ -108,19 +108,23 @@ GameLinkerApp.prototype.renderDownloadsView = function(targetContainer) {
     torrentList.forEach(task => {
       const isDownloading = task.status === 'downloading';
       const isPaused = task.status === 'paused';
-      const isCompleted = task.status === 'completed';
+      const isSeeding = task.status === 'seeding';
+      const isCompleted = task.status === 'completed' || isSeeding;
       const isError = task.status === 'error';
 
       const downloadedStr = this.formatBytes(task.downloaded);
       const totalStr = task.total > 0 ? this.formatBytes(task.total) : (isEn ? 'Calculating...' : 'Calculando...');
       const speedMB = ((task.downloadSpeed || 0) / (1024 * 1024)).toFixed(2);
-      const progress = Math.min(100, Math.round((task.progress || 0) * 100));
+      const upSpeedMB = ((task.uploadSpeed || 0) / (1024 * 1024)).toFixed(2);
+      const uploadedStr = this.formatBytes(task.uploaded || 0);
+      const progress = isCompleted ? 100 : Math.min(100, Math.round((task.progress || 0) * 100));
       const peers = task.numPeers || 0;
       const eta = this.formatEta(task.timeRemaining);
 
       let statusPillClass = 'downloading';
       let statusLabel = isEn ? `Downloading (${progress}%)` : `Baixando (${progress}%)`;
       if (isPaused) { statusPillClass = 'paused'; statusLabel = isEn ? 'Paused' : 'Pausado'; }
+      else if (isSeeding) { statusPillClass = 'completed'; statusLabel = isEn ? `🌱 Seeding (↑ ${upSpeedMB} MB/s)` : `🌱 Semeando (↑ ${upSpeedMB} MB/s)`; }
       else if (isCompleted) { statusPillClass = 'completed'; statusLabel = isEn ? 'Completed' : 'Concluído'; }
       else if (isError) { statusPillClass = 'error'; statusLabel = isEn ? 'Error' : 'Erro'; }
 
@@ -182,11 +186,13 @@ GameLinkerApp.prototype.renderDownloadsView = function(targetContainer) {
 
               <div class="download-task-meta-row">
                 <div>
-                  ${isCompleted 
-                    ? `${isEn ? 'Finished size' : 'Tamanho final'}: ${downloadedStr} • ${task.path || 'Downloads'}` 
-                    : (isError
-                        ? `<span style="color: var(--accent-danger);">${task.error || (isEn ? 'Download failed' : 'Falha no download')}</span>`
-                        : `${downloadedStr} ${isEn ? 'of' : 'de'} ${totalStr} • ${speedPeersText}`)}
+                  ${isSeeding
+                    ? `${isEn ? 'Seeding' : 'A semear'} • ↑ ${upSpeedMB} MB/s (${uploadedStr} ${isEn ? 'uploaded' : 'enviados'}) • 👥 ${peers} peers`
+                    : (isCompleted 
+                        ? `${isEn ? 'Finished size' : 'Tamanho final'}: ${downloadedStr} • ${task.path || 'Downloads'}` 
+                        : (isError
+                            ? `<span style="color: var(--accent-danger);">${task.error || (isEn ? 'Download failed' : 'Falha no download')}</span>`
+                            : `${downloadedStr} ${isEn ? 'of' : 'de'} ${totalStr} • ${speedPeersText}`))}
                 </div>
                 <div class="download-task-actions">
                   ${isDownloading ? `
@@ -197,8 +203,13 @@ GameLinkerApp.prototype.renderDownloadsView = function(targetContainer) {
                     <button class="btn btn-primary btn-sm" onclick="app.resumeTorrent('${hashKey}')">${isEn ? 'Resume' : 'Continuar'}</button>
                     <button class="btn btn-ghost btn-sm" onclick="app.cancelTorrent('${hashKey}')">${isEn ? 'Cancel' : 'Cancelar'}</button>
                   ` : ''}
+                  ${isSeeding ? `
+                    <button class="btn btn-secondary btn-sm" onclick="app.stopTorrentSeeding('${hashKey}')">⏹️ ${isEn ? 'Stop Seeding' : 'Parar Seeding'}</button>
+                  ` : ''}
                   ${isCompleted ? `
-                    <button class="btn btn-secondary btn-sm" onclick="app.openFolder('${task.path || ''}')">${isEn ? 'Open Folder' : 'Abrir Pasta'}</button>
+                    ${/\.iso$/i.test(task.name || task.title || '') ? `<button class="btn btn-secondary btn-sm" onclick="app.mountDownloadIso('${hashKey}')">💿 ${isEn ? 'Mount ISO' : 'Montar ISO'}</button>` : ''}
+                    <button class="btn btn-secondary btn-sm" data-action="inspect-dl-link" data-task-id="${this.escapeHtml(hashKey)}" data-path="${this.escapeHtml(task.path || '')}">🔗 ${isEn ? 'Link Game' : 'Vincular'}</button>
+                    <button class="btn btn-secondary btn-sm" data-action="open-folder" data-path="${this.escapeHtml(task.path || '')}">${isEn ? 'Open Folder' : 'Abrir Pasta'}</button>
                     <button class="btn btn-primary btn-sm" onclick="app.switchView('library')">${isEn ? 'View in Library' : 'Ver na Biblioteca'}</button>
                     <button class="btn btn-ghost btn-sm" onclick="app.cancelTorrent('${hashKey}', true)">${isEn ? 'Remove' : 'Remover'}</button>
                   ` : ''}
@@ -302,7 +313,10 @@ GameLinkerApp.prototype.renderDownloadsView = function(targetContainer) {
                     <button class="btn btn-ghost btn-sm" onclick="app.cancelDownload('${task.id}')">${isEn ? 'Cancel' : 'Cancelar'}</button>
                   ` : ''}
                   ${isCompleted ? `
-                    <button class="btn btn-secondary btn-sm" onclick="app.openFolder('${task.destination_path || ''}')">${isEn ? 'Open Folder' : 'Abrir Pasta'}</button>
+                    ${/\.(zip|rar|7z|tar|gz|tgz)$/i.test(task.file_name || '') ? `<button class="btn btn-secondary btn-sm" onclick="app.extractDownloadTask('${task.id}')">📦 ${isEn ? 'Extract' : 'Extrair'}</button>` : ''}
+                    ${/\.iso$/i.test(task.file_name || '') ? `<button class="btn btn-secondary btn-sm" onclick="app.mountDownloadIso('${task.id}')">💿 ${isEn ? 'Mount ISO' : 'Montar ISO'}</button>` : ''}
+                    <button class="btn btn-secondary btn-sm" data-action="inspect-dl-link" data-task-id="${this.escapeHtml(task.id)}" data-path="${this.escapeHtml(task.extracted_dir || task.destination_path || '')}">🔗 ${isEn ? 'Link Game' : 'Vincular'}</button>
+                    <button class="btn btn-secondary btn-sm" data-action="open-folder" data-path="${this.escapeHtml(task.destination_path || '')}">${isEn ? 'Open Folder' : 'Abrir Pasta'}</button>
                     <button class="btn btn-primary btn-sm" onclick="app.switchView('library')">${isEn ? 'View in Library' : 'Ver na Biblioteca'}</button>
                     <button class="btn btn-ghost btn-sm" onclick="app.cancelDownload('${task.id}', true)">${isEn ? 'Remove' : 'Remover'}</button>
                   ` : ''}
@@ -330,6 +344,22 @@ GameLinkerApp.prototype.renderDownloadsView = function(targetContainer) {
         }
       };
     }
+    target.querySelectorAll('[data-action="open-folder"]').forEach(btn => {
+      btn.onclick = (e) => {
+        e.stopPropagation();
+        if (btn.dataset.path) this.openFolder(btn.dataset.path);
+      };
+    });
+    target.querySelectorAll('[data-action="inspect-dl-link"]').forEach(btn => {
+      btn.onclick = async (e) => {
+        e.stopPropagation();
+        const tid = btn.dataset.taskId;
+        const task = (this.downloads || []).find(t => t.id === tid) || (this.torrentTasks || []).find(t => (t.infoHash || t.id) === tid);
+        if (task) {
+          await this.inspectAndLinkDownload(task, btn.dataset.path || task.destination_path || task.path);
+        }
+      };
+    });
     if (this.dom.paginationContainer) this.dom.paginationContainer.innerHTML = '';
   }
 
@@ -391,6 +421,10 @@ GameLinkerApp.prototype.updateDownloadsViewLive = function() {
         if (task.status === 'paused') {
           pill.className = 'download-task-status-pill paused';
           pill.textContent = isEn ? 'Paused' : 'Pausado';
+        } else if (task.status === 'seeding') {
+          const upMB = ((task.uploadSpeed || 0) / (1024 * 1024)).toFixed(2);
+          pill.className = 'download-task-status-pill completed';
+          pill.textContent = isEn ? `🌱 Seeding (↑ ${upMB} MB/s)` : `🌱 Semeando (↑ ${upMB} MB/s)`;
         } else if (task.status === 'completed') {
           pill.className = 'download-task-status-pill completed';
           pill.textContent = isEn ? 'Completed' : 'Concluído';
@@ -404,7 +438,12 @@ GameLinkerApp.prototype.updateDownloadsViewLive = function() {
       }
 
       const meta = card.querySelector('.download-task-meta-row > div:first-child');
-      if (meta && task.status !== 'completed') {
+      if (meta && task.status === 'seeding') {
+        const upMB = ((task.uploadSpeed || 0) / (1024 * 1024)).toFixed(2);
+        const upStr = this.formatBytes(task.uploaded || 0);
+        const peers = task.numPeers || 0;
+        meta.textContent = `${isEn ? 'Seeding' : 'A semear'} • ↑ ${upMB} MB/s (${upStr} ${isEn ? 'uploaded' : 'enviados'}) • 👥 ${peers} peers`;
+      } else if (meta && task.status !== 'completed') {
         const downloadedStr = this.formatBytes(task.downloaded);
         const totalStr = task.total > 0 ? this.formatBytes(task.total) : (isEn ? 'Calculating...' : 'Calculando...');
         const speedMB = ((task.downloadSpeed || 0) / (1024 * 1024)).toFixed(2);

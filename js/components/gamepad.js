@@ -95,10 +95,10 @@ GameLinkerApp.prototype.startGamepadLoop = function() {
 
           // 2. Navegação dentro de Páginas / Modais abertos no Big Picture:
           if (this.isAnyModalOpenInBigPicture && this.isAnyModalOpenInBigPicture()) {
-            const activeModal = document.querySelector('.modal-backdrop.in-bigpicture:not(.hidden)');
+            const activeModal = document.querySelector('.modal-backdrop.in-bigpicture:not(.hidden), #sources-modal:not(.hidden), #recomp-setup-modal:not(.hidden), #cloudflare-challenge-modal:not(.hidden)');
             if (activeModal) {
               const focusables = Array.from(activeModal.querySelectorAll(
-                '.btn-back, .btn, .tab-btn, .profile-tab-btn, .platform-tab, button:not([disabled]), .form-input, .custom-select, [tabindex="0"]'
+                '.btn-back, .btn, .tab-btn, .profile-tab-btn, .platform-tab, .btn-multi-dropdown, .modal-platform-group-header, .game-ach-filter-pill, .profile-ach-game-pill, .source-switch-toggle input, button:not([disabled]), .form-input, .custom-select, input[type="checkbox"], [tabindex="0"]'
               )).filter(el => {
                 const r = el.getBoundingClientRect();
                 return r.width > 0 && r.height > 0 && !el.closest('.hidden');
@@ -115,8 +115,14 @@ GameLinkerApp.prototype.startGamepadLoop = function() {
                   this.setGamepadFocus(focusables[this.modalFocusIndex]);
                 } else if (btnA) {
                   this._lastGamepadAction = now + 150;
-                  if (focusables[this.modalFocusIndex]) {
-                    focusables[this.modalFocusIndex].click();
+                  const target = focusables[this.modalFocusIndex];
+                  if (target) {
+                    if (target.tagName === 'SELECT' && target.options?.length) {
+                      target.selectedIndex = (target.selectedIndex + 1) % target.options.length;
+                      target.dispatchEvent(new Event('change', { bubbles: true }));
+                    } else {
+                      target.click();
+                    }
                   }
                 }
               }
@@ -140,19 +146,25 @@ GameLinkerApp.prototype.startGamepadLoop = function() {
             }
           }
 
-          // 3. Navegação normal no Carrossel do Big Picture:
-          if (dLeft) {
+          // 3. Navegação completa por todas as zonas do Big Picture (Topbar, Categorias, Filtros, Prateleiras/Carrossel, Ações):
+          if (dUp) {
             this._lastGamepadAction = now;
-            this.navigateBigPicture(-1);
+            this.navigateBigPictureZone('up');
+          } else if (dDown) {
+            this._lastGamepadAction = now;
+            this.navigateBigPictureZone('down');
+          } else if (dLeft) {
+            this._lastGamepadAction = now;
+            this.navigateBigPictureZone('left');
           } else if (dRight) {
             this._lastGamepadAction = now;
-            this.navigateBigPicture(1);
+            this.navigateBigPictureZone('right');
           } else if (btnA) {
             this._lastGamepadAction = now + 150;
-            this.launchBigPictureFocusedGame();
+            this.activateBigPictureFocusedElement();
           } else if (btnB) {
             this._lastGamepadAction = now + 150;
-            this.closeBigPicture();
+            this.backBigPictureZone();
           } else if (btnX) {
             this._lastGamepadAction = now + 150;
             this.toggleFavoriteBigPictureFocusedGame();
@@ -161,7 +173,7 @@ GameLinkerApp.prototype.startGamepadLoop = function() {
             this.openOSK();
           } else if (btnLB || btnRB) {
             this._lastGamepadAction = now + 200;
-            const cats = ['hot', 'library', 'recomp', 'all', 'downloads'];
+            const cats = ['home', 'hot', 'library', 'recomp', 'all', 'downloads'];
             const curIdx = cats.indexOf(this.bigPictureCategory);
             const nextIdx = btnRB ? (curIdx + 1) % cats.length : (curIdx - 1 + cats.length) % cats.length;
             const targetBtn = document.querySelector(`.bp-cat-btn[data-cat="${cats[nextIdx]}"]`);
@@ -191,9 +203,19 @@ GameLinkerApp.prototype.startGamepadLoop = function() {
             }
           } else if (btnB) {
             this._lastGamepadAction = now + 150;
-            this.closeModal();
-            const profilesModal = document.getElementById('profiles-modal');
-            if (profilesModal) profilesModal.classList.add('hidden');
+            const isOpen = (id) => {
+              const el = document.getElementById(id);
+              return el && !el.classList.contains('hidden');
+            };
+            if (isOpen('cloudflare-challenge-modal')) this.closeCloudflareChallengeModal?.();
+            else if (isOpen('recomp-setup-modal')) this.closeRecompSetupModal?.();
+            else if (isOpen('scan-games-modal')) this.closeScanModal?.();
+            else if (isOpen('add-game-modal')) this.closeAddGameModal?.();
+            else if (isOpen('downloads-modal')) this.closeDownloadsModal?.();
+            else if (isOpen('sources-modal')) this.closeSourcesModal?.();
+            else if (isOpen('game-modal')) this.closeModal?.();
+            else if (isOpen('profiles-modal')) this.closeProfilesModal?.();
+            else if (isOpen('settings-modal')) this.closeSettingsModal?.();
           } else if (btnY) {
             this._lastGamepadAction = now + 250;
             this.dom.searchInput?.focus();
