@@ -1,7 +1,7 @@
 /**
  * AZMEUS - Multi-Source Desktop Launcher
  * Compiled Modular Bundle (Built from js/ architecture)
- * Generated at: 2026-11-29T08:17:26.562Z
+ * Generated at: 2026-11-29T08:27:54.003Z
  */
 
 // ==========================================================================
@@ -161,11 +161,6 @@ const I18N_DICT = {
     sourcesTitle: 'Fontes de Jogos & Repositórios',
     sourcesSubtitle: 'Adiciona URLs ou importa ficheiros JSON com catálogos externos para expandir o teu lançador.',
     tabSuggestions: 'Fontes Oficiais',
-    tabHydra: '🛡️ Hydra Library (Trusted)',
-    hydraTitle: 'Repositórios da Comunidade Hydra (Apenas Verificados)',
-    hydraDesc: 'Fontes comunitárias auditadas e com selo oficial "Trusted" em library.hydra.wiki. O AZMEUS conecta-se diretamente a estes repositórios.',
-    btnRefreshHydra: 'Atualizar Lista',
-    hydraLoading: 'A carregar fontes verificadas da Hydra Library...',
     btnDetectDownloads: 'Detetar e Importar do Downloads',
     btnOpenInBrowser: 'Abrir Link Novamente',
     btnPasteClipboard: 'Colar do Clipboard',
@@ -330,11 +325,6 @@ const I18N_DICT = {
     sourcesTitle: 'Game Sources & Repositories',
     sourcesSubtitle: 'Add URLs or import JSON game catalogs to expand your library.',
     tabSuggestions: 'Official Sources',
-    tabHydra: '🛡️ Hydra Library (Trusted)',
-    hydraTitle: 'Hydra Community Sources (Trusted Only)',
-    hydraDesc: 'Community repositories audited with the official "Trusted" badge on library.hydra.wiki. AZMEUS connects to these external feeds safely.',
-    btnRefreshHydra: 'Refresh List',
-    hydraLoading: 'Loading trusted sources from Hydra Library...',
     btnDetectDownloads: 'Detect & Import from Downloads',
     btnOpenInBrowser: 'Open Link Again',
     btnPasteClipboard: 'Paste from Clipboard',
@@ -1635,22 +1625,6 @@ GameLinkerApp.prototype.bindEvents = function() {
         const name = quickAddBtn.dataset.name;
         const suggestedFile = quickAddBtn.dataset.suggestedFile;
         this.handleAddSourceByUrl(url, name, suggestedFile);
-        return;
-      }
-
-      const copyHydraBtn = e.target.closest('[data-action="copy-hydra-url"]');
-      if (copyHydraBtn && copyHydraBtn.dataset.url) {
-        const isEn = this.currentLang === 'en-US';
-        navigator.clipboard.writeText(copyHydraBtn.dataset.url).then(() => {
-          this.showToast(isEn ? 'Source URL copied to clipboard!' : 'URL da fonte copiada para a área de transferência!', 'success');
-        }).catch(() => {
-          this.showToast(copyHydraBtn.dataset.url, 'info');
-        });
-        return;
-      }
-
-      if (e.target.closest('#btn-refresh-hydra')) {
-        this.loadAndRenderHydraSources(true);
         return;
       }
 
@@ -10535,7 +10509,7 @@ GameLinkerApp.prototype.saveSettingsFromForm = function() {
   GameLinkerApp.prototype.openSourcesModal = function(defaultTabId = null) {
     this.renderSourcesListInModal();
 
-    const targetTab = (defaultTabId && defaultTabId !== 'tab-suggestions' && defaultTabId !== 'tab-hydra')
+    const targetTab = (defaultTabId && defaultTabId !== 'tab-suggestions')
       ? defaultTabId
       : 'tab-upload';
     if (this.dom.sourcesModal) {
@@ -10965,10 +10939,6 @@ GameLinkerApp.prototype.handlePasteFromClipboard = async function() {
     }
   }
 
-GameLinkerApp.prototype.loadAndRenderHydraSources = function() {
-    // Desativado: o AZMEUS não recomenda fontes externas nem exibe listas da Hydra.
-  }
-
 GameLinkerApp.prototype.handleImportJsonText = async function(jsonText, name, options = {}) {
     const silent = !!(options && options.silent);
     try {
@@ -11385,8 +11355,10 @@ GameLinkerApp.prototype.bindProfilesListeners = function() {
           const data = await res.json();
           if (!res.ok || !data.success) {
             if (data.needsOAuthConfig) {
+              const details = document.getElementById('cloud-oauth-config-drawer')?.closest('#tab-profile-cloud')?.querySelector('details');
+              if (details) details.open = true;
               document.getElementById('cloud-oauth-config-drawer')?.classList.remove('hidden');
-              this.showToast('Configure o Google OAuth Client ID abaixo para conectar via navegador.', 'warning');
+              this.showToast('Falta configurar o Google OAuth Client ID (AZMEUS_GDRIVE_CLIENT_ID) uma única vez para autenticar via Google.', 'warning');
               return;
             }
             this.showToast(data.error || 'Erro ao iniciar OAuth Google Drive.', 'error');

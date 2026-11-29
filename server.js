@@ -1761,11 +1761,43 @@ function decryptSecretObj(payload) {
   }
 }
 
+function readBundledGDriveOAuthConfig() {
+  let clientId = (process.env.AZMEUS_GDRIVE_CLIENT_ID || '').trim();
+  let clientSecret = (process.env.AZMEUS_GDRIVE_CLIENT_SECRET || '').trim();
+  if (!clientId) {
+    try {
+      const cfgPath = path.join(__dirname, 'oauth_config.json');
+      if (fs.existsSync(cfgPath)) {
+        const j = JSON.parse(fs.readFileSync(cfgPath, 'utf8'));
+        if (j.clientId) clientId = String(j.clientId).trim();
+        if (j.clientSecret) clientSecret = String(j.clientSecret).trim();
+      }
+    } catch {}
+  }
+  if (!clientId) {
+    try {
+      const envPath = path.join(__dirname, '.env');
+      if (fs.existsSync(envPath)) {
+        const lines = fs.readFileSync(envPath, 'utf8').split(/\r?\n/);
+        for (const l of lines) {
+          const m = l.match(/^\s*([A-Z0-9_]+)\s*=\s*(.+?)\s*$/);
+          if (!m) continue;
+          const val = m[2].replace(/^["']|["']$/g, '');
+          if (m[1] === 'AZMEUS_GDRIVE_CLIENT_ID' && val) clientId = val;
+          if (m[1] === 'AZMEUS_GDRIVE_CLIENT_SECRET' && val) clientSecret = val;
+        }
+      }
+    } catch {}
+  }
+  return { clientId, clientSecret };
+}
+
 function defaultCloudAccountsState() {
+  const bundled = readBundledGDriveOAuthConfig();
   return {
     oauthClient: {
-      clientId: process.env.AZMEUS_GDRIVE_CLIENT_ID || '',
-      clientSecret: process.env.AZMEUS_GDRIVE_CLIENT_SECRET || ''
+      clientId: bundled.clientId,
+      clientSecret: bundled.clientSecret
     },
     defaultAccountId: null,
     settings: {
@@ -7769,65 +7801,6 @@ if ($res -eq [System.Windows.Forms.DialogResult]::OK -and $dialog.SelectedPath) 
   }
 
   // ------------------------------------------------------------------------
-  // API: Hydra Library (Trusted Sources Only)
-  // ------------------------------------------------------------------------
-  if (pathname === '/api/hydra/sources' && req.method === 'GET') {
-    try {
-      const forceRefresh = parsedUrl.searchParams.get('refresh') === 'true';
-      const now = Date.now();
-      if (!forceRefresh && global._hydraTrustedCache && (now - global._hydraTrustedCache.timestamp < 10 * 60 * 1000)) {
-        return sendJson(200, global._hydraTrustedCache.data);
-      }
-
-      console.log('[Hydra Library] Consultando fontes verificadas em https://api.hydralibrary.com/sources?status=Trusted');
-      const fetchRes = await fetch('https://api.hydralibrary.com/sources?status=Trusted', {
-        headers: {
-          'Accept': 'application/json',
-          'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36 AZMEUS/2.0'
-        }
-      });
-
-      if (!fetchRes.ok) {
-        throw new Error(`HTTP ${fetchRes.status} ${fetchRes.statusText}`);
-      }
-
-      const raw = await fetchRes.json();
-      const allSources = raw.sources || raw || [];
-      // Filtrar ESTRITAMENTE apenas fontes com status "Trusted"
-      const trustedOnly = allSources.filter(s => Array.isArray(s.status) && s.status.includes('Trusted'));
-
-      const responsePayload = {
-        success: true,
-        source: 'https://library.hydra.wiki/sources/',
-        count: trustedOnly.length,
-        sources: trustedOnly.map(s => ({
-          id: s.id,
-          title: s.title || s.name,
-          description: s.description || '',
-          url: s.url || s.link || '',
-          gamesCount: s.gamesCount || (s.stats ? s.stats.games : 0) || 0,
-          status: s.status,
-          topDownloadOption: s.topDownloadOption || [],
-          suggestedFileName: (s.url && s.url.split('/').pop().endsWith('.json')) ? s.url.split('/').pop() : `${(s.title || 'source').toLowerCase().replace(/[^a-z0-9]/g, '_')}.json`
-        }))
-      };
-
-      global._hydraTrustedCache = {
-        timestamp: now,
-        data: responsePayload
-      };
-
-      return sendJson(200, responsePayload);
-    } catch (err) {
-      console.error('[Hydra Library Error]', err.message);
-      return sendJson(500, {
-        success: false,
-        error: 'Não foi possível carregar as fontes do library.hydra.wiki: ' + err.message
-      });
-    }
-  }
-
-  // ------------------------------------------------------------------------
   // Abertura de URLs externas no navegador padrão do sistema (Tauri / Web)
   // ------------------------------------------------------------------------
   if (pathname === '/api/open-external-url' && req.method === 'POST') {
@@ -7897,7 +7870,7 @@ if ($res -eq [System.Windows.Forms.DialogResult]::OK -and $dialog.SelectedPath) 
       }
       recentJsonFiles.sort((a, b) => b.mtimeMs - a.mtimeMs);
 
-      // 1. Prioridade: arquivo recente com nome correspondente (ex: fitgirl.json, fitgirl (1).json)
+      // 1. Prioridade: arquivo recente com nome correspondente (ex: catalog.json, catalog (1).json)
       if (baseName && recentJsonFiles.length > 0) {
         const matchingRecent = recentJsonFiles.find(f => {
           const lower = f.name.toLowerCase();
@@ -8022,14 +7995,14 @@ if ($res -eq [System.Windows.Forms.DialogResult]::OK -and $dialog.SelectedPath) 
       const suggestedName = (url.split('/').pop().endsWith('.json')) ? url.split('/').pop() : 'source.json';
 
       if (!fetchRes.ok) {
-        if (fetchRes.status === 403 || url.includes('hydralinks.cloud')) {
+        if (fetchRes.status === 403) {
           return sendJson(200, {
             success: false,
             cloudflare: true,
             url: url,
             name: name,
             suggestedFileName: suggestedName,
-            error: 'Esta fonte está protegida pelo Cloudflare Turnstile anti-bot. Abra no navegador para validar e salvar.'
+            error: 'Esta fonte retornou acesso restrito / verificação anti-bot (HTTP 403). Abra no navegador para validar e salvar.'
           });
         }
         throw new Error(`Falha ao baixar fonte: HTTP ${fetchRes.status} ${fetchRes.statusText}`);
@@ -8461,9 +8434,20 @@ if ($res -eq [System.Windows.Forms.DialogResult]::OK -and $dialog.SelectedPath) 
     '/package.json',
     '/package-lock.json',
     '/sources.json',
+    '/pkg_keys.json',
+    '/accounts.json',
+    '/profiles.json',
+    '/cloud_config.json',
+    '/cloud_accounts.json',
+    '/save_mappings.json',
+    '/pending_cloud_sync.json',
     '/covers_cache.json',
     '/heroes_cache.json',
-    '/logos_cache.json'
+    '/logos_cache.json',
+    '/hltb_cache.json',
+    '/steam_appids_cache.json',
+    '/achievements_cache',
+    '/library_installations.json'
   ];
   if (blockedPrefixesOrFiles.some(b => lowerPath === b || lowerPath.startsWith(b + '/') || lowerPath.startsWith(b + '?'))) {
     res.writeHead(403, { 'Content-Type': 'text/plain; charset=utf-8' });
