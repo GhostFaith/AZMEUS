@@ -5,11 +5,27 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="referrer" content="no-referrer">
   <title>AZMEUS</title>
+  <style>
+    html, body {
+      background-color: #050608;
+      color: #f3f4f6;
+      margin: 0;
+      padding: 0;
+      min-height: 100vh;
+    }
+    .app-splash-screen {
+      position: fixed;
+      inset: 0;
+      z-index: 99999;
+      background: #050608;
+    }
+  </style>
   <link rel="stylesheet" href="styles/main.css">
   <link rel="icon" type="image/png" href="icons/icon.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+  <noscript><link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet"></noscript>
 </head>
 <body class="launcher-theme-dark">
   <!-- =========================================================================
@@ -134,8 +150,30 @@
         </button>
       </nav>
 
+      <!-- Quick Library Rail (VILauncher-inspired compact game switcher) -->
+      <div class="sidebar-library-section" id="sidebar-library-section">
+        <div class="sidebar-lib-head">
+          <span class="sidebar-lib-title" data-i18n="navLibrary">MY GAMES</span>
+          <span class="sidebar-lib-count" id="sidebar-lib-count">0</span>
+        </div>
+        <div class="sidebar-lib-search-wrap">
+          <span class="sidebar-lib-search-icon">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+          </span>
+          <input type="text" id="sidebar-library-search" class="sidebar-lib-search" placeholder="Filtrar biblioteca..." autocomplete="off" spellcheck="false">
+        </div>
+        <div class="sidebar-library-list" id="sidebar-library-list">
+          <div class="sidebar-lib-empty">Nenhum jogo na biblioteca ainda.</div>
+        </div>
+      </div>
+
       <!-- Rodapé da Sidebar -->
-      <div class="sidebar-footer"></div>
+      <div class="sidebar-footer">
+        <button type="button" id="sidebar-quick-add-btn" class="sidebar-quick-add-btn" onclick="app.openAddGameModal()" title="Adicionar jogo local ou importar fontes JSON">
+          <span>＋</span>
+          <span>Adicionar Jogo / Fonte</span>
+        </button>
+      </div>
     </aside>
 
     <!-- =========================================================================
@@ -384,223 +422,259 @@
       </div>
     </div>
     <div class="modal-dialog modal-recomp-hud">
-      <!-- Panoramic Banner com Vignette Gradiente -->
-      <div class="modal-cover-banner" id="modal-cover-banner">
-        <img id="modal-cover-backdrop" src="" alt="" class="modal-cover-backdrop hidden">
-        <img id="modal-cover-img" src="" alt="" class="modal-cover-image hidden">
-        <div id="modal-cover-placeholder" class="modal-cover-placeholder"></div>
-        <div class="modal-cover-vignette"></div>
-        <div class="modal-hero-logo-container" id="modal-hero-logo-container">
-          <img id="modal-hero-logo-img" class="modal-hero-logo-img hidden" alt="">
-          <h2 id="modal-hero-title-text" class="modal-hero-title-text hidden"></h2>
+      <!-- Atmospheric Hero Showcase (VILauncher Hierarchy + AZMEUS Palette) -->
+      <div class="gd-hero-showcase">
+        <div class="modal-cover-banner" id="modal-cover-banner">
+          <img id="modal-cover-backdrop" src="" alt="" class="modal-cover-backdrop hidden">
+          <img id="modal-cover-img" src="" alt="" class="modal-cover-image hidden">
+          <div id="modal-cover-placeholder" class="modal-cover-placeholder"></div>
+          <div class="modal-cover-vignette"></div>
+        </div>
+
+        <div class="gd-hero-foreground">
+          <div class="gd-hero-top-row">
+            <div class="gd-hero-titles">
+              <div class="modal-badges-row">
+                <span id="modal-platform-badge" class="platform-badge">Platform</span>
+                <span id="modal-source-badge" class="source-badge">Source</span>
+              </div>
+              <div class="modal-hero-logo-container" id="modal-hero-logo-container">
+                <img id="modal-hero-logo-img" class="modal-hero-logo-img hidden" alt="">
+                <h2 id="modal-hero-title-text" class="modal-hero-title-text hidden"></h2>
+              </div>
+              <h2 id="modal-title" class="modal-title gd-sr-title">Game Title</h2>
+            </div>
+            <button id="modal-close-btn" class="modal-close hidden" title="Close">&times;</button>
+          </div>
+
+          <!-- Horizontal Key Metrics Strip -->
+          <div class="gd-metrics-strip">
+            <div class="gd-metric-item">
+              <span class="meta-value highlight" id="modal-size">-</span>
+              <span class="meta-label" data-i18n="modalFileSize">FILE SIZE</span>
+            </div>
+            <div class="gd-metric-item">
+              <span class="meta-value" id="modal-platform">-</span>
+              <span class="meta-label" data-i18n="modalPlatform">PLATFORM &amp; RATING</span>
+            </div>
+            <div class="gd-metric-item">
+              <span class="meta-value" id="modal-date">-</span>
+              <span class="meta-label" data-i18n="modalUploadDate">UPLOAD DATE</span>
+            </div>
+            <div class="gd-metric-item">
+              <span class="meta-value" id="gd-metric-hltb">-</span>
+              <span class="meta-label">MAIN STORY (HLTB)</span>
+            </div>
+            <div class="gd-metric-item">
+              <span class="meta-value" id="gd-metric-status">Catálogo</span>
+              <span class="meta-label">ESTADO NA BIBLIOTECA</span>
+            </div>
+          </div>
+
+          <!-- Barra de Ações Direta no Hero -->
+          <div class="game-details-action-bar">
+            <div class="action-bar-left">
+              <button id="modal-kill-game-btn" class="btn btn-danger btn-lg hidden" title="Encerrar processo em execução">
+                ⏹ <span id="modal-kill-btn-label">Encerrar Processo</span>
+              </button>
+              <button id="modal-play-game-btn" class="btn btn-primary btn-glow btn-lg hidden" title="Launch game now" data-i18n="playNowBtn">
+                <span>▶</span> <span id="modal-play-btn-label">Jogar Agora</span>
+              </button>
+              <button id="modal-recomp-setup-btn" class="btn btn-primary btn-recomp-setup btn-glow btn-lg hidden" title="Automated Recompilation Setup with original game ROM">
+                <span data-i18n="installRecompBtn">⚡ Instalar Recomp</span>
+              </button>
+              <button id="modal-btn-download-torrent" class="btn btn-magnet btn-lg hidden" title="Download torrent directly inside the launcher" data-i18n="downloadTorrentLauncher">
+                <span>⚡ Baixar Torrent</span>
+              </button>
+              <button id="modal-start-download-btn" class="btn btn-primary btn-glow btn-lg hidden" title="Download directly in Launcher" data-i18n="downloadInLauncherBtn">
+                <span>📥 Baixar no Launcher</span>
+              </button>
+              <a id="modal-download-link" href="#" class="hidden" style="display: none !important;"></a>
+            </div>
+            <div class="action-bar-right">
+              <button id="modal-configure-btn" class="btn btn-secondary btn-lg" title="Configurar executável, argumentos e pasta do jogo">
+                <span>⚙️</span> <span id="modal-configure-btn-label">Configurar</span>
+              </button>
+              <button id="modal-open-folder-btn" class="btn btn-secondary btn-lg hidden" title="Abrir pasta local do jogo / download">
+                <span>📂</span> <span id="modal-open-folder-btn-label">Abrir Pasta</span>
+              </button>
+              <button id="modal-customize-art-btn" class="btn btn-secondary btn-lg" title="Escolher Capa, Banner e Logótipo no SteamGridDB">
+                <span>🎨</span> <span id="modal-customize-art-btn-label">Alterar Arte</span>
+              </button>
+              <button id="modal-fav-btn" class="btn btn-secondary btn-lg" data-i18n="favoriteBtn">
+                <span>⭐</span> <span>Favorito</span>
+              </button>
+              <button id="modal-add-library-btn" class="btn btn-secondary btn-lg" title="Adicionar à biblioteca local" data-i18n="addLibraryBtn">
+                <span>📁</span> <span>Adicionar à Biblioteca</span>
+              </button>
+            </div>
+          </div>
         </div>
       </div>
 
-      <!-- Barra de Ações Direta por Baixo da Imagem Panorâmica -->
-      <div class="game-details-action-bar">
-        <div class="action-bar-left">
-          <button id="modal-kill-game-btn" class="btn btn-danger btn-lg hidden" title="Encerrar processo em execução">
-            ⏹ <span id="modal-kill-btn-label">Encerrar Processo</span>
-          </button>
-          <button id="modal-play-game-btn" class="btn btn-primary btn-glow btn-lg hidden" title="Launch game now" data-i18n="playNowBtn">
-            <span>▶</span> <span id="modal-play-btn-label">Jogar Agora</span>
-          </button>
-          <button id="modal-recomp-setup-btn" class="btn btn-primary btn-recomp-setup btn-glow btn-lg hidden" title="Automated Recompilation Setup with original game ROM">
-            <span data-i18n="installRecompBtn">⚡ Instalar Recomp</span>
-          </button>
-          <button id="modal-btn-download-torrent" class="btn btn-magnet btn-lg hidden" title="Download torrent directly inside the launcher" data-i18n="downloadTorrentLauncher">
-            <span>⚡ Baixar Torrent</span>
-          </button>
-          <button id="modal-start-download-btn" class="btn btn-primary btn-glow btn-lg hidden" title="Download directly in Launcher" data-i18n="downloadInLauncherBtn">
-            <span>📥 Baixar no Launcher</span>
-          </button>
-          <a id="modal-download-link" href="#" class="hidden" style="display: none !important;"></a>
-        </div>
-        <div class="action-bar-right">
-          <button id="modal-configure-btn" class="btn btn-secondary btn-lg" title="Configurar executável, argumentos e pasta do jogo">
-            <span>⚙️</span> <span id="modal-configure-btn-label">Configurar</span>
-          </button>
-          <button id="modal-open-folder-btn" class="btn btn-secondary btn-lg hidden" title="Abrir pasta local do jogo / download">
-            <span>📂</span> <span id="modal-open-folder-btn-label">Abrir Pasta</span>
-          </button>
-          <button id="modal-customize-art-btn" class="btn btn-secondary btn-lg" title="Escolher Capa, Banner e Logótipo no SteamGridDB">
-            <span>🎨</span> <span id="modal-customize-art-btn-label">Alterar Arte</span>
-          </button>
-          <button id="modal-fav-btn" class="btn btn-secondary btn-lg" data-i18n="favoriteBtn">
-            <span>⭐</span> <span>Favorito</span>
-          </button>
-          <button id="modal-add-library-btn" class="btn btn-secondary btn-lg" title="Adicionar à biblioteca local" data-i18n="addLibraryBtn">
-            <span>📁</span> <span>Adicionar à Biblioteca</span>
-          </button>
-        </div>
-      </div>
+      <!-- Underline Tab Navigation Bar -->
+      <nav class="gd-tabs-bar" id="gd-tabs-bar">
+        <button type="button" class="gd-tab-btn active" data-gd-tab="overview">Overview &amp; Fontes</button>
+        <button type="button" class="gd-tab-btn" data-gd-tab="saves">Cloud Saves</button>
+        <button type="button" class="gd-tab-btn" data-gd-tab="achievements">
+          Conquistas <span class="gd-tab-count hidden" id="gd-tab-ach-badge">0</span>
+        </button>
+        <button type="button" class="gd-tab-btn" data-gd-tab="settings">Definições &amp; Pasta</button>
+      </nav>
 
-      <div class="modal-header">
-        <div class="modal-title-wrap">
-          <div class="modal-badges-row">
-            <span id="modal-platform-badge" class="platform-badge">Platform</span>
-            <span id="modal-source-badge" class="source-badge">Source</span>
-          </div>
-          <h2 id="modal-title" class="modal-title">Game Title</h2>
-        </div>
-        <button id="modal-close-btn" class="modal-close" title="Close">&times;</button>
-      </div>
+      <div class="modal-body gd-body">
+        <!-- TAB 1: Overview (2-Column Layout) -->
+        <div class="gd-panel active" data-gd-panel="overview">
+          <div class="gd-overview-grid">
+            <div class="gd-overview-main">
+              <!-- Dedicated PC Recomp Highlight Card -->
+              <div class="modal-recomp-highlight-card hidden" id="modal-recomp-highlight-card">
+                <div class="recomp-highlight-left">
+                  <div class="recomp-highlight-tag">⚡ PC RECOMP DISPONÍVEL</div>
+                  <div class="recomp-highlight-title" id="recomp-highlight-title">Versão Recompilada Nativa para PC</div>
+                  <div class="recomp-highlight-desc">Execute nativamente no Windows a 60+ FPS com suporte a ecrã panorâmico Ultrawide, texturas HD e sem necessitar de emulador!</div>
+                </div>
+                <div class="recomp-highlight-right">
+                  <button type="button" class="btn btn-primary btn-recomp-highlight-btn" id="btn-recomp-highlight-action">
+                    ⚡ Executar PC Recomp
+                  </button>
+                </div>
+              </div>
 
-      <div class="modal-body">
-        <!-- Recomp HUD Specs Grid -->
-        <div class="modal-meta-grid">
-          <div class="meta-card">
-            <span class="meta-label" data-i18n="modalFileSize">FILE SIZE</span>
-            <span class="meta-value highlight" id="modal-size">-</span>
-          </div>
-          <div class="meta-card">
-            <span class="meta-label" data-i18n="modalUploadDate">UPLOAD DATE</span>
-            <span class="meta-value" id="modal-date">-</span>
-          </div>
-          <div class="meta-card">
-            <span class="meta-label" data-i18n="modalPlatform">PLATFORM</span>
-            <span class="meta-value" id="modal-platform">-</span>
-          </div>
-          <div class="meta-card">
-            <span class="meta-label" data-i18n="modalForumLink">FORUM / OFFICIAL INFO</span>
-            <div class="meta-value" id="modal-forum-link">-</div>
-          </div>
-        </div>
+              <!-- Seção de Seleção de Fontes & Versões -->
+              <div class="modal-section hidden" id="modal-sources-selector-section">
+                <div class="section-label-row">
+                  <span class="meta-label" id="modal-sources-label">FONTES &amp; VERSÕES DISPONÍVEIS (<span id="modal-sources-count">1</span>)</span>
+                  <span class="modal-sources-hint" id="modal-sources-hint">Selecione a versão/repack desejada para download</span>
+                </div>
+                <div class="modal-sources-toolbar-container modal-platform-tabs" id="modal-platform-tabs"></div>
+                <div id="modal-sources-list" class="modal-sources-list"></div>
+              </div>
 
-        <!-- HowLongToBeat Campaign Stats -->
-        <div class="modal-hltb-bar hidden" id="modal-hltb-bar">
-          <div class="hltb-col">
-            <span class="hltb-label">HISTÓRIA PRINCIPAL</span>
-            <span class="hltb-val" id="hltb-main-story">-</span>
-          </div>
-          <div class="hltb-col">
-            <span class="hltb-label">HISTÓRIA + EXTRAS</span>
-            <span class="hltb-val" id="hltb-main-extra">-</span>
-          </div>
-          <div class="hltb-col">
-            <span class="hltb-label">100% COMPLETIONIST</span>
-            <span class="hltb-val" id="hltb-completionist">-</span>
-          </div>
-          <span class="hltb-badge-source">HLTB ⏱️</span>
-        </div>
+              <!-- Seção de Mirrors / Links de Download -->
+              <div class="modal-section gd-card-panel">
+                <div class="section-label-row">
+                  <span class="meta-label" id="modal-links-label" data-i18n="modalLinksLabel">AVAILABLE DOWNLOAD LINKS</span>
+                  <button id="modal-copy-primary-link" class="btn btn-sm btn-secondary" data-i18n="modalCopyPrimary">Copy Primary Link</button>
+                </div>
+                <div id="modal-links-container" class="modal-mirrors-list"></div>
+              </div>
 
-        <!-- Dedicated PC Recomp Highlight Card (Agente 2) -->
-        <div class="modal-recomp-highlight-card hidden" id="modal-recomp-highlight-card">
-          <div class="recomp-highlight-left">
-            <div class="recomp-highlight-tag">⚡ PC RECOMP DISPONÍVEL</div>
-            <div class="recomp-highlight-title" id="recomp-highlight-title">Versão Recompilada Nativa para PC</div>
-            <div class="recomp-highlight-desc">Execute nativamente no Windows a 60+ FPS com suporte a ecrã panorâmico Ultrawide, texturas HD e sem necessitar de emulador!</div>
-          </div>
-          <div class="recomp-highlight-right">
-            <button type="button" class="btn btn-primary btn-recomp-highlight-btn" id="btn-recomp-highlight-action">
-              ⚡ Executar PC Recomp
-            </button>
+              <div class="modal-section gd-card-panel" id="modal-hash-section">
+                <span class="meta-label" data-i18n="modalInfoHash">INFO HASH (BTIH)</span>
+                <div class="hash-tag" id="modal-hash">-</div>
+              </div>
+            </div>
+
+            <aside class="gd-overview-aside">
+              <!-- HowLongToBeat Campaign Stats -->
+              <div class="modal-hltb-bar hidden" id="modal-hltb-bar">
+                <div class="hltb-col">
+                  <span class="hltb-label">HISTÓRIA PRINCIPAL</span>
+                  <span class="hltb-val" id="hltb-main-story">-</span>
+                </div>
+                <div class="hltb-col">
+                  <span class="hltb-label">HISTÓRIA + EXTRAS</span>
+                  <span class="hltb-val" id="hltb-main-extra">-</span>
+                </div>
+                <div class="hltb-col">
+                  <span class="hltb-label">100% COMPLETIONIST</span>
+                  <span class="hltb-val" id="hltb-completionist">-</span>
+                </div>
+                <span class="hltb-badge-source">HLTB ⏱️</span>
+              </div>
+
+              <!-- Forum & Official Info Card -->
+              <div class="gd-aside-card">
+                <span class="meta-label" data-i18n="modalForumLink">FORUM / OFFICIAL INFO</span>
+                <div class="meta-value" id="modal-forum-link" style="margin-top: 0.45rem;">-</div>
+              </div>
+
+              <!-- Pasta de Instalação -->
+              <div class="modal-section modal-install-dir-section" id="modal-install-dir-section" style="margin-top: 0;">
+                <div class="section-label-row">
+                  <span class="meta-label">PASTA DE INSTALAÇÃO</span>
+                </div>
+                <div style="display: flex; gap: 0.5rem; align-items: center;">
+                  <input type="text" id="modal-install-dir-input" class="form-input flex-1" placeholder="D:\Games" readonly>
+                  <button type="button" id="btn-modal-change-install-dir" class="btn btn-secondary btn-sm">
+                    📁 <span data-i18n="changeDirBtn">Alterar...</span>
+                  </button>
+                </div>
+              </div>
+            </aside>
           </div>
         </div>
 
-        <!-- Secção de Definições do Jogo & Pasta / Downloads -->
-        <div class="modal-section modal-game-settings-card" id="modal-game-settings-card">
-          <div class="section-label-row">
-            <span class="meta-label" id="modal-game-settings-heading">⚙️ DEFINIÇÕES DO JOGO & DOWNLOADS</span>
-            <div style="display: flex; gap: 0.45rem; flex-wrap: wrap;">
-              <button type="button" id="modal-settings-configure-btn" class="btn btn-secondary btn-sm">⚙️ Configurar Jogo</button>
-              <button type="button" id="modal-settings-folder-btn" class="btn btn-secondary btn-sm hidden">📂 Abrir Pasta</button>
-              <button type="button" id="modal-settings-art-btn" class="btn btn-primary btn-sm">🎨 Personalizar Arte (SteamGridDB)</button>
+        <!-- TAB 2: Cloud Saves -->
+        <div class="gd-panel" data-gd-panel="saves">
+          <!-- Seção de Saves & Cloud Sync (Multi-Account Google Drive) -->
+          <div class="modal-section modal-saves-section hidden" id="modal-saves-section">
+            <div class="section-label-row">
+              <span class="meta-label">💾 GESTÃO DE SAVES &amp; BACKUP LOCAL / GOOGLE DRIVE</span>
+              <span class="saves-status-tag" id="saves-status-tag">A verificar...</span>
+            </div>
+            <div class="saves-panel-card">
+              <div class="saves-path-line">
+                <span class="saves-path-lbl">Pasta de Saves:</span>
+                <span class="saves-path-txt" id="saves-detected-path">A pesquisar diretório...</span>
+                <button type="button" class="btn btn-xs btn-secondary" id="btn-change-save-path" title="Definir manualmente a pasta de saves deste jogo">📁 Alterar</button>
+              </div>
+              <div class="saves-account-row">
+                <label for="select-game-cloud-account" class="saves-path-lbl">Conta Google Drive / Cloud:</label>
+                <select id="select-game-cloud-account" class="custom-select saves-account-select">
+                  <option value="default">Usar Conta Padrão</option>
+                </select>
+              </div>
+              <div class="saves-actions-bar">
+                <button type="button" class="btn btn-sm btn-secondary" id="btn-create-save-snapshot">
+                  💾 Criar Snapshot Local
+                </button>
+                <button type="button" class="btn btn-sm btn-primary" id="btn-sync-save-cloud">
+                  ☁️ Sincronizar Google Drive
+                </button>
+                <button type="button" class="btn btn-sm btn-secondary" id="btn-restore-save-snapshot">
+                  ⏮️ Restaurar Último Save
+                </button>
+              </div>
+              <div class="saves-snapshots-container" id="saves-snapshots-container"></div>
             </div>
           </div>
-          <div class="modal-game-settings-summary" id="modal-game-settings-summary">
-            <!-- Preenchido dinamicamente (caminho do executável, pasta de trabalho, download ativo/concluído) -->
-          </div>
         </div>
 
-        <!-- Seção de Seleção de Fontes & Versões (Deduplicação & Agregação Canônica) -->
-        <div class="modal-section hidden" id="modal-sources-selector-section">
-          <div class="section-label-row">
-            <span class="meta-label" id="modal-sources-label">FONTES & VERSÕES DISPONÍVEIS (<span id="modal-sources-count">1</span>)</span>
-            <span class="modal-sources-hint" id="modal-sources-hint">Selecione a versão/repack desejada para download</span>
-          </div>
-          <!-- Platform Tabs & Multi-Select Filter Toolbar -->
-          <div class="modal-sources-toolbar-container modal-platform-tabs" id="modal-platform-tabs"></div>
-          <div id="modal-sources-list" class="modal-sources-list">
-            <!-- Gerado dinamicamente -->
-          </div>
-        </div>
-
-        <!-- Seção de Mirrors / Links de Download -->
-        <div class="modal-section">
-          <div class="section-label-row">
-            <span class="meta-label" id="modal-links-label" data-i18n="modalLinksLabel">AVAILABLE DOWNLOAD LINKS</span>
-            <button id="modal-copy-primary-link" class="btn btn-sm btn-secondary" data-i18n="modalCopyPrimary">Copy Primary Link</button>
-          </div>
-          <div id="modal-links-container" class="modal-mirrors-list">
-            <!-- Gerado dinamicamente -->
-          </div>
-        </div>
-
-        <!-- Seção de Escolha de Pasta de Instalação / Download -->
-        <div class="modal-section modal-install-dir-section" id="modal-install-dir-section">
-          <div class="section-label-row">
-            <span class="meta-label">PASTA DE INSTALAÇÃO</span>
-          </div>
-          <div style="display: flex; gap: 0.5rem; align-items: center;">
-            <input type="text" id="modal-install-dir-input" class="form-input flex-1" placeholder="D:\Games" readonly>
-            <button type="button" id="btn-modal-change-install-dir" class="btn btn-secondary">
-              📁 <span data-i18n="changeDirBtn">Alterar...</span>
-            </button>
-          </div>
-        </div>
-
-        <!-- Seção de Saves & Cloud Sync (Agente 4) -->
-        <div class="modal-section modal-saves-section hidden" id="modal-saves-section">
-          <div class="section-label-row">
-            <span class="meta-label">💾 GESTÃO DE SAVES & BACKUP LOCAL / NUVEM</span>
-            <span class="saves-status-tag" id="saves-status-tag">A verificar...</span>
-          </div>
-          <div class="saves-panel-card">
-            <div class="saves-path-line">
-              <span class="saves-path-lbl">Pasta de Saves:</span>
-              <span class="saves-path-txt" id="saves-detected-path">A pesquisar diretório...</span>
+        <!-- TAB 3: Conquistas -->
+        <div class="gd-panel" data-gd-panel="achievements">
+          <div class="modal-section modal-achievements-section" id="modal-game-achievements-section">
+            <div class="section-label-row">
+              <span class="meta-label">🏆 CONQUISTAS DO JOGO</span>
+              <span class="game-ach-progress-text" id="game-ach-progress-text">A carregar conquistas...</span>
             </div>
-            <div class="saves-actions-bar">
-              <button type="button" class="btn btn-sm btn-secondary" id="btn-create-save-snapshot">
-                💾 Criar Snapshot Local
-              </button>
-              <button type="button" class="btn btn-sm btn-secondary" id="btn-sync-save-cloud">
-                ☁️ Sincronizar Google Drive
-              </button>
-              <button type="button" class="btn btn-sm btn-secondary" id="btn-restore-save-snapshot">
-                ⏮️ Restaurar Último Save
-              </button>
+            <div class="game-ach-progress-bar-wrap">
+              <div class="game-ach-progress-bar-fill" id="game-ach-progress-fill" style="width: 0%;"></div>
             </div>
-            <div class="saves-snapshots-container" id="saves-snapshots-container"></div>
+            <div class="game-ach-toolbar" id="modal-game-achievements-toolbar">
+              <div class="game-ach-filter-pills" id="modal-game-ach-filter-pills"></div>
+              <div class="game-ach-search-wrap">
+                <input type="text" id="modal-game-ach-search" class="game-ach-search-input" placeholder="🔍 Pesquisar conquistas..." autocomplete="off" />
+              </div>
+            </div>
+            <div class="game-achievements-grid" id="modal-game-achievements-grid"></div>
           </div>
         </div>
 
-        <!-- Seção de Conquistas Reais do Jogo (In-Game Achievements) -->
-        <div class="modal-section modal-achievements-section" id="modal-game-achievements-section">
-          <div class="section-label-row">
-            <span class="meta-label">🏆 CONQUISTAS DO JOGO</span>
-            <span class="game-ach-progress-text" id="game-ach-progress-text">A carregar conquistas...</span>
-          </div>
-          <div class="game-ach-progress-bar-wrap">
-            <div class="game-ach-progress-bar-fill" id="game-ach-progress-fill" style="width: 0%;"></div>
-          </div>
-          <div class="game-ach-toolbar" id="modal-game-achievements-toolbar">
-            <div class="game-ach-filter-pills" id="modal-game-ach-filter-pills">
-              <!-- Filtros Todos / Desbloqueados / Bloqueados -->
+        <!-- TAB 4: Definições & Arte -->
+        <div class="gd-panel" data-gd-panel="settings">
+          <div class="modal-section modal-game-settings-card" id="modal-game-settings-card">
+            <div class="section-label-row">
+              <span class="meta-label" id="modal-game-settings-heading">⚙️ DEFINIÇÕES DO JOGO &amp; DOWNLOADS</span>
+              <div style="display: flex; gap: 0.45rem; flex-wrap: wrap;">
+                <button type="button" id="modal-settings-configure-btn" class="btn btn-secondary btn-sm">⚙️ Configurar Jogo</button>
+                <button type="button" id="modal-settings-folder-btn" class="btn btn-secondary btn-sm hidden">📂 Abrir Pasta</button>
+                <button type="button" id="modal-settings-art-btn" class="btn btn-primary btn-sm">🎨 Personalizar Arte (SteamGridDB)</button>
+              </div>
             </div>
-            <div class="game-ach-search-wrap">
-              <input type="text" id="modal-game-ach-search" class="game-ach-search-input" placeholder="🔍 Pesquisar conquistas..." autocomplete="off" />
-            </div>
+            <div class="modal-game-settings-summary" id="modal-game-settings-summary"></div>
           </div>
-          <div class="game-achievements-grid" id="modal-game-achievements-grid">
-            <!-- Gerado dinamicamente com as conquistas reais do jogo -->
-          </div>
-        </div>
-
-        <div class="modal-section" id="modal-hash-section">
-          <span class="meta-label" data-i18n="modalInfoHash">INFO HASH (BTIH)</span>
-          <div class="hash-tag" id="modal-hash">-</div>
         </div>
       </div>
     </div>
@@ -738,24 +812,24 @@
               AZMEUS uses the <strong>SteamGridDB</strong> API to fetch high-resolution posters for games across all consoles (with automatic fallback to Steam Store).
             </p>
 
-            <!-- Status da Chave de API Protegida -->
+            <!-- Status da Chave de API -->
             <div class="api-key-status-card">
               <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 0.5rem;">
                 <div style="display: flex; align-items: center; gap: 0.5rem;">
                   <span id="api-status-badge" class="badge-direct" data-i18n="apiKeyActive">
-                    Active & Protected Key
+                    Steam Store Fallback Active
                   </span>
-                  <span id="api-key-masked" class="masked-key-text">2e70•••••••••••••••••••••••••84ad</span>
+                  <span id="api-key-masked" class="masked-key-text">Not configured</span>
                 </div>
-                <button id="btn-test-api-key" class="btn btn-secondary btn-sm" title="Test SteamGridDB API key (blank uses AZMEUS default key)">
+                <button id="btn-test-api-key" class="btn btn-secondary btn-sm" title="Test SteamGridDB API key">
                   <span data-i18n="btnTestConnection">Test Connection</span>
                 </button>
               </div>
               <p style="font-size: 0.85rem; color: var(--text-secondary); margin: 0;" data-i18n="keySecurityNotice">
-                <strong>Key Security:</strong> The default API key is securely protected on the local backend server and never exposed to the public internet. All covers are fetched safely through the local proxy.
+                <strong>Key Security:</strong> Your SteamGridDB API key is stored only in your local configuration (`config.json`) and never exposed publicly. When unset, AZMEUS automatically falls back to official Steam Store artwork.
               </p>
               <p class="input-hint" style="margin-top: 0.45rem; color: var(--accent-cyan);">
-                💡 Dica: Se o campo da chave personalizada estiver em branco, clicar em <strong>Test Connection</strong> testa automaticamente a ligação usando a chave padrão do AZMEUS.
+                💡 Dica: Pode obter uma chave API gratuita no SteamGridDB para capas e logótipos personalizados em alta resolução.
               </p>
               <div id="api-test-result" style="margin-top: 0.5rem; font-size: 0.85rem; display: none;"></div>
             </div>
@@ -1252,12 +1326,12 @@
               <div class="input-with-action">
                 <input type="password" id="cfg-steamgrid-api-key" class="form-input flex-1" placeholder="Paste your API key here...">
               </div>
-              <p class="input-hint" data-i18n="hintSteamGridKey">Deixe o campo em branco para usar e testar a ligação com a chave padrão integrada do AZMEUS (ou insira a sua própria chave API).</p>
+              <p class="input-hint" data-i18n="hintSteamGridKey">Insira a sua chave gratuita do SteamGridDB (ou deixe em branco para usar o fallback automático da Steam Store).</p>
             </div>
             <div style="margin-top: 0.75rem; display: flex; gap: 0.5rem; align-items: center; flex-wrap: wrap;">
               <button id="btn-cfg-save-api-key" class="btn btn-primary btn-sm" data-i18n="btnSaveKey">Save Key</button>
               <button id="btn-cfg-test-api-key" class="btn btn-secondary btn-sm" data-i18n="btnTestConnection">Test Connection</button>
-              <span style="font-size: 0.76rem; color: var(--text-muted);">💡 Em branco = testa com a chave padrão do AZMEUS</span>
+              <span style="font-size: 0.76rem; color: var(--text-muted);">💡 Fallback automático Steam Store ativo sem chave</span>
             </div>
             <div id="cfg-api-test-result" class="input-hint" style="margin-top: 0.65rem; display: none;"></div>
           </div>
@@ -1364,6 +1438,52 @@
             <button type="button" id="btn-recomp-browse-rom" class="btn btn-secondary">
               📁 Browse ROM...
             </button>
+          </div>
+          <div class="recomp-pkg-toggle-row">
+            <button type="button" id="btn-recomp-toggle-pkg-unpacker" class="btn btn-outline-cyan btn-sm">
+              📦 Tem um ficheiro .PKG? Descompactar PKG
+            </button>
+            <span class="recomp-pkg-hint">Descompacte ficheiros .PKG de PS4 diretamente aqui sem sair da app</span>
+          </div>
+
+          <div id="recomp-pkg-panel" class="recomp-pkg-panel hidden">
+            <div class="recomp-pkg-panel-header">
+              <strong>📦 Descompactador Nativo PS4 (.PKG)</strong>
+              <span class="badge badge-subtle">fPKG / PFS Unpacker</span>
+            </div>
+            <div class="recomp-pkg-field-row">
+              <input type="text" id="recomp-pkg-path" class="form-input flex-1" placeholder="Selecione o ficheiro .pkg (ex: CUSA00001.pkg)" readonly>
+              <button type="button" id="btn-recomp-browse-pkg" class="btn btn-secondary btn-sm">
+                📄 Selecionar .PKG
+              </button>
+            </div>
+            <div id="recomp-pkg-info" class="recomp-pkg-info-badge hidden"></div>
+            <div class="recomp-pkg-field-row">
+              <input type="text" id="recomp-pkg-dest" class="form-input flex-1" placeholder="Pasta de destino para ficheiros extraídos">
+              <button type="button" id="btn-recomp-browse-pkg-dest" class="btn btn-secondary btn-sm">
+                📁 Destino
+              </button>
+            </div>
+            <div class="recomp-pkg-actions">
+              <button type="button" id="btn-recomp-start-pkg-unpack" class="btn btn-primary btn-sm">
+                ⚡ Descompactar .PKG Agora
+              </button>
+              <button type="button" id="btn-recomp-use-unpacked" class="btn btn-outline-cyan btn-sm hidden">
+                ✅ Usar Pasta no Recomp
+              </button>
+              <button type="button" id="btn-recomp-open-unpacked" class="btn btn-secondary btn-sm hidden">
+                📂 Abrir Pasta
+              </button>
+            </div>
+            <div id="recomp-pkg-progress-box" class="recomp-pkg-progress-box hidden">
+              <div class="recomp-pkg-progress-meta">
+                <span id="recomp-pkg-status-text">A preparar...</span>
+                <span id="recomp-pkg-progress-pct">0%</span>
+              </div>
+              <div class="recomp-pkg-progress-track">
+                <div id="recomp-pkg-progress-bar" class="recomp-pkg-progress-fill" style="width: 0%;"></div>
+              </div>
+            </div>
           </div>
         </div>
 
@@ -1617,51 +1737,132 @@
           </div>
         </div>
 
-        <!-- Tab 4: Google Drive Cloud Settings -->
+        <!-- Tab 4: Google Drive Multi-Account Cloud Saves -->
         <div class="profile-tab-content" id="tab-profile-cloud">
           <div class="cloud-settings-card">
             <div class="cloud-header-status">
               <span class="cloud-icon">☁️</span>
-              <div class="cloud-title-block">
-                <h4>Conector Google Drive Cloud Saves</h4>
-                <p>Vincule a sua conta Google para sincronizar e proteger os seus ficheiros de progresso na pasta <code>AZMEUS_SAVES/</code></p>
+              <div class="cloud-title-block" style="flex: 1;">
+                <div style="display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; flex-wrap: wrap;">
+                  <h4>Google Drive Cloud Saves (Multi-Contas)</h4>
+                  <span class="cloud-status-badge" id="cloud-connection-status">A verificar...</span>
+                </div>
+                <p>Faça login com a sua conta Google para conectar o Drive e guardar automaticamente os saves em <code>Azmeus/Saves/&lt;Nome do jogo&gt;/</code>. Adicione uma ou várias contas e desconecte quando quiser.</p>
               </div>
             </div>
 
-            <!-- Formulário de Conexão Google Drive -->
-            <div class="cloud-auth-box" id="cloud-auth-box" style="margin: 1.25rem 0; padding: 1.25rem; background: rgba(255,255,255,0.03); border: 1px solid var(--border-subtle); border-radius: var(--radius-md);">
-              <div class="cloud-auth-status-line" style="margin-bottom: 1rem;">
-                <span style="font-weight: 600;">Status do Google Drive:</span>
-                <span class="cloud-status-badge" id="cloud-connection-status">A verificar...</span>
-              </div>
+            <!-- Barra de Ações de Conexão -->
+            <div class="cloud-connect-toolbar">
+              <button type="button" class="btn btn-primary btn-glow" id="btn-gdrive-oauth-add">
+                🔑 Iniciar Sessão Google & Conectar Drive
+              </button>
+              <button type="button" class="btn btn-secondary" id="btn-cloud-toggle-local-form">
+                📁 + Adicionar Pasta Cloud Local
+              </button>
+              <button type="button" class="btn btn-ghost btn-sm" id="btn-cloud-toggle-oauth-cfg">
+                ⚙️ Configurar Credenciais OAuth
+              </button>
+            </div>
 
-              <div id="cloud-connect-form" style="display: flex; flex-direction: column; gap: 0.75rem;">
-                <div style="display: flex; gap: 0.5rem; align-items: flex-end;">
-                  <div class="form-group flex-1" style="display: flex; flex-direction: column; gap: 0.35rem; margin: 0;">
-                    <label style="font-size: 0.75rem; color: var(--text-muted); font-weight: 600;">EMAIL DA CONTA CLOUD (GOOGLE DRIVE / ONEDRIVE)</label>
-                    <input type="email" id="input-gdrive-email" class="form-input" placeholder="exemplo@gmail.com">
-                  </div>
-                  <button type="button" class="btn btn-primary" id="btn-gdrive-connect" style="white-space: nowrap;">
-                    🔗 Conectar Cloud
-                  </button>
+            <!-- Estado de OAuth em curso -->
+            <div id="cloud-oauth-pending-banner" class="cloud-oauth-pending hidden">
+              <span class="spinner" style="width: 14px; height: 14px; border-width: 2px;"></span>
+              <span>A aguardar autorização da conta Google no navegador...</span>
+              <button type="button" class="btn btn-xs btn-ghost" id="btn-cloud-oauth-cancel">Cancelar</button>
+            </div>
+
+            <!-- Drawer Configurável: Credenciais Google OAuth2 Desktop -->
+            <div id="cloud-oauth-config-drawer" class="cloud-drawer hidden">
+              <div class="cloud-drawer-header">
+                <strong>Credenciais Google Cloud OAuth 2.0 (Desktop / Web App)</strong>
+                <span class="cloud-drawer-hint">Permite autenticar qualquer conta Google via navegador com escopo restrito <code>drive.file</code></span>
+              </div>
+              <div class="cloud-oauth-steps">
+                <span>1. Crie um projeto no Google Cloud Console e ative a <strong>Google Drive API</strong>.</span>
+                <span>2. Crie um OAuth Client ID e adicione o Redirect URI: <code id="cloud-oauth-redirect-uri">http://127.0.0.1:3000/api/cloud/gdrive/oauth/callback</code> <button type="button" class="btn btn-xs btn-ghost" id="btn-copy-oauth-redirect">📋 Copiar</button></span>
+              </div>
+              <div class="cloud-drawer-grid">
+                <div class="form-group" style="margin:0;">
+                  <label>GOOGLE CLIENT ID</label>
+                  <input type="text" id="input-cloud-oauth-client-id" class="form-input" placeholder="123456789-xxxx.apps.googleusercontent.com">
                 </div>
-                <div class="form-group" style="display: flex; flex-direction: column; gap: 0.35rem; margin: 0;">
-                  <label style="font-size: 0.75rem; color: var(--text-muted); font-weight: 600;">PASTA DE SINCRONIZAÇÃO (AUTO-DETETADA OU PERSONALIZADA)</label>
-                  <div class="input-with-action">
-                    <input type="text" id="input-cloud-sync-folder" class="form-input flex-1" placeholder="Detetada automaticamente (OneDrive / Google Drive)">
-                    <button type="button" class="btn btn-secondary btn-sm" id="btn-browse-cloud-folder">📁 Escolher Pasta</button>
-                  </div>
+                <div class="form-group" style="margin:0;">
+                  <label>CLIENT SECRET (OPCIONAL PARA PKCE)</label>
+                  <input type="password" id="input-cloud-oauth-client-secret" class="form-input" placeholder="GOCSPX-...">
                 </div>
               </div>
+              <div style="display:flex; justify-content:flex-end; gap:0.5rem; margin-top:0.75rem;">
+                <button type="button" class="btn btn-sm btn-primary" id="btn-save-cloud-oauth-cfg">💾 Guardar Credenciais OAuth</button>
+              </div>
+            </div>
 
-              <div id="cloud-connected-info" class="hidden" style="margin-top: 1rem; padding-top: 1rem; border-top: 1px solid var(--border-subtle); display: flex; justify-content: space-between; align-items: center;">
-                <div>
-                  <div style="font-size: 0.85rem; color: #fff; font-weight: 700;">Conta Vinculada: <span id="gdrive-connected-email" style="color: var(--accent-cyan);">-</span></div>
-                  <div style="font-size: 0.75rem; color: var(--text-muted); margin-top: 0.2rem;">Espaço Utilizado: <span id="gdrive-quota-text">18.4 MB / 15.0 GB</span></div>
+            <!-- Drawer: Adicionar Pasta Cloud Local (Google Drive Desktop / OneDrive / Pasta) -->
+            <div id="cloud-local-form-drawer" class="cloud-drawer hidden">
+              <div class="cloud-drawer-header">
+                <strong>Adicionar Conta / Pasta Cloud Local</strong>
+                <span class="cloud-drawer-hint">Ideal quando usa o cliente Google Drive Desktop ou OneDrive instalado no PC</span>
+              </div>
+              <div class="cloud-drawer-grid">
+                <div class="form-group" style="margin:0;">
+                  <label>NOME / RÓTULO DA CONTA</label>
+                  <input type="text" id="input-cloud-local-label" class="form-input" placeholder="Ex: Drive Pessoal, Drive Secundário">
                 </div>
-                <button type="button" class="btn btn-ghost btn-sm" id="btn-gdrive-disconnect" style="color: #ef4444; border: 1px solid rgba(239, 68, 68, 0.3);">
-                  Desconectar
-                </button>
+                <div class="form-group" style="margin:0;">
+                  <label>EMAIL DE IDENTIFICAÇÃO</label>
+                  <input type="email" id="input-gdrive-email" class="form-input" placeholder="exemplo@gmail.com">
+                </div>
+              </div>
+              <div class="form-group" style="margin:0.65rem 0 0;">
+                <label>PASTA DE SINCRONIZAÇÃO (AUTO-DETETADA OU PERSONALIZADA)</label>
+                <div class="input-with-action">
+                  <input type="text" id="input-cloud-sync-folder" class="form-input flex-1" placeholder="Detetada automaticamente (Google Drive / OneDrive)">
+                  <button type="button" class="btn btn-secondary btn-sm" id="btn-browse-cloud-folder">📁 Escolher Pasta</button>
+                </div>
+              </div>
+              <div style="display:flex; justify-content:flex-end; gap:0.5rem; margin-top:0.75rem;">
+                <button type="button" class="btn btn-sm btn-primary" id="btn-gdrive-connect">➕ Adicionar Pasta Cloud</button>
+              </div>
+            </div>
+
+            <!-- Lista de Contas Conectadas -->
+            <div class="cloud-accounts-section">
+              <div class="cloud-section-head">
+                <span>Contas Conectadas (<span id="cloud-accounts-count">0</span>)</span>
+                <span id="cloud-pending-queue-pill" class="cloud-queue-pill hidden">0 pendentes offline <button type="button" id="btn-cloud-flush-queue" class="btn btn-xs btn-secondary">Reenviar</button></span>
+              </div>
+              <div id="cloud-accounts-list" class="cloud-accounts-list">
+                <!-- Cards gerados dinamicamente -->
+              </div>
+            </div>
+
+            <!-- Preferências Inteligentes para Saves de Jogos -->
+            <div class="cloud-preferences-box">
+              <div class="cloud-section-head">
+                <span>Proteção & Automação de Saves</span>
+              </div>
+              <div class="cloud-prefs-grid">
+                <label class="cloud-pref-toggle">
+                  <input type="checkbox" id="cfg-cloud-auto-exit" checked>
+                  <div>
+                    <strong>Auto-Sync ao fechar o jogo</strong>
+                    <span>Cria snapshot e envia para a conta Google Drive selecionada ao sair do jogo.</span>
+                  </div>
+                </label>
+                <label class="cloud-pref-toggle">
+                  <input type="checkbox" id="cfg-cloud-exclude-temp" checked>
+                  <div>
+                    <strong>Excluir caches & logs temporários</strong>
+                    <span>Ignora <code>*.log</code>, <code>*.tmp</code>, <code>Cache/</code> e <code>CrashDumps/</code> para economizar espaço.</span>
+                  </div>
+                </label>
+                <div class="cloud-pref-number">
+                  <label for="cfg-cloud-max-snapshots">Versões guardadas por jogo</label>
+                  <input type="number" id="cfg-cloud-max-snapshots" class="form-input" min="1" max="20" value="5" style="width: 80px;">
+                </div>
+                <div class="cloud-pref-number">
+                  <label for="cfg-cloud-max-mb">Aviso de tamanho (MB)</label>
+                  <input type="number" id="cfg-cloud-max-mb" class="form-input" min="10" max="2048" value="250" style="width: 90px;">
+                </div>
               </div>
             </div>
 
@@ -1673,8 +1874,8 @@
                 📂 Abrir Pasta Local de Snapshots
               </button>
             </div>
-            <div class="cloud-info-note" style="margin-top: 1rem;">
-              ℹ️ O AZMEUS mantém rotação automática das últimas 3 versões salvas para cada jogo localmente e sincroniza na nuvem quando conectado.
+            <div class="cloud-info-note" style="margin-top: 0.75rem;">
+              ℹ️ Antes de restaurar qualquer save, o AZMEUS cria automaticamente um backup de segurança (<code>pre_restore_*.zip</code>) e verifica a integridade SHA-256 dos ficheiros.
             </div>
           </div>
         </div>
@@ -1951,5 +2152,24 @@
 
   <!-- Script principal do aplicativo -->
   <script src="app.js"></script>
+  <script>
+    (function() {
+      setTimeout(function() {
+        if (window.app && window.__AZMEUS_BOOTED__) return;
+        var splash = document.getElementById('app-splash-screen');
+        if (splash && !splash.classList.contains('fade-out')) {
+          splash.classList.add('fade-out');
+          setTimeout(function() { splash.style.display = 'none'; }, 400);
+        }
+        if (!window.app && !document.getElementById('azmeus-boot-recovery')) {
+          var bar = document.createElement('div');
+          bar.id = 'azmeus-boot-recovery';
+          bar.style.cssText = 'position:fixed;bottom:20px;right:20px;z-index:100500;background:#0b0e16;border:1px solid rgba(0,240,255,0.4);border-radius:10px;padding:12px 16px;display:flex;align-items:center;gap:12px;color:#f3f4f6;font-family:Inter,sans-serif;font-size:13px;box-shadow:0 12px 36px rgba(0,0,0,0.85);';
+          bar.innerHTML = '<span>A inicialização demorou mais do que o esperado.</span><button type="button" onclick="location.reload()" style="background:#00f0ff;color:#000;border:none;border-radius:6px;padding:6px 12px;font-weight:700;cursor:pointer;">Recarregar</button>';
+          document.body.appendChild(bar);
+        }
+      }, 8000);
+    })();
+  </script>
 </body>
 </html>

@@ -11,7 +11,7 @@ GameLinkerApp.prototype.testApiKey = async function(overrideKey = null, targetRe
       resultBox.innerHTML = `<span style="color: var(--accent-cyan);"><span class="spinner" style="width: 12px; height: 12px; border-width: 2px;"></span> ${
         customKey
           ? (isEn ? 'Testing custom key on SteamGridDB...' : 'Testando chave personalizada no SteamGridDB...')
-          : (isEn ? 'Blank field — testing with AZMEUS default key...' : 'Campo em branco — testando com a chave padrão do AZMEUS...')
+          : (isEn ? 'Testing configured SteamGridDB key...' : 'Testando chave SteamGridDB configurada...')
       }</span>`;
     }
 

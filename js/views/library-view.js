@@ -462,4 +462,77 @@ GameLinkerApp.prototype.updateLibraryBadge = function() {
     if (this.dom.libraryBadge) {
       this.dom.libraryBadge.textContent = this.library.length;
     }
+    this.renderSidebarLibraryList?.();
+  }
+
+GameLinkerApp.prototype.renderSidebarLibraryList = function() {
+    const listEl = document.getElementById('sidebar-library-list');
+    const countEl = document.getElementById('sidebar-lib-count');
+    const searchEl = document.getElementById('sidebar-library-search');
+    if (!listEl) return;
+
+    if (searchEl && !searchEl.dataset.bound) {
+      searchEl.dataset.bound = 'true';
+      searchEl.addEventListener('input', () => {
+        this._sidebarLibraryQuery = (searchEl.value || '').toLowerCase().trim();
+        this.renderSidebarLibraryList();
+      });
+    }
+
+    const items = Array.isArray(this.library) ? this.library : [];
+    if (countEl) countEl.textContent = items.length;
+    const q = (this._sidebarLibraryQuery || '').trim();
+    const filtered = q ? items.filter(i => (i.title || '').toLowerCase().includes(q)) : items;
+
+    if (filtered.length === 0) {
+      listEl.innerHTML = `<div class="sidebar-lib-empty">${q ? 'Sem correspondências.' : 'Adicione ou baixe jogos para aparecerem aqui.'}</div>`;
+      return;
+    }
+
+    const sorted = filtered.slice().sort((a, b) => {
+      const ta = a.last_played_at ? new Date(a.last_played_at).getTime() : 0;
+      const tb = b.last_played_at ? new Date(b.last_played_at).getTime() : 0;
+      return tb - ta;
+    }).slice(0, 60);
+
+    const activeId = this.activeModalGame?.id ? String(this.activeModalGame.id) : null;
+    let html = '';
+    sorted.forEach(item => {
+      const targetId = item.game_id || item.id;
+      const clean = this.cleanGameTitle ? this.cleanGameTitle(item.title || '').toLowerCase().trim() : (item.title || '').toLowerCase().trim();
+      const thumb = item.cover_url || this.clientCoverCache?.get(clean) || 'icons/icon.png';
+      const plat = (item.platform || 'PC').toUpperCase();
+      const playStr = item.total_play_time_seconds ? this.formatPlaytime(item.total_play_time_seconds) : (item.executable_path ? 'Pronto' : 'Na fila');
+      const isActive = activeId && (String(targetId) === activeId || String(item.id) === activeId);
+
+      html += `
+        <button type="button" class="sidebar-lib-item ${isActive ? 'is-active' : ''}" data-sidebar-game-id="${this.escapeHtml(String(targetId))}" data-sidebar-inst-id="${this.escapeHtml(String(item.id))}" title="${this.escapeHtml(item.title)}">
+          <img class="sidebar-lib-thumb" src="${this.escapeHtml(thumb)}" alt="" loading="lazy" onerror="this.src='icons/icon.png'">
+          <div class="sidebar-lib-meta">
+            <span class="sidebar-lib-name">${this.escapeHtml(item.title || 'Jogo')}</span>
+            <span class="sidebar-lib-sub">${this.escapeHtml(plat)} • ${this.escapeHtml(playStr)}</span>
+          </div>
+        </button>
+      `;
+    });
+    listEl.innerHTML = html;
+
+    listEl.querySelectorAll('.sidebar-lib-item').forEach(btn => {
+      btn.onclick = () => {
+        const gId = btn.dataset.sidebarGameId;
+        const iId = btn.dataset.sidebarInstId;
+        this.closeProfilesModal?.();
+        this.closeSettingsModal?.();
+        document.getElementById('downloads-modal')?.classList.add('hidden');
+        const found = this.getGameById?.(gId) || this.getGameById?.(iId);
+        if (found) {
+          this.openModal(found.id);
+        } else {
+          const inst = this.library.find(x => String(x.id) === String(iId));
+          if (inst) {
+            this.openModal(inst.game_id || inst.id);
+          }
+        }
+      };
+    });
   }

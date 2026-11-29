@@ -1451,11 +1451,27 @@ fn ensure_backend_server() {
         }
 
         if let (Some(dir), Some(script)) = (found_dir, found_script) {
+            let node_cmd = if Command::new("node").arg("-v").output().is_ok() {
+                "node".to_string()
+            } else {
+                let mut resolved = "node".to_string();
+                for candidate_node in [
+                    r"C:\Program Files\nodejs\node.exe",
+                    r"C:\Program Files (x86)\nodejs\node.exe",
+                ] {
+                    if Path::new(candidate_node).exists() {
+                        resolved = candidate_node.to_string();
+                        break;
+                    }
+                }
+                resolved
+            };
+
             #[cfg(target_os = "windows")]
             {
                 const CREATE_NO_WINDOW: u32 = 0x08000000;
-                let res = Command::new("node")
-                    .arg(script)
+                let res = Command::new(&node_cmd)
+                    .arg(&script)
                     .current_dir(&dir)
                     .stdin(std::process::Stdio::null())
                     .stdout(std::process::Stdio::null())
@@ -1463,25 +1479,35 @@ fn ensure_backend_server() {
                     .creation_flags(CREATE_NO_WINDOW)
                     .spawn();
 
-                if let Ok(child) = res {
-                    if let Ok(mut lock) = SPAWNED_BACKEND_PID.lock() {
-                        *lock = Some(child.id());
+                match res {
+                    Ok(child) => {
+                        if let Ok(mut lock) = SPAWNED_BACKEND_PID.lock() {
+                            *lock = Some(child.id());
+                        }
+                    }
+                    Err(e) => {
+                        eprintln!("[AZMEUS] Falha ao iniciar Node backend ({}): {}", node_cmd, e);
                     }
                 }
             }
             #[cfg(not(target_os = "windows"))]
             {
-                let res = Command::new("node")
-                    .arg(script)
+                let res = Command::new(&node_cmd)
+                    .arg(&script)
                     .current_dir(&dir)
                     .stdin(std::process::Stdio::null())
                     .stdout(std::process::Stdio::null())
                     .stderr(std::process::Stdio::null())
                     .spawn();
 
-                if let Ok(child) = res {
-                    if let Ok(mut lock) = SPAWNED_BACKEND_PID.lock() {
-                        *lock = Some(child.id());
+                match res {
+                    Ok(child) => {
+                        if let Ok(mut lock) = SPAWNED_BACKEND_PID.lock() {
+                            *lock = Some(child.id());
+                        }
+                    }
+                    Err(e) => {
+                        eprintln!("[AZMEUS] Falha ao iniciar Node backend ({}): {}", node_cmd, e);
                     }
                 }
             }
