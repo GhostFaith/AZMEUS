@@ -7888,7 +7888,7 @@ if ($res -eq [System.Windows.Forms.DialogResult]::OK -and $dialog.SelectedPath) 
 
       console.log(`[Open Browser] A abrir navegador padrão para: ${targetUrl}`);
       if (process.platform === 'win32') {
-        execFile('cmd.exe', ['/c', 'start', '', targetUrl], (err) => {
+        execFile('rundll32.exe', ['url.dll,FileProtocolHandler', targetUrl], (err) => {
           if (err) console.error('[open-external-url error]', err.message);
         });
       } else if (process.platform === 'darwin') {
