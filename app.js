@@ -1,7 +1,7 @@
 /**
  * AZMEUS - Multi-Source Desktop Launcher
  * Compiled Modular Bundle (Built from js/ architecture)
- * Generated at: 2026-11-29T23:19:25.777Z
+ * Generated at: 2026-11-29T23:24:39.981Z
  */
 
 // ==========================================================================
@@ -12270,9 +12270,10 @@ GameLinkerApp.prototype.refreshSavesList = async function(gameId) {
       const cfRes = await apiFetch(`/api/saves/cloud/files?id=${encodeURIComponent(gameId)}&title=${encodeURIComponent(gameTitle)}${chosenAcc && chosenAcc !== 'default' ? `&accountId=${encodeURIComponent(chosenAcc)}` : ''}`);
       if (cfRes.ok) {
         const cfData = await cfRes.json();
-        const container = document.getElementById('modal-saves-list');
+        const container = document.getElementById('modal-saves-list') || document.getElementById('saves-snapshots-container');
         if (container && cfData.success && cfData.connected) {
           const files = Array.isArray(cfData.files) ? cfData.files : [];
+          const folders = Array.isArray(cfData.folders) ? cfData.folders : [];
           let cloudHtml = `
             <div style="margin-top: 0.85rem; padding-top: 0.75rem; border-top: 1px dashed rgba(255,255,255,0.12);">
               <div style="display:flex; justify-content:space-between; align-items:center; gap:0.5rem; margin-bottom:0.45rem; flex-wrap:wrap;">
@@ -12280,6 +12281,13 @@ GameLinkerApp.prototype.refreshSavesList = async function(gameId) {
                 ${files.length > 0 ? `<button type="button" class="btn btn-xs btn-outline-cyan" id="btn-restore-from-cloud-files">⬇️ Restaurar da Nuvem</button>` : ''}
               </div>
           `;
+          if (folders.length > 0) {
+            cloudHtml += `<div style="display:flex; gap:0.35rem; flex-wrap:wrap; margin-bottom:0.5rem;">`;
+            folders.forEach(fld => {
+              cloudHtml += `<span class="badge badge-subtle" style="font-size:0.72rem;">📁 ${this.escapeHtml(fld)}</span>`;
+            });
+            cloudHtml += `</div>`;
+          }
           if (files.length === 0) {
             cloudHtml += `<div style="font-size:0.76rem; color:var(--text-muted);">Ainda sem ficheiros sincronizados nesta pasta da nuvem.</div>`;
           } else {
@@ -12386,6 +12394,10 @@ GameLinkerApp.prototype.refreshSavesList = async function(gameId) {
     if (syncCloudBtn) {
       const performSync = async (resolution = 'auto') => {
         const orig = syncCloudBtn.innerHTML;
+        const progBox = document.getElementById('modal-cloud-sync-progress');
+        const progText = document.getElementById('modal-cloud-sync-progress-text');
+        if (progBox) progBox.classList.remove('hidden');
+        if (progText) progText.textContent = `A sincronizar "${this.activeModalGame?.title || gameId}" com o Google Drive...`;
         syncCloudBtn.disabled = true;
         syncCloudBtn.innerHTML = '⏳ A sincronizar...';
         try {
@@ -12427,6 +12439,8 @@ GameLinkerApp.prototype.refreshSavesList = async function(gameId) {
         } finally {
           syncCloudBtn.disabled = false;
           syncCloudBtn.innerHTML = orig;
+          const progBox = document.getElementById('modal-cloud-sync-progress');
+          setTimeout(() => { if (progBox) progBox.classList.add('hidden'); }, 1500);
         }
       };
       syncCloudBtn.onclick = () => performSync('auto');
