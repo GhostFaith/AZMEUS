@@ -2,11 +2,50 @@
  * AZMEUS - Game Details & Versions Modal
  */
 
+GameLinkerApp.prototype.switchGameDetailsTab = function(tabName = 'overview') {
+    document.querySelectorAll('#gd-tabs-bar .gd-tab-btn').forEach(btn => {
+      btn.classList.toggle('active', btn.dataset.gdTab === tabName);
+    });
+    document.querySelectorAll('.gd-body .gd-panel').forEach(panel => {
+      panel.classList.toggle('active', panel.dataset.gdPanel === tabName);
+    });
+  };
+
 GameLinkerApp.prototype.openModal = async function(id) {
-    const game = this.getGameById(id);
+    let game = this.getGameById(id);
+    if (!game && Array.isArray(this.library)) {
+      const inst = this.library.find(x => String(x.id) === String(id) || String(x.game_id) === String(id));
+      if (inst) {
+        game = {
+          id: inst.game_id || inst.id,
+          title: inst.title || 'Game',
+          platform: inst.platform || 'pc',
+          sourceName: inst.source || 'Library',
+          coverUrl: inst.cover_url || null,
+          sources: []
+        };
+      }
+    }
     if (!game) return;
+    if (!this.bigPictureActive) {
+      this.closeProfilesModal?.();
+      this.closeSettingsModal?.();
+      document.getElementById('downloads-modal')?.classList.add('hidden');
+    }
     this.activeModalGame = game;
     this.modalPlatformFilter = 'all';
+
+    // Bind tabs & reset to overview
+    if (!this._gdTabsBound) {
+      this._gdTabsBound = true;
+      document.querySelectorAll('#gd-tabs-bar .gd-tab-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          this.switchGameDetailsTab(btn.dataset.gdTab || 'overview');
+        });
+      });
+    }
+    this.switchGameDetailsTab('overview');
+    this.renderSidebarLibraryList?.();
 
     // Inicializar filtros multi-seleção de plataformas e fontes
     const allSources = game.sources || [];
@@ -68,6 +107,8 @@ GameLinkerApp.prototype.openModal = async function(id) {
 
     // Consulta HowLongToBeat (Agente 5) - Sempre visível com indicador visual de carregamento
     const hltbBar = document.getElementById('modal-hltb-bar');
+    const hltbMetricEl = document.getElementById('gd-metric-hltb');
+    if (hltbMetricEl) hltbMetricEl.textContent = '⏳';
     if (hltbBar) {
       const isEnLang = this.currentLang === 'en-US';
       const ms = document.getElementById('hltb-main-story');
@@ -92,11 +133,13 @@ GameLinkerApp.prototype.openModal = async function(id) {
             if (ms) ms.textContent = data.hltb.mainStory || 'N/D';
             if (me) me.textContent = data.hltb.mainExtra || 'N/D';
             if (mc) mc.textContent = data.hltb.completionist || 'N/D';
+            if (hltbMetricEl) hltbMetricEl.textContent = data.hltb.mainStory || 'N/D';
             if (badgeEl) badgeEl.textContent = 'HLTB ⏱️';
           } else {
             if (ms) ms.textContent = 'N/D';
             if (me) me.textContent = 'N/D';
             if (mc) mc.textContent = 'N/D';
+            if (hltbMetricEl) hltbMetricEl.textContent = 'N/D';
             if (badgeEl) badgeEl.textContent = isEnLang ? 'HLTB • N/A' : 'HLTB • Sem dados';
           }
         }).catch(() => {
@@ -105,6 +148,7 @@ GameLinkerApp.prototype.openModal = async function(id) {
             if (ms) ms.textContent = 'N/D';
             if (me) me.textContent = 'N/D';
             if (mc) mc.textContent = 'N/D';
+            if (hltbMetricEl) hltbMetricEl.textContent = 'N/D';
             if (badgeEl) badgeEl.textContent = isEnLang ? 'HLTB • Unavailable' : 'HLTB • Indisponível';
           }
         });
@@ -323,6 +367,19 @@ GameLinkerApp.prototype.openModal = async function(id) {
     const isEn = this.currentLang === 'en-US';
     const inLibrary = this.getGameInLibrary(game);
     const isInstalled = this.isGameInstalled(game);
+
+    // Estado na Biblioteca
+    const statusMetricEl = document.getElementById('gd-metric-status');
+    if (statusMetricEl) {
+      if (isInstalled) {
+        const playTxt = isInstalled.total_play_time_seconds ? this.formatPlaytime(isInstalled.total_play_time_seconds) : (isEn ? 'Installed' : 'Instalado');
+        statusMetricEl.textContent = playTxt;
+      } else if (inLibrary) {
+        statusMetricEl.textContent = isEn ? 'In Library' : 'Na Biblioteca';
+      } else {
+        statusMetricEl.textContent = isEn ? 'Catalogue' : 'Catálogo';
+      }
+    }
 
     if (isInstalled) {
       if (this.dom.modalPlayGameBtn) {
@@ -932,7 +989,20 @@ GameLinkerApp.prototype.renderModalGameInfo = function(game, source) {
     const inLibrary = this.getGameInLibrary(game);
 
     if (uris.length === 0) {
+      // Estado na Biblioteca
+    const statusMetricEl = document.getElementById('gd-metric-status');
+    if (statusMetricEl) {
       if (isInstalled) {
+        const playTxt = isInstalled.total_play_time_seconds ? this.formatPlaytime(isInstalled.total_play_time_seconds) : (isEn ? 'Installed' : 'Instalado');
+        statusMetricEl.textContent = playTxt;
+      } else if (inLibrary) {
+        statusMetricEl.textContent = isEn ? 'In Library' : 'Na Biblioteca';
+      } else {
+        statusMetricEl.textContent = isEn ? 'Catalogue' : 'Catálogo';
+      }
+    }
+
+    if (isInstalled) {
         this.dom.modalLinksContainer.innerHTML = `<p style="color: var(--accent-cyan); padding: 0.5rem 0; font-size: 0.9rem;">✔ ${isEn ? 'Game already installed and ready to play.' : 'Jogo já instalado e pronto para jogar.'}</p>`;
       } else {
         this.dom.modalLinksContainer.innerHTML = `<p style="color: var(--text-muted);">${isEn ? 'No links available.' : 'Nenhum link disponível.'}</p>`;
@@ -957,7 +1027,20 @@ GameLinkerApp.prototype.renderModalGameInfo = function(game, source) {
     // Ocultar seção de pasta de instalação se o jogo já estiver instalado
     const installDirSec = document.getElementById('modal-install-dir-section');
     if (installDirSec) {
+      // Estado na Biblioteca
+    const statusMetricEl = document.getElementById('gd-metric-status');
+    if (statusMetricEl) {
       if (isInstalled) {
+        const playTxt = isInstalled.total_play_time_seconds ? this.formatPlaytime(isInstalled.total_play_time_seconds) : (isEn ? 'Installed' : 'Instalado');
+        statusMetricEl.textContent = playTxt;
+      } else if (inLibrary) {
+        statusMetricEl.textContent = isEn ? 'In Library' : 'Na Biblioteca';
+      } else {
+        statusMetricEl.textContent = isEn ? 'Catalogue' : 'Catálogo';
+      }
+    }
+
+    if (isInstalled) {
         installDirSec.classList.add('hidden');
       } else {
         installDirSec.classList.remove('hidden');
@@ -1027,6 +1110,9 @@ GameLinkerApp.prototype.loadModalGameAchievements = async function(game) {
     const searchInput = document.getElementById('modal-game-ach-search');
     if (!section || !grid) return;
 
+    const achBadge = document.getElementById('gd-tab-ach-badge');
+    if (achBadge) { achBadge.classList.add('hidden'); achBadge.textContent = '0'; }
+
     try {
       const q = new URLSearchParams({
         title: game.title || '',
@@ -1037,13 +1123,18 @@ GameLinkerApp.prototype.loadModalGameAchievements = async function(game) {
 
       const res = await apiFetch(`/api/game-achievements?${q.toString()}`);
       if (!res.ok) {
-        section.classList.add('hidden');
+        section.classList.remove('hidden');
+        if (progressText) progressText.textContent = 'Sem conquistas Steam associadas.';
+        grid.innerHTML = '<div style="grid-column:1/-1;color:var(--text-muted);font-size:0.85rem;padding:1.5rem;text-align:center;">Nenhuma conquista encontrada para este título.</div>';
         return;
       }
       const data = await res.json();
       const achievements = data.achievements || [];
       if (achievements.length === 0) {
-        section.classList.add('hidden');
+        section.classList.remove('hidden');
+        if (progressText) progressText.textContent = '0 / 0 Conquistas';
+        if (progressFill) progressFill.style.width = '0%';
+        grid.innerHTML = '<div style="grid-column:1/-1;color:var(--text-muted);font-size:0.85rem;padding:1.5rem;text-align:center;">Nenhuma conquista encontrada para este título.</div>';
         return;
       }
 
@@ -1054,6 +1145,10 @@ GameLinkerApp.prototype.loadModalGameAchievements = async function(game) {
 
       const unlockedCount = achievements.filter(a => a.unlocked).length;
       const totalCount = achievements.length;
+      if (achBadge) {
+        achBadge.textContent = `${unlockedCount}/${totalCount}`;
+        achBadge.classList.remove('hidden');
+      }
       const pct = data.completionPercentage !== undefined ? data.completionPercentage : (totalCount > 0 ? Math.round((unlockedCount / totalCount) * 100) : 0);
       const points = data.totalPoints || 0;
 

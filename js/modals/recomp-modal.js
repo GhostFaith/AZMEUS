@@ -53,6 +53,7 @@ GameLinkerApp.prototype.openRecompSetupModal = async function(game, customInstal
     modal.classList.toggle('in-bigpicture', !!this.bigPictureActive);
     modal.classList.remove('hidden');
     document.body.style.overflow = 'hidden';
+    this.initPkgUnpackerUI?.();
 
     // Auto-detect ROM
     try {
@@ -190,8 +191,168 @@ GameLinkerApp.prototype.trackRecompProgress = function(game, installDir) {
     }, 1500);
   }
 
+GameLinkerApp.prototype.initPkgUnpackerUI = function() {
+    if (this._pkgUnpackerBound) return;
+    this._pkgUnpackerBound = true;
+
+    const toggleBtn = document.getElementById('btn-recomp-toggle-pkg-unpacker');
+    const panel = document.getElementById('recomp-pkg-panel');
+    const pkgInput = document.getElementById('recomp-pkg-path');
+    const browsePkgBtn = document.getElementById('btn-recomp-browse-pkg');
+    const infoEl = document.getElementById('recomp-pkg-info');
+    const destInput = document.getElementById('recomp-pkg-dest');
+    const browseDestBtn = document.getElementById('btn-recomp-browse-pkg-dest');
+    const startBtn = document.getElementById('btn-recomp-start-pkg-unpack');
+    const useBtn = document.getElementById('btn-recomp-use-unpacked');
+    const openBtn = document.getElementById('btn-recomp-open-unpacked');
+    const progBox = document.getElementById('recomp-pkg-progress-box');
+    const progBar = document.getElementById('recomp-pkg-progress-bar');
+    const progPct = document.getElementById('recomp-pkg-progress-pct');
+    const statusText = document.getElementById('recomp-pkg-status-text');
+
+    if (toggleBtn && panel) {
+      toggleBtn.onclick = () => {
+        panel.classList.toggle('hidden');
+      };
+    }
+
+    if (browsePkgBtn) {
+      browsePkgBtn.onclick = async () => {
+        const picked = await this.pickFile(
+          this.currentLang === 'en-US' ? 'Select PS4 .PKG file' : 'Selecione o ficheiro .PKG PS4',
+          'PS4 Package (*.pkg)|*.pkg|All Files (*.*)|*.*'
+        );
+        if (!picked) return;
+        if (pkgInput) pkgInput.value = picked;
+        if (destInput && !destInput.value.trim()) {
+          const lastSlash = Math.max(picked.lastIndexOf('\\'), picked.lastIndexOf('/'));
+          const parent = lastSlash > 0 ? picked.slice(0, lastSlash) : '';
+          destInput.value = parent ? `${parent}\\Unpacked` : 'D:\\Games\\Unpacked';
+        }
+        if (useBtn) useBtn.classList.add('hidden');
+        if (openBtn) openBtn.classList.add('hidden');
+
+        if (infoEl) {
+          infoEl.classList.remove('hidden');
+          infoEl.textContent = '⏳ A analisar cabeçalho .PKG...';
+          try {
+            const res = await apiFetch('/api/pkg/inspect', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ pkgPath: picked })
+            });
+            const data = await res.json();
+            if (res.ok && data.success && data.info) {
+              const inf = data.info;
+              const sizeStr = this.formatBytes ? this.formatBytes(inf.pkgSize || inf.fileSize || 0) : `${Math.round((inf.fileSize || 0) / (1024 * 1024))} MB`;
+              const flagsStr = Array.isArray(inf.flags) && inf.flags.length ? ` · ${inf.flags.join(', ')}` : '';
+              infoEl.innerHTML = `<span>🎮 <strong>${this.escapeHtml(inf.title || inf.titleId)}</strong></span><span>🆔 ${this.escapeHtml(inf.titleId)}</span><span>📦 v${this.escapeHtml(inf.version || '1.00')}</span><span>💾 ${sizeStr}${this.escapeHtml(flagsStr)}</span>`;
+            } else {
+              infoEl.textContent = `⚠️ ${data.error || 'Não foi possível ler metadados deste .PKG'}`;
+            }
+          } catch (e) {
+            infoEl.textContent = `⚠️ ${e.message}`;
+          }
+        }
+      };
+    }
+
+    if (browseDestBtn) {
+      browseDestBtn.onclick = async () => {
+        const folder = await this.pickFolder(
+          this.currentLang === 'en-US' ? 'Select PKG output folder' : 'Selecione a pasta de destino para descompactar'
+        );
+        if (folder && destInput) destInput.value = folder;
+      };
+    }
+
+    if (startBtn) {
+      startBtn.onclick = async () => {
+        const pkgPath = pkgInput?.value?.trim();
+        const outputDir = destInput?.value?.trim();
+        if (!pkgPath) {
+          this.showToast('Selecione primeiro um ficheiro .PKG.', 'warning');
+          return;
+        }
+        startBtn.disabled = true;
+        if (useBtn) useBtn.classList.add('hidden');
+        if (openBtn) openBtn.classList.add('hidden');
+        if (progBox) progBox.classList.remove('hidden');
+        if (progBar) progBar.style.width = '2%';
+        if (progPct) progPct.textContent = '2%';
+        if (statusText) statusText.textContent = 'A iniciar descompactação...';
+
+        try {
+          const res = await apiFetch('/api/pkg/unpack', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ pkgPath, outputDir })
+          });
+          const data = await res.json();
+          if (!res.ok || !data.success || !data.taskId) {
+            throw new Error(data.error || 'Falha ao iniciar descompactação');
+          }
+          if (this._pkgPollInterval) clearInterval(this._pkgPollInterval);
+          this._pkgPollInterval = setInterval(async () => {
+            try {
+              const stRes = await apiFetch(`/api/pkg/status?taskId=${encodeURIComponent(data.taskId)}`);
+              const stData = await stRes.json();
+              if (!stRes.ok || !stData.success || !stData.task) return;
+              const t = stData.task;
+              const pct = Math.max(0, Math.min(100, Number(t.progress) || 0));
+              if (progBar) progBar.style.width = `${pct}%`;
+              if (progPct) progPct.textContent = `${pct}%`;
+              if (statusText) statusText.textContent = t.message || 'A descompactar...';
+
+              if (t.status === 'completed') {
+                clearInterval(this._pkgPollInterval);
+                this._pkgPollInterval = null;
+                startBtn.disabled = false;
+                this._lastPkgExtractPath = t.extractPath;
+                if (useBtn) useBtn.classList.remove('hidden');
+                if (openBtn) openBtn.classList.remove('hidden');
+                this.showToast(`📦 .PKG descompactado em ${t.extractPath}`, 'success');
+              } else if (t.status === 'error') {
+                clearInterval(this._pkgPollInterval);
+                this._pkgPollInterval = null;
+                startBtn.disabled = false;
+                this.showToast(`Erro ao descompactar .PKG: ${t.error || 'falha'}`, 'error');
+              }
+            } catch {}
+          }, 500);
+        } catch (err) {
+          startBtn.disabled = false;
+          if (statusText) statusText.textContent = `❌ ${err.message}`;
+          this.showToast(`Erro .PKG: ${err.message}`, 'error');
+        }
+      };
+    }
+
+    if (useBtn) {
+      useBtn.onclick = () => {
+        if (!this._lastPkgExtractPath) return;
+        const romInput = document.getElementById('recomp-rom-path');
+        const recompStart = document.getElementById('recomp-modal-start-btn');
+        if (romInput) romInput.value = this._lastPkgExtractPath;
+        if (recompStart) recompStart.disabled = false;
+        if (panel) panel.classList.add('hidden');
+        this.showToast('✅ Pasta descompactada selecionada para o Recomp!', 'success');
+      };
+    }
+
+    if (openBtn) {
+      openBtn.onclick = () => {
+        if (this._lastPkgExtractPath) this.openFolder?.(this._lastPkgExtractPath);
+      };
+    }
+  }
+
 GameLinkerApp.prototype.closeRecompSetupModal = function() {
     if (this._recompPollTimer) clearInterval(this._recompPollTimer);
+    if (this._pkgPollInterval) {
+      clearInterval(this._pkgPollInterval);
+      this._pkgPollInterval = null;
+    }
     const modal = document.getElementById('recomp-setup-modal');
     if (modal) modal.classList.add('hidden');
     document.body.style.overflow = '';

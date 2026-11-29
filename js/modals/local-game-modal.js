@@ -104,12 +104,12 @@ GameLinkerApp.prototype.handleSaveGameForm = async function() {
     }
   }
 
-GameLinkerApp.prototype.pickFile = async function(title = 'Select executable or game file') {
+GameLinkerApp.prototype.pickFile = async function(title = 'Select executable or game file', filter = null) {
     const tauriInvoke = (window.__TAURI__ && window.__TAURI__.core && window.__TAURI__.core.invoke) ||
                         (window.__TAURI__ && typeof window.__TAURI__.invoke === 'function' ? window.__TAURI__.invoke : null);
     if (tauriInvoke) {
       try {
-        const res = await tauriInvoke('pick_file', { title: title || 'Select executable or file', filter: null });
+        const res = await tauriInvoke('pick_file', { title: title || 'Select executable or file', filter: filter || null });
         if (typeof res === 'string' && res.trim()) return res.trim();
         if (res === null) return null; // Usuário cancelou no diálogo nativo
       } catch (err) {
@@ -119,7 +119,8 @@ GameLinkerApp.prototype.pickFile = async function(title = 'Select executable or 
 
     try {
       const apiBase = (window.location && window.location.port === '3000') ? '' : 'http://localhost:3000';
-      const resp = await fetch(`${apiBase}/api/dialog/pick-file?title=${encodeURIComponent(title)}`);
+      const url = `${apiBase}/api/dialog/pick-file?title=${encodeURIComponent(title)}${filter ? `&filter=${encodeURIComponent(filter)}` : ''}`;
+      const resp = await fetch(url);
       if (resp.ok) {
         const json = await resp.json();
         if (json.success && json.path && !json.canceled) {

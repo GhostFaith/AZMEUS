@@ -206,10 +206,14 @@ GameLinkerApp.prototype.initBigPicture = function() {
     });
 
     // Recalcular centralização em redimensionamento da janela sem roubar o foco da fila ativa
+    let bpResizeTimer = null;
     window.addEventListener('resize', () => {
-      if (this.bigPictureActive) {
-        this.recenterVisibleBigPictureTracks?.();
-      }
+      if (!this.bigPictureActive) return;
+      if (bpResizeTimer) clearTimeout(bpResizeTimer);
+      bpResizeTimer = setTimeout(() => {
+        bpResizeTimer = null;
+        if (this.bigPictureActive) this.recenterVisibleBigPictureTracks?.();
+      }, 90);
     });
 
     // Relógio do Big Picture (só atualiza quando ativo para zero overhead em segundo plano)

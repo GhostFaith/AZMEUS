@@ -31,6 +31,10 @@ library_installations.json
 accounts.json
 profiles.json
 cloud_config.json
+cloud_accounts.json
+save_mappings.json
+pending_cloud_sync.json
+pkg_keys.json
 backups/
 
 # Logs and environment

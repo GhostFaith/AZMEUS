@@ -1,6 +1,6 @@
 # AZMEUS — Task & Session Continuity Context (TASK_CONTEXT.md)
 
-*Last Updated: 2026-11-26*
+*Last Updated: 2026-11-29*
 
 ---
 
@@ -372,11 +372,47 @@
       - No Big Picture `🏠 Início`, a fila ativa ocupa o mesmo tamanho (`220px`, `scale(1.16)`) e posição central exata da aba `Em Destaque`, enquanto a fila inativa (`112px`) recua para trás (`z-index: 5`) com filtro de desvanecimento radial forte (`radial-gradient`) para nunca atrapalhar texto nem logótipo.
     - **Modal Dedicado Change Art com Botão Salvar & Embedding Tauri (`index.html`, `styles/modals/game-details.css`, `js/modals/game-details.js`, `server.js`, `src-tauri/build.rs`)**: Alterado Change Art para modal centrado (`#artwork-picker-modal`) com pré-seleção em separadores e botão **💾 Salvar Alterações**; corrigido `ReferenceError: loadLibrary is not defined` em `POST /api/steamgrid/select` (`getLibraryInstallations()`); e adicionadas diretivas `cargo:rerun-if-changed` em `src-tauri/build.rs` para re-embutir sempre o frontend atualizado no `AZMEUS.exe`.
 
+32. **Correção do Ecrã Branco no Arranque, Abertura Instantânea do Perfil, Google Drive Multi-Contas para Saves, Redesign Base (VILauncher-Inspired) & Correção de Cortes no Big Picture**:
+    - **Eliminação do Ecrã Branco no Arranque**:
+      - `src-tauri/tauri.conf.json`: Adicionado `"backgroundColor": "#050608"` na janela principal do WebView2.
+      - `index.html`: CSS crítico escuro inline no `<head>`, carregamento não-bloqueante de Google Fonts (`media="print"` + `onload`), e watchdog de recuperação após 8s.
+      - `server.js`: Adicionado `GET /api/health`; `server.listen()` agora vincula a porta 3000 imediatamente enquanto `ensureCombinedDataReadyOnBoot()` corre de forma assíncrona via `setImmediate` + `bootReadyPromise`.
+      - `src-tauri/src/lib.rs`: Fallback para caminhos padrão do Node no Windows (`C:\Program Files\nodejs\node.exe`) e logging de erro em stderr.
+      - `js/constants/platforms.js` & `js/core/app-core.js`: Timeout `AbortController` de 15s em `apiFetch()`, chamadas de boot paralelizadas com `Promise.allSettled`, `try/catch/finally` garantindo `finishSplashScreen()`, e failsafe de 5.5s na splash screen.
+    - **Abertura Instantânea do Perfil (<2ms)**:
+      - `js/modals/profiles-modal.js`: Separado `initProfilesEngine()` em `bindProfilesListeners()` (guardado contra duplicação) e `refreshProfilesData()`; `openProfilesModal()` mostra o modal imediatamente com dados em cache (~1.4ms em Edge CDP) enquanto `refreshAuthUI()`, `refreshCloudUI()` e `/api/game-achievements/summary?fast=1` atualizam em segundo plano sem bloquear.
+      - `server.js`: `/api/game-achievements/summary` otimizado com cache de 5 minutos, concorrência limitada (4), modo `?fast=1` local-first com enriquecimento assíncrono (~28ms) e `computeSavesBytes()` em cache.
+    - **Google Drive Multi-Contas para Saves (`server.js`, `index.html`, `styles/modals/cloud-saves.css`, `js/modals/profiles-modal.js`, `js/modals/game-details.js`, `js/core/app-core.js`, `.gitignore`)**:
+      - Fluxo OAuth 2.0 PKCE + REST API v3 (`/api/cloud/gdrive/oauth/start|callback|poll`) com tokens encriptados AES-256-GCM em `cloud_accounts.json`, renovação automática de `refresh_token`, e revogação ao desconectar.
+      - Suporte completo a **uma ou múltiplas contas** (Google Drive OAuth e/ou pastas locais Cloud), definição de conta padrão, associação por jogo (`save_mappings.json` com paths portáteis `%APPDATA%`/`%DOCUMENTS%`), e desconexão individual sem apagar ficheiros remotos.
+      - Proteções para saves: bloqueio quando o jogo está em execução, backup automático `pre_restore_*.zip` antes de restaurar, verificação e deduplicação por **SHA-256**, deteção e resolução de conflitos (`keep_both` / `use_local` / `use_cloud`), exclusão de ficheiros temporários (`*.log`, `*.tmp`, `Cache/`, `CrashDumps/`), verificação de quota Drive, fixação de marcos (`📌`), fila offline (`pending_cloud_sync.json`) e `autoSyncOnExit`.
+    - **Redesign Base Inspirado no VILauncher (Preservando 100% das Cores, Features, Imagens e Informação)**:
+      - `styles/base/variables.css`, `styles/layout/sidebar.css`, `styles/layout/topbar.css`, `index.html`, `js/views/library-view.js`, `js/storage/storage.js`: Barra lateral refinada (`268px`) com lista rápida pesquisável da Biblioteca (`#sidebar-library-list`), topbar compacta de `62px`, e separadores com sublinhado ciano em Perfis e Definições.
+      - `index.html`, `styles/modals/game-details.css`, `js/modals/game-details.js`: Página de Detalhes do Jogo reorganizada com Hero Showcase atmosférico, thumbnail de capa, barra horizontal de métricas chave, separadores em sublinhado (`Overview & Fontes`, `Cloud Saves`, `Conquistas`, `Definições & Pasta`) e grelha de 2 colunas no Overview.
+    - **Correção Visual no Modo Big Picture (`styles/layout/topbar.css`, `styles/pages/bigpicture.css`, `js/views/bigpicture-view.js`)**:
+      - Removida regra duplicada em `topbar.css`; `overflow-x: clip; overflow-y: visible;` nas faixas do carrossel com padding vertical seguro (`40px 0 34px`), dimensionamento responsivo `clamp(156px, min(13.2vw, 24.5vh), 228px)` e media query para `max-height: 820px`. Verificado em Edge headless CDP a `1280x820` e `1920x1080` com `clippedTop: false` e `clippedBottom: false` e `0` erros JS.
+  - [x] **33. Release Alpha 1.0.0: Drive `Azmeus/Saves/<Jogo>`, Hero Limpo, Descompactador Nativo `.PKG` e Navegação Lateral**:
+    - **Google Drive & Pastas Cloud (`server.js`, `index.html`, `js/modals/profiles-modal.js`, `js/core/app-core.js`)**:
+      - Criada hierarquia automática `Azmeus/Saves/<Nome do jogo>/<Ficheiros Save>` tanto via Google Drive API v3 (`ensureAzmeusSavesRoot`, `gdriveEnsureNestedFolder`, `gdriveCollectFolderFiles`) como via pastas cloud locais (`resolveCloudSyncTarget`).
+      - `syncGameWithAccount` sincroniza diretamente os ficheiros reais de save (preservando subpastas, excluindo `.log`/`.tmp`/caches quando configurado, com hashing por ficheiro + árvore SHA-256, deteção de conflitos e cópia `_pre_restore`), com fallback para snapshots `.zip`.
+      - UX de `#tab-profile-cloud` atualizada para `🔑 Iniciar Sessão Google & Conectar Drive`.
+    - **Detalhes do Jogo Hero Limpo (`index.html`, `styles/modals/game-details.css`, `js/modals/game-details.js`)**:
+      - Removida a capa vertical duplicada (`#modal-hero-cover-thumb` / `.gd-hero-thumb-wrap`) deixando apenas o logotipo/título e banner wide com altura reduzida (`min-height: 255px; max-height: 295px`) para evitar cortes verticais.
+    - **Descompactador Nativo de `.PKG` PS4 no Install Recomp (`scripts/pkg-unpacker.js`, `server.js`, `index.html`, `styles/modals/recomp-setup.css`, `js/modals/recomp-modal.js`, `js/modals/local-game-modal.js`)**:
+      - Implementado descompactador `.pkg` em Node.js puro baseado em `Muggle345/PKGInstall` (RSA-PKCS1 com `FakeKeyset` / `PkgDerivedKey3Keyset`, AES-128-CBC, HMAC-SHA256, AES-128-XTS por setor PFS e descompressão PFSC zlib) com rotas `/api/pkg/inspect`, `/api/pkg/unpack` e `/api/pkg/status`.
+      - Adicionado botão `📦 Tem um ficheiro .PKG? Descompactar PKG` e painel `#recomp-pkg-panel` dentro de `#recomp-setup-modal` com progresso em tempo real e botão direto `✅ Usar Pasta no Recomp`.
+    - **Correção de Navegação da Library Lateral (`js/modals/game-details.js`, `js/views/library-view.js`)**:
+      - Clicar num jogo da barra lateral (`#sidebar-library-list`) fecha automaticamente `#profiles-modal`, `#settings-modal` e `#downloads-modal` e abre `#game-modal` (inclusive sintetizando jogos locais não indexados no catálogo).
+    - **Proteção Legal & Higiene de Repositório GitHub (`LEGAL.md`, `LICENSE`, `SECURITY.md`, `src-tauri/Cargo.toml`, `sources.json`, `scripts/pkg-unpacker.js`, `server.js`)**:
+      - Criados `LEGAL.md` (cliente neutro, Safe Harbor DMCA/UE, DMCA § 1201, Fair Use nominativo e procedimento de notificação/takedown), `LICENSE` (MIT License, espelhada em `src-tauri/Cargo.toml`) e `SECURITY.md`.
+      - Limpo `sources.json` para `[]`, adicionado `pkg_keys.json` ao `.gitignore`, removidas chaves RSA embutidas de `scripts/pkg-unpacker.js` (carregamento apenas via `pkg_keys.json` local ou variáveis de ambiente), e removida a chave API SteamGridDB embutida de `server.js`, `index.html`, `js/` e `docs/architecture/ADR-002-DIRETRIZ-E-MIGRACAO-NODEJS.md`.
+
 ---
 
 ## 3. Files Modified & Created
 
 ### Created:
+- `LEGAL.md`, `LICENSE`, `SECURITY.md`
 - `styles/base/variables.css`, `styles/base/reset.css`
 - `styles/layout/titlebar.css`, `styles/layout/main-layout.css`, `styles/layout/sidebar.css`, `styles/layout/topbar.css`
 - `styles/components/buttons.css`, `styles/components/badges.css`, `styles/components/inputs.css`, `styles/components/cards.css`, `styles/components/table.css`, `styles/components/empty-state.css`, `styles/components/batch-bar.css`, `styles/components/pagination.css`, `styles/components/toasts.css`, `styles/components/hltb.css`
@@ -391,7 +427,7 @@
 - `js/components/toast.js`, `js/components/gamepad.js`
 - `js/views/home-view.js`, `js/views/catalog-view.js`, `js/views/library-view.js`, `js/views/downloads-view.js`, `js/views/bigpicture-view.js`
 - `js/modals/game-details.js`, `js/modals/settings-modal.js`, `js/modals/profiles-modal.js`, `js/modals/scan-games.js`, `js/modals/recomp-modal.js`, `js/modals/local-game-modal.js`
-- `scripts/build-js.js`, `scripts/modularize-js.js`
+- `scripts/build-js.js`, `scripts/modularize-js.js`, `scripts/pkg-unpacker.js`
 - `docs/ai-context/architecture.md`, `docs/ai-context/database.md`, `docs/ai-context/systems.md`, `docs/ai-context/known-issues.md`, `docs/ai-context/decisions.md`, `docs/ai-context/code-organization.md`
 - `AGENTS.md`, `TASK_CONTEXT.md`
 
@@ -421,6 +457,6 @@
 ---
 
 ## 6. Next Planned Tasks
-1. **Full Node.js Sidecar Retirement (`ADR-002` Final Phase)**: Progressively migrate remaining WebTorrent/source scraping routes if moving to pure Rust P2P (`librqbit` or standalone sidecar).
-2. **Real OAuth2 Cloud Token Flow**: Optional direct REST OAuth2 integration for Google Drive/OneDrive without relying on desktop sync clients.
-3. **Interactive UI & Gamepad Regression Smoke Check**: Manual playthrough testing across Big Picture + Tray + Emulator ROMs.
+1. **Rebuild Release Binary (`AZMEUS.exe`)**: Run `.\build-tauri.bat` when ready to package the updated frontend, `tauri.conf.json`, and `lib.rs` into the desktop `.exe`.
+2. **Full Node.js Sidecar Retirement (`ADR-002` Final Phase)**: Progressively migrate remaining WebTorrent/source scraping routes if moving to pure Rust P2P (`librqbit` or standalone sidecar).
+3. **Interactive UI & Gamepad Regression Smoke Check**: Manual playthrough testing across Big Picture + Tray + Google Drive OAuth save sync + Emulator ROMs.

@@ -4,9 +4,19 @@
  */
 
 const API_BASE = (typeof window !== 'undefined' && window.location.port === '3000') ? '' : 'http://localhost:3000';
-function apiFetch(endpoint, options) {
+function apiFetch(endpoint, options = {}) {
   const url = endpoint.startsWith('http') ? endpoint : `${API_BASE}${endpoint}`;
-  return fetch(url, options);
+  const opts = options ? { ...options } : {};
+  const timeoutMs = opts.timeoutMs !== undefined ? opts.timeoutMs : 15000;
+  delete opts.timeoutMs;
+
+  if (!opts.signal && timeoutMs > 0 && typeof AbortController !== 'undefined') {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(new Error(`Timeout (${timeoutMs}ms): ${endpoint}`)), timeoutMs);
+    opts.signal = controller.signal;
+    return fetch(url, opts).finally(() => clearTimeout(timer));
+  }
+  return fetch(url, opts);
 }
 
 const PLATFORM_CONFIG = {

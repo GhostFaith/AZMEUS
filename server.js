@@ -6,6 +6,7 @@ const os = require('os');
 const { exec, execFile } = require('child_process');
 const crypto = require('crypto');
 const zlib = require('zlib');
+const pkgUnpacker = require('./scripts/pkg-unpacker');
 
 let WebTorrent = null;
 let torrentClient = null;
@@ -13,6 +14,7 @@ const activeTorrentTasks = new Map();
 const activeTorrentInstances = new Map();
 const cancelledTorrentKeys = new Set();
 const activeDirectDownloads = new Map();
+const activePkgTasks = new Map();
 
 function serializeDirectTask(task) {
   return {
@@ -638,6 +640,9 @@ function saveLogosCache(immediate = false) {
 const PROFILES_FILE = path.join(__dirname, 'profiles.json');
 const ACCOUNTS_FILE = path.join(__dirname, 'accounts.json');
 const CLOUD_CONFIG_FILE = path.join(__dirname, 'cloud_config.json');
+const CLOUD_ACCOUNTS_FILE = path.join(__dirname, 'cloud_accounts.json');
+const SAVE_MAPPINGS_FILE = path.join(__dirname, 'save_mappings.json');
+const PENDING_CLOUD_SYNC_FILE = path.join(__dirname, 'pending_cloud_sync.json');
 const GAME_ACHIEVEMENTS_FILE = path.join(__dirname, 'game_achievements.json');
 const SAVES_DIR = path.join(__dirname, 'backups', 'saves');
 if (!fs.existsSync(SAVES_DIR)) fs.mkdirSync(SAVES_DIR, { recursive: true });
@@ -842,7 +847,7 @@ async function resolveSteamAppId(title, executablePath, workingDir) {
   return null;
 }
 
-async function fetchSteamAchievementsSchema(appId, gameDir) {
+async function fetchSteamAchievementsSchema(appId, gameDir, options = {}) {
   if (!appId) return [];
   const cacheFile = path.join(ACHIEVEMENTS_CACHE_DIR, `${appId}.json`);
 
@@ -878,18 +883,24 @@ async function fetchSteamAchievementsSchema(appId, gameDir) {
     }
   }
 
+  if (options.localOnly) return [];
+
   // Fallback para schema público de conquistas
   try {
     const url = `https://hydra-api-us-east-1.losbroxas.org/games/steam/${appId}/achievements`;
     const fetched = await new Promise((resolve) => {
-      https.get(url, { headers: { 'User-Agent': 'AZMEUS/1.0 (Desktop Game Launcher)' }, timeout: 8000 }, (res) => {
-        if (res.statusCode !== 200) return resolve(null);
+      let done = false;
+      const finish = (val) => { if (!done) { done = true; resolve(val); } };
+      const req = https.get(url, { headers: { 'User-Agent': 'AZMEUS/1.0 (Desktop Game Launcher)' } }, (res) => {
+        if (res.statusCode !== 200) { res.resume(); return finish(null); }
         let data = '';
         res.on('data', chunk => data += chunk);
         res.on('end', () => {
-          try { resolve(JSON.parse(data)); } catch (e) { resolve(null); }
+          try { finish(JSON.parse(data)); } catch (e) { finish(null); }
         });
-      }).on('error', () => resolve(null)).on('timeout', () => resolve(null));
+      });
+      req.setTimeout(2500, () => { try { req.destroy(); } catch {} finish(null); });
+      req.on('error', () => finish(null));
     });
 
     if (Array.isArray(fetched) && fetched.length > 0) {
@@ -899,6 +910,199 @@ async function fetchSteamAchievementsSchema(appId, gameDir) {
   } catch (err) {}
 
   return [];
+}
+
+const _achSummaryCache = { data: null, builtAt: 0, enriching: false };
+let _savesBytesCache = { bytes: 0, builtAt: 0 };
+
+async function buildAchievementsSummaryPayload({ fast = false } = {}) {
+  const discovered = scanAllLocalEmulatorsAchievements();
+  const library = getLibraryInstallations();
+  const libraryMap = new Map();
+  for (const item of library) {
+    if (item.title) {
+      const clean = item.title.toLowerCase().replace(/[:\-_—–\.\,\'\"\\\/\|]+/g, ' ').replace(/\s+/g, ' ').trim();
+      libraryMap.set(clean, item);
+    }
+  }
+
+  const appIdsCache = getSteamAppIdsCache();
+  const appIdToCachedTitle = new Map();
+  for (const [titleKey, id] of Object.entries(appIdsCache)) {
+    if (id && !appIdToCachedTitle.has(String(id))) {
+      appIdToCachedTitle.set(String(id), titleKey.split(' ').map(w => w.charAt(0).toUpperCase() + w.slice(1)).join(' '));
+    }
+  }
+
+  const entries = Array.from(discovered.entries());
+  const gamesResult = [];
+  let grandTotalUnlocked = 0;
+  let grandTotalPoints = 0;
+  const allAchievementsList = [];
+  let cacheMutated = false;
+
+  const processEntry = async ([appId, item]) => {
+    const schema = await fetchSteamAchievementsSchema(appId, null, { localOnly: fast });
+    let gameTitle = null;
+    let coverUrl = `https://cdn.akamai.steamstatic.com/steam/apps/${appId}/header.jpg`;
+
+    for (const [, libGame] of libraryMap.entries()) {
+      if (libGame.steam_appid === appId) {
+        gameTitle = libGame.title;
+        if (libGame.cover_url) coverUrl = libGame.cover_url;
+        break;
+      }
+    }
+
+    if (!gameTitle) {
+      gameTitle = appIdToCachedTitle.get(String(appId)) || null;
+    }
+
+    if (!gameTitle && !fast) {
+      try {
+        const details = await new Promise((resolve) => {
+          let done = false;
+          const finish = (val) => { if (!done) { done = true; resolve(val); } };
+          const req = https.get(`https://store.steampowered.com/api/appdetails?appids=${appId}`, { headers: { 'User-Agent': 'Mozilla/5.0' } }, (res) => {
+            let data = '';
+            res.on('data', c => data += c);
+            res.on('end', () => {
+              try { finish(JSON.parse(data)); } catch (e) { finish(null); }
+            });
+          });
+          req.setTimeout(2500, () => { try { req.destroy(); } catch {} finish(null); });
+          req.on('error', () => finish(null));
+        });
+        if (details && details[appId]?.data?.name) {
+          gameTitle = details[appId].data.name;
+          const clean = gameTitle.toLowerCase().replace(/[:\-_—–\.\,\'\"\\\/\|]+/g, ' ').replace(/\s+/g, ' ').trim();
+          appIdsCache[clean] = appId;
+          cacheMutated = true;
+        }
+      } catch {}
+    }
+
+    if (!gameTitle) gameTitle = `Jogo Steam (AppID ${appId})`;
+
+    const gameAchs = [];
+    let gameUnlockedCount = 0;
+    let gameTotalPoints = 0;
+
+    if (Array.isArray(schema) && schema.length > 0) {
+      for (const a of schema) {
+        const achKey = (a.name || '').toLowerCase();
+        const localUnlock = item.unlockedMap.get(achKey);
+        const isUnlocked = !!(localUnlock && localUnlock.achieved);
+        const unlockTimestamp = localUnlock?.unlockTime || null;
+        let unlockDateStr = null;
+        if (unlockTimestamp) {
+          try {
+            unlockDateStr = new Date(unlockTimestamp * 1000).toLocaleString('pt-PT', {
+              day: '2-digit', month: '2-digit', year: 'numeric',
+              hour: '2-digit', minute: '2-digit'
+            });
+          } catch {}
+        }
+
+        const points = a.points || 50;
+        if (isUnlocked) {
+          gameUnlockedCount++;
+          gameTotalPoints += points;
+        }
+
+        gameAchs.push({
+          id: a.name,
+          name: a.name,
+          appId,
+          gameTitle,
+          title: a.displayName || a.name || 'Conquista',
+          displayName: a.displayName || a.name || 'Conquista',
+          description: a.description || '',
+          icon: a.icon || `https://shared.steamstatic.com/community_assets/images/apps/${appId}/${a.name}.jpg`,
+          icongray: a.icongray || a.icon || null,
+          points,
+          xp: points,
+          globalUnlockPercentage: a.globalUnlockPercentage || null,
+          hidden: !!a.hidden,
+          unlocked: isUnlocked,
+          unlockTime: unlockTimestamp,
+          unlockDate: unlockDateStr,
+          source: localUnlock?.source || item.source
+        });
+      }
+    } else {
+      for (const [k, v] of item.unlockedMap.entries()) {
+        gameUnlockedCount++;
+        const points = 50;
+        gameTotalPoints += points;
+        gameAchs.push({
+          id: v.name || k,
+          name: v.name || k,
+          appId,
+          gameTitle,
+          title: v.name || k,
+          displayName: v.name || k,
+          description: 'Conquista local registada.',
+          icon: `https://cdn.akamai.steamstatic.com/steam/apps/${appId}/header.jpg`,
+          icongray: null,
+          points,
+          xp: points,
+          globalUnlockPercentage: null,
+          hidden: false,
+          unlocked: true,
+          unlockTime: v.unlockTime,
+          unlockDate: v.unlockTime ? new Date(v.unlockTime * 1000).toLocaleString('pt-PT') : null,
+          source: v.source || item.source
+        });
+      }
+    }
+
+    return {
+      game: {
+        appId,
+        title: gameTitle,
+        coverUrl,
+        totalCount: schema && schema.length > 0 ? schema.length : gameUnlockedCount,
+        unlockedCount: gameUnlockedCount,
+        completionPercentage: (schema && schema.length > 0) ? Math.round((gameUnlockedCount / schema.length) * 100) : 100,
+        totalPoints: gameTotalPoints,
+        achievements: gameAchs
+      },
+      unlockedCount: gameUnlockedCount,
+      points: gameTotalPoints
+    };
+  };
+
+  // Bounded concurrency (4) instead of sequential awaits
+  const concurrency = 4;
+  for (let i = 0; i < entries.length; i += concurrency) {
+    const chunk = entries.slice(i, i + concurrency);
+    const results = await Promise.all(chunk.map(processEntry));
+    for (const r of results) {
+      gamesResult.push(r.game);
+      grandTotalUnlocked += r.unlockedCount;
+      grandTotalPoints += r.points;
+      for (const a of r.game.achievements) {
+        if (a.unlocked) allAchievementsList.push(a);
+      }
+    }
+  }
+
+  if (cacheMutated) {
+    try { saveSteamAppIdsCache(appIdsCache); } catch {}
+  }
+
+  allAchievementsList.sort((a, b) => (b.unlockTime || 0) - (a.unlockTime || 0));
+
+  return {
+    success: true,
+    totalUnlocked: grandTotalUnlocked,
+    totalGameAchievementsUnlocked: grandTotalUnlocked,
+    totalPoints: grandTotalPoints,
+    gamesCount: gamesResult.length,
+    games: gamesResult,
+    achievements: allAchievementsList
+  };
 }
 
 function parseIniAchievementsFile(content) {
@@ -1479,23 +1683,536 @@ function detectSavePathsForGame(title, workingDir) {
   return detected;
 }
 
-function rotateSnapshots(gameId, maxSnapshots = 3) {
-  const gameSaveDir = path.join(SAVES_DIR, gameId.replace(/[^a-zA-Z0-9_\-]/g, '_'));
+function rotateSnapshots(gameId, maxSnapshots = 5) {
+  const safeId = gameId.replace(/[^a-zA-Z0-9_\-]/g, '_');
+  const gameSaveDir = path.join(SAVES_DIR, safeId);
   if (!fs.existsSync(gameSaveDir)) return [];
+  const meta = getGameSaveMeta(safeId);
+  const pinnedSet = new Set(Array.isArray(meta.pinned) ? meta.pinned : []);
   const files = fs.readdirSync(gameSaveDir)
     .filter(f => f.endsWith('.zip'))
     .map(f => {
       const fp = path.join(gameSaveDir, f);
       const stat = fs.statSync(fp);
-      return { file: f, path: fp, time: stat.mtime.getTime(), size: stat.size };
+      return {
+        file: f,
+        path: fp,
+        time: stat.mtime.getTime(),
+        created_at: stat.mtime.toISOString(),
+        size: stat.size,
+        pinned: pinnedSet.has(f),
+        sha256: (meta.hashes && meta.hashes[f]) || null
+      };
     })
     .sort((a, b) => b.time - a.time);
 
-  while (files.length > maxSnapshots) {
-    const toRemove = files.pop();
+  // Never delete pinned milestone snapshots or pre-restore backups during normal rotation beyond limit unless total unpinned > maxSnapshots
+  const unpinned = files.filter(f => !f.pinned);
+  while (unpinned.length > maxSnapshots) {
+    const toRemove = unpinned.pop();
     try { fs.unlinkSync(toRemove.path); } catch {}
+    if (meta.hashes && meta.hashes[toRemove.file]) delete meta.hashes[toRemove.file];
+    const idx = files.findIndex(x => x.file === toRemove.file);
+    if (idx !== -1) files.splice(idx, 1);
+  }
+  saveGameSaveMeta(safeId, meta);
+  return files;
+}
+
+// ============================================================================
+// MULTI-ACCOUNT GOOGLE DRIVE & CLOUD SAVES ENGINE (OAuth2 PKCE + Drive v3)
+// ============================================================================
+const GDRIVE_REDIRECT_URI = `http://127.0.0.1:${PORT}/api/cloud/gdrive/oauth/callback`;
+const GDRIVE_OAUTH_SCOPES = [
+  'https://www.googleapis.com/auth/drive.file',
+  'https://www.googleapis.com/auth/userinfo.email',
+  'https://www.googleapis.com/auth/userinfo.profile'
+].join(' ');
+const pendingOAuthSessions = new Map(); // state -> { verifier, label, createdAt, status, accountId, error }
+
+function getMachineCipherKey() {
+  const material = `${os.hostname()}|${os.userInfo().username}|${__dirname}|AZMEUS_CLOUD_V1`;
+  return crypto.createHash('sha256').update(material).digest();
+}
+
+function encryptSecretObj(obj) {
+  const iv = crypto.randomBytes(12);
+  const cipher = crypto.createCipheriv('aes-256-gcm', getMachineCipherKey(), iv);
+  const plain = Buffer.from(JSON.stringify(obj), 'utf8');
+  const enc = Buffer.concat([cipher.update(plain), cipher.final()]);
+  const tag = cipher.getAuthTag();
+  return `${iv.toString('hex')}:${tag.toString('hex')}:${enc.toString('hex')}`;
+}
+
+function decryptSecretObj(payload) {
+  if (!payload || typeof payload !== 'string') return null;
+  const parts = payload.split(':');
+  if (parts.length !== 3) return null;
+  try {
+    const iv = Buffer.from(parts[0], 'hex');
+    const tag = Buffer.from(parts[1], 'hex');
+    const enc = Buffer.from(parts[2], 'hex');
+    const decipher = crypto.createDecipheriv('aes-256-gcm', getMachineCipherKey(), iv);
+    decipher.setAuthTag(tag);
+    const plain = Buffer.concat([decipher.update(enc), decipher.final()]);
+    return JSON.parse(plain.toString('utf8'));
+  } catch {
+    return null;
+  }
+}
+
+function defaultCloudAccountsState() {
+  return {
+    oauthClient: {
+      clientId: process.env.AZMEUS_GDRIVE_CLIENT_ID || '',
+      clientSecret: process.env.AZMEUS_GDRIVE_CLIENT_SECRET || ''
+    },
+    defaultAccountId: null,
+    settings: {
+      autoSyncOnExit: true,
+      checkBeforeLaunch: true,
+      maxSnapshotsPerGame: 5,
+      maxSaveSizeMB: 250,
+      excludeTempFiles: true
+    },
+    accounts: [],
+    gameAccountMap: {}
+  };
+}
+
+function loadCloudAccountsState() {
+  let state = defaultCloudAccountsState();
+  if (fs.existsSync(CLOUD_ACCOUNTS_FILE)) {
+    try {
+      const parsed = JSON.parse(fs.readFileSync(CLOUD_ACCOUNTS_FILE, 'utf8'));
+      if (parsed && typeof parsed === 'object') {
+        state = {
+          ...state,
+          ...parsed,
+          oauthClient: { ...state.oauthClient, ...(parsed.oauthClient || {}) },
+          settings: { ...state.settings, ...(parsed.settings || {}) },
+          accounts: Array.isArray(parsed.accounts) ? parsed.accounts : [],
+          gameAccountMap: (parsed.gameAccountMap && typeof parsed.gameAccountMap === 'object') ? parsed.gameAccountMap : {}
+        };
+      }
+    } catch {}
+  } else if (fs.existsSync(CLOUD_CONFIG_FILE)) {
+    // Migrate legacy single cloud_config.json smoothly
+    try {
+      const legacy = JSON.parse(fs.readFileSync(CLOUD_CONFIG_FILE, 'utf8'));
+      if (legacy && legacy.connected && legacy.email) {
+        const accId = 'acc_local_legacy';
+        state.defaultAccountId = accId;
+        state.accounts.push({
+          id: accId,
+          provider: 'local_folder',
+          label: 'Cloud Local',
+          email: legacy.email,
+          name: legacy.email,
+          avatar: null,
+          syncFolder: legacy.syncFolder || '',
+          rootFolderId: null,
+          encryptedTokens: null,
+          quotaUsed: null,
+          quotaTotal: null,
+          connectedAt: new Date().toISOString(),
+          lastSyncAt: legacy.lastSync || null,
+          status: 'connected',
+          lastError: null
+        });
+        saveCloudAccountsState(state);
+      }
+    } catch {}
+  }
+  return state;
+}
+
+function saveCloudAccountsState(state) {
+  try {
+    fs.writeFileSync(CLOUD_ACCOUNTS_FILE, JSON.stringify(state, null, 2), 'utf8');
+  } catch (err) {
+    console.error('[Cloud Accounts Save Error]', err.message);
+  }
+}
+
+function sanitizeAccountForClient(acc, defaultId) {
+  return {
+    id: acc.id,
+    provider: acc.provider,
+    label: acc.label || acc.email || 'Google Drive',
+    email: acc.email || '',
+    name: acc.name || acc.email || 'Conta Cloud',
+    avatar: acc.avatar || null,
+    syncFolder: acc.syncFolder || '',
+    rootFolderId: acc.rootFolderId || null,
+    quotaUsed: acc.quotaUsed || null,
+    quotaTotal: acc.quotaTotal || null,
+    connectedAt: acc.connectedAt || null,
+    lastSyncAt: acc.lastSyncAt || null,
+    status: acc.status || 'connected',
+    lastError: acc.lastError || null,
+    isDefault: acc.id === defaultId
+  };
+}
+
+function tokenizeWindowsPath(p) {
+  if (!p) return '';
+  let out = String(p);
+  const pairs = [
+    [process.env.APPDATA, '%APPDATA%'],
+    [process.env.LOCALAPPDATA, '%LOCALAPPDATA%'],
+    [process.env.USERPROFILE ? path.join(process.env.USERPROFILE, 'Documents') : '', '%DOCUMENTS%'],
+    [process.env.USERPROFILE, '%USERPROFILE%'],
+    [process.env.PUBLIC, '%PUBLIC%']
+  ];
+  for (const [val, tok] of pairs) {
+    if (val && out.toLowerCase().startsWith(val.toLowerCase())) {
+      out = tok + out.slice(val.length);
+      break;
+    }
+  }
+  return out;
+}
+
+function expandPortablePath(p) {
+  if (!p) return '';
+  let out = String(p);
+  const userProf = process.env.USERPROFILE || ('C:\\Users\\' + (process.env.USERNAME || 'User'));
+  const map = {
+    '%APPDATA%': process.env.APPDATA || path.join(userProf, 'AppData', 'Roaming'),
+    '%LOCALAPPDATA%': process.env.LOCALAPPDATA || path.join(userProf, 'AppData', 'Local'),
+    '%DOCUMENTS%': path.join(userProf, 'Documents'),
+    '%USERPROFILE%': userProf,
+    '%PUBLIC%': process.env.PUBLIC || 'C:\\Users\\Public'
+  };
+  for (const [tok, val] of Object.entries(map)) {
+    if (out.toUpperCase().startsWith(tok)) {
+      out = val + out.slice(tok.length);
+      break;
+    }
+  }
+  return out;
+}
+
+function loadSaveMappings() {
+  if (fs.existsSync(SAVE_MAPPINGS_FILE)) {
+    try { return JSON.parse(fs.readFileSync(SAVE_MAPPINGS_FILE, 'utf8')) || {}; } catch {}
+  }
+  return {};
+}
+
+function saveSaveMappings(data) {
+  try { fs.writeFileSync(SAVE_MAPPINGS_FILE, JSON.stringify(data || {}, null, 2), 'utf8'); } catch {}
+}
+
+function sanitizeGameFolderName(name, fallback = 'Game_Save') {
+  const cleaned = String(name || '')
+    .replace(/[<>:"/\\|?*\x00-\x1f]/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim()
+    .replace(/[. ]+$/, '');
+  return cleaned || fallback;
+}
+
+function getGameSaveMeta(safeId) {
+  const metaPath = path.join(SAVES_DIR, safeId, '_meta.json');
+  if (fs.existsSync(metaPath)) {
+    try { return JSON.parse(fs.readFileSync(metaPath, 'utf8')) || {}; } catch {}
+  }
+  return { pinned: [], hashes: {}, lastSyncedSha256: null, lastSyncedAt: null };
+}
+
+function saveGameSaveMeta(safeId, meta) {
+  try {
+    const dir = path.join(SAVES_DIR, safeId);
+    if (!fs.existsSync(dir)) fs.mkdirSync(dir, { recursive: true });
+    fs.writeFileSync(path.join(dir, '_meta.json'), JSON.stringify(meta, null, 2), 'utf8');
+  } catch {}
+}
+
+function computeFileSha256(filePath) {
+  const hash = crypto.createHash('sha256');
+  const buf = fs.readFileSync(filePath);
+  hash.update(buf);
+  return hash.digest('hex');
+}
+
+function loadPendingCloudQueue() {
+  if (fs.existsSync(PENDING_CLOUD_SYNC_FILE)) {
+    try {
+      const list = JSON.parse(fs.readFileSync(PENDING_CLOUD_SYNC_FILE, 'utf8'));
+      return Array.isArray(list) ? list : [];
+    } catch {}
+  }
+  return [];
+}
+
+function savePendingCloudQueue(list) {
+  try { fs.writeFileSync(PENDING_CLOUD_SYNC_FILE, JSON.stringify(list || [], null, 2), 'utf8'); } catch {}
+}
+
+function enqueuePendingCloudSync(item) {
+  const q = loadPendingCloudQueue();
+  const filtered = q.filter(x => !(x.gameId === item.gameId && x.accountId === item.accountId));
+  filtered.push({ ...item, queuedAt: new Date().toISOString() });
+  savePendingCloudQueue(filtered);
+  return filtered.length;
+}
+
+function httpsRequestBuffer(urlStr, options = {}, bodyBuf = null) {
+  return new Promise((resolve, reject) => {
+    const parsed = new URL(urlStr);
+    const reqOpts = {
+      hostname: parsed.hostname,
+      port: parsed.port || 443,
+      path: parsed.pathname + parsed.search,
+      method: options.method || 'GET',
+      headers: options.headers || {}
+    };
+    const req = https.request(reqOpts, (res) => {
+      const chunks = [];
+      res.on('data', c => chunks.push(c));
+      res.on('end', () => {
+        const buffer = Buffer.concat(chunks);
+        resolve({ status: res.statusCode || 0, headers: res.headers, buffer, text: buffer.toString('utf8') });
+      });
+    });
+    req.setTimeout(options.timeoutMs || 20000, () => {
+      try { req.destroy(new Error('HTTP timeout')); } catch {}
+    });
+    req.on('error', reject);
+    if (bodyBuf) req.write(bodyBuf);
+    req.end();
+  });
+}
+
+async function googleDriveTokenExchange(params) {
+  const form = new URLSearchParams(params).toString();
+  const res = await httpsRequestBuffer('https://oauth2.googleapis.com/token', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/x-www-form-urlencoded', 'Content-Length': Buffer.byteLength(form) }
+  }, Buffer.from(form, 'utf8'));
+  let json = {};
+  try { json = JSON.parse(res.text); } catch {}
+  if (res.status < 200 || res.status >= 300 || json.error) {
+    throw new Error(json.error_description || json.error || `OAuth HTTP ${res.status}`);
+  }
+  return json;
+}
+
+async function ensureValidGDriveAccessToken(state, account) {
+  const tokens = decryptSecretObj(account.encryptedTokens);
+  if (!tokens || !tokens.access_token) {
+    account.status = 'reauth_required';
+    account.lastError = 'Token ausente ou corrompido. Reconecte a conta.';
+    saveCloudAccountsState(state);
+    throw new Error(account.lastError);
+  }
+  const now = Date.now();
+  if (tokens.expires_at && now < (tokens.expires_at - 60000)) {
+    return tokens.access_token;
+  }
+  if (!tokens.refresh_token) {
+    return tokens.access_token;
+  }
+  const clientId = (state.oauthClient?.clientId || '').trim();
+  const clientSecret = (state.oauthClient?.clientSecret || '').trim();
+  if (!clientId) throw new Error('Google OAuth Client ID não configurado.');
+
+  const refreshParams = {
+    client_id: clientId,
+    refresh_token: tokens.refresh_token,
+    grant_type: 'refresh_token'
+  };
+  if (clientSecret) refreshParams.client_secret = clientSecret;
+
+  try {
+    const refreshed = await googleDriveTokenExchange(refreshParams);
+    const updatedTokens = {
+      access_token: refreshed.access_token,
+      refresh_token: refreshed.refresh_token || tokens.refresh_token,
+      expires_at: Date.now() + ((Number(refreshed.expires_in) || 3600) * 1000),
+      scope: refreshed.scope || tokens.scope
+    };
+    account.encryptedTokens = encryptSecretObj(updatedTokens);
+    account.status = 'connected';
+    account.lastError = null;
+    saveCloudAccountsState(state);
+    return updatedTokens.access_token;
+  } catch (err) {
+    account.status = 'reauth_required';
+    account.lastError = `Falha ao renovar sessão Google: ${err.message}`;
+    saveCloudAccountsState(state);
+    throw err;
+  }
+}
+
+async function gdriveFetchJson(accessToken, urlStr, options = {}, bodyBuf = null) {
+  for (let attempt = 0; attempt < 3; attempt++) {
+    const res = await httpsRequestBuffer(urlStr, {
+      ...options,
+      headers: { ...(options.headers || {}), Authorization: `Bearer ${accessToken}` }
+    }, bodyBuf);
+    if (res.status === 429 || (res.status >= 500 && res.status < 600)) {
+      await new Promise(r => setTimeout(r, 400 * Math.pow(2, attempt)));
+      continue;
+    }
+    let json = {};
+    try { json = res.text ? JSON.parse(res.text) : {}; } catch {}
+    if (res.status < 200 || res.status >= 300) {
+      throw new Error(json?.error?.message || `Google Drive API HTTP ${res.status}`);
+    }
+    return json;
+  }
+  throw new Error('Google Drive API indisponível após tentativas');
+}
+
+async function gdriveFindOrCreateFolder(accessToken, name, parentId = null) {
+  const escaped = String(name).replace(/'/g, "\\'");
+  const parentClause = parentId ? ` and '${parentId}' in parents` : ` and 'root' in parents`;
+  const q = encodeURIComponent(`mimeType='application/vnd.google-apps.folder' and name='${escaped}' and trashed=false${parentClause}`);
+  const search = await gdriveFetchJson(accessToken, `https://www.googleapis.com/drive/v3/files?q=${q}&fields=files(id,name)&spaces=drive`);
+  if (Array.isArray(search.files) && search.files.length > 0) {
+    return search.files[0].id;
+  }
+  const meta = { name, mimeType: 'application/vnd.google-apps.folder' };
+  if (parentId) meta.parents = [parentId];
+  const body = Buffer.from(JSON.stringify(meta), 'utf8');
+  const created = await gdriveFetchJson(accessToken, 'https://www.googleapis.com/drive/v3/files?fields=id,name', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', 'Content-Length': body.length }
+  }, body);
+  return created.id;
+}
+
+async function gdriveEnsureNestedFolder(accessToken, rootFolderId, relDir) {
+  let currentId = rootFolderId;
+  const parts = String(relDir || '').split(/[\\/]+/).filter(Boolean);
+  for (const part of parts) {
+    currentId = await gdriveFindOrCreateFolder(accessToken, part, currentId);
+  }
+  return currentId;
+}
+
+async function gdriveCollectFolderFiles(accessToken, folderId, prefix = '') {
+  const entries = await gdriveListFilesInFolder(accessToken, folderId);
+  const files = [];
+  for (const ent of entries) {
+    if (ent.mimeType === 'application/vnd.google-apps.folder') {
+      const sub = await gdriveCollectFolderFiles(accessToken, ent.id, prefix ? `${prefix}/${ent.name}` : ent.name);
+      files.push(...sub);
+    } else {
+      files.push({ ...ent, relPath: prefix ? `${prefix}/${ent.name}` : ent.name, folderId });
+    }
   }
   return files;
+}
+
+async function ensureAzmeusSavesRoot(accessToken, account) {
+  if (!account.azmeusFolderId) {
+    account.azmeusFolderId = await gdriveFindOrCreateFolder(accessToken, 'Azmeus', null);
+  }
+  if (!account.rootFolderId) {
+    account.rootFolderId = await gdriveFindOrCreateFolder(accessToken, 'Saves', account.azmeusFolderId);
+  }
+  return account.rootFolderId;
+}
+
+async function gdriveListFilesInFolder(accessToken, folderId) {
+  const q = encodeURIComponent(`'${folderId}' in parents and trashed=false`);
+  const data = await gdriveFetchJson(accessToken, `https://www.googleapis.com/drive/v3/files?q=${q}&fields=files(id,name,mimeType,size,modifiedTime,sha256Checksum)&pageSize=200`);
+  return Array.isArray(data.files) ? data.files : [];
+}
+
+async function gdriveDownloadFileBuffer(accessToken, fileId) {
+  const res = await httpsRequestBuffer(`https://www.googleapis.com/drive/v3/files/${encodeURIComponent(fileId)}?alt=media`, {
+    method: 'GET',
+    headers: { Authorization: `Bearer ${accessToken}` },
+    timeoutMs: 60000
+  });
+  if (res.status < 200 || res.status >= 300) {
+    throw new Error(`Falha ao baixar arquivo do Drive (HTTP ${res.status})`);
+  }
+  return res.buffer;
+}
+
+async function gdriveUploadBuffer(accessToken, { name, parentId, mimeType, buffer, existingFileId = null }) {
+  const size = buffer.length;
+  // Use multipart for <= 5MB, resumable for > 5MB
+  if (size <= 5 * 1024 * 1024) {
+    const boundary = 'azmeus_boundary_' + crypto.randomBytes(8).toString('hex');
+    const meta = existingFileId ? { name } : { name, parents: [parentId] };
+    const head = Buffer.from(
+      `--${boundary}\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n${JSON.stringify(meta)}\r\n` +
+      `--${boundary}\r\nContent-Type: ${mimeType}\r\n\r\n`,
+      'utf8'
+    );
+    const tail = Buffer.from(`\r\n--${boundary}--`, 'utf8');
+    const body = Buffer.concat([head, buffer, tail]);
+    const url = existingFileId
+      ? `https://www.googleapis.com/upload/drive/v3/files/${encodeURIComponent(existingFileId)}?uploadType=multipart&fields=id,name,size,modifiedTime,sha256Checksum`
+      : 'https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart&fields=id,name,size,modifiedTime,sha256Checksum';
+    return await gdriveFetchJson(accessToken, url, {
+      method: existingFileId ? 'PATCH' : 'POST',
+      headers: {
+        'Content-Type': `multipart/related; boundary=${boundary}`,
+        'Content-Length': body.length
+      },
+      timeoutMs: 60000
+    }, body);
+  }
+
+  // Resumable upload for large saves
+  const meta = existingFileId ? { name } : { name, parents: [parentId] };
+  const metaBuf = Buffer.from(JSON.stringify(meta), 'utf8');
+  const initUrl = existingFileId
+    ? `https://www.googleapis.com/upload/drive/v3/files/${encodeURIComponent(existingFileId)}?uploadType=resumable`
+    : 'https://www.googleapis.com/upload/drive/v3/files?uploadType=resumable';
+  const initRes = await httpsRequestBuffer(initUrl, {
+    method: existingFileId ? 'PATCH' : 'POST',
+    headers: {
+      Authorization: `Bearer ${accessToken}`,
+      'Content-Type': 'application/json; charset=UTF-8',
+      'X-Upload-Content-Type': mimeType,
+      'X-Upload-Content-Length': String(size),
+      'Content-Length': metaBuf.length
+    }
+  }, metaBuf);
+  if (initRes.status < 200 || initRes.status >= 300 || !initRes.headers.location) {
+    throw new Error(`Falha ao iniciar upload resumable (HTTP ${initRes.status})`);
+  }
+  const putRes = await httpsRequestBuffer(initRes.headers.location, {
+    method: 'PUT',
+    headers: {
+      'Content-Type': mimeType,
+      'Content-Length': size
+    },
+    timeoutMs: 120000
+  }, buffer);
+  if (putRes.status < 200 || putRes.status >= 300) {
+    throw new Error(`Falha no upload resumable (HTTP ${putRes.status})`);
+  }
+  return JSON.parse(putRes.text || '{}');
+}
+
+async function refreshGDriveQuotaAndProfile(state, account) {
+  const accessToken = await ensureValidGDriveAccessToken(state, account);
+  const about = await gdriveFetchJson(accessToken, 'https://www.googleapis.com/drive/v3/about?fields=user(displayName,emailAddress,photoLink),storageQuota(limit,usage)');
+  if (about.user) {
+    account.name = about.user.displayName || account.name;
+    account.email = about.user.emailAddress || account.email;
+    account.avatar = about.user.photoLink || account.avatar;
+  }
+  if (about.storageQuota) {
+    account.quotaUsed = Number(about.storageQuota.usage) || 0;
+    account.quotaTotal = Number(about.storageQuota.limit) || (15 * 1024 * 1024 * 1024);
+  }
+  await ensureAzmeusSavesRoot(accessToken, account);
+  account.syncFolder = 'Google Drive / Azmeus / Saves';
+  account.status = 'connected';
+  account.lastError = null;
+  saveCloudAccountsState(state);
+  return accessToken;
 }
 
 // ============================================================================
@@ -1599,6 +2316,13 @@ function loadConfig() {
     try { return JSON.parse(fs.readFileSync(CONFIG_FILE, 'utf8')); } catch {}
   }
   return { steamgridApiKey: '', downloadDir: DOWNLOADS_DIR };
+}
+
+function getSteamGridApiKey(overrideKey = '') {
+  const override = String(overrideKey || '').trim();
+  if (override) return override;
+  const cfg = loadConfig();
+  return String(cfg.steamgridApiKey || process.env.STEAMGRID_API_KEY || '').trim();
 }
 
 function saveConfig(cfg) {
@@ -2685,8 +3409,7 @@ async function fetchGameCover(rawTitle) {
     if (typeof cached === 'object' && cached.url) return cached.url;
   }
 
-  const config = loadConfig();
-  const apiKey = (config.steamgridApiKey || '2e70f3a24381e0eddea8c6d35b9e84ad').trim();
+  const apiKey = getSteamGridApiKey();
 
   let coverUrl = null;
   if (apiKey) {
@@ -2727,8 +3450,7 @@ async function fetchGameHero(rawTitle) {
     if (typeof cached === 'object' && cached.url) return cached.url;
   }
 
-  const config = loadConfig();
-  const apiKey = (config.steamgridApiKey || '2e70f3a24381e0eddea8c6d35b9e84ad').trim();
+  const apiKey = getSteamGridApiKey();
 
   let heroUrl = null;
   if (apiKey) {
@@ -2765,8 +3487,7 @@ async function fetchGameLogo(rawTitle) {
     if (typeof cached === 'object' && cached.url) return cached.url;
   }
 
-  const config = loadConfig();
-  const apiKey = (config.steamgridApiKey || '2e70f3a24381e0eddea8c6d35b9e84ad').trim();
+  const apiKey = getSteamGridApiKey();
 
   let logoUrl = null;
   if (apiKey) {
@@ -2788,8 +3509,7 @@ async function fetchGameLogo(rawTitle) {
 
 async function fetchSteamGridAssetsForGame(rawTitle) {
   const cleanTitle = cleanTitleForSearch(rawTitle);
-  const config = loadConfig();
-  const apiKey = (config.steamgridApiKey || '2e70f3a24381e0eddea8c6d35b9e84ad').trim();
+  const apiKey = getSteamGridApiKey();
   const grids = [];
   const heroes = [];
   const logos = [];
@@ -2865,7 +3585,7 @@ const server = http.createServer(async (req, res) => {
   const pathname = parsedUrl.pathname;
 
   res.setHeader('Access-Control-Allow-Origin', '*');
-  res.setHeader('Access-Control-Allow-Methods', 'GET, POST, PUT, DELETE, OPTIONS');
+  res.setHeader('Access-Control-Allow-Methods', 'GET, POST, PUT, PATCH, DELETE, OPTIONS');
   res.setHeader('Access-Control-Allow-Headers', 'Content-Type, Authorization');
 
   if (req.method === 'OPTIONS') {
@@ -2895,12 +3615,20 @@ const server = http.createServer(async (req, res) => {
     });
   };
 
+  if (pathname === '/api/health' && req.method === 'GET') {
+    return sendJson(200, {
+      ok: true,
+      ready: bootDataReady,
+      uptime: process.uptime()
+    });
+  }
+
   // ------------------------------------------------------------------------
   // API: Diálogos Nativos do Windows Explorer (OpenFileDialog & FolderBrowserDialog)
   // ------------------------------------------------------------------------
   if (pathname === '/api/dialog/pick-file' && req.method === 'GET') {
     const title = parsedUrl.searchParams.get('title') || 'Select executable or file';
-    const filter = parsedUrl.searchParams.get('filter') || 'Executables & Games (*.exe;*.iso;*.bin;*.chd;*.cso;*.bat;*.cmd;*.z64;*.n64;*.nsp;*.xci)|*.exe;*.iso;*.bin;*.chd;*.cso;*.bat;*.cmd;*.z64;*.n64;*.nsp;*.xci|All Files (*.*)|*.*';
+    const filter = parsedUrl.searchParams.get('filter') || 'Executables & Games (*.exe;*.iso;*.bin;*.chd;*.cso;*.bat;*.cmd;*.z64;*.n64;*.nsp;*.xci;*.pkg)|*.exe;*.iso;*.bin;*.chd;*.cso;*.bat;*.cmd;*.z64;*.n64;*.nsp;*.xci;*.pkg|All Files (*.*)|*.*';
 
     const psScript = `
 Add-Type -AssemblyName System.Windows.Forms
@@ -3488,6 +4216,87 @@ if ($res -eq [System.Windows.Forms.DialogResult]::OK -and $dialog.SelectedPath) 
       recentLogs: [],
       done: false
     });
+  }
+
+  // ------------------------------------------------------------------------
+  // API: Native PS4 .PKG Inspector & Unpacker (PKGInstall port)
+  // ------------------------------------------------------------------------
+  if (pathname === '/api/pkg/inspect' && req.method === 'POST') {
+    try {
+      const body = await readBodyJson();
+      const { pkgPath } = body;
+      if (!pkgPath) return sendJson(400, { success: false, error: 'Caminho do ficheiro .PKG é obrigatório.' });
+      const info = await pkgUnpacker.inspectPkg(pkgPath);
+      return sendJson(200, { success: true, info });
+    } catch (e) {
+      return sendJson(400, { success: false, error: e.message });
+    }
+  }
+
+  if (pathname === '/api/pkg/unpack' && req.method === 'POST') {
+    try {
+      const body = await readBodyJson();
+      const { pkgPath, outputDir } = body;
+      if (!pkgPath || !fs.existsSync(pkgPath)) {
+        return sendJson(400, { success: false, error: 'Ficheiro .PKG não encontrado no caminho especificado.' });
+      }
+      const targetOut = (outputDir && String(outputDir).trim()) || path.join(path.dirname(pkgPath), 'Unpacked');
+      fs.mkdirSync(targetOut, { recursive: true });
+
+      if (activePkgTasks.size > 20) {
+        const firstKey = activePkgTasks.keys().next().value;
+        if (firstKey) activePkgTasks.delete(firstKey);
+      }
+
+      const taskId = `pkg_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`;
+      const taskState = {
+        taskId,
+        status: 'running',
+        progress: 1,
+        phase: 'init',
+        message: 'A iniciar descompactação do .PKG...',
+        extractedFiles: 0,
+        totalFiles: 0,
+        extractPath: null,
+        titleId: null,
+        title: null,
+        error: null
+      };
+      activePkgTasks.set(taskId, taskState);
+
+      pkgUnpacker.extractPkg(pkgPath, targetOut, (prog) => {
+        Object.assign(taskState, prog);
+      }).then((result) => {
+        Object.assign(taskState, {
+          status: 'completed',
+          progress: 100,
+          phase: 'done',
+          extractPath: result.extractPath,
+          titleId: result.titleId,
+          title: result.title,
+          extractedFiles: result.extractedFiles,
+          totalFiles: result.totalFiles || result.extractedFiles,
+          message: `Descompactado com sucesso em ${result.extractPath}`
+        });
+      }).catch((err) => {
+        Object.assign(taskState, {
+          status: 'error',
+          error: err.message,
+          message: `Erro: ${err.message}`
+        });
+      });
+
+      return sendJson(200, { success: true, taskId, outputDir: targetOut });
+    } catch (e) {
+      return sendJson(500, { success: false, error: e.message });
+    }
+  }
+
+  if (pathname === '/api/pkg/status' && req.method === 'GET') {
+    const taskId = parsedUrl.searchParams.get('taskId') || '';
+    const task = activePkgTasks.get(taskId);
+    if (!task) return sendJson(404, { success: false, error: 'Tarefa PKG não encontrada' });
+    return sendJson(200, { success: true, task });
   }
 
   // ------------------------------------------------------------------------
@@ -4636,178 +5445,36 @@ if ($res -eq [System.Windows.Forms.DialogResult]::OK -and $dialog.SelectedPath) 
   // Resumo de conquistas de todos os jogos locais instalados e emulados
   if (pathname === '/api/game-achievements/summary' && req.method === 'GET') {
     try {
-      const discovered = scanAllLocalEmulatorsAchievements();
-      const library = getLibraryInstallations();
-      const libraryMap = new Map();
-      for (const item of library) {
-        if (item.title) {
-          const clean = item.title.toLowerCase().replace(/[:\-_—–\.\,\'\"\\\/\|]+/g, ' ').replace(/\s+/g, ' ').trim();
-          libraryMap.set(clean, item);
-        }
+      const forceRefresh = parsedUrl.searchParams.get('refresh') === 'true';
+      const fastMode = parsedUrl.searchParams.get('fast') === '1';
+      const now = Date.now();
+      const cacheFresh = _achSummaryCache.data && (now - _achSummaryCache.builtAt) < 5 * 60 * 1000;
+
+      if (!forceRefresh && cacheFresh) {
+        return sendJson(200, _achSummaryCache.data);
       }
 
-      const gamesResult = [];
-      let grandTotalUnlocked = 0;
-      let grandTotalPoints = 0;
-      const allAchievementsList = [];
-
-      for (const [appId, item] of discovered.entries()) {
-        const schema = await fetchSteamAchievementsSchema(appId, null);
-        let gameTitle = null;
-        let coverUrl = `https://cdn.akamai.steamstatic.com/steam/apps/${appId}/header.jpg`;
-
-        // Tentar resolver o nome do jogo
-        for (const [cleanName, libGame] of libraryMap.entries()) {
-          if (libGame.steam_appid === appId) {
-            gameTitle = libGame.title;
-            if (libGame.cover_url) coverUrl = libGame.cover_url;
-            break;
-          }
+      if (!forceRefresh && fastMode) {
+        const fastPayload = await buildAchievementsSummaryPayload({ fast: true });
+        if (!_achSummaryCache.data) _achSummaryCache.data = fastPayload;
+        if (!_achSummaryCache.enriching) {
+          _achSummaryCache.enriching = true;
+          setImmediate(async () => {
+            try {
+              const full = await buildAchievementsSummaryPayload({ fast: false });
+              _achSummaryCache.data = full;
+              _achSummaryCache.builtAt = Date.now();
+            } catch {}
+            finally { _achSummaryCache.enriching = false; }
+          });
         }
-
-        // Se não tiver título na biblioteca, consultar cache de AppIDs ou Store Steam
-        if (!gameTitle) {
-          const cache = getSteamAppIdsCache();
-          for (const [titleKey, id] of Object.entries(cache)) {
-            if (id === appId) {
-              gameTitle = titleKey.split(' ').map(w => w.charAt(0).toUpperCase() + w.slice(1)).join(' ');
-              break;
-            }
-          }
-        }
-
-        // Se ainda não tiver título, consultar Steam appdetails de forma síncrona / rápida
-        if (!gameTitle) {
-          try {
-            const details = await new Promise((resolve) => {
-              https.get(`https://store.steampowered.com/api/appdetails?appids=${appId}`, { headers: { 'User-Agent': 'Mozilla/5.0' }, timeout: 4000 }, (res) => {
-                let data = '';
-                res.on('data', c => data += c);
-                res.on('end', () => {
-                  try { resolve(JSON.parse(data)); } catch (e) { resolve(null); }
-                });
-              }).on('error', () => resolve(null)).on('timeout', () => resolve(null));
-            });
-            if (details && details[appId]?.data?.name) {
-              gameTitle = details[appId].data.name;
-              const clean = gameTitle.toLowerCase().replace(/[:\-_—–\.\,\'\"\\\/\|]+/g, ' ').replace(/\s+/g, ' ').trim();
-              const cache = getSteamAppIdsCache();
-              cache[clean] = appId;
-              saveSteamAppIdsCache(cache);
-            }
-          } catch {}
-        }
-
-        if (!gameTitle) gameTitle = `Jogo Steam (AppID ${appId})`;
-
-        // Mapear conquistas do jogo
-        const gameAchs = [];
-        let gameUnlockedCount = 0;
-        let gameTotalPoints = 0;
-
-        if (Array.isArray(schema) && schema.length > 0) {
-          for (const a of schema) {
-            const achKey = (a.name || '').toLowerCase();
-            const localUnlock = item.unlockedMap.get(achKey);
-            const isUnlocked = !!(localUnlock && localUnlock.achieved);
-            const unlockTimestamp = localUnlock?.unlockTime || null;
-            let unlockDateStr = null;
-            if (unlockTimestamp) {
-              try {
-                unlockDateStr = new Date(unlockTimestamp * 1000).toLocaleString('pt-PT', {
-                  day: '2-digit', month: '2-digit', year: 'numeric',
-                  hour: '2-digit', minute: '2-digit'
-                });
-              } catch {}
-            }
-
-            const points = a.points || 50;
-            if (isUnlocked) {
-              gameUnlockedCount++;
-              gameTotalPoints += points;
-              grandTotalUnlocked++;
-              grandTotalPoints += points;
-            }
-
-            const mappedAch = {
-              id: a.name,
-              name: a.name,
-              appId,
-              gameTitle,
-              title: a.displayName || a.name || 'Conquista',
-              displayName: a.displayName || a.name || 'Conquista',
-              description: a.description || '',
-              icon: a.icon || `https://shared.steamstatic.com/community_assets/images/apps/${appId}/${a.name}.jpg`,
-              icongray: a.icongray || a.icon || null,
-              points,
-              xp: points,
-              globalUnlockPercentage: a.globalUnlockPercentage || null,
-              hidden: !!a.hidden,
-              unlocked: isUnlocked,
-              unlockTime: unlockTimestamp,
-              unlockDate: unlockDateStr,
-              source: localUnlock?.source || item.source
-            };
-
-            gameAchs.push(mappedAch);
-            if (isUnlocked) allAchievementsList.push(mappedAch);
-          }
-        } else {
-          // Sem schema remoto: listar diretamente o que foi desbloqueado localmente
-          for (const [k, v] of item.unlockedMap.entries()) {
-            gameUnlockedCount++;
-            grandTotalUnlocked++;
-            const points = 50;
-            gameTotalPoints += points;
-            grandTotalPoints += points;
-            const mappedAch = {
-              id: v.name || k,
-              name: v.name || k,
-              appId,
-              gameTitle,
-              title: v.name || k,
-              displayName: v.name || k,
-              description: 'Conquista local registada.',
-              icon: `https://cdn.akamai.steamstatic.com/steam/apps/${appId}/header.jpg`,
-              icongray: null,
-              points,
-              xp: points,
-              globalUnlockPercentage: null,
-              hidden: false,
-              unlocked: true,
-              unlockTime: v.unlockTime,
-              unlockDate: v.unlockTime ? new Date(v.unlockTime * 1000).toLocaleString('pt-PT') : null,
-              source: v.source || item.source
-            };
-            gameAchs.push(mappedAch);
-            allAchievementsList.push(mappedAch);
-          }
-        }
-
-        gamesResult.push({
-          appId,
-          title: gameTitle,
-          coverUrl,
-          totalCount: schema ? schema.length : gameUnlockedCount,
-          unlockedCount: gameUnlockedCount,
-          completionPercentage: (schema && schema.length > 0) ? Math.round((gameUnlockedCount / schema.length) * 100) : 100,
-          totalPoints: gameTotalPoints,
-          achievements: gameAchs
-        });
+        return sendJson(200, fastPayload);
       }
 
-      // Ordenar conquistas globais pela mais recente desbloqueada
-      allAchievementsList.sort((a, b) => (b.unlockTime || 0) - (a.unlockTime || 0));
-
-      return sendJson(200, {
-        success: true,
-        totalUnlocked: grandTotalUnlocked,
-        totalGameAchievementsUnlocked: grandTotalUnlocked,
-        totalPoints: grandTotalPoints,
-        gamesCount: gamesResult.length,
-        games: gamesResult,
-        achievements: allAchievementsList
-      });
+      const fullPayload = await buildAchievementsSummaryPayload({ fast: false });
+      _achSummaryCache.data = fullPayload;
+      _achSummaryCache.builtAt = Date.now();
+      return sendJson(200, fullPayload);
     } catch (e) {
       return sendJson(500, { success: false, error: e.message });
     }
@@ -4816,6 +5483,8 @@ if ($res -eq [System.Windows.Forms.DialogResult]::OK -and $dialog.SelectedPath) 
   // Verificação e re-escaneamento instantâneo de conquistas locais
   if (pathname === '/api/game-achievements/scan' && req.method === 'POST') {
     try {
+      _achSummaryCache.data = null;
+      _achSummaryCache.builtAt = 0;
       const discovered = scanAllLocalEmulatorsAchievements();
       const newlyUnlockedList = [];
       let totalUnlockedNow = 0;
@@ -4961,18 +5630,83 @@ if ($res -eq [System.Windows.Forms.DialogResult]::OK -and $dialog.SelectedPath) 
   }
 
   // ------------------------------------------------------------------------
-  // API: Game Saves & Cloud Backup (Agente 4)
+  // API: Game Saves & Multi-Account Cloud Backup (Google Drive OAuth2 + Local)
   // ------------------------------------------------------------------------
+  const createLocalSaveZip = async (savePath, zipPath, excludeTemp = true) => {
+    const escPs = (s) => String(s).replace(/'/g, "''");
+    if (!excludeTemp || (fs.existsSync(savePath) && !fs.statSync(savePath).isDirectory())) {
+      await new Promise((resolve, reject) => {
+        exec(`powershell -NoProfile -Command "Compress-Archive -LiteralPath '${escPs(savePath)}' -DestinationPath '${escPs(zipPath)}' -Force"`, (err) => {
+          if (err) {
+            exec(`powershell -NoProfile -Command "Compress-Archive -Path '${escPs(savePath)}\\*' -DestinationPath '${escPs(zipPath)}' -Force"`, (err2) => {
+              if (err2) return reject(err2);
+              resolve();
+            });
+          } else {
+            resolve();
+          }
+        });
+      });
+      return;
+    }
+
+    // Filter out *.log, *.tmp, Cache/, CrashDumps/ into temp staging before compressing
+    const stageDir = path.join(os.tmpdir(), `azmeus_save_stage_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`);
+    const copyFiltered = (srcDir, dstDir) => {
+      if (!fs.existsSync(dstDir)) fs.mkdirSync(dstDir, { recursive: true });
+      const entries = fs.readdirSync(srcDir, { withFileTypes: true });
+      for (const ent of entries) {
+        const lower = ent.name.toLowerCase();
+        if (ent.isDirectory()) {
+          if (lower === 'cache' || lower === 'crashdumps' || lower === 'gpucache' || lower === 'shadercache') continue;
+          copyFiltered(path.join(srcDir, ent.name), path.join(dstDir, ent.name));
+        } else if (ent.isFile()) {
+          if (lower.endsWith('.log') || lower.endsWith('.tmp') || lower === 'thumbs.db') continue;
+          try { fs.copyFileSync(path.join(srcDir, ent.name), path.join(dstDir, ent.name)); } catch {}
+        }
+      }
+    };
+    try {
+      copyFiltered(savePath, stageDir);
+      await new Promise((resolve, reject) => {
+        exec(`powershell -NoProfile -Command "Compress-Archive -Path '${escPs(stageDir)}\\*' -DestinationPath '${escPs(zipPath)}' -Force"`, (err) => {
+          if (err) return reject(err);
+          resolve();
+        });
+      });
+    } finally {
+      try { fs.rmSync(stageDir, { recursive: true, force: true }); } catch {}
+    }
+  };
+
   if (pathname === '/api/saves/detect' && req.method === 'GET') {
     try {
       const title = parsedUrl.searchParams.get('title') || '';
+      const gameId = parsedUrl.searchParams.get('gameId') || '';
       const workingDir = parsedUrl.searchParams.get('workingDir') || '';
+      const mappings = loadSaveMappings();
+      const mapped = gameId && mappings[gameId] ? expandPortablePath(mappings[gameId].savePath) : null;
       const detected = detectSavePathsForGame(title, workingDir);
+      if (mapped && fs.existsSync(mapped)) {
+        const already = detected.some(d => d.path.toLowerCase() === mapped.toLowerCase());
+        if (!already) {
+          const stat = fs.statSync(mapped);
+          detected.unshift({
+            path: mapped,
+            portablePath: mappings[gameId].savePath,
+            isCustomMapped: true,
+            isDirectory: stat.isDirectory(),
+            sizeBytes: stat.size,
+            lastModified: stat.mtime.toISOString()
+          });
+        }
+      }
       return sendJson(200, {
         success: true,
         detected: detected.length > 0,
         detectedPaths: detected,
-        primarySavePath: detected[0] || null
+        primarySavePath: detected[0] || (mapped ? { path: mapped, isCustomMapped: true } : null),
+        customMappedPath: mapped
       });
     } catch (e) {
       return sendJson(500, { success: false, error: e.message });
@@ -4986,35 +5720,49 @@ if ($res -eq [System.Windows.Forms.DialogResult]::OK -and $dialog.SelectedPath) 
       if (!id || !savePath || !fs.existsSync(savePath)) {
         return sendJson(400, { success: false, error: 'Caminho de save ou ID inválido' });
       }
+      if (activeGameSessions.has(id)) {
+        return sendJson(409, { success: false, error: 'Encerre o jogo antes de criar um snapshot de save.' });
+      }
       const safeId = id.replace(/[^a-zA-Z0-9_\-]/g, '_');
       const targetDir = path.join(SAVES_DIR, safeId);
       if (!fs.existsSync(targetDir)) fs.mkdirSync(targetDir, { recursive: true });
 
+      const cloudState = loadCloudAccountsState();
+      const maxSnaps = Number(cloudState.settings?.maxSnapshotsPerGame) || 5;
+      const maxMB = Number(cloudState.settings?.maxSaveSizeMB) || 250;
+      const excludeTemp = cloudState.settings?.excludeTempFiles !== false;
+
       const zipName = `save_${Date.now()}.zip`;
       const zipPath = path.join(targetDir, zipName);
+      await createLocalSaveZip(savePath, zipPath, excludeTemp);
 
-      // Compactar pasta ou ficheiro com PowerShell
-      const escPs = (s) => String(s).replace(/'/g, "''");
-      await new Promise((resolve, reject) => {
-        exec(`powershell -NoProfile -Command "Compress-Archive -LiteralPath '${escPs(savePath)}' -DestinationPath '${escPs(zipPath)}' -Force"`, (err) => {
-          if (err) {
-            exec(`powershell -NoProfile -Command "Compress-Archive -Path '${escPs(savePath)}\\*' -DestinationPath '${escPs(zipPath)}' -Force"`, (err2) => {
-              if (err2) return reject(err2);
-              resolve();
-            });
-          } else {
-            resolve();
-          }
-        });
-      });
+      const sha256 = computeFileSha256(zipPath);
+      const zipStat = fs.statSync(zipPath);
+      const sizeWarning = zipStat.size > (maxMB * 1024 * 1024)
+        ? `Atenção: este snapshot tem ${(zipStat.size / (1024 * 1024)).toFixed(1)} MB (acima do limite recomendado de ${maxMB} MB).`
+        : null;
 
-      // Rotação: manter apenas os últimos 3 snapshots
-      const snapshots = rotateSnapshots(safeId, 3);
+      const meta = getGameSaveMeta(safeId);
+      if (!meta.hashes) meta.hashes = {};
+      meta.hashes[zipName] = sha256;
+      meta.title = title || meta.title || id;
+      meta.portableSavePath = tokenizeWindowsPath(savePath);
+      saveGameSaveMeta(safeId, meta);
+
+      const mappings = loadSaveMappings();
+      mappings[id] = { savePath: tokenizeWindowsPath(savePath), title: title || id, updatedAt: new Date().toISOString() };
+      saveSaveMappings(mappings);
+
+      _savesBytesCache.builtAt = 0;
+      const snapshots = rotateSnapshots(safeId, maxSnaps);
       return sendJson(200, {
         success: true,
         backupFile: zipName,
         backupPath: zipPath,
-        snapshots: snapshots
+        sha256,
+        sizeBytes: zipStat.size,
+        sizeWarning,
+        snapshots
       });
     } catch (e) {
       return sendJson(500, { success: false, error: e.message });
@@ -5026,7 +5774,37 @@ if ($res -eq [System.Windows.Forms.DialogResult]::OK -and $dialog.SelectedPath) 
       const id = parsedUrl.searchParams.get('id') || '';
       if (!id) return sendJson(400, { success: false, error: 'ID de jogo obrigatório' });
       const safeId = id.replace(/[^a-zA-Z0-9_\-]/g, '_');
-      const snapshots = rotateSnapshots(safeId, 3);
+      const cloudState = loadCloudAccountsState();
+      const maxSnaps = Number(cloudState.settings?.maxSnapshotsPerGame) || 5;
+      const snapshots = rotateSnapshots(safeId, maxSnaps);
+      const meta = getGameSaveMeta(safeId);
+      const assignedAccountId = cloudState.gameAccountMap?.[id] || null;
+      return sendJson(200, {
+        success: true,
+        snapshots,
+        assignedAccountId,
+        lastSyncedAt: meta.lastSyncedAt || null,
+        lastSyncedSha256: meta.lastSyncedSha256 || null
+      });
+    } catch (e) {
+      return sendJson(500, { success: false, error: e.message });
+    }
+  }
+
+  if (pathname === '/api/saves/pin' && req.method === 'POST') {
+    try {
+      const body = await readBodyJson();
+      const { id, backupFile, pinned } = body;
+      if (!id || !backupFile) return sendJson(400, { success: false, error: 'ID e ficheiro obrigatórios' });
+      const safeId = id.replace(/[^a-zA-Z0-9_\-]/g, '_');
+      const meta = getGameSaveMeta(safeId);
+      const set = new Set(Array.isArray(meta.pinned) ? meta.pinned : []);
+      if (pinned) set.add(backupFile);
+      else set.delete(backupFile);
+      meta.pinned = Array.from(set);
+      saveGameSaveMeta(safeId, meta);
+      const cloudState = loadCloudAccountsState();
+      const snapshots = rotateSnapshots(safeId, Number(cloudState.settings?.maxSnapshotsPerGame) || 5);
       return sendJson(200, { success: true, snapshots });
     } catch (e) {
       return sendJson(500, { success: false, error: e.message });
@@ -5037,11 +5815,34 @@ if ($res -eq [System.Windows.Forms.DialogResult]::OK -and $dialog.SelectedPath) 
     try {
       const body = await readBodyJson();
       const { id, backupFile, targetPath } = body;
+      if (activeGameSessions.has(id)) {
+        return sendJson(409, { success: false, error: 'Encerre o jogo antes de restaurar um save.' });
+      }
       const safeId = (id || '').replace(/[^a-zA-Z0-9_\-]/g, '_');
       const zipPath = path.join(SAVES_DIR, safeId, backupFile);
       if (!fs.existsSync(zipPath)) return sendJson(404, { success: false, error: 'Snapshot de backup não encontrado' });
       if (!targetPath) return sendJson(400, { success: false, error: 'Caminho de destino do save obrigatório' });
-      if (!fs.existsSync(targetPath)) fs.mkdirSync(targetPath, { recursive: true });
+
+      // Pre-restore safety rollback snapshot
+      let safetyFile = null;
+      if (fs.existsSync(targetPath)) {
+        try {
+          const entries = fs.readdirSync(targetPath);
+          if (entries.length > 0) {
+            safetyFile = `pre_restore_${Date.now()}.zip`;
+            const safetyPath = path.join(SAVES_DIR, safeId, safetyFile);
+            await createLocalSaveZip(targetPath, safetyPath, false);
+            const meta = getGameSaveMeta(safeId);
+            if (!meta.hashes) meta.hashes = {};
+            meta.hashes[safetyFile] = computeFileSha256(safetyPath);
+            saveGameSaveMeta(safeId, meta);
+          }
+        } catch (err) {
+          console.warn('[Pre-restore backup warning]', err.message);
+        }
+      } else {
+        fs.mkdirSync(targetPath, { recursive: true });
+      }
 
       const escPs = (s) => String(s).replace(/'/g, "''");
       await new Promise((resolve, reject) => {
@@ -5050,7 +5851,8 @@ if ($res -eq [System.Windows.Forms.DialogResult]::OK -and $dialog.SelectedPath) 
           resolve();
         });
       });
-      return sendJson(200, { success: true, restoredTo: targetPath });
+      _savesBytesCache.builtAt = 0;
+      return sendJson(200, { success: true, restoredTo: targetPath, safetyBackup: safetyFile });
     } catch (e) {
       return sendJson(500, { success: false, error: e.message });
     }
@@ -5058,9 +5860,15 @@ if ($res -eq [System.Windows.Forms.DialogResult]::OK -and $dialog.SelectedPath) 
 
   const resolveCloudSyncTarget = (cloudCfg) => {
     const userProf = process.env.USERPROFILE || 'C:\\Users\\' + (process.env.USERNAME || 'User');
+    const appendAzmeusSaves = (base) => {
+      const clean = String(base || '').replace(/[\\/]+$/, '');
+      if (/[\\/]Azmeus[\\/]Saves$/i.test(clean)) return clean;
+      if (/[\\/]Azmeus$/i.test(clean)) return path.join(clean, 'Saves');
+      return path.join(clean, 'Azmeus', 'Saves');
+    };
     if (cloudCfg && cloudCfg.syncFolder && cloudCfg.syncFolder.trim()) {
       const custom = cloudCfg.syncFolder.trim();
-      const target = /AZMEUS_SAVES$/i.test(custom) ? custom : path.join(custom, 'AZMEUS_SAVES');
+      const target = appendAzmeusSaves(custom);
       const provider = /onedrive/i.test(custom) ? 'OneDrive' : (/google\s*drive|my drive/i.test(custom) ? 'Google Drive' : 'Cloud Folder');
       return { provider, syncFolder: target, exists: fs.existsSync(custom) };
     }
@@ -5074,12 +5882,16 @@ if ($res -eq [System.Windows.Forms.DialogResult]::OK -and $dialog.SelectedPath) 
 
     if (candidates.length > 0) {
       const chosen = candidates[0];
-      return { provider: chosen.provider, syncFolder: path.join(chosen.dir, 'AZMEUS_SAVES'), exists: true };
+      return { provider: chosen.provider, syncFolder: path.join(chosen.dir, 'Azmeus', 'Saves'), exists: true };
     }
-    return { provider: 'Google Drive', syncFolder: path.join(userProf, 'Google Drive', 'AZMEUS_SAVES'), exists: false };
+    return { provider: 'Google Drive', syncFolder: path.join(userProf, 'Google Drive', 'Azmeus', 'Saves'), exists: false };
   };
 
-  const computeSavesBytes = () => {
+  const computeSavesBytes = (force = false) => {
+    const now = Date.now();
+    if (!force && _savesBytesCache.builtAt > 0 && (now - _savesBytesCache.builtAt) < 30000) {
+      return _savesBytesCache.bytes;
+    }
     let total = 0;
     if (!fs.existsSync(SAVES_DIR)) return 0;
     try {
@@ -5087,30 +5899,828 @@ if ($res -eq [System.Windows.Forms.DialogResult]::OK -and $dialog.SelectedPath) 
         const dp = path.join(SAVES_DIR, d);
         if (fs.statSync(dp).isDirectory()) {
           for (const f of fs.readdirSync(dp)) {
+            if (!f.endsWith('.zip')) continue;
             try { total += fs.statSync(path.join(dp, f)).size; } catch {}
           }
         }
       }
     } catch {}
+    _savesBytesCache = { bytes: total, builtAt: now };
     return total;
+  };
+
+  // ---- Multi-Account Cloud Endpoints (/api/cloud/*) ----
+  if (pathname === '/api/cloud/accounts' && req.method === 'GET') {
+    try {
+      const state = loadCloudAccountsState();
+      const queue = loadPendingCloudQueue();
+      return sendJson(200, {
+        success: true,
+        defaultAccountId: state.defaultAccountId,
+        oauthConfigured: !!(state.oauthClient?.clientId || '').trim(),
+        oauthClientIdMasked: state.oauthClient?.clientId ? `${state.oauthClient.clientId.slice(0, 12)}...` : '',
+        oauthHasSecret: !!(state.oauthClient?.clientSecret || '').trim(),
+        redirectUri: GDRIVE_REDIRECT_URI,
+        settings: state.settings,
+        gameAccountMap: state.gameAccountMap,
+        pendingQueueCount: queue.length,
+        pendingQueue: queue,
+        accounts: state.accounts.map(a => sanitizeAccountForClient(a, state.defaultAccountId))
+      });
+    } catch (e) {
+      return sendJson(500, { success: false, error: e.message });
+    }
+  }
+
+  if (pathname === '/api/cloud/oauth/config' && req.method === 'POST') {
+    try {
+      const body = await readBodyJson();
+      const state = loadCloudAccountsState();
+      if (body.clientId !== undefined) state.oauthClient.clientId = String(body.clientId || '').trim();
+      if (body.clientSecret !== undefined) state.oauthClient.clientSecret = String(body.clientSecret || '').trim();
+      saveCloudAccountsState(state);
+      return sendJson(200, {
+        success: true,
+        oauthConfigured: !!state.oauthClient.clientId,
+        redirectUri: GDRIVE_REDIRECT_URI
+      });
+    } catch (e) {
+      return sendJson(500, { success: false, error: e.message });
+    }
+  }
+
+  if (pathname === '/api/cloud/gdrive/oauth/start' && req.method === 'POST') {
+    try {
+      const body = await readBodyJson();
+      const state = loadCloudAccountsState();
+      const clientId = (body.clientId || state.oauthClient?.clientId || '').trim();
+      if (!clientId) {
+        return sendJson(400, {
+          success: false,
+          needsOAuthConfig: true,
+          redirectUri: GDRIVE_REDIRECT_URI,
+          error: 'Configure o Google OAuth Client ID nas opções avançadas antes de iniciar sessão.'
+        });
+      }
+      if (body.clientId) {
+        state.oauthClient.clientId = clientId;
+        if (body.clientSecret !== undefined) state.oauthClient.clientSecret = String(body.clientSecret || '').trim();
+        saveCloudAccountsState(state);
+      }
+
+      const oauthState = crypto.randomBytes(20).toString('hex');
+      const codeVerifier = crypto.randomBytes(32).toString('base64url');
+      const codeChallenge = crypto.createHash('sha256').update(codeVerifier).digest('base64url');
+
+      pendingOAuthSessions.set(oauthState, {
+        verifier: codeVerifier,
+        label: String(body.label || '').trim(),
+        createdAt: Date.now(),
+        status: 'pending',
+        accountId: null,
+        error: null
+      });
+      // Prune stale sessions (> 10m)
+      for (const [k, v] of pendingOAuthSessions.entries()) {
+        if (Date.now() - v.createdAt > 10 * 60 * 1000) pendingOAuthSessions.delete(k);
+      }
+
+      const params = new URLSearchParams({
+        client_id: clientId,
+        redirect_uri: GDRIVE_REDIRECT_URI,
+        response_type: 'code',
+        scope: GDRIVE_OAUTH_SCOPES,
+        code_challenge: codeChallenge,
+        code_challenge_method: 'S256',
+        access_type: 'offline',
+        prompt: 'consent select_account',
+        state: oauthState
+      });
+
+      return sendJson(200, {
+        success: true,
+        state: oauthState,
+        authUrl: `https://accounts.google.com/o/oauth2/v2/auth?${params.toString()}`
+      });
+    } catch (e) {
+      return sendJson(500, { success: false, error: e.message });
+    }
+  }
+
+  if (pathname === '/api/cloud/gdrive/oauth/callback' && req.method === 'GET') {
+    const oauthState = parsedUrl.searchParams.get('state') || '';
+    const code = parsedUrl.searchParams.get('code') || '';
+    const oauthError = parsedUrl.searchParams.get('error') || '';
+    const session = pendingOAuthSessions.get(oauthState);
+
+    const renderHtml = (ok, title, detail) => {
+      res.writeHead(ok ? 200 : 400, { 'Content-Type': 'text/html; charset=utf-8' });
+      res.end(`<!DOCTYPE html><html><head><meta charset="utf-8"><title>AZMEUS Google Drive</title>
+        <style>body{margin:0;background:#050608;color:#f3f4f6;font-family:Inter,system-ui,sans-serif;display:flex;align-items:center;justify-content:center;height:100vh;}
+        .card{background:#0b0e16;border:1px solid ${ok ? 'rgba(0,240,255,0.45)' : 'rgba(239,68,68,0.45)'};border-radius:14px;padding:28px 34px;max-width:440px;text-align:center;box-shadow:0 20px 60px rgba(0,0,0,.8);}
+        h2{margin:0 0 10px;color:${ok ? '#00f0ff' : '#f87171'};}p{color:#9ca3af;line-height:1.5;font-size:14px;}</style></head>
+        <body><div class="card"><h2>${title}</h2><p>${detail}</p></div></body></html>`);
+    };
+
+    if (!session) {
+      return renderHtml(false, 'Sessão expirada', 'Esta tentativa de autenticação expirou ou já foi processada. Volte ao AZMEUS e tente novamente.');
+    }
+    if (oauthError || !code) {
+      session.status = 'error';
+      session.error = oauthError || 'Autorização cancelada pelo utilizador.';
+      return renderHtml(false, 'Autorização Cancelada', session.error);
+    }
+
+    try {
+      const state = loadCloudAccountsState();
+      const clientId = (state.oauthClient?.clientId || '').trim();
+      const clientSecret = (state.oauthClient?.clientSecret || '').trim();
+      const tokenParams = {
+        client_id: clientId,
+        code,
+        code_verifier: session.verifier,
+        redirect_uri: GDRIVE_REDIRECT_URI,
+        grant_type: 'authorization_code'
+      };
+      if (clientSecret) tokenParams.client_secret = clientSecret;
+
+      const tok = await googleDriveTokenExchange(tokenParams);
+      const accessToken = tok.access_token;
+
+      const userRes = await gdriveFetchJson(accessToken, 'https://www.googleapis.com/oauth2/v2/me');
+      const about = await gdriveFetchJson(accessToken, 'https://www.googleapis.com/drive/v3/about?fields=storageQuota(limit,usage)').catch(() => ({}));
+      const folderHolder = { azmeusFolderId: null, rootFolderId: null };
+      const rootFolderId = await ensureAzmeusSavesRoot(accessToken, folderHolder);
+
+      const email = userRes.email || 'conta@gmail.com';
+      const existingIdx = state.accounts.findIndex(a => a.provider === 'gdrive_oauth' && (a.email || '').toLowerCase() === email.toLowerCase());
+      const prevTokens = existingIdx >= 0 ? decryptSecretObj(state.accounts[existingIdx].encryptedTokens) : null;
+
+      const accId = existingIdx >= 0 ? state.accounts[existingIdx].id : `gdrive_${crypto.randomBytes(6).toString('hex')}`;
+      const accountObj = {
+        id: accId,
+        provider: 'gdrive_oauth',
+        label: session.label || (existingIdx >= 0 ? state.accounts[existingIdx].label : (userRes.name || email)),
+        email,
+        name: userRes.name || email,
+        avatar: userRes.picture || null,
+        syncFolder: 'Google Drive / Azmeus / Saves',
+        azmeusFolderId: folderHolder.azmeusFolderId,
+        rootFolderId,
+        encryptedTokens: encryptSecretObj({
+          access_token: accessToken,
+          refresh_token: tok.refresh_token || prevTokens?.refresh_token || null,
+          expires_at: Date.now() + ((Number(tok.expires_in) || 3600) * 1000),
+          scope: tok.scope || GDRIVE_OAUTH_SCOPES
+        }),
+        quotaUsed: Number(about?.storageQuota?.usage) || 0,
+        quotaTotal: Number(about?.storageQuota?.limit) || (15 * 1024 * 1024 * 1024),
+        connectedAt: existingIdx >= 0 ? state.accounts[existingIdx].connectedAt : new Date().toISOString(),
+        lastSyncAt: existingIdx >= 0 ? state.accounts[existingIdx].lastSyncAt : null,
+        status: 'connected',
+        lastError: null
+      };
+
+      if (existingIdx >= 0) state.accounts[existingIdx] = accountObj;
+      else state.accounts.push(accountObj);
+      if (!state.defaultAccountId) state.defaultAccountId = accId;
+      saveCloudAccountsState(state);
+
+      session.status = 'completed';
+      session.accountId = accId;
+      return renderHtml(true, 'Google Drive Conectado!', `A conta <strong>${email}</strong> foi vinculada ao AZMEUS com sucesso. Pode fechar esta janela e voltar ao launcher.`);
+    } catch (e) {
+      session.status = 'error';
+      session.error = e.message;
+      return renderHtml(false, 'Erro na Ligação Google Drive', e.message);
+    }
+  }
+
+  if (pathname === '/api/cloud/gdrive/oauth/poll' && req.method === 'GET') {
+    const oauthState = parsedUrl.searchParams.get('state') || '';
+    const session = pendingOAuthSessions.get(oauthState);
+    if (!session) return sendJson(404, { success: false, status: 'expired' });
+    return sendJson(200, {
+      success: true,
+      status: session.status,
+      accountId: session.accountId,
+      error: session.error
+    });
+  }
+
+  if (pathname === '/api/cloud/accounts/local' && req.method === 'POST') {
+    try {
+      const body = await readBodyJson();
+      const email = String(body.email || '').trim();
+      const syncFolderInput = String(body.syncFolder || '').trim();
+      const label = String(body.label || '').trim();
+      const state = loadCloudAccountsState();
+      const resolved = resolveCloudSyncTarget({ syncFolder: syncFolderInput });
+      const accId = `local_${crypto.randomBytes(6).toString('hex')}`;
+      const accountObj = {
+        id: accId,
+        provider: 'local_folder',
+        label: label || `${resolved.provider}${email ? ` (${email})` : ''}`,
+        email: email || `${resolved.provider.toLowerCase().replace(/\s+/g, '')}@local`,
+        name: label || resolved.provider,
+        avatar: null,
+        syncFolder: resolved.syncFolder,
+        rootFolderId: null,
+        encryptedTokens: null,
+        quotaUsed: computeSavesBytes(),
+        quotaTotal: null,
+        connectedAt: new Date().toISOString(),
+        lastSyncAt: null,
+        status: 'connected',
+        lastError: null
+      };
+      state.accounts.push(accountObj);
+      if (!state.defaultAccountId) state.defaultAccountId = accId;
+      saveCloudAccountsState(state);
+      return sendJson(200, {
+        success: true,
+        account: sanitizeAccountForClient(accountObj, state.defaultAccountId),
+        defaultAccountId: state.defaultAccountId
+      });
+    } catch (e) {
+      return sendJson(500, { success: false, error: e.message });
+    }
+  }
+
+  if (pathname.startsWith('/api/cloud/accounts/') && req.method === 'POST') {
+    const rest = pathname.replace('/api/cloud/accounts/', '');
+    const parts = rest.split('/').filter(Boolean);
+    const accId = decodeURIComponent(parts[0] || '');
+    const action = parts[1] || '';
+    const state = loadCloudAccountsState();
+    const acc = state.accounts.find(a => a.id === accId);
+    if (!acc) return sendJson(404, { success: false, error: 'Conta não encontrada' });
+
+    if (action === 'default') {
+      state.defaultAccountId = acc.id;
+      saveCloudAccountsState(state);
+      return sendJson(200, { success: true, defaultAccountId: acc.id });
+    }
+    if (action === 'refresh') {
+      try {
+        if (acc.provider === 'gdrive_oauth') {
+          await refreshGDriveQuotaAndProfile(state, acc);
+        } else {
+          const resolved = resolveCloudSyncTarget({ syncFolder: acc.syncFolder });
+          acc.status = resolved.exists ? 'connected' : 'folder_missing';
+          acc.lastError = resolved.exists ? null : 'Pasta configurada não encontrada no disco.';
+          saveCloudAccountsState(state);
+        }
+        return sendJson(200, { success: true, account: sanitizeAccountForClient(acc, state.defaultAccountId) });
+      } catch (e) {
+        return sendJson(500, { success: false, error: e.message, account: sanitizeAccountForClient(acc, state.defaultAccountId) });
+      }
+    }
+  }
+
+  if (pathname.startsWith('/api/cloud/accounts/') && req.method === 'PATCH') {
+    try {
+      const accId = decodeURIComponent(pathname.replace('/api/cloud/accounts/', ''));
+      const body = await readBodyJson();
+      const state = loadCloudAccountsState();
+      const acc = state.accounts.find(a => a.id === accId);
+      if (!acc) return sendJson(404, { success: false, error: 'Conta não encontrada' });
+      if (body.label !== undefined) acc.label = String(body.label).trim() || acc.label;
+      if (body.syncFolder !== undefined && acc.provider === 'local_folder') {
+        acc.syncFolder = resolveCloudSyncTarget({ syncFolder: body.syncFolder }).syncFolder;
+      }
+      saveCloudAccountsState(state);
+      return sendJson(200, { success: true, account: sanitizeAccountForClient(acc, state.defaultAccountId) });
+    } catch (e) {
+      return sendJson(500, { success: false, error: e.message });
+    }
+  }
+
+  if (pathname.startsWith('/api/cloud/accounts/') && req.method === 'DELETE') {
+    try {
+      const accId = decodeURIComponent(pathname.replace('/api/cloud/accounts/', ''));
+      const state = loadCloudAccountsState();
+      const idx = state.accounts.findIndex(a => a.id === accId);
+      if (idx === -1) return sendJson(404, { success: false, error: 'Conta não encontrada' });
+      const [removed] = state.accounts.splice(idx, 1);
+
+      // Best-effort OAuth token revocation
+      if (removed.provider === 'gdrive_oauth' && removed.encryptedTokens) {
+        const tok = decryptSecretObj(removed.encryptedTokens);
+        const tokenToRevoke = tok?.refresh_token || tok?.access_token;
+        if (tokenToRevoke) {
+          const form = new URLSearchParams({ token: tokenToRevoke }).toString();
+          httpsRequestBuffer('https://oauth2.googleapis.com/revoke', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/x-www-form-urlencoded', 'Content-Length': Buffer.byteLength(form) },
+            timeoutMs: 5000
+          }, Buffer.from(form, 'utf8')).catch(() => {});
+        }
+      }
+
+      // Clean per-game bindings pointing to removed account
+      for (const [gId, mappedAcc] of Object.entries(state.gameAccountMap || {})) {
+        if (mappedAcc === accId) delete state.gameAccountMap[gId];
+      }
+      if (state.defaultAccountId === accId) {
+        state.defaultAccountId = state.accounts[0]?.id || null;
+      }
+      saveCloudAccountsState(state);
+      return sendJson(200, {
+        success: true,
+        removedId: accId,
+        defaultAccountId: state.defaultAccountId,
+        remainingCount: state.accounts.length
+      });
+    } catch (e) {
+      return sendJson(500, { success: false, error: e.message });
+    }
+  }
+
+  if (pathname === '/api/cloud/settings' && req.method === 'POST') {
+    try {
+      const body = await readBodyJson();
+      const state = loadCloudAccountsState();
+      if (body.autoSyncOnExit !== undefined) state.settings.autoSyncOnExit = !!body.autoSyncOnExit;
+      if (body.checkBeforeLaunch !== undefined) state.settings.checkBeforeLaunch = !!body.checkBeforeLaunch;
+      if (body.excludeTempFiles !== undefined) state.settings.excludeTempFiles = !!body.excludeTempFiles;
+      if (body.maxSnapshotsPerGame !== undefined) {
+        state.settings.maxSnapshotsPerGame = Math.max(1, Math.min(20, Number(body.maxSnapshotsPerGame) || 5));
+      }
+      if (body.maxSaveSizeMB !== undefined) {
+        state.settings.maxSaveSizeMB = Math.max(10, Math.min(2048, Number(body.maxSaveSizeMB) || 250));
+      }
+      saveCloudAccountsState(state);
+      return sendJson(200, { success: true, settings: state.settings });
+    } catch (e) {
+      return sendJson(500, { success: false, error: e.message });
+    }
+  }
+
+  if (pathname === '/api/cloud/game-account' && req.method === 'POST') {
+    try {
+      const body = await readBodyJson();
+      const { gameId, accountId, savePath, title } = body;
+      if (!gameId) return sendJson(400, { success: false, error: 'gameId obrigatório' });
+      const state = loadCloudAccountsState();
+      if (accountId !== undefined) {
+        if (!accountId || accountId === 'default') delete state.gameAccountMap[gameId];
+        else state.gameAccountMap[gameId] = accountId;
+        saveCloudAccountsState(state);
+      }
+      if (savePath) {
+        const mappings = loadSaveMappings();
+        mappings[gameId] = { savePath: tokenizeWindowsPath(savePath), title: title || gameId, updatedAt: new Date().toISOString() };
+        saveSaveMappings(mappings);
+      }
+      return sendJson(200, {
+        success: true,
+        gameId,
+        assignedAccountId: state.gameAccountMap[gameId] || null
+      });
+    } catch (e) {
+      return sendJson(500, { success: false, error: e.message });
+    }
+  }
+
+  const collectLiveSaveFiles = (saveTarget, excludeTemp = true) => {
+    if (!saveTarget || !fs.existsSync(saveTarget)) return [];
+    const results = [];
+    const stat = fs.statSync(saveTarget);
+    if (stat.isFile()) {
+      results.push({
+        relPath: path.basename(saveTarget),
+        fullPath: saveTarget,
+        size: stat.size,
+        mtime: stat.mtimeMs,
+        sha256: computeFileSha256(saveTarget)
+      });
+      return results;
+    }
+    const walk = (dir, relBase) => {
+      let entries = [];
+      try { entries = fs.readdirSync(dir, { withFileTypes: true }); } catch { return; }
+      for (const ent of entries) {
+        const lower = ent.name.toLowerCase();
+        if (ent.isDirectory()) {
+          if (excludeTemp && (lower === 'cache' || lower === 'crashdumps' || lower === 'gpucache' || lower === 'shadercache')) continue;
+          walk(path.join(dir, ent.name), relBase ? `${relBase}/${ent.name}` : ent.name);
+        } else if (ent.isFile()) {
+          if (excludeTemp && (lower.endsWith('.log') || lower.endsWith('.tmp') || lower === 'thumbs.db' || lower === 'desktop.ini')) continue;
+          const fullPath = path.join(dir, ent.name);
+          const fStat = fs.statSync(fullPath);
+          results.push({
+            relPath: relBase ? `${relBase}/${ent.name}` : ent.name,
+            fullPath,
+            size: fStat.size,
+            mtime: fStat.mtimeMs,
+            sha256: computeFileSha256(fullPath)
+          });
+        }
+      }
+    };
+    walk(saveTarget, '');
+    return results.sort((a, b) => a.relPath.localeCompare(b.relPath));
+  };
+
+  const computeFilesTreeHash = (items) => {
+    if (!items || !items.length) return null;
+    const h = crypto.createHash('sha256');
+    const sorted = [...items].sort((a, b) => (a.relPath || '').localeCompare(b.relPath || ''));
+    for (const it of sorted) {
+      h.update(`${it.relPath}:${it.sha256 || ''}:${it.size || 0}\n`);
+    }
+    return h.digest('hex');
+  };
+
+  const syncGameWithAccount = async ({ state, account, safeId, rawGameId = null, title = null, savePath = null, resolution = 'auto' }) => {
+    const localDir = path.join(SAVES_DIR, safeId);
+    if (!fs.existsSync(localDir)) fs.mkdirSync(localDir, { recursive: true });
+    const meta = getGameSaveMeta(safeId);
+    const mappings = loadSaveMappings();
+    let mappedEntry = (rawGameId && mappings[rawGameId]) || mappings[safeId] || null;
+    if (!mappedEntry) {
+      for (const [k, v] of Object.entries(mappings)) {
+        if (k.replace(/[^a-zA-Z0-9_\-]/g, '_') === safeId) {
+          mappedEntry = v;
+          break;
+        }
+      }
+    }
+
+    const resolvedTitle = (title && String(title).trim()) || meta.title || mappedEntry?.title || safeId;
+    const gameFolderName = sanitizeGameFolderName(resolvedTitle, safeId);
+    const resolvedSavePath = (savePath && String(savePath).trim() ? expandPortablePath(String(savePath).trim()) : null) ||
+      (mappedEntry?.savePath ? expandPortablePath(mappedEntry.savePath) : null) ||
+      (meta.portableSavePath ? expandPortablePath(meta.portableSavePath) : null);
+
+    if (resolvedTitle && meta.title !== resolvedTitle) meta.title = resolvedTitle;
+    if (resolvedSavePath && !meta.portableSavePath) meta.portableSavePath = tokenizeWindowsPath(resolvedSavePath);
+    saveGameSaveMeta(safeId, meta);
+
+    const excludeTemp = state.settings?.excludeTempFiles !== false;
+    const liveFiles = resolvedSavePath ? collectLiveSaveFiles(resolvedSavePath, excludeTemp) : [];
+    const liveTreeSha = computeFilesTreeHash(liveFiles);
+
+    const localZips = fs.readdirSync(localDir)
+      .filter(f => f.endsWith('.zip'))
+      .map(f => {
+        const fp = path.join(localDir, f);
+        const st = fs.statSync(fp);
+        return { file: f, path: fp, mtime: st.mtimeMs, size: st.size, sha256: (meta.hashes && meta.hashes[f]) || computeFileSha256(fp) };
+      })
+      .sort((a, b) => b.mtime - a.mtime);
+    const latestLocalZip = localZips[0] || null;
+
+    if (account.provider === 'local_folder') {
+      const resolved = resolveCloudSyncTarget({ syncFolder: account.syncFolder });
+      const cloudRoot = resolved.syncFolder; // <Base>/Azmeus/Saves
+      if (!fs.existsSync(cloudRoot)) fs.mkdirSync(cloudRoot, { recursive: true });
+      const remoteDir = path.join(cloudRoot, gameFolderName);
+      if (!fs.existsSync(remoteDir)) fs.mkdirSync(remoteDir, { recursive: true });
+
+      let pushed = 0;
+      let pulled = 0;
+
+      if (liveFiles.length > 0 || resolvedSavePath) {
+        const remoteFiles = collectLiveSaveFiles(remoteDir, false).filter(f => path.basename(f.relPath) !== '_azmeus_manifest.json' && !f.relPath.endsWith('.zip'));
+        const latestRemoteMtime = remoteFiles.reduce((m, f) => Math.max(m, f.mtime), 0);
+        const latestLocalMtime = liveFiles.reduce((m, f) => Math.max(m, f.mtime), 0);
+
+        const pushToRemote = resolution === 'use_local' || (liveFiles.length > 0 && (remoteFiles.length === 0 || latestLocalMtime >= latestRemoteMtime));
+        if (pushToRemote) {
+          for (const lf of liveFiles) {
+            const dst = path.join(remoteDir, ...lf.relPath.split('/'));
+            const dstParent = path.dirname(dst);
+            if (!fs.existsSync(dstParent)) fs.mkdirSync(dstParent, { recursive: true });
+            const existing = fs.existsSync(dst) ? computeFileSha256(dst) : null;
+            if (existing !== lf.sha256) {
+              fs.copyFileSync(lf.fullPath, dst);
+              pushed++;
+            }
+          }
+        } else if (remoteFiles.length > 0 && resolvedSavePath) {
+          const targetIsFile = fs.existsSync(resolvedSavePath) && fs.statSync(resolvedSavePath).isFile();
+          const restoreBase = targetIsFile ? path.dirname(resolvedSavePath) : resolvedSavePath;
+          if (!fs.existsSync(restoreBase)) fs.mkdirSync(restoreBase, { recursive: true });
+          for (const rf of remoteFiles) {
+            const dst = targetIsFile && remoteFiles.length === 1 ? resolvedSavePath : path.join(restoreBase, ...rf.relPath.split('/'));
+            const dstParent = path.dirname(dst);
+            if (!fs.existsSync(dstParent)) fs.mkdirSync(dstParent, { recursive: true });
+            const existing = fs.existsSync(dst) ? computeFileSha256(dst) : null;
+            if (existing !== rf.sha256) {
+              fs.copyFileSync(rf.fullPath, dst);
+              pulled++;
+            }
+          }
+        }
+      }
+
+      // Also sync backup zips if no live files exist or zips exist locally
+      if (liveFiles.length === 0) {
+        for (const lz of localZips) {
+          const dst = path.join(remoteDir, lz.file);
+          if (!fs.existsSync(dst) || lz.mtime > fs.statSync(dst).mtimeMs) {
+            fs.copyFileSync(lz.path, dst);
+            pushed++;
+          }
+        }
+        for (const f of fs.readdirSync(remoteDir)) {
+          if (!f.endsWith('.zip')) continue;
+          const src = path.join(remoteDir, f);
+          const dst = path.join(localDir, f);
+          if (!fs.existsSync(dst) || fs.statSync(src).mtimeMs > fs.statSync(dst).mtimeMs) {
+            fs.copyFileSync(src, dst);
+            pulled++;
+          }
+        }
+      }
+      return { pushed, pulled, skippedDedupe: 0, provider: resolved.provider, destination: remoteDir };
+    }
+
+    // Real Google Drive REST API v3 sync -> Azmeus/Saves/<Game Name>/<Save Files>
+    const accessToken = await ensureValidGDriveAccessToken(state, account);
+    await ensureAzmeusSavesRoot(accessToken, account);
+    const gameFolderId = await gdriveFindOrCreateFolder(accessToken, gameFolderName, account.rootFolderId);
+    const remoteAllFiles = await gdriveCollectFolderFiles(accessToken, gameFolderId);
+    const manifestFile = remoteAllFiles.find(f => f.relPath === '_manifest.json' || f.relPath === '_azmeus_manifest.json');
+    let remoteManifest = null;
+    if (manifestFile) {
+      try {
+        const mBuf = await gdriveDownloadFileBuffer(accessToken, manifestFile.id);
+        remoteManifest = JSON.parse(mBuf.toString('utf8'));
+      } catch {}
+    }
+
+    const remoteSaveFiles = remoteAllFiles.filter(f => f.relPath !== '_manifest.json' && f.relPath !== '_azmeus_manifest.json' && !f.relPath.endsWith('.zip'));
+    const remoteZips = remoteAllFiles.filter(f => f.relPath.endsWith('.zip')).sort((a, b) => new Date(b.modifiedTime).getTime() - new Date(a.modifiedTime).getTime());
+
+    // Live file mode: sync real save files directly inside Azmeus/Saves/<Game Name>/
+    if (liveFiles.length > 0 || remoteSaveFiles.length > 0) {
+      const localSha = liveTreeSha || null;
+      const remoteSha = remoteManifest?.mode === 'live_files'
+        ? (remoteManifest.treeSha256 || null)
+        : (remoteSaveFiles.length > 0 ? computeFilesTreeHash(remoteSaveFiles.map(f => ({ relPath: f.relPath, sha256: f.sha256Checksum || '', size: Number(f.size) || 0 }))) : null);
+
+      if (localSha && remoteSha && localSha === remoteSha && resolution === 'auto') {
+        meta.lastSyncedSha256 = localSha;
+        meta.lastSyncedAt = new Date().toISOString();
+        saveGameSaveMeta(safeId, meta);
+        return { pushed: 0, pulled: 0, skippedDedupe: 1, provider: 'Google Drive', destination: `Google Drive/Azmeus/Saves/${gameFolderName}` };
+      }
+
+      const lastKnown = meta.lastSyncedSha256 || null;
+      const localChanged = !!(localSha && lastKnown && localSha !== lastKnown);
+      const remoteChanged = !!(remoteSha && lastKnown && remoteSha !== lastKnown);
+      const latestLocalMtime = liveFiles.reduce((m, f) => Math.max(m, f.mtime), 0);
+      const latestRemoteMtime = remoteSaveFiles.reduce((m, f) => Math.max(m, new Date(f.modifiedTime || 0).getTime()), 0);
+      const totalLocalSize = liveFiles.reduce((s, f) => s + f.size, 0);
+      const totalRemoteSize = remoteSaveFiles.reduce((s, f) => s + (Number(f.size) || 0), 0);
+
+      if (resolution === 'auto' && liveFiles.length > 0 && remoteSaveFiles.length > 0 && localChanged && remoteChanged && localSha !== remoteSha) {
+        return {
+          conflict: true,
+          gameId: safeId,
+          title: resolvedTitle,
+          accountId: account.id,
+          accountEmail: account.email,
+          localSnapshot: { file: `${liveFiles.length} ficheiro(s) locais`, sha256: localSha, updatedAt: new Date(latestLocalMtime).toISOString(), size: totalLocalSize },
+          remoteSnapshot: { file: `${remoteSaveFiles.length} ficheiro(s) na Drive`, sha256: remoteSha, updatedAt: new Date(latestRemoteMtime || Date.now()).toISOString(), size: totalRemoteSize, device: remoteManifest?.deviceName || 'Outro PC' }
+        };
+      }
+
+      let pushed = 0;
+      let pulled = 0;
+      let quotaWarning = null;
+      const canRestoreInto = resolvedSavePath || path.join(SAVES_DIR, safeId, 'restored_saves');
+      const shouldPull = resolution === 'use_cloud' ||
+        (resolution === 'auto' && liveFiles.length === 0 && remoteSaveFiles.length > 0) ||
+        (resolution === 'auto' && remoteSaveFiles.length > 0 && latestRemoteMtime > (latestLocalMtime + 2000) && !localChanged);
+
+      if (resolution === 'keep_both' && liveFiles.length > 0 && resolvedSavePath && fs.existsSync(resolvedSavePath)) {
+        const safetyName = `${safeId}_pre_cloud_${Date.now()}.zip`;
+        await createLocalSaveZip(resolvedSavePath, path.join(localDir, safetyName), true).catch(() => {});
+      }
+
+      if (shouldPull && remoteSaveFiles.length > 0) {
+        if (resolvedSavePath && fs.existsSync(resolvedSavePath) && liveFiles.length > 0) {
+          const preRestoreZip = path.join(localDir, `${safeId}_pre_restore_${Date.now()}.zip`);
+          await createLocalSaveZip(resolvedSavePath, preRestoreZip, true).catch(() => {});
+        }
+        const targetIsFile = fs.existsSync(canRestoreInto) && fs.statSync(canRestoreInto).isFile();
+        const restoreBase = targetIsFile ? path.dirname(canRestoreInto) : canRestoreInto;
+        if (!fs.existsSync(restoreBase)) fs.mkdirSync(restoreBase, { recursive: true });
+
+        for (const rf of remoteSaveFiles) {
+          const buf = await gdriveDownloadFileBuffer(accessToken, rf.id);
+          const dlSha = crypto.createHash('sha256').update(buf).digest('hex');
+          if (rf.sha256Checksum && dlSha !== rf.sha256Checksum) {
+            throw new Error(`Falha na verificação SHA-256 do ficheiro ${rf.relPath}.`);
+          }
+          const dstPath = (targetIsFile && remoteSaveFiles.length === 1)
+            ? canRestoreInto
+            : path.join(restoreBase, ...rf.relPath.split('/'));
+          const dstDir = path.dirname(dstPath);
+          if (!fs.existsSync(dstDir)) fs.mkdirSync(dstDir, { recursive: true });
+          fs.writeFileSync(dstPath, buf);
+          pulled++;
+        }
+        const pulledSha = remoteManifest?.treeSha256 || computeFilesTreeHash(remoteSaveFiles.map(f => ({ relPath: f.relPath, sha256: f.sha256Checksum || '', size: Number(f.size) || 0 })));
+        meta.lastSyncedSha256 = pulledSha;
+        meta.lastSyncedAt = new Date().toISOString();
+        saveGameSaveMeta(safeId, meta);
+      } else if (liveFiles.length > 0 && (resolution === 'use_local' || resolution === 'keep_both' || resolution === 'auto')) {
+        if (account.quotaTotal && account.quotaUsed !== null && (account.quotaUsed + totalLocalSize) >= account.quotaTotal) {
+          throw new Error(`Espaço insuficiente na conta Google Drive (${account.email}). Escolha outra conta ligada ou liberte espaço.`);
+        }
+        if (account.quotaTotal && account.quotaUsed !== null && ((account.quotaUsed + totalLocalSize) / account.quotaTotal) > 0.9) {
+          quotaWarning = `A conta ${account.email} está com mais de 90% do armazenamento ocupado.`;
+        }
+
+        const remoteByRel = new Map(remoteSaveFiles.map(f => [f.relPath, f]));
+        const folderCache = new Map([['', gameFolderId]]);
+        for (const lf of liveFiles) {
+          const existing = remoteByRel.get(lf.relPath);
+          if (existing && existing.sha256Checksum === lf.sha256) continue;
+          const relDir = lf.relPath.includes('/') ? lf.relPath.slice(0, lf.relPath.lastIndexOf('/')) : '';
+          let parentFolderId = folderCache.get(relDir);
+          if (!parentFolderId) {
+            parentFolderId = await gdriveEnsureNestedFolder(accessToken, gameFolderId, relDir);
+            folderCache.set(relDir, parentFolderId);
+          }
+          const buf = fs.readFileSync(lf.fullPath);
+          await gdriveUploadBuffer(accessToken, {
+            name: path.posix.basename(lf.relPath),
+            parentId: parentFolderId,
+            mimeType: 'application/octet-stream',
+            buffer: buf,
+            existingFileId: existing?.id || null
+          });
+          pushed++;
+        }
+
+        const newManifest = {
+          mode: 'live_files',
+          gameId: safeId,
+          title: resolvedTitle,
+          gameFolderName,
+          treeSha256: liveTreeSha,
+          files: liveFiles.map(f => ({ relPath: f.relPath, size: f.size, sha256: f.sha256 })),
+          portableSavePath: meta.portableSavePath || '',
+          deviceName: os.hostname(),
+          updatedAt: new Date().toISOString()
+        };
+        await gdriveUploadBuffer(accessToken, {
+          name: '_azmeus_manifest.json',
+          parentId: gameFolderId,
+          mimeType: 'application/json',
+          buffer: Buffer.from(JSON.stringify(newManifest, null, 2), 'utf8'),
+          existingFileId: manifestFile?.id || null
+        });
+        meta.lastSyncedSha256 = liveTreeSha;
+        meta.lastSyncedAt = new Date().toISOString();
+        saveGameSaveMeta(safeId, meta);
+      }
+
+      return { pushed, pulled, skippedDedupe: 0, quotaWarning, provider: 'Google Drive', destination: `Google Drive/Azmeus/Saves/${gameFolderName}` };
+    }
+
+    // Fallback: Snapshot ZIP sync when no live save path exists yet
+    const latestRemote = remoteZips[0] || null;
+    const remoteSha = remoteManifest?.latestSha256 || latestRemote?.sha256Checksum || null;
+
+    if (latestLocalZip && remoteSha && latestLocalZip.sha256 === remoteSha && resolution === 'auto') {
+      meta.lastSyncedSha256 = latestLocalZip.sha256;
+      meta.lastSyncedAt = new Date().toISOString();
+      saveGameSaveMeta(safeId, meta);
+      return { pushed: 0, pulled: 0, skippedDedupe: 1, provider: 'Google Drive', destination: `Google Drive/Azmeus/Saves/${gameFolderName}` };
+    }
+
+    const lastKnown = meta.lastSyncedSha256 || null;
+    const localChanged = latestLocalZip && lastKnown && latestLocalZip.sha256 !== lastKnown;
+    const remoteChanged = remoteSha && lastKnown && remoteSha !== lastKnown;
+    if (resolution === 'auto' && latestLocalZip && latestRemote && localChanged && remoteChanged && latestLocalZip.sha256 !== remoteSha) {
+      return {
+        conflict: true,
+        gameId: safeId,
+        title: resolvedTitle,
+        accountId: account.id,
+        accountEmail: account.email,
+        localSnapshot: { file: latestLocalZip.file, sha256: latestLocalZip.sha256, updatedAt: new Date(latestLocalZip.mtime).toISOString(), size: latestLocalZip.size },
+        remoteSnapshot: { file: latestRemote.name, sha256: remoteSha, updatedAt: latestRemote.modifiedTime, size: Number(latestRemote.size) || 0, device: remoteManifest?.deviceName || 'Outro PC' }
+      };
+    }
+
+    let pushed = 0;
+    let pulled = 0;
+    let quotaWarning = null;
+    const shouldPull = resolution === 'use_cloud' || (resolution === 'auto' && !latestLocalZip && !!latestRemote) || (resolution === 'auto' && latestRemote && (!latestLocalZip || new Date(latestRemote.modifiedTime).getTime() > latestLocalZip.mtime + 2000) && !localChanged);
+
+    if (resolution === 'keep_both' && latestRemote) {
+      const buf = await gdriveDownloadFileBuffer(accessToken, latestRemote.id);
+      const keepName = `cloud_${Date.now()}_${latestRemote.name}`;
+      fs.writeFileSync(path.join(localDir, keepName), buf);
+      if (!meta.hashes) meta.hashes = {};
+      meta.hashes[keepName] = crypto.createHash('sha256').update(buf).digest('hex');
+      pulled++;
+    }
+
+    if (shouldPull && latestRemote) {
+      const buf = await gdriveDownloadFileBuffer(accessToken, latestRemote.id);
+      const dlSha = crypto.createHash('sha256').update(buf).digest('hex');
+      if (remoteSha && dlSha !== remoteSha) {
+        throw new Error('Falha na verificação SHA-256 do save descarregado do Google Drive.');
+      }
+      const dstPath = path.join(localDir, latestRemote.name);
+      fs.writeFileSync(dstPath, buf);
+      if (!meta.hashes) meta.hashes = {};
+      meta.hashes[latestRemote.name] = dlSha;
+      meta.lastSyncedSha256 = dlSha;
+      meta.lastSyncedAt = new Date().toISOString();
+      saveGameSaveMeta(safeId, meta);
+      pulled++;
+    } else if (latestLocalZip && (resolution === 'use_local' || resolution === 'keep_both' || resolution === 'auto')) {
+      if (account.quotaTotal && account.quotaUsed !== null && (account.quotaUsed + latestLocalZip.size) >= account.quotaTotal) {
+        throw new Error(`Espaço insuficiente na conta Google Drive (${account.email}). Escolha outra conta ligada ou liberte espaço.`);
+      }
+      if (account.quotaTotal && account.quotaUsed !== null && ((account.quotaUsed + latestLocalZip.size) / account.quotaTotal) > 0.9) {
+        quotaWarning = `A conta ${account.email} está com mais de 90% do armazenamento ocupado.`;
+      }
+
+      const existingRemoteSameName = remoteAllFiles.find(f => f.relPath === latestLocalZip.file);
+      const fileBuf = fs.readFileSync(latestLocalZip.path);
+      await gdriveUploadBuffer(accessToken, {
+        name: latestLocalZip.file,
+        parentId: gameFolderId,
+        mimeType: 'application/zip',
+        buffer: fileBuf,
+        existingFileId: existingRemoteSameName?.id || null
+      });
+      const newManifest = {
+        mode: 'snapshot_zip',
+        gameId: safeId,
+        title: resolvedTitle,
+        gameFolderName,
+        latestFile: latestLocalZip.file,
+        latestSha256: latestLocalZip.sha256,
+        portableSavePath: meta.portableSavePath || '',
+        deviceName: os.hostname(),
+        updatedAt: new Date().toISOString()
+      };
+      await gdriveUploadBuffer(accessToken, {
+        name: '_azmeus_manifest.json',
+        parentId: gameFolderId,
+        mimeType: 'application/json',
+        buffer: Buffer.from(JSON.stringify(newManifest, null, 2), 'utf8'),
+        existingFileId: manifestFile?.id || null
+      });
+      meta.lastSyncedSha256 = latestLocalZip.sha256;
+      meta.lastSyncedAt = new Date().toISOString();
+      saveGameSaveMeta(safeId, meta);
+      pushed++;
+    }
+
+    return { pushed, pulled, skippedDedupe: 0, quotaWarning, provider: 'Google Drive', destination: `Google Drive/Azmeus/Saves/${gameFolderName}` };
   };
 
   if (pathname === '/api/saves/cloud/status' && req.method === 'GET') {
     try {
-      const cloudCfg = getCloudConfig();
-      const resolved = resolveCloudSyncTarget(cloudCfg);
+      const state = loadCloudAccountsState();
+      const activeAcc = state.accounts.find(a => a.id === state.defaultAccountId) || state.accounts[0] || null;
       const usedBytes = computeSavesBytes();
       const usedLabel = usedBytes > 1024 * 1024
         ? `${(usedBytes / (1024 * 1024)).toFixed(2)} MB`
         : `${Math.round(usedBytes / 1024)} KB`;
+
+      if (activeAcc) {
+        return sendJson(200, {
+          success: true,
+          cloudProvider: activeAcc.provider === 'gdrive_oauth' ? 'Google Drive' : (activeAcc.label || 'Cloud Local'),
+          enabled: true,
+          connected: true,
+          accountId: activeAcc.id,
+          accountEmail: activeAcc.email,
+          email: activeAcc.email,
+          accountsCount: state.accounts.length,
+          isAvailable: true,
+          syncFolder: activeAcc.syncFolder,
+          savesRoot: SAVES_DIR,
+          lastSync: activeAcc.lastSyncAt,
+          quota: `${usedLabel} em snapshots locais`
+        });
+      }
+
+      const cloudCfg = getCloudConfig();
+      const resolved = resolveCloudSyncTarget(cloudCfg);
       return sendJson(200, {
         success: true,
         cloudProvider: resolved.provider,
         enabled: true,
-        connected: cloudCfg.connected,
-        accountEmail: cloudCfg.email,
-        email: cloudCfg.email,
-        isAvailable: resolved.exists || cloudCfg.connected,
+        connected: false,
+        accountEmail: null,
+        email: null,
+        accountsCount: 0,
+        isAvailable: resolved.exists,
         syncFolder: resolved.syncFolder,
         savesRoot: SAVES_DIR,
         lastSync: cloudCfg.lastSync,
@@ -5125,19 +6735,33 @@ if ($res -eq [System.Windows.Forms.DialogResult]::OK -and $dialog.SelectedPath) 
     try {
       const body = await readBodyJson();
       const email = (body.email || '').trim() || 'jogador@gmail.com';
-      const cloudCfg = getCloudConfig();
-      cloudCfg.connected = true;
-      cloudCfg.email = email;
-      if (body.syncFolder !== undefined) {
-        cloudCfg.syncFolder = String(body.syncFolder || '').trim();
-      }
-      cloudCfg.lastSync = new Date().toISOString();
-      saveCloudConfig(cloudCfg);
-      const resolved = resolveCloudSyncTarget(cloudCfg);
+      const state = loadCloudAccountsState();
+      const resolved = resolveCloudSyncTarget({ syncFolder: body.syncFolder || '' });
+      const accId = `local_${crypto.randomBytes(6).toString('hex')}`;
+      const acc = {
+        id: accId,
+        provider: 'local_folder',
+        label: `${resolved.provider} (${email})`,
+        email,
+        name: email,
+        avatar: null,
+        syncFolder: resolved.syncFolder,
+        rootFolderId: null,
+        encryptedTokens: null,
+        quotaUsed: computeSavesBytes(),
+        quotaTotal: null,
+        connectedAt: new Date().toISOString(),
+        lastSyncAt: new Date().toISOString(),
+        status: 'connected',
+        lastError: null
+      };
+      state.accounts.push(acc);
+      if (!state.defaultAccountId) state.defaultAccountId = accId;
+      saveCloudAccountsState(state);
       return sendJson(200, {
         success: true,
         message: `${resolved.provider} (${email}) conectado com sucesso!`,
-        config: { ...cloudCfg, accountEmail: email, syncFolder: resolved.syncFolder, cloudProvider: resolved.provider }
+        config: { connected: true, accountEmail: email, syncFolder: resolved.syncFolder, cloudProvider: resolved.provider }
       });
     } catch (e) {
       return sendJson(500, { success: false, error: e.message });
@@ -5146,13 +6770,21 @@ if ($res -eq [System.Windows.Forms.DialogResult]::OK -and $dialog.SelectedPath) 
 
   if (pathname === '/api/saves/cloud/disconnect' && req.method === 'POST') {
     try {
+      const body = await readBodyJson().catch(() => ({}));
+      const state = loadCloudAccountsState();
+      const targetId = body.accountId || state.defaultAccountId || state.accounts[0]?.id;
+      if (targetId) {
+        state.accounts = state.accounts.filter(a => a.id !== targetId);
+        if (state.defaultAccountId === targetId) state.defaultAccountId = state.accounts[0]?.id || null;
+        saveCloudAccountsState(state);
+      }
       const cloudCfg = getCloudConfig();
       cloudCfg.connected = false;
       cloudCfg.email = null;
       saveCloudConfig(cloudCfg);
       return sendJson(200, {
         success: true,
-        message: 'Google Drive desconectado com sucesso.',
+        message: 'Conta cloud desconectada com sucesso.',
         config: cloudCfg
       });
     } catch (e) {
@@ -5163,75 +6795,163 @@ if ($res -eq [System.Windows.Forms.DialogResult]::OK -and $dialog.SelectedPath) 
   if (pathname === '/api/saves/cloud/sync' && req.method === 'POST') {
     try {
       const body = await readBodyJson();
-      const { id } = body;
+      const { id, title, savePath, accountId, resolution } = body;
       const safeId = (id || 'all').replace(/[^a-zA-Z0-9_\-]/g, '_');
-      const cloudCfg = getCloudConfig();
-      const resolved = resolveCloudSyncTarget(cloudCfg);
-      const cloudRoot = resolved.syncFolder;
-      if (!fs.existsSync(cloudRoot)) {
-        fs.mkdirSync(cloudRoot, { recursive: true });
+      const state = loadCloudAccountsState();
+
+      // Resolve target account (explicit > per-game override > default > first > fallback local)
+      const mappedId = safeId !== 'all' ? state.gameAccountMap?.[id] : null;
+      let targetAcc = state.accounts.find(a => a.id === (accountId || mappedId || state.defaultAccountId)) || state.accounts[0] || null;
+      if (!targetAcc) {
+        const legacyResolved = resolveCloudSyncTarget(getCloudConfig());
+        targetAcc = { id: 'fallback_local', provider: 'local_folder', label: legacyResolved.provider, email: 'local', syncFolder: legacyResolved.syncFolder };
       }
-      if (!fs.existsSync(SAVES_DIR)) {
-        fs.mkdirSync(SAVES_DIR, { recursive: true });
+
+      if (!fs.existsSync(SAVES_DIR)) fs.mkdirSync(SAVES_DIR, { recursive: true });
+      const libraryTitleBySafeId = new Map();
+      const libraryBySafeId = new Map();
+      try {
+        const instPath = path.join(__dirname, 'library_installations.json');
+        if (fs.existsSync(instPath)) {
+          const instList = JSON.parse(fs.readFileSync(instPath, 'utf8'));
+          if (Array.isArray(instList)) {
+            for (const inst of instList) {
+              const sid = String(inst.game_id || inst.id || '').replace(/[^a-zA-Z0-9_\-]/g, '_');
+              if (sid && inst.title) {
+                libraryTitleBySafeId.set(sid, inst.title);
+                libraryBySafeId.set(sid, inst);
+              }
+            }
+          }
+        }
+      } catch {}
+
+      const mappings = loadSaveMappings();
+      const gameTargets = new Map(); // safeId -> { rawGameId, title, savePath }
+      if (safeId === 'all') {
+        try {
+          for (const d of fs.readdirSync(SAVES_DIR)) {
+            if (fs.statSync(path.join(SAVES_DIR, d)).isDirectory()) {
+              gameTargets.set(d, { rawGameId: d, title: libraryTitleBySafeId.get(d) || null, savePath: null });
+            }
+          }
+        } catch {}
+        for (const [mId, mInfo] of Object.entries(mappings)) {
+          const sid = String(mId).replace(/[^a-zA-Z0-9_\-]/g, '_');
+          const cur = gameTargets.get(sid) || { rawGameId: mId, title: null, savePath: null };
+          if (mInfo?.title) cur.title = cur.title || mInfo.title;
+          if (mInfo?.savePath) cur.savePath = mInfo.savePath;
+          gameTargets.set(sid, cur);
+        }
+        if (targetAcc.provider === 'gdrive_oauth') {
+          try {
+            const accessToken = await ensureValidGDriveAccessToken(state, targetAcc);
+            await ensureAzmeusSavesRoot(accessToken, targetAcc);
+            const remoteFolders = await gdriveListFilesInFolder(accessToken, targetAcc.rootFolderId);
+            for (const rf of remoteFolders) {
+              if (rf.mimeType !== 'application/vnd.google-apps.folder') continue;
+              const matchSid = [...libraryTitleBySafeId.entries()].find(([, t]) => sanitizeGameFolderName(t) === rf.name)?.[0] || rf.name;
+              if (!gameTargets.has(matchSid)) {
+                gameTargets.set(matchSid, { rawGameId: matchSid, title: rf.name, savePath: null });
+              }
+            }
+          } catch {}
+        }
+      } else {
+        gameTargets.set(safeId, {
+          rawGameId: id,
+          title: title || libraryTitleBySafeId.get(safeId) || null,
+          savePath: savePath || null
+        });
       }
 
       let pushedCount = 0;
       let pulledCount = 0;
-      const dirsSet = new Set();
-      if (safeId === 'all') {
-        try { fs.readdirSync(SAVES_DIR).forEach(d => dirsSet.add(d)); } catch {}
-        try { fs.readdirSync(cloudRoot).forEach(d => dirsSet.add(d)); } catch {}
-      } else {
-        dirsSet.add(safeId);
-      }
+      let skippedDedupe = 0;
+      const conflicts = [];
+      const warnings = [];
 
-      for (const d of dirsSet) {
-        const localDir = path.join(SAVES_DIR, d);
-        const remoteDir = path.join(cloudRoot, d);
-        const hasLocal = fs.existsSync(localDir) && fs.statSync(localDir).isDirectory();
-        const hasRemote = fs.existsSync(remoteDir) && fs.statSync(remoteDir).isDirectory();
-
-        if (hasLocal) {
-          if (!fs.existsSync(remoteDir)) fs.mkdirSync(remoteDir, { recursive: true });
-          for (const f of fs.readdirSync(localDir)) {
-            if (!f.endsWith('.zip')) continue;
-            const src = path.join(localDir, f);
-            const dst = path.join(remoteDir, f);
-            const needPush = !fs.existsSync(dst) || fs.statSync(src).mtimeMs > fs.statSync(dst).mtimeMs;
-            if (needPush) {
-              fs.copyFileSync(src, dst);
-              pushedCount++;
-            }
+      for (const [dirId, targetInfo] of gameTargets.entries()) {
+        try {
+          const r = await syncGameWithAccount({
+            state,
+            account: targetAcc,
+            safeId: dirId,
+            rawGameId: targetInfo.rawGameId,
+            title: targetInfo.title,
+            savePath: targetInfo.savePath,
+            resolution: resolution || 'auto'
+          });
+          if (r.conflict) {
+            conflicts.push(r);
+          } else {
+            pushedCount += r.pushed || 0;
+            pulledCount += r.pulled || 0;
+            skippedDedupe += r.skippedDedupe || 0;
+            if (r.quotaWarning) warnings.push(r.quotaWarning);
           }
-        }
-        if (hasRemote) {
-          if (!fs.existsSync(localDir)) fs.mkdirSync(localDir, { recursive: true });
-          for (const f of fs.readdirSync(remoteDir)) {
-            if (!f.endsWith('.zip')) continue;
-            const src = path.join(remoteDir, f);
-            const dst = path.join(localDir, f);
-            const needPull = !fs.existsSync(dst) || fs.statSync(src).mtimeMs > fs.statSync(dst).mtimeMs;
-            if (needPull) {
-              fs.copyFileSync(src, dst);
-              pulledCount++;
-            }
+        } catch (syncErr) {
+          if (targetAcc.provider === 'gdrive_oauth') {
+            enqueuePendingCloudSync({ gameId: dirId, accountId: targetAcc.id, reason: syncErr.message });
           }
+          if (safeId !== 'all') throw syncErr;
+          warnings.push(`${dirId}: ${syncErr.message}`);
         }
       }
 
-      cloudCfg.lastSync = new Date().toISOString();
-      saveCloudConfig(cloudCfg);
+      if (conflicts.length > 0 && safeId !== 'all') {
+        return sendJson(409, {
+          success: false,
+          conflict: true,
+          ...conflicts[0]
+        });
+      }
 
+      if (targetAcc.id !== 'fallback_local') {
+        targetAcc.lastSyncAt = new Date().toISOString();
+        targetAcc.status = 'connected';
+        targetAcc.lastError = null;
+        saveCloudAccountsState(state);
+      }
+      _savesBytesCache.builtAt = 0;
+
+      const providerLabel = targetAcc.provider === 'gdrive_oauth' ? `Google Drive (${targetAcc.email})` : (targetAcc.label || 'Cloud');
       return sendJson(200, {
         success: true,
-        message: `Sincronização com ${resolved.provider} concluída (${pushedCount} enviados, ${pulledCount} recebidos)!`,
+        message: `Sincronização com ${providerLabel} concluída (${pushedCount} enviados, ${pulledCount} recebidos${skippedDedupe ? `, ${skippedDedupe} já atualizados` : ''})!`,
         syncedFiles: pushedCount + pulledCount,
         pushed: pushedCount,
         pulled: pulledCount,
-        provider: resolved.provider,
-        destination: safeId === 'all' ? cloudRoot : path.join(cloudRoot, safeId),
-        lastSync: cloudCfg.lastSync
+        skippedDedupe,
+        conflicts,
+        warnings,
+        provider: providerLabel,
+        accountId: targetAcc.id,
+        lastSync: targetAcc.lastSyncAt || new Date().toISOString()
       });
+    } catch (e) {
+      return sendJson(500, { success: false, error: e.message });
+    }
+  }
+
+  if (pathname === '/api/cloud/queue/flush' && req.method === 'POST') {
+    try {
+      const queue = loadPendingCloudQueue();
+      const state = loadCloudAccountsState();
+      const remaining = [];
+      let flushed = 0;
+      for (const item of queue) {
+        const acc = state.accounts.find(a => a.id === item.accountId) || state.accounts.find(a => a.id === state.defaultAccountId);
+        if (!acc) continue;
+        try {
+          await syncGameWithAccount({ state, account: acc, safeId: item.gameId.replace(/[^a-zA-Z0-9_\-]/g, '_'), resolution: 'auto' });
+          flushed++;
+        } catch {
+          remaining.push(item);
+        }
+      }
+      savePendingCloudQueue(remaining);
+      return sendJson(200, { success: true, flushed, remaining: remaining.length });
     } catch (e) {
       return sendJson(500, { success: false, error: e.message });
     }
@@ -5970,7 +7690,17 @@ if ($res -eq [System.Windows.Forms.DialogResult]::OK -and $dialog.SelectedPath) 
   // ------------------------------------------------------------------------
   if (pathname === '/api/config') {
     if (req.method === 'GET') {
-      sendJson(200, loadConfig());
+      const cfg = loadConfig();
+      const activeKey = getSteamGridApiKey();
+      const maskedKey = activeKey
+        ? (activeKey.length > 8 ? `${activeKey.slice(0, 4)}${'•'.repeat(Math.max(4, activeKey.length - 8))}${activeKey.slice(-4)}` : '••••••••')
+        : 'Not configured (Steam Store fallback)';
+      sendJson(200, {
+        ...cfg,
+        hasSteamgridKey: Boolean(activeKey),
+        isCustom: Boolean(String(cfg.steamgridApiKey || '').trim()),
+        maskedKey
+      });
       return;
     }
     if (req.method === 'POST') {
@@ -6010,10 +7740,14 @@ if ($res -eq [System.Windows.Forms.DialogResult]::OK -and $dialog.SelectedPath) 
     try {
       const body = await readBodyJson();
       const providedKey = String(body.key || body.steamgridApiKey || '').trim();
-      const currentCfg = loadConfig();
-      const DEFAULT_SGDB_KEY = '2e70f3a24381e0eddea8c6d35b9e84ad';
-      const key = providedKey || (currentCfg.steamgridApiKey || '').trim() || DEFAULT_SGDB_KEY;
-      const usedDefault = !providedKey;
+      const key = getSteamGridApiKey(providedKey);
+      if (!key) {
+        return sendJson(400, {
+          success: false,
+          usedDefault: false,
+          message: 'Nenhuma chave API SteamGridDB configurada. Insira a sua chave gratuita (steamgriddb.com) ou use o fallback automático da Steam Store.'
+        });
+      }
 
       const testUrl = `https://www.steamgriddb.com/api/v2/search/autocomplete/${encodeURIComponent('Half-Life')}`;
       const resTest = await fetch(testUrl, { headers: { 'Authorization': `Bearer ${key}` } });
@@ -6023,14 +7757,12 @@ if ($res -eq [System.Windows.Forms.DialogResult]::OK -and $dialog.SelectedPath) 
         if (data.success) {
           return sendJson(200, {
             success: true,
-            usedDefault,
-            message: usedDefault
-              ? 'Ligação bem-sucedida usando a chave padrão integrada do AZMEUS!'
-              : 'Chave API personalizada válida e comunicando normalmente com o SteamGridDB!'
+            usedDefault: false,
+            message: 'Chave API válida e comunicando normalmente com o SteamGridDB!'
           });
         }
       }
-      return sendJson(401, { success: false, usedDefault, message: 'Chave inválida ou recusada pelo SteamGridDB (HTTP ' + resTest.status + ')' });
+      return sendJson(401, { success: false, usedDefault: false, message: 'Chave inválida ou recusada pelo SteamGridDB (HTTP ' + resTest.status + ')' });
     } catch (err) {
       return sendJson(500, { success: false, message: 'Erro ao testar conexão: ' + err.message });
     }
@@ -6680,6 +8412,9 @@ if ($res -eq [System.Windows.Forms.DialogResult]::OK -and $dialog.SelectedPath) 
 
   // Servir /rt_ps.json diretamente da memória comprimida (gzip) para startup ultra-rápido e baixo uso de RAM
   if (pathname === '/rt_ps.json' && req.method === 'GET') {
+    if (!bootDataReady && bootReadyPromise) {
+      await bootReadyPromise.catch(() => {});
+    }
     if (!combinedGzipBuffer && !combinedJsonBuffer) getCombinedData();
     const ae = String(req.headers['accept-encoding'] || '');
     if (combinedGzipBuffer && ae.includes('gzip')) {
@@ -6771,8 +8506,8 @@ server.on('error', (err) => {
   console.error('[Server Error]', err);
 });
 
-// Inicialização rápida: reaproveita rt_ps.json se fontes não mudaram desde o último build
-ensureCombinedDataReadyOnBoot();
+let bootDataReady = false;
+let bootReadyPromise = null;
 
 function flushCachesOnExit() {
   if (_cacheFlushTimers.has('covers')) saveCoversCache(true);
@@ -6789,6 +8524,19 @@ server.listen(PORT, () => {
   console.log(`  🌐 Acesse: ${url}`);
   console.log(`  ⚡ Pressione Ctrl+C para encerrar.`);
   console.log(`=================================================`);
+
+  bootReadyPromise = new Promise((resolve) => {
+    setImmediate(() => {
+      try {
+        ensureCombinedDataReadyOnBoot();
+      } catch (e) {
+        console.error('[Fast Boot Error]', e);
+      } finally {
+        bootDataReady = true;
+        resolve();
+      }
+    });
+  });
 
   if (process.platform === 'win32' && process.argv.includes('--open')) {
     exec(`start ${url}`);

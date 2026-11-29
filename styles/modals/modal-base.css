@@ -140,10 +140,10 @@
 .modal-backdrop.fullpage-view {
   position: fixed;
   top: 34px;
-  left: 260px;
+  left: var(--sidebar-width);
   right: 0;
   bottom: 0;
-  width: calc(100vw - 260px);
+  width: calc(100vw - var(--sidebar-width));
   height: calc(100vh - 34px);
   max-height: calc(100vh - 34px);
   z-index: 500;

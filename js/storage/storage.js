@@ -143,7 +143,7 @@ GameLinkerApp.prototype.resetConfig = async function() {
       });
       const data = await resp.json();
       if (resp.ok) {
-        this.showToast('Chave restaurada para o padrão global do site!', 'success');
+        this.showToast('Chave removida — usando fallback automático da Steam Store.', 'success');
         this.dom.steamgridApiKey.value = '';
         await this.loadConfig();
       }
@@ -242,6 +242,7 @@ GameLinkerApp.prototype.loadLibrary = async function() {
       localStorage.setItem('gamelinker_local_library', JSON.stringify(this.library));
     } catch {}
     this.updateLibraryBadge();
+    this.renderSidebarLibraryList?.();
     if (this.currentView === 'library') this.renderLibraryView();
   }
 
@@ -300,8 +301,11 @@ GameLinkerApp.prototype.saveInstallation = async function(installation, options 
     } catch {}
     if (!silent) {
       this.updateLibraryBadge();
+      this.renderSidebarLibraryList?.();
       if (this.currentView === 'library') this.renderLibraryView();
       this.showToast(isEn ? `"${installation.title}" saved to library!` : `"${installation.title}" salvo na biblioteca!`, 'success');
+    } else {
+      this.renderSidebarLibraryList?.();
     }
     return installation;
   }

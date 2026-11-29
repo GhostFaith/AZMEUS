@@ -147,3 +147,100 @@
   font-size: 0.84rem;
   padding: 0.55rem 0.9rem;
 }
+
+/* Integrated PS4 .PKG Unpacker Panel inside Install Recomp */
+.recomp-pkg-toggle-row {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+  margin-top: 0.7rem;
+  padding-top: 0.65rem;
+  border-top: 1px dashed rgba(255, 255, 255, 0.08);
+}
+
+.recomp-pkg-hint {
+  font-size: 0.76rem;
+  color: var(--text-muted);
+}
+
+.recomp-pkg-panel {
+  margin-top: 0.75rem;
+  padding: 0.9rem;
+  background: rgba(6, 9, 15, 0.92);
+  border: 1px solid rgba(0, 240, 255, 0.24);
+  border-radius: var(--radius-sm);
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+}
+
+.recomp-pkg-panel-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  font-size: 0.86rem;
+  color: var(--accent-cyan);
+}
+
+.recomp-pkg-field-row {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.recomp-pkg-info-badge {
+  padding: 0.45rem 0.7rem;
+  border-radius: 6px;
+  background: rgba(0, 240, 255, 0.08);
+  border: 1px solid rgba(0, 240, 255, 0.22);
+  color: var(--text-primary);
+  font-size: 0.78rem;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+}
+
+.recomp-pkg-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+
+.recomp-pkg-progress-box {
+  padding: 0.6rem 0.75rem;
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid var(--border-subtle);
+}
+
+.recomp-pkg-progress-meta {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.78rem;
+  color: var(--text-secondary);
+  margin-bottom: 0.4rem;
+}
+
+#recomp-pkg-progress-pct {
+  font-family: var(--font-mono);
+  color: var(--accent-cyan);
+  font-weight: 700;
+}
+
+.recomp-pkg-progress-track {
+  height: 8px;
+  background: rgba(255, 255, 255, 0.07);
+  border-radius: 99px;
+  overflow: hidden;
+}
+
+.recomp-pkg-progress-fill {
+  height: 100%;
+  background: linear-gradient(90deg, var(--accent-cyan), #38bdf8, #a855f7);
+  transition: width 0.25s ease;
+}

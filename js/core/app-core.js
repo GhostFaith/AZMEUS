@@ -227,19 +227,28 @@ GameLinkerApp.prototype.init = async function() {
       }
     }
 
-    await this.preloadCoversCache();
-    await this.loadLibrary();
-    await this.loadConfig();
-    await this.loadSourcesList();
-    await this.loadData();
-    if (this.clientCoverCache.size === 0 && this.clientHeroCache.size === 0 && this.clientLogoCache.size === 0) {
-      setTimeout(() => { this.preloadCoversCache(); }, 1200);
+    try {
+      await Promise.allSettled([
+        this.preloadCoversCache(),
+        this.loadLibrary(),
+        this.loadConfig(),
+        this.loadSourcesList()
+      ]);
+      await this.loadData().catch(err => console.warn('[Boot] loadData warning:', err));
+      this.renderSidebarLibraryList?.();
+      if (this.clientCoverCache.size === 0 && this.clientHeroCache.size === 0 && this.clientLogoCache.size === 0) {
+        setTimeout(() => { this.preloadCoversCache().catch(() => {}); }, 1200);
+      }
+      await this.initProfilesEngine().catch(err => console.warn('[Boot] initProfilesEngine warning:', err));
+      this.startRunningSessionsMonitor();
+      this.initGamepadNavigation();
+      this.initBigPicture();
+      window.__AZMEUS_BOOTED__ = true;
+    } catch (err) {
+      console.error('[Boot Error]', err);
+    } finally {
+      this.finishSplashScreen();
     }
-    await this.initProfilesEngine();
-    this.startRunningSessionsMonitor();
-    this.initGamepadNavigation();
-    this.initBigPicture();
-    this.finishSplashScreen();
   }
 
   GameLinkerApp.prototype.openExternalUrl = async function(url) {
@@ -409,6 +418,13 @@ GameLinkerApp.prototype.initSplashScreen = function() {
         this.dismissSplashScreen();
       }
     }, 2100);
+
+    // Failsafe absoluto: nunca prender a interface na splash screen (5.5s)
+    setTimeout(() => {
+      this.splashMinTimeReached = true;
+      this.splashReady = true;
+      this.dismissSplashScreen();
+    }, 5500);
 
     // Se o usuário clicar na tela ou pressionar qualquer botão, descarta imediatamente
     splash.addEventListener('click', () => {
@@ -2005,6 +2021,7 @@ GameLinkerApp.prototype.initTauriListeners = async function() {
           const mins = Math.max(1, Math.round((durationSeconds || 0) / 60));
           const playtimeLabel = target ? this.formatPlaytime(target.total_play_time_seconds) : '';
           this.showToast(`Sessão finalizada (+${mins} min jogados). ${playtimeLabel ? 'Tempo total: ' + playtimeLabel : ''}`, 'info');
+          if (target) this.autoSyncGameSaveOnExit?.(target);
           if (this.settings?.closeOnLaunch && window.__TAURI__?.core) {
             window.__TAURI__.core.invoke('app_show_from_tray').catch(() => {});
           }
@@ -2337,6 +2354,40 @@ GameLinkerApp.prototype.killGame = async function(installationId) {
 
     this.achievementPollInterval = setInterval(poll, 7000);
     setTimeout(poll, 2500);
+  };
+
+  GameLinkerApp.prototype.autoSyncGameSaveOnExit = async function(inst) {
+    if (!inst || !inst.id) return;
+    try {
+      const accRes = await apiFetch('/api/cloud/accounts');
+      if (!accRes.ok) return;
+      const accData = await accRes.json();
+      if (!accData.settings?.autoSyncOnExit || !Array.isArray(accData.accounts) || accData.accounts.length === 0) return;
+
+      const detRes = await apiFetch(`/api/saves/detect?title=${encodeURIComponent(inst.title || '')}&gameId=${encodeURIComponent(inst.id)}&workingDir=${encodeURIComponent(inst.working_dir || '')}`);
+      if (!detRes.ok) return;
+      const detData = await detRes.json();
+      const savePath = typeof detData.primarySavePath === 'string' ? detData.primarySavePath : detData.primarySavePath?.path;
+      if (!savePath) return;
+
+      const bkRes = await apiFetch('/api/saves/backup', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ id: inst.id, title: inst.title || inst.id, savePath })
+      });
+      if (!bkRes.ok) return;
+
+      const syncRes = await apiFetch('/api/saves/cloud/sync', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ id: inst.id, title: inst.title || inst.id, savePath }),
+        timeoutMs: 45000
+      });
+      const syncData = await syncRes.json().catch(() => ({}));
+      if (syncData.success && syncData.pushed > 0) {
+        this.showToast(`☁️ Save de "${inst.title}" sincronizado na nuvem!`, 'success');
+      }
+    } catch {}
   };
 
   GameLinkerApp.prototype.stopAchievementMonitor = async function() {
