@@ -3595,6 +3595,7 @@ async function fetchSteamGridAssetsForGame(rawTitle) {
   const grids = [];
   const heroes = [];
   const logos = [];
+  const icons = [];
   let sgdbGame = null;
 
   if (apiKey && cleanTitle) {
@@ -3604,10 +3605,11 @@ async function fetchSteamGridAssetsForGame(rawTitle) {
         sgdbGame = { id: matchedId };
         const gameId = matchedId;
         const headers = { 'Authorization': `Bearer ${apiKey}` };
-        const [gRes, hRes, lRes] = await Promise.all([
+        const [gRes, hRes, lRes, iRes] = await Promise.all([
           fetch(`https://www.steamgriddb.com/api/v2/grids/game/${gameId}`, { headers }).catch(() => null),
           fetch(`https://www.steamgriddb.com/api/v2/heroes/game/${gameId}`, { headers }).catch(() => null),
-          fetch(`https://www.steamgriddb.com/api/v2/logos/game/${gameId}`, { headers }).catch(() => null)
+          fetch(`https://www.steamgriddb.com/api/v2/logos/game/${gameId}`, { headers }).catch(() => null),
+          fetch(`https://www.steamgriddb.com/api/v2/icons/game/${gameId}`, { headers }).catch(() => null)
         ]);
         const mapAsset = (item) => ({
           id: item.id,
@@ -3629,6 +3631,10 @@ async function fetchSteamGridAssetsForGame(rawTitle) {
         if (lRes && lRes.ok) {
           const d = await lRes.json();
           if (d.success && Array.isArray(d.data)) logos.push(...d.data.slice(0, 30).map(mapAsset));
+        }
+        if (iRes && iRes.ok) {
+          const d = await iRes.json();
+          if (d.success && Array.isArray(d.data)) icons.push(...d.data.slice(0, 30).map(mapAsset));
         }
       }
     } catch (err) {
@@ -3656,7 +3662,7 @@ async function fetchSteamGridAssetsForGame(rawTitle) {
     } catch {}
   }
 
-  return { cleanTitle, sgdbGame, grids, heroes, logos };
+  return { cleanTitle, sgdbGame, grids, heroes, logos, icons };
 }
 
 // ----------------------------------------------------------------------------
@@ -8316,7 +8322,7 @@ if ($res -eq [System.Windows.Forms.DialogResult]::OK -and $dialog.SelectedPath) 
       const gameId = body.gameId ? String(body.gameId) : '';
       const type = (body.type || '').toLowerCase();
       const url = (body.url || '').trim();
-      if (!rawTitle || !url || !['grid', 'hero', 'logo'].includes(type)) {
+      if (!rawTitle || !url || !['grid', 'hero', 'logo', 'icon'].includes(type)) {
         return sendJson(400, { success: false, error: 'Parâmetros inválidos (title, type, url).' });
       }
       const normMatchKey = (t) => cleanTitleForSearch(String(t || '')).toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
@@ -8348,6 +8354,9 @@ if ($res -eq [System.Windows.Forms.DialogResult]::OK -and $dialog.SelectedPath) 
       } else if (type === 'logo') {
         updateCacheMap(logosCache);
         saveLogosCache(true);
+      } else if (type === 'icon') {
+        updateCacheMap(iconsCache);
+        saveIconsCache(true);
       }
 
       // Atualizar também na Biblioteca Local caso o jogo exista
@@ -8364,6 +8373,7 @@ if ($res -eq [System.Windows.Forms.DialogResult]::OK -and $dialog.SelectedPath) 
           if (type === 'grid') item.cover_url = url;
           else if (type === 'hero') item.banner_url = url;
           else if (type === 'logo') item.logo_url = url;
+          else if (type === 'icon') item.icon_url = url;
           libraryUpdated = true;
           updatedLibraryItems.push(item);
         }
