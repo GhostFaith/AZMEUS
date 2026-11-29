@@ -1827,10 +1827,14 @@ function loadCloudAccountsState() {
     try {
       const parsed = JSON.parse(fs.readFileSync(CLOUD_ACCOUNTS_FILE, 'utf8'));
       if (parsed && typeof parsed === 'object') {
+        const mergedOAuth = {
+          clientId: (parsed.oauthClient?.clientId || '').trim() || state.oauthClient.clientId,
+          clientSecret: (parsed.oauthClient?.clientSecret || '').trim() || state.oauthClient.clientSecret
+        };
         state = {
           ...state,
           ...parsed,
-          oauthClient: { ...state.oauthClient, ...(parsed.oauthClient || {}) },
+          oauthClient: mergedOAuth,
           settings: { ...state.settings, ...(parsed.settings || {}) },
           accounts: Array.isArray(parsed.accounts) ? parsed.accounts : [],
           gameAccountMap: (parsed.gameAccountMap && typeof parsed.gameAccountMap === 'object') ? parsed.gameAccountMap : {}
