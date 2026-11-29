@@ -391,10 +391,20 @@ GameLinkerApp.prototype.openModal = async function(id) {
         };
       }
       if (this.dom.modalAddLibraryBtn) {
-        this.dom.modalAddLibraryBtn.innerHTML = `<span>✔ ${isEn ? 'In Library (Installed)' : 'Na Biblioteca (Instalado)'}</span>`;
-        this.dom.modalAddLibraryBtn.onclick = () => {
-          this.closeModal();
-          this.switchView('library');
+        this.dom.modalAddLibraryBtn.innerHTML = `<span>🗑️ ${isEn ? 'Remove from Library' : 'Remover da Biblioteca'}</span>`;
+        this.dom.modalAddLibraryBtn.onclick = async () => {
+          const ok = await this.showConfirmModal({
+            title: isEn ? 'Remove from Library' : 'Remover da Biblioteca',
+            message: isEn
+              ? `Remove "${game.title}" from your AZMEUS library? (Your game files on disk will NOT be deleted.)`
+              : `Remover "${game.title}" da sua biblioteca AZMEUS? (Os ficheiros do jogo no disco NÃO serão apagados.)`,
+            confirmText: isEn ? 'Remove' : 'Remover',
+            cancelText: isEn ? 'Cancel' : 'Cancelar',
+            icon: '🗑️'
+          });
+          if (!ok) return;
+          await this.handleDeleteInstalled(isInstalled.id);
+          this.openModal(game.id);
         };
       }
     } else if (inLibrary) {
@@ -402,10 +412,20 @@ GameLinkerApp.prototype.openModal = async function(id) {
         this.dom.modalPlayGameBtn.classList.add('hidden');
       }
       if (this.dom.modalAddLibraryBtn) {
-        this.dom.modalAddLibraryBtn.innerHTML = `<span>✔ ${isEn ? 'In Library' : 'Na Biblioteca'}</span>`;
-        this.dom.modalAddLibraryBtn.onclick = () => {
-          this.closeModal();
-          this.switchView('library');
+        this.dom.modalAddLibraryBtn.innerHTML = `<span>🗑️ ${isEn ? 'Remove from Library' : 'Remover da Biblioteca'}</span>`;
+        this.dom.modalAddLibraryBtn.onclick = async () => {
+          const ok = await this.showConfirmModal({
+            title: isEn ? 'Remove from Library' : 'Remover da Biblioteca',
+            message: isEn
+              ? `Remove "${game.title}" from your AZMEUS library?`
+              : `Remover "${game.title}" da sua biblioteca AZMEUS?`,
+            confirmText: isEn ? 'Remove' : 'Remover',
+            cancelText: isEn ? 'Cancel' : 'Cancelar',
+            icon: '🗑️'
+          });
+          if (!ok) return;
+          await this.handleDeleteInstalled(inLibrary.id);
+          this.openModal(game.id);
         };
       }
     } else {
@@ -1467,7 +1487,9 @@ GameLinkerApp.prototype.loadModalArtworkOptions = async function(game, artType =
   }
 
   const assets = this.modalArtworkCache.data || {};
-  const items = artType === 'hero' ? (assets.heroes || []) : (artType === 'logo' ? (assets.logos || []) : (assets.grids || []));
+  const items = artType === 'hero'
+    ? (assets.heroes || [])
+    : (artType === 'logo' ? (assets.logos || []) : (artType === 'icon' ? (assets.icons || []) : (assets.grids || [])));
   gridEl.className = `modal-artwork-picker-grid ${artType === 'hero' ? 'is-hero' : (artType === 'logo' ? 'is-logo' : '')}`;
 
   if (items.length === 0) {
@@ -1480,7 +1502,11 @@ GameLinkerApp.prototype.loadModalArtworkOptions = async function(game, artType =
   const stagedUrl = this.stagedModalArtwork?.[artType];
   const savedUrl = artType === 'hero'
     ? (this.clientHeroCache.get(clean) || game.bannerUrl || '')
-    : (artType === 'logo' ? (this.clientLogoCache.get(clean) || game.logoUrl || '') : (this.clientCoverCache.get(clean) || game.coverUrl || ''));
+    : (artType === 'logo'
+      ? (this.clientLogoCache.get(clean) || game.logoUrl || '')
+      : (artType === 'icon'
+        ? (this.clientIconCache?.get(clean) || game.iconUrl || '')
+        : (this.clientCoverCache.get(clean) || game.coverUrl || '')));
   const currentUrl = stagedUrl || savedUrl;
 
   if (statusEl) {
@@ -1580,7 +1606,10 @@ GameLinkerApp.prototype.applyModalSelectedArtwork = async function(game, artType
     const rawLower = (game.title || '').toLowerCase().trim();
     const matchNorms = new Set([normKey(game.title), ...extraTitles.map(normKey)].filter(Boolean));
 
-    const cacheTarget = artType === 'hero' ? this.clientHeroCache : (artType === 'logo' ? this.clientLogoCache : this.clientCoverCache);
+    this.clientIconCache = this.clientIconCache || new Map();
+    const cacheTarget = artType === 'hero'
+      ? this.clientHeroCache
+      : (artType === 'logo' ? this.clientLogoCache : (artType === 'icon' ? this.clientIconCache : this.clientCoverCache));
     for (const existingKey of cacheTarget.keys()) {
       if (matchNorms.has(normKey(existingKey))) {
         cacheTarget.set(existingKey, url);
@@ -1596,12 +1625,15 @@ GameLinkerApp.prototype.applyModalSelectedArtwork = async function(game, artType
     if (artType === 'grid') game.coverUrl = url;
     else if (artType === 'hero') game.bannerUrl = url;
     else if (artType === 'logo') game.logoUrl = url;
+    else if (artType === 'icon') game.iconUrl = url;
 
     if (inLib) {
       if (artType === 'grid') inLib.cover_url = url;
       else if (artType === 'hero') inLib.banner_url = url;
       else if (artType === 'logo') inLib.logo_url = url;
+      else if (artType === 'icon') inLib.icon_url = url;
       await this.saveInstallation(inLib, { silent: true });
+      if (artType === 'icon') this.renderSidebarLibraryList?.();
     }
     if (Array.isArray(data.updatedLibraryItems)) {
       for (const srvItem of data.updatedLibraryItems) {

@@ -1774,6 +1774,26 @@ pub fn run() {
             app_open_url,
             fetch_game_cover
         ])
-        .run(tauri::generate_context!())
-        .expect("error while building tauri application");
+        .build(tauri::generate_context!())
+        .expect("error while building tauri application")
+        .run(|_app_handle, event| {
+            if let tauri::RunEvent::Exit = event {
+                if let Ok(mut lock) = SPAWNED_BACKEND_PID.lock() {
+                    if let Some(pid) = lock.take() {
+                        #[cfg(target_os = "windows")]
+                        {
+                            const CREATE_NO_WINDOW: u32 = 0x08000000;
+                            let _ = Command::new("taskkill")
+                                .args(["/F", "/T", "/PID", &pid.to_string()])
+                                .creation_flags(CREATE_NO_WINDOW)
+                                .output();
+                        }
+                        #[cfg(not(target_os = "windows"))]
+                        {
+                            let _ = Command::new("kill").arg("-9").arg(pid.to_string()).output();
+                        }
+                    }
+                }
+            }
+        });
 }
