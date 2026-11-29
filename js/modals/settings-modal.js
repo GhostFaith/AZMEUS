@@ -211,7 +211,7 @@ GameLinkerApp.prototype.saveSettingsFromForm = function() {
   GameLinkerApp.prototype.openSourcesModal = function(defaultTabId = null) {
     this.renderSourcesListInModal();
 
-    const targetTab = (defaultTabId && defaultTabId !== 'tab-suggestions' && defaultTabId !== 'tab-hydra')
+    const targetTab = (defaultTabId && defaultTabId !== 'tab-suggestions')
       ? defaultTabId
       : 'tab-upload';
     if (this.dom.sourcesModal) {
@@ -639,10 +639,6 @@ GameLinkerApp.prototype.handlePasteFromClipboard = async function() {
     } catch (err) {
       this.showToast(isEn ? 'Failed to read clipboard.' : 'Falha ao ler área de transferência.', 'error');
     }
-  }
-
-GameLinkerApp.prototype.loadAndRenderHydraSources = function() {
-    // Desativado: o AZMEUS não recomenda fontes externas nem exibe listas da Hydra.
   }
 
 GameLinkerApp.prototype.handleImportJsonText = async function(jsonText, name, options = {}) {

@@ -403,16 +403,18 @@
       - Adicionado botão `📦 Tem um ficheiro .PKG? Descompactar PKG` e painel `#recomp-pkg-panel` dentro de `#recomp-setup-modal` com progresso em tempo real e botão direto `✅ Usar Pasta no Recomp`.
     - **Correção de Navegação da Library Lateral (`js/modals/game-details.js`, `js/views/library-view.js`)**:
       - Clicar num jogo da barra lateral (`#sidebar-library-list`) fecha automaticamente `#profiles-modal`, `#settings-modal` e `#downloads-modal` e abre `#game-modal` (inclusive sintetizando jogos locais não indexados no catálogo).
-    - **Proteção Legal & Higiene de Repositório GitHub (`LEGAL.md`, `LICENSE`, `SECURITY.md`, `src-tauri/Cargo.toml`, `sources.json`, `scripts/pkg-unpacker.js`, `server.js`)**:
-      - Criados `LEGAL.md` (cliente neutro, Safe Harbor DMCA/UE, DMCA § 1201, Fair Use nominativo e procedimento de notificação/takedown), `LICENSE` (MIT License, espelhada em `src-tauri/Cargo.toml`) e `SECURITY.md`.
-      - Limpo `sources.json` para `[]`, adicionado `pkg_keys.json` ao `.gitignore`, removidas chaves RSA embutidas de `scripts/pkg-unpacker.js` (carregamento apenas via `pkg_keys.json` local ou variáveis de ambiente), e removida a chave API SteamGridDB embutida de `server.js`, `index.html`, `js/` e `docs/architecture/ADR-002-DIRETRIZ-E-MIGRACAO-NODEJS.md`.
+    - **Proteção Legal & Higiene de Repositório GitHub (`LEGAL.md`, `LICENSE`, `SECURITY.md`, `src-tauri/Cargo.toml`, `.gitignore`, `config.example.json`, `scripts/pkg-unpacker.js`, `server.js`)**:
+      - Criados `LEGAL.md` (cliente neutro, Safe Harbor DMCA/UE, DMCA § 1201, Fair Use nominativo e procedimento de notificação/takedown), `LICENSE` (MIT License, espelhada em `src-tauri/Cargo.toml`), `SECURITY.md` e `config.example.json`.
+      - Limpo `sources.json` para `[]`, removidos `sources.json` e `config.json` do rastreamento Git (`git rm --cached`) e adicionados juntamente com `pkg_keys.json` ao `.gitignore`.
+      - Removido o endpoint `/api/hydra/sources` e referências residuais a `api.hydralibrary.com`, `library.hydra.wiki` e `hydralinks.cloud` em `server.js`, `js/constants/i18n.js`, `js/core/app-core.js` e `js/modals/settings-modal.js`, além de reforçada a lista `blockedPrefixesOrFiles` do servidor estático.
+      - Removidas chaves RSA embutidas de `scripts/pkg-unpacker.js` (carregamento apenas via `pkg_keys.json` local ou variáveis de ambiente) e removida a chave API SteamGridDB embutida de `server.js`, `index.html`, `js/` e `docs/architecture/ADR-002-DIRETRIZ-E-MIGRACAO-NODEJS.md`.
 
 ---
 
 ## 3. Files Modified & Created
 
 ### Created:
-- `LEGAL.md`, `LICENSE`, `SECURITY.md`
+- `LEGAL.md`, `LICENSE`, `SECURITY.md`, `config.example.json`
 - `styles/base/variables.css`, `styles/base/reset.css`
 - `styles/layout/titlebar.css`, `styles/layout/main-layout.css`, `styles/layout/sidebar.css`, `styles/layout/topbar.css`
 - `styles/components/buttons.css`, `styles/components/badges.css`, `styles/components/inputs.css`, `styles/components/cards.css`, `styles/components/table.css`, `styles/components/empty-state.css`, `styles/components/batch-bar.css`, `styles/components/pagination.css`, `styles/components/toasts.css`, `styles/components/hltb.css`

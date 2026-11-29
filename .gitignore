@@ -21,6 +21,8 @@ rt_ps.json
 *.7z
 
 # Runtime caches and user storage
+sources.json
+config.json
 covers_cache.json
 heroes_cache.json
 logos_cache.json

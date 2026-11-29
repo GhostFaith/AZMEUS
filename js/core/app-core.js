@@ -1224,22 +1224,6 @@ GameLinkerApp.prototype.bindEvents = function() {
         return;
       }
 
-      const copyHydraBtn = e.target.closest('[data-action="copy-hydra-url"]');
-      if (copyHydraBtn && copyHydraBtn.dataset.url) {
-        const isEn = this.currentLang === 'en-US';
-        navigator.clipboard.writeText(copyHydraBtn.dataset.url).then(() => {
-          this.showToast(isEn ? 'Source URL copied to clipboard!' : 'URL da fonte copiada para a área de transferência!', 'success');
-        }).catch(() => {
-          this.showToast(copyHydraBtn.dataset.url, 'info');
-        });
-        return;
-      }
-
-      if (e.target.closest('#btn-refresh-hydra')) {
-        this.loadAndRenderHydraSources(true);
-        return;
-      }
-
       if (e.target.closest('#btn-cf-detect-downloads')) {
         this.handleDetectFromDownloads();
         return;

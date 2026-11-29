@@ -3,6 +3,7 @@ name = "azmeus"
 version = "1.0.0"
 description = "AZMEUS - Dark Gaming Vault & Multi-Source Desktop Launcher"
 authors = ["AZMEUS"]
+license = "MIT"
 edition = "2021"
 rust-version = "1.90"
 

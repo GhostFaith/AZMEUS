@@ -1747,22 +1747,29 @@
                   <h4>Google Drive Cloud Saves (Multi-Contas)</h4>
                   <span class="cloud-status-badge" id="cloud-connection-status">A verificar...</span>
                 </div>
-                <p>Faça login com a sua conta Google para conectar o Drive e guardar automaticamente os saves em <code>Azmeus/Saves/&lt;Nome do jogo&gt;/</code>. Adicione uma ou várias contas e desconecte quando quiser.</p>
+                <p>Inicie sessão com a sua conta Google através da app — o AZMEUS cria e gere automaticamente a pasta <code>Azmeus/Saves/&lt;Nome do jogo&gt;/</code> no seu Drive. Pode adicionar várias contas e desconectar quando quiser.</p>
               </div>
             </div>
 
             <!-- Barra de Ações de Conexão -->
             <div class="cloud-connect-toolbar">
               <button type="button" class="btn btn-primary btn-glow" id="btn-gdrive-oauth-add">
-                🔑 Iniciar Sessão Google & Conectar Drive
-              </button>
-              <button type="button" class="btn btn-secondary" id="btn-cloud-toggle-local-form">
-                📁 + Adicionar Pasta Cloud Local
-              </button>
-              <button type="button" class="btn btn-ghost btn-sm" id="btn-cloud-toggle-oauth-cfg">
-                ⚙️ Configurar Credenciais OAuth
+                🔑 Iniciar Sessão com Google
               </button>
             </div>
+
+            <!-- Opções avançadas recolhíveis -->
+            <details style="margin: 0.25rem 0 0.75rem; font-size: 0.78rem; color: var(--text-muted);">
+              <summary style="cursor: pointer; user-select: none; color: var(--text-secondary);">Opções avançadas (Pasta local / OAuth próprio)</summary>
+              <div style="display: flex; gap: 0.5rem; flex-wrap: wrap; margin-top: 0.6rem;">
+                <button type="button" class="btn btn-secondary btn-sm" id="btn-cloud-toggle-local-form">
+                  📁 + Pasta Cloud Local
+                </button>
+                <button type="button" class="btn btn-ghost btn-sm" id="btn-cloud-toggle-oauth-cfg">
+                  ⚙️ Credenciais OAuth
+                </button>
+              </div>
+            </details>
 
             <!-- Estado de OAuth em curso -->
             <div id="cloud-oauth-pending-banner" class="cloud-oauth-pending hidden">

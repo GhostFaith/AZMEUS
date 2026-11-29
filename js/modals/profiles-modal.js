@@ -234,8 +234,10 @@ GameLinkerApp.prototype.bindProfilesListeners = function() {
           const data = await res.json();
           if (!res.ok || !data.success) {
             if (data.needsOAuthConfig) {
+              const details = document.getElementById('cloud-oauth-config-drawer')?.closest('#tab-profile-cloud')?.querySelector('details');
+              if (details) details.open = true;
               document.getElementById('cloud-oauth-config-drawer')?.classList.remove('hidden');
-              this.showToast('Configure o Google OAuth Client ID abaixo para conectar via navegador.', 'warning');
+              this.showToast('Falta configurar o Google OAuth Client ID (AZMEUS_GDRIVE_CLIENT_ID) uma única vez para autenticar via Google.', 'warning');
               return;
             }
             this.showToast(data.error || 'Erro ao iniciar OAuth Google Drive.', 'error');

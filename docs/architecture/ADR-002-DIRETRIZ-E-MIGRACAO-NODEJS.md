@@ -6,7 +6,7 @@
 ## Contexto
 O ficheiro `server.js` desempenha atualmente funções essenciais no ecossistema do GameLinker:
 1. **Servidor HTTP local**: Serve o frontend estático na porta `3000` durante o desenvolvimento.
-2. **Proxy e Cache de Capas (SteamGridDB & Steam Store API)**: Encapsula a API key do SteamGridDB (`2e70f3a24381e0eddea8c6d35b9e84ad`), trata cabeçalhos CORS, realiza buscas em duas etapas (SteamGridDB autocomplete -> grid -> hero -> Steam Store fallback) e mantém o ficheiro `covers_cache.json`.
+2. **Proxy e Cache de Capas (SteamGridDB & Steam Store API)**: Encapsula a API key do SteamGridDB (configurada pelo utilizador em `config.json` ou via `STEAMGRID_API_KEY`), trata cabeçalhos CORS, realiza buscas em duas etapas (SteamGridDB autocomplete -> grid -> hero -> Steam Store fallback) e mantém o ficheiro `covers_cache.json`.
 3. **Consolidação e Sincronização de Fontes**: Baixa fontes remotas, contorna limitações de Cloudflare via espelhos comunitários (`HYDRALINKS_COMMUNITY_MIRRORS`), aceita uploads manuais de JSON, normaliza dados de jogos e consolida tudo nos ficheiros `rt_ps.json` e `data.js`.
 4. **Gerenciador de Fontes**: Rotas `/api/sources`, `/api/sources/:id/toggle`, `/api/sources/:id/sync`, `/api/sources/:id`, `/api/config`.
 
