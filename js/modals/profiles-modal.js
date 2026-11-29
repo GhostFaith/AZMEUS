@@ -1092,36 +1092,63 @@ GameLinkerApp.prototype.refreshSavesList = async function(gameId) {
         const container = document.getElementById('modal-saves-list') || document.getElementById('saves-snapshots-container');
         if (container && cfData.success && cfData.connected) {
           const files = Array.isArray(cfData.files) ? cfData.files : [];
-          const folders = Array.isArray(cfData.folders) ? cfData.folders : [];
+          const cleanTitle = this.activeModalGame?.title || gameId;
           let cloudHtml = `
             <div style="margin-top: 0.85rem; padding-top: 0.75rem; border-top: 1px dashed rgba(255,255,255,0.12);">
-              <div style="display:flex; justify-content:space-between; align-items:center; gap:0.5rem; margin-bottom:0.45rem; flex-wrap:wrap;">
-                <span style="font-size:0.78rem; font-weight:700; color:var(--accent-cyan);">☁️ Ficheiros na Nuvem (${this.escapeHtml(cfData.destination || 'Azmeus/Saves')})</span>
+              <div style="display:flex; justify-content:space-between; align-items:center; gap:0.5rem; margin-bottom:0.55rem; flex-wrap:wrap;">
+                <span style="font-size:0.78rem; font-weight:700; color:var(--accent-cyan);">☁️ Saves no Google Drive (${this.escapeHtml(cleanTitle)})</span>
                 ${files.length > 0 ? `<button type="button" class="btn btn-xs btn-outline-cyan" id="btn-restore-from-cloud-files">⬇️ Restaurar da Nuvem</button>` : ''}
               </div>
           `;
-          if (folders.length > 0) {
-            cloudHtml += `<div style="display:flex; gap:0.35rem; flex-wrap:wrap; margin-bottom:0.5rem;">`;
-            folders.forEach(fld => {
-              cloudHtml += `<span class="badge badge-subtle" style="font-size:0.72rem;">📁 ${this.escapeHtml(fld)}</span>`;
-            });
-            cloudHtml += `</div>`;
-          }
           if (files.length === 0) {
-            cloudHtml += `<div style="font-size:0.76rem; color:var(--text-muted);">Ainda sem ficheiros sincronizados nesta pasta da nuvem.</div>`;
+            cloudHtml += `<div style="font-size:0.76rem; color:var(--text-muted);">Ainda sem saves sincronizados na nuvem para este jogo.</div>`;
           } else {
-            files.slice(0, 25).forEach(f => {
-              const sz = f.size > 1024 * 1024 ? `${(f.size / (1024 * 1024)).toFixed(2)} MB` : `${Math.max(1, Math.round((f.size || 0) / 1024))} KB`;
-              const dt = f.modifiedTime ? this.formatDate(f.modifiedTime) : '';
+            // Agrupar por slot/pasta amigável (ex: Save 1, Save 2...)
+            const groupsMap = new Map();
+            files.forEach(f => {
+              const rel = String(f.relPath || f.name || '');
+              const parts = rel.split('/').filter(Boolean);
+              const slotMatch = rel.match(/slot[_-]?0*(\d+)/i);
+              let groupKey = 'root';
+              let friendlyLabel = `${cleanTitle} — Save 1`;
+              if (slotMatch) {
+                const slotNum = Number(slotMatch[1]);
+                groupKey = `slot_${slotNum}`;
+                friendlyLabel = `${cleanTitle} — Save ${slotNum === 0 ? 1 : slotNum}`;
+              } else if (parts.length > 1) {
+                const parent = parts[parts.length - 2];
+                const isHexId = /^[0-9a-f]{16,}$/i.test(parent);
+                groupKey = parent;
+                friendlyLabel = isHexId ? `${cleanTitle} — Save Principal` : `${cleanTitle} — ${parent}`;
+              }
+              if (!groupsMap.has(groupKey)) {
+                groupsMap.set(groupKey, { label: friendlyLabel, items: [], totalSize: 0, latestMs: 0 });
+              }
+              const g = groupsMap.get(groupKey);
+              g.items.push(f);
+              g.totalSize += Number(f.size) || 0;
+              const t = f.modifiedTime ? new Date(f.modifiedTime).getTime() : 0;
+              if (t > g.latestMs) g.latestMs = t;
+            });
+
+            const groups = Array.from(groupsMap.values()).sort((a, b) => b.latestMs - a.latestMs);
+            groups.forEach((g, idx) => {
+              const sz = g.totalSize > 1024 * 1024 ? `${(g.totalSize / (1024 * 1024)).toFixed(2)} MB` : `${Math.max(1, Math.round(g.totalSize / 1024))} KB`;
+              const dt = g.latestMs ? this.formatDate(new Date(g.latestMs).toISOString()) : '';
               cloudHtml += `
-                <div class="snapshot-item">
-                  <div class="snapshot-item-meta">
-                    <span>☁️ ${this.escapeHtml(f.relPath || f.name)}${dt ? ` • ${dt}` : ''}</span>
+                <details style="margin-bottom:0.45rem; background:rgba(255,255,255,0.025); border:1px solid var(--border-subtle); border-radius:8px; padding:0.45rem 0.65rem;">
+                  <summary style="cursor:pointer; display:flex; justify-content:space-between; align-items:center; gap:0.5rem; list-style:none;">
+                    <span style="font-size:0.8rem; font-weight:600; color:var(--text-primary);">💾 ${this.escapeHtml(g.label || `Save ${idx + 1}`)}</span>
+                    <span style="font-size:0.72rem; color:var(--text-muted);">${dt ? `Atualizado em ${dt} • ` : ''}${g.items.length} ficheiro(s) • <strong style="color:var(--accent-cyan);">${sz}</strong></span>
+                  </summary>
+                  <div style="margin-top:0.5rem; padding-top:0.45rem; border-top:1px solid rgba(255,255,255,0.06); display:flex; flex-direction:column; gap:0.3rem;">
+                    ${g.items.map(f => {
+                      const fsz = f.size > 1024 * 1024 ? `${(f.size / (1024 * 1024)).toFixed(2)} MB` : `${Math.max(1, Math.round((f.size || 0) / 1024))} KB`;
+                      const fdt = f.modifiedTime ? this.formatDate(f.modifiedTime) : '';
+                      return `<div style="display:flex; justify-content:space-between; font-size:0.74rem; color:var(--text-secondary);"><span>📄 ${this.escapeHtml(f.name || f.relPath)}${fdt ? ` • ${fdt}` : ''}</span><span style="font-family:var(--font-mono); color:var(--accent-cyan);">${fsz}</span></div>`;
+                    }).join('')}
                   </div>
-                  <div class="snapshot-item-actions">
-                    <span style="font-family: var(--font-mono); color: var(--accent-cyan); font-size: 0.7rem;">${sz}</span>
-                  </div>
-                </div>
+                </details>
               `;
             });
           }
