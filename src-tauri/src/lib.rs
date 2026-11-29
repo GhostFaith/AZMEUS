@@ -602,8 +602,10 @@ fn app_open_url(url: String) -> Result<bool, String> {
     }
     #[cfg(target_os = "windows")]
     {
-        let _ = Command::new("cmd")
-            .args(["/c", "start", "", &url])
+        const CREATE_NO_WINDOW: u32 = 0x08000000;
+        let _ = Command::new("rundll32")
+            .args(["url.dll,FileProtocolHandler", &url])
+            .creation_flags(CREATE_NO_WINDOW)
             .spawn();
         Ok(true)
     }
