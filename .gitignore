@@ -26,6 +26,7 @@ config.json
 covers_cache.json
 heroes_cache.json
 logos_cache.json
+icons_cache.json
 hltb_cache.json
 steam_appids_cache.json
 achievements_cache/
@@ -37,6 +38,7 @@ cloud_accounts.json
 save_mappings.json
 pending_cloud_sync.json
 pkg_keys.json
+oauth_config.json
 backups/
 
 # Logs and environment
