@@ -1,7 +1,7 @@
 /**
  * AZMEUS - Multi-Source Desktop Launcher
  * Compiled Modular Bundle (Built from js/ architecture)
- * Generated at: 2026-11-29T23:28:12.827Z
+ * Generated at: 2026-11-29T23:44:53.226Z
  */
 
 // ==========================================================================
@@ -231,7 +231,89 @@ const I18N_DICT = {
     hintBackup: 'Exporte ou restaure todos os seus dados da biblioteca, favoritos e fontes cadastradas:',
     btnExportBackup: '💾 Exportar Backup Completo (.json)',
     btnImportBackup: '📂 Importar / Restaurar Backup',
-    btnSavePreferences: 'Salvar Preferências'
+    btnSavePreferences: 'Salvar Preferências',
+    filtersTitle: 'Filtros',
+    back: 'Voltar',
+    playNowBtn: 'Jogar Agora',
+    downloadTorrentLauncher: 'Baixar Torrent no Launcher',
+    downloadInLauncherBtn: 'Baixar no Launcher',
+    favoriteBtn: 'Favoritos',
+    addLibraryBtn: 'Adicionar à Biblioteca',
+    changeDirBtn: 'Alterar...',
+    btnAutoScan: 'Detetar Jogos no PC',
+    scanModalTitle: 'Scanner de Jogos Instalados',
+    scanModalSubtitle: 'Pesquise automaticamente jogos no seu PC e adicione-os à sua biblioteca.',
+    scanProgressMsg: 'A pesquisar jogos...',
+    btnAddFolderToScan: 'Adicionar Pasta',
+    btnRescan: 'Pesquisar Novamente',
+    btnDeselectAll: 'Desmarcar Todos',
+    btnImportSelected: 'Importar Selecionados',
+    addSourceTitle: 'Adicionar Nova Fonte / Repositório JSON',
+    btnDeleteAllSources: 'Apagar Todas as Fontes',
+    profileCentralTitle: 'Central do Jogador & Contas',
+    chkWindowsStartup: 'Iniciar o AZMEUS automaticamente com o Windows',
+    chkAutoExtract: 'Extrair automaticamente ficheiros compactados (.zip/.rar/.7z) ao concluir download',
+    chkNeverSeed: 'Nunca semear (Seeding) torrents após concluir o download',
+    lblMaxDlKbps: 'Limite Máximo de Download (KB/s):',
+    lblMaxUlKbps: 'Limite Máximo de Upload Torrent (KB/s):',
+    lblTabOverview: 'Overview & Fontes',
+    lblTabCloudSaves: 'Cloud Saves',
+    lblTabAchievements: 'Conquistas',
+    lblTabSettingsFolder: 'Definições & Pasta',
+    lblRecompAvailBadge: '⚡ PC RECOMP DISPONÍVEL',
+    lblRecompAvailTitle: 'Versão Recompilada Nativa para PC',
+    lblRecompAvailDesc: 'Execute nativamente no Windows a 60+ FPS com suporte a ecrã panorâmico Ultrawide, texturas HD e sem necessitar de emulador!',
+    lblRecompAvailBtn: '⚡ Executar PC Recomp',
+    lblSourcesVersions: 'FONTES & VERSÕES DISPONÍVEIS',
+    lblSourcesPickHint: 'Selecione a versão/repack desejada para download',
+    lblHltbMain: 'HISTÓRIA PRINCIPAL',
+    lblHltbExtra: 'HISTÓRIA + EXTRAS',
+    lblHltbComp: '100% COMPLETIONIST',
+    lblSavesHeader: '💾 GESTÃO DE SAVES & BACKUP LOCAL / GOOGLE DRIVE',
+    lblSaveFolder: 'Pasta de Saves:',
+    lblCloudAccount: 'Conta Google Drive / Cloud:',
+    lblCreateSnapshot: '💾 Criar Snapshot Local',
+    lblSyncGoogleDrive: '☁️ Sincronizar Google Drive',
+    lblRestoreSnapshot: '⏮️ Restaurar Último Save',
+    lblRecompSetupTitle: 'Assistente de Recomp',
+    lblRecompInstallTitle: 'Instalar Jogo Recomp',
+    lblBrowseRom: '📁 Procurar ROM...',
+    lblChange: '📁 Alterar...',
+    lblPKGHaveFile: '📦 Tem um ficheiro .PKG? Descompactar PKG',
+    lblPKGHint: 'Descompacte ficheiros .PKG de PS4 diretamente aqui sem sair da app',
+    lblPKGPanelTitle: '📦 Descompactador Nativo PS4 (.PKG)',
+    lblPKGSelectBtn: '📄 Selecionar .PKG',
+    lblPKGDestBtn: '📁 Destino',
+    lblPKGStartBtn: '⚡ Descompactar .PKG Agora',
+    lblPKGUseBtn: '✅ Usar Pasta no Recomp',
+    lblPKGOpenBtn: '📂 Abrir Pasta',
+    lblProfSubtitle: 'Estatísticas de gameplay, login de utilizador, conquistas desbloqueadas e sincronização de saves na nuvem.',
+    lblTabMyProfile: 'Meu Perfil',
+    lblTabAuth: 'Entrar / Criar Conta',
+    lblTabGameAch: 'Conquistas dos Jogos',
+    lblTabGDriveCloud: 'Google Drive Cloud',
+    lblCloudTitle: 'Google Drive Cloud Saves (Multi-Contas)',
+    lblCloudDesc: 'Inicie sessão com a sua conta Google através da app — o AZMEUS cria e gere automaticamente a pasta Azmeus/Saves/<Nome do jogo>/ no seu Drive. Pode adicionar várias contas e desconectar quando quiser.',
+    lblCloudGoogleBtn: '🔑 Iniciar Sessão com Google',
+    lblCloudAdvanced: 'Opções avançadas (Pasta local / OAuth próprio)',
+    lblCloudLocalBtn: '📁 + Pasta Cloud Local',
+    lblCloudOAuthBtn: '⚙️ Credenciais OAuth',
+    lblCloudPrefsTitle: 'Proteção & Automação de Saves',
+    lblCloudAutoExit: 'Auto-Sync ao fechar o jogo',
+    lblCloudExcludeTemp: 'Excluir caches & logs temporários',
+    lblCloudSyncAll: '☁️ Sincronizar Todos os Saves Agora',
+    lblCloudOpenFolder: '📂 Abrir Pasta Local de Snapshots',
+    lblClose: 'Fechar',
+    lblArtGrid: '🖼️ Capa (Grid)',
+    lblArtHero: '🌅 Banner (Hero)',
+    lblArtLogo: '✨ Logótipo (Logo)',
+    lblArtIcon: '🎯 Ícone (Icon)',
+    lblConfirmTitle: 'Confirmar Ação',
+    lblConfirmNo: 'Não',
+    lblConfirmYes: 'Sim',
+    lblFilterLibPlaceholder: 'Filtrar biblioteca...',
+    lblAddGameOrSource: 'Adicionar Jogo / Fonte',
+    lblInitializing: 'Inicializando AZMEUS...'
   },
   'en-US': {
     navGroupDiscover: 'DISCOVER',
@@ -395,7 +477,89 @@ const I18N_DICT = {
     hintBackup: 'Export or restore all your library data, favorites, and registered sources:',
     btnExportBackup: '💾 Export Full Backup (.json)',
     btnImportBackup: '📂 Import / Restore Backup',
-    btnSavePreferences: 'Save Preferences'
+    btnSavePreferences: 'Save Preferences',
+    filtersTitle: 'Filters',
+    back: 'Back',
+    playNowBtn: 'Play Now',
+    downloadTorrentLauncher: 'Download Torrent in Launcher',
+    downloadInLauncherBtn: 'Download in Launcher',
+    favoriteBtn: 'Save to Favorites',
+    addLibraryBtn: 'Add to Library',
+    changeDirBtn: 'Change...',
+    btnAutoScan: 'Scan PC for Games',
+    scanModalTitle: 'Installed Games Scanner',
+    scanModalSubtitle: 'Automatically scan your PC for installed games and add them to your library.',
+    scanProgressMsg: 'Scanning for games...',
+    btnAddFolderToScan: 'Add Folder',
+    btnRescan: 'Scan Again',
+    btnDeselectAll: 'Deselect All',
+    btnImportSelected: 'Import Selected',
+    addSourceTitle: 'Add New JSON Source / Repository',
+    btnDeleteAllSources: 'Delete All Sources',
+    profileCentralTitle: 'Player Hub & Accounts',
+    chkWindowsStartup: 'Start AZMEUS automatically with Windows',
+    chkAutoExtract: 'Automatically extract compressed archives (.zip/.rar/.7z) after download',
+    chkNeverSeed: 'Never seed torrents after download finishes',
+    lblMaxDlKbps: 'Max Download Speed Limit (KB/s):',
+    lblMaxUlKbps: 'Max Torrent Upload Speed Limit (KB/s):',
+    lblTabOverview: 'Overview & Sources',
+    lblTabCloudSaves: 'Cloud Saves',
+    lblTabAchievements: 'Achievements',
+    lblTabSettingsFolder: 'Settings & Folder',
+    lblRecompAvailBadge: '⚡ PC RECOMP AVAILABLE',
+    lblRecompAvailTitle: 'Native PC Recompiled Edition',
+    lblRecompAvailDesc: 'Run natively on Windows at 60+ FPS with Ultrawide support, HD textures and no emulator required!',
+    lblRecompAvailBtn: '⚡ Launch PC Recomp',
+    lblSourcesVersions: 'AVAILABLE SOURCES & RELEASES',
+    lblSourcesPickHint: 'Select the release/repack you want to download',
+    lblHltbMain: 'MAIN STORY',
+    lblHltbExtra: 'MAIN + EXTRAS',
+    lblHltbComp: '100% COMPLETIONIST',
+    lblSavesHeader: '💾 SAVE MANAGEMENT & LOCAL / GOOGLE DRIVE BACKUP',
+    lblSaveFolder: 'Save Folder:',
+    lblCloudAccount: 'Google Drive / Cloud Account:',
+    lblCreateSnapshot: '💾 Create Local Snapshot',
+    lblSyncGoogleDrive: '☁️ Sync Google Drive',
+    lblRestoreSnapshot: '⏮️ Restore Last Save',
+    lblRecompSetupTitle: 'Recomp Setup Wizard',
+    lblRecompInstallTitle: 'Install Recomp Game',
+    lblBrowseRom: '📁 Browse ROM...',
+    lblChange: '📁 Change...',
+    lblPKGHaveFile: '📦 Have a .PKG file? Unpack PKG',
+    lblPKGHint: 'Unpack PS4 .PKG files directly here inside the app',
+    lblPKGPanelTitle: '📦 Native PS4 Unpacker (.PKG)',
+    lblPKGSelectBtn: '📄 Select .PKG',
+    lblPKGDestBtn: '📁 Destination',
+    lblPKGStartBtn: '⚡ Unpack .PKG Now',
+    lblPKGUseBtn: '✅ Use Folder in Recomp',
+    lblPKGOpenBtn: '📂 Open Folder',
+    lblProfSubtitle: 'Gameplay stats, user login, unlocked achievements and cloud save synchronization.',
+    lblTabMyProfile: 'My Profile',
+    lblTabAuth: 'Sign In / Register',
+    lblTabGameAch: 'Game Achievements',
+    lblTabGDriveCloud: 'Google Drive Cloud',
+    lblCloudTitle: 'Google Drive Cloud Saves (Multi-Account)',
+    lblCloudDesc: 'Sign in with your Google account inside the app — AZMEUS automatically creates and manages Azmeus/Saves/<Game Name>/ in your Drive. Add multiple accounts and disconnect anytime.',
+    lblCloudGoogleBtn: '🔑 Sign in with Google',
+    lblCloudAdvanced: 'Advanced options (Local folder / Custom OAuth)',
+    lblCloudLocalBtn: '📁 + Local Cloud Folder',
+    lblCloudOAuthBtn: '⚙️ OAuth Credentials',
+    lblCloudPrefsTitle: 'Save Protection & Automation',
+    lblCloudAutoExit: 'Auto-Sync on game exit',
+    lblCloudExcludeTemp: 'Exclude temp caches & logs',
+    lblCloudSyncAll: '☁️ Sync All Saves Now',
+    lblCloudOpenFolder: '📂 Open Local Snapshots Folder',
+    lblClose: 'Close',
+    lblArtGrid: '🖼️ Cover (Grid)',
+    lblArtHero: '🌅 Banner (Hero)',
+    lblArtLogo: '✨ Logo',
+    lblArtIcon: '🎯 Icon',
+    lblConfirmTitle: 'Confirm Action',
+    lblConfirmNo: 'No',
+    lblConfirmYes: 'Yes',
+    lblFilterLibPlaceholder: 'Filter library...',
+    lblAddGameOrSource: 'Add Game / Source',
+    lblInitializing: 'Initializing AZMEUS...'
   }
 };
 
@@ -1247,21 +1411,14 @@ GameLinkerApp.prototype.getGameById = function(id) {
           if (exactMatch) return exactMatch;
         }
 
-        // Tentar encontrar no catálogo pelo título canônico
-        const cleanLibTitle = this.cleanGameTitle(libItem.title || '').toLowerCase().trim();
-        if (cleanLibTitle && this.allGames) {
+        // Tentar encontrar no catálogo pela chave canônica normalizada (remove pontuação como ':')
+        const canonLibKey = this.canonicalGameKey ? this.canonicalGameKey(libItem.title || '') : this.cleanGameTitle(libItem.title || '').toLowerCase().trim();
+        if (canonLibKey && this.allGames) {
           const canonicalMatch = this.allGames.find(g => {
-            const cleanG = this.cleanGameTitle(g.title || '').toLowerCase().trim();
-            return cleanG === cleanLibTitle;
+            const keyG = this.canonicalGameKey ? this.canonicalGameKey(g.title || '') : this.cleanGameTitle(g.title || '').toLowerCase().trim();
+            return keyG === canonLibKey;
           });
           if (canonicalMatch) return canonicalMatch;
-
-          // Se for recomp ou port, tentar combinar o título base
-          const baseMatch = this.allGames.find(g => {
-            const cleanG = this.cleanGameTitle(g.title || '').toLowerCase().trim();
-            return (cleanG.length >= 8 && cleanLibTitle.length >= 8 && (cleanG.includes(cleanLibTitle) || cleanLibTitle.includes(cleanG)));
-          });
-          if (baseMatch) return baseMatch;
         }
 
         // Se não existir no catálogo, sintetizar objeto de jogo completo para exibir o perfil
@@ -3021,8 +3178,28 @@ GameLinkerApp.prototype.setLanguage = function(lang) {
         : `${count.toLocaleString('pt-BR')} jogos disponíveis`;
     }
 
-    // Atualizar seletores de plataforma ordenados
+    // Atualizar seletores de plataforma ordenados e opções de género
     this.renderPlatformSelectors();
+    if (this.dom.genreSelect) {
+      const genreMap = {
+        all: lang === 'en-US' ? 'All Genres' : 'Todos os Géneros',
+        Action: lang === 'en-US' ? 'Action' : 'Ação',
+        Adventure: lang === 'en-US' ? 'Adventure' : 'Aventura',
+        Shooter: lang === 'en-US' ? 'Shooter / FPS' : 'Tiro / FPS',
+        Racing: lang === 'en-US' ? 'Racing' : 'Corridas',
+        Fighting: lang === 'en-US' ? 'Fighting' : 'Luta',
+        Horror: lang === 'en-US' ? 'Horror' : 'Terror',
+        Strategy: lang === 'en-US' ? 'Strategy' : 'Estratégia',
+        Platformer: lang === 'en-US' ? 'Platformer' : 'Plataformas',
+        Sports: lang === 'en-US' ? 'Sports' : 'Desporto',
+        Simulation: lang === 'en-US' ? 'Simulation' : 'Simulação',
+        Puzzle: 'Puzzle'
+      };
+      Array.from(this.dom.genreSelect.options).forEach(opt => {
+        if (genreMap[opt.value]) opt.textContent = genreMap[opt.value];
+      });
+    }
+    this.renderSidebarLibraryList?.();
 
     // Atualizar resumo e view atual
     if (this.dom.resultsSummary) {
@@ -3061,8 +3238,11 @@ GameLinkerApp.prototype.t = function(key, params = {}) {
 
 GameLinkerApp.prototype.updateBatchBar = function() {
     const count = this.selectedGames.size;
+    const isEn = this.currentLang === 'en-US';
     if (count > 0) {
-      this.dom.batchCount.textContent = `${count} ${count === 1 ? 'jogo selecionado' : 'jogos selecionados'}`;
+      this.dom.batchCount.textContent = isEn
+        ? `${count} ${count === 1 ? 'game selected' : 'games selected'}`
+        : `${count} ${count === 1 ? 'jogo selecionado' : 'jogos selecionados'}`;
       this.dom.batchBar.classList.remove('hidden');
     } else {
       this.dom.batchBar.classList.add('hidden');
@@ -4694,9 +4874,11 @@ GameLinkerApp.prototype.getGameInLibrary = function(game) {
     const cleanGame = game._cleanLower || this.cleanGameTitle(game.title || '').toLowerCase().trim();
     if (cleanGame && this._libByCleanTitle.has(cleanGame)) return this._libByCleanTitle.get(cleanGame);
 
-    if (cleanGame && cleanGame.length >= 8 && Array.isArray(this._libCleanEntries)) {
+    const canonGame = this.canonicalGameKey ? this.canonicalGameKey(game.title || '') : cleanGame;
+    if (canonGame && Array.isArray(this._libCleanEntries)) {
       for (const entry of this._libCleanEntries) {
-        if (entry.clean.length >= 8 && (entry.clean.includes(cleanGame) || cleanGame.includes(entry.clean))) {
+        const entryCanon = this.canonicalGameKey ? this.canonicalGameKey(entry.item?.title || entry.clean || '') : entry.clean;
+        if (entryCanon && entryCanon === canonGame) {
           return entry.item;
         }
       }
@@ -5271,13 +5453,14 @@ GameLinkerApp.prototype.renderGamesList = function() {
       return;
     }
 
+    const isEn = this.currentLang === 'en-US';
     if (total === 0) {
       this.dom.container.innerHTML = `
         <div class="empty-state">
           <div class="empty-icon">🔍🎮</div>
-          <div class="empty-title">Nenhum jogo encontrado com os filtros atuais</div>
-          <p>Tente alterar o termo de busca ou redefinir os filtros de plataforma e tipo de download.</p>
-          <button id="btn-empty-reset-filters" class="btn btn-secondary">Limpar Filtros e Busca</button>
+          <div class="empty-title">${isEn ? 'No games found with current filters' : 'Nenhum jogo encontrado com os filtros atuais'}</div>
+          <p>${isEn ? 'Try changing your search term or resetting platform and download type filters.' : 'Tente alterar o termo de busca ou redefinir os filtros de plataforma e tipo de download.'}</p>
+          <button id="btn-empty-reset-filters" class="btn btn-secondary">${isEn ? 'Reset Filters & Search' : 'Limpar Filtros e Busca'}</button>
         </div>
       `;
       const btnReset = document.getElementById('btn-empty-reset-filters');
@@ -5763,7 +5946,7 @@ GameLinkerApp.prototype.resetAllFilters = function() {
     if (this.dom.yearMinRange) this.dom.yearMinRange.value = 1980;
     if (this.dom.yearMaxRange) this.dom.yearMaxRange.value = 2026;
     const yearDisp = document.getElementById('year-range-display');
-    if (yearDisp) yearDisp.textContent = '1980 to 2026';
+    if (yearDisp) yearDisp.textContent = this.currentLang === 'en-US' ? '1980 to 2026' : '1980 a 2026';
     const sliderActive = document.getElementById('year-slider-active');
     if (sliderActive) {
       sliderActive.style.left = '0%';
@@ -6742,8 +6925,9 @@ GameLinkerApp.prototype.renderSidebarLibraryList = function() {
     const q = (this._sidebarLibraryQuery || '').trim();
     const filtered = q ? items.filter(i => (i.title || '').toLowerCase().includes(q)) : items;
 
+    const isEn = this.currentLang === 'en-US';
     if (filtered.length === 0) {
-      listEl.innerHTML = `<div class="sidebar-lib-empty">${q ? 'Sem correspondências.' : 'Adicione ou baixe jogos para aparecerem aqui.'}</div>`;
+      listEl.innerHTML = `<div class="sidebar-lib-empty">${q ? (isEn ? 'No matches.' : 'Sem correspondências.') : (isEn ? 'Add or download games to see them here.' : 'Adicione ou baixe jogos para aparecerem aqui.')}</div>`;
       return;
     }
 
@@ -6768,7 +6952,7 @@ GameLinkerApp.prototype.renderSidebarLibraryList = function() {
         missingIconItems.push({ clean, title: item.title, targetId: String(targetId) });
       }
       const plat = (item.platform || 'PC').toUpperCase();
-      const playStr = item.total_play_time_seconds ? this.formatPlaytime(item.total_play_time_seconds) : (item.executable_path ? 'Pronto' : 'Na fila');
+      const playStr = item.total_play_time_seconds ? this.formatPlaytime(item.total_play_time_seconds) : (item.executable_path ? (isEn ? 'Ready' : 'Pronto') : (isEn ? 'Queued' : 'Na fila'));
       const isActive = activeId && (String(targetId) === activeId || String(item.id) === activeId);
 
       html += `
@@ -6810,14 +6994,20 @@ GameLinkerApp.prototype.renderSidebarLibraryList = function() {
         this.closeProfilesModal?.();
         this.closeSettingsModal?.();
         document.getElementById('downloads-modal')?.classList.add('hidden');
-        const found = this.getGameById?.(gId) || this.getGameById?.(iId);
+        const inst = this.library.find(x => String(x.id) === String(iId));
+        let found = this.getGameById?.(gId) || this.getGameById?.(iId);
+        const keyOf = (t) => (this.canonicalGameKey ? this.canonicalGameKey(t || '') : (t || '').toLowerCase().trim());
+        if (inst && found && inst.title && found.title && keyOf(found.title) !== keyOf(inst.title)) {
+          const instKey = keyOf(inst.title);
+          const exactByTitle = this.allGames?.find(g => keyOf(g.title) === instKey);
+          if (exactByTitle) {
+            return this.openModal(exactByTitle.id, exactByTitle);
+          }
+        }
         if (found) {
           this.openModal(found.id);
-        } else {
-          const inst = this.library.find(x => String(x.id) === String(iId));
-          if (inst) {
-            this.openModal(inst.game_id || inst.id);
-          }
+        } else if (inst) {
+          this.openModal(inst.game_id || inst.id);
         }
       };
     });
@@ -8674,8 +8864,8 @@ GameLinkerApp.prototype.switchGameDetailsTab = function(tabName = 'overview') {
     });
   };
 
-GameLinkerApp.prototype.openModal = async function(id) {
-    let game = this.getGameById(id);
+GameLinkerApp.prototype.openModal = async function(id, explicitGame = null) {
+    let game = explicitGame || this.getGameById(id);
     if (!game && Array.isArray(this.library)) {
       const inst = this.library.find(x => String(x.id) === String(id) || String(x.game_id) === String(id));
       if (inst) {
@@ -8833,17 +9023,18 @@ GameLinkerApp.prototype.openModal = async function(id) {
             ? data.primarySavePath
             : (data.primarySavePath && data.primarySavePath.path) || '';
           this.activeModalSavePath = resolvedSavePath;
+          const isEnLang = this.currentLang === 'en-US';
           if (data.success && data.detected && resolvedSavePath) {
             if (pathEl) pathEl.textContent = resolvedSavePath;
             if (tagEl) {
-              tagEl.textContent = 'Save Local Detetado';
+              tagEl.textContent = isEnLang ? 'Local Save Detected' : 'Save Local Detetado';
               tagEl.style.background = 'rgba(34, 197, 94, 0.15)';
               tagEl.style.color = '#4ade80';
             }
           } else {
-            if (pathEl) pathEl.textContent = 'Nenhum save local identificado ainda.';
+            if (pathEl) pathEl.textContent = isEnLang ? 'No local save detected yet.' : 'Nenhum save local identificado ainda.';
             if (tagEl) {
-              tagEl.textContent = 'Sem Save Ativo';
+              tagEl.textContent = isEnLang ? 'No Active Save' : 'Sem Save Ativo';
               tagEl.style.background = 'rgba(234, 179, 8, 0.15)';
               tagEl.style.color = '#facc15';
             }
@@ -9892,8 +10083,9 @@ GameLinkerApp.prototype.loadModalGameAchievements = async function(game) {
       return true;
     });
 
+    const isEn = this.currentLang === 'en-US';
     if (filtered.length === 0) {
-      grid.innerHTML = '<div style="grid-column: 1/-1; color: var(--text-muted); font-size: 0.85rem; padding: 1.5rem; text-align: center;">Nenhuma conquista corresponde ao filtro selecionado.</div>';
+      grid.innerHTML = `<div style="grid-column: 1/-1; color: var(--text-muted); font-size: 0.85rem; padding: 1.5rem; text-align: center;">${isEn ? 'No achievements match the selected filter.' : 'Nenhuma conquista corresponde ao filtro selecionado.'}</div>`;
       return;
     }
 
@@ -9903,17 +10095,17 @@ GameLinkerApp.prototype.loadModalGameAchievements = async function(game) {
       const isSecret = !!a.hidden && !isUnlocked;
       const rarityClass = a.rarity ? `rarity-${a.rarity}` : 'rarity-comum';
       const rarityLabel = a.globalUnlockPercentage !== null 
-        ? `${a.globalUnlockPercentage}% DOS JOGADORES`
-        : (a.rarity ? a.rarity.toUpperCase() : 'COMUM');
+        ? `${a.globalUnlockPercentage}% ${isEn ? 'OF PLAYERS' : 'DOS JOGADORES'}`
+        : (a.rarity ? a.rarity.toUpperCase() : (isEn ? 'COMMON' : 'COMUM'));
 
       const iconSrc = isUnlocked ? a.icon : (a.icongray || a.icon);
-      const displayTitle = isSecret ? '🔒 Conquista Oculta' : this.escapeHtml(a.displayName || a.title || 'Conquista');
+      const displayTitle = isSecret ? (isEn ? '🔒 Hidden Achievement' : '🔒 Conquista Oculta') : this.escapeHtml(a.displayName || a.title || (isEn ? 'Achievement' : 'Conquista'));
       const displayDesc = isSecret 
-        ? 'Os detalhes desta conquista permanecem em segredo até serem desbloqueados.' 
+        ? (isEn ? 'Achievement details remain hidden until unlocked.' : 'Os detalhes desta conquista permanecem em segredo até serem desbloqueados.')
         : this.escapeHtml(a.description || '');
 
       const sourceTag = a.source ? `<span class="game-achievement-source-pill">${this.escapeHtml(a.source)}</span>` : '';
-      const dateStr = a.unlockDate ? `Desbloqueada em ${this.escapeHtml(a.unlockDate)}` : (isUnlocked ? '✔ Conquistada' : 'Bloqueada');
+      const dateStr = a.unlockDate ? `${isEn ? 'Unlocked on' : 'Desbloqueada em'} ${this.escapeHtml(a.unlockDate)}` : (isUnlocked ? (isEn ? '✔ Unlocked' : '✔ Conquistada') : (isEn ? 'Locked' : 'Bloqueada'));
 
       html += `
         <div class="game-achievement-card ${isUnlocked ? 'unlocked' : 'locked'} ${isSecret ? 'is-secret' : ''}">
@@ -10364,6 +10556,16 @@ GameLinkerApp.prototype.openSettingsModal = function(defaultTab = 'tab-cfg-gener
     if (!this.dom.settingsModal) return;
     if (this.dom.cfgDownloadDir) this.dom.cfgDownloadDir.value = this.settings.downloadDir || '';
     if (this.dom.cfgCloseOnLaunch) this.dom.cfgCloseOnLaunch.checked = !!this.settings.closeOnLaunch;
+    const winStartEl = document.getElementById('cfg-windows-startup');
+    if (winStartEl) {
+      winStartEl.checked = !!this.settings.windowsStartup;
+      if (window.__TAURI__?.core?.invoke) {
+        window.__TAURI__.core.invoke('get_windows_startup').then(val => {
+          winStartEl.checked = !!val;
+          this.settings.windowsStartup = !!val;
+        }).catch(() => {});
+      }
+    }
     const autoExtEl = document.getElementById('cfg-auto-extract');
     if (autoExtEl) autoExtEl.checked = this.settings.autoExtract !== false;
     const neverSeedEl = document.getElementById('cfg-never-seed');
@@ -10473,6 +10675,12 @@ GameLinkerApp.prototype.switchSettingsTab = function(tabId) {
 GameLinkerApp.prototype.saveSettingsFromForm = function() {
     this.settings.downloadDir = this.dom.cfgDownloadDir ? this.dom.cfgDownloadDir.value.trim() : '';
     this.settings.closeOnLaunch = this.dom.cfgCloseOnLaunch ? this.dom.cfgCloseOnLaunch.checked : false;
+    const winStartEl = document.getElementById('cfg-windows-startup');
+    const wantWinStart = winStartEl ? !!winStartEl.checked : false;
+    this.settings.windowsStartup = wantWinStart;
+    if (window.__TAURI__?.core?.invoke) {
+      window.__TAURI__.core.invoke('set_windows_startup', { enabled: wantWinStart }).catch(() => {});
+    }
     const autoExtEl = document.getElementById('cfg-auto-extract');
     this.settings.autoExtract = autoExtEl ? autoExtEl.checked : true;
     const neverSeedEl = document.getElementById('cfg-never-seed');
@@ -13014,8 +13222,9 @@ GameLinkerApp.prototype.initPkgUnpackerUI = function() {
         if (openBtn) openBtn.classList.add('hidden');
 
         if (infoEl) {
+          const isEn = this.currentLang === 'en-US';
           infoEl.classList.remove('hidden');
-          infoEl.textContent = '⏳ A analisar cabeçalho .PKG...';
+          infoEl.textContent = isEn ? '⏳ Inspecting .PKG header...' : '⏳ A analisar cabeçalho .PKG...';
           try {
             const res = await apiFetch('/api/pkg/inspect', {
               method: 'POST',
@@ -13029,7 +13238,7 @@ GameLinkerApp.prototype.initPkgUnpackerUI = function() {
               const flagsStr = Array.isArray(inf.flags) && inf.flags.length ? ` · ${inf.flags.join(', ')}` : '';
               infoEl.innerHTML = `<span>🎮 <strong>${this.escapeHtml(inf.title || inf.titleId)}</strong></span><span>🆔 ${this.escapeHtml(inf.titleId)}</span><span>📦 v${this.escapeHtml(inf.version || '1.00')}</span><span>💾 ${sizeStr}${this.escapeHtml(flagsStr)}</span>`;
             } else {
-              infoEl.textContent = `⚠️ ${data.error || 'Não foi possível ler metadados deste .PKG'}`;
+              infoEl.textContent = `⚠️ ${data.error || (isEn ? 'Could not read .PKG metadata' : 'Não foi possível ler metadados deste .PKG')}`;
             }
           } catch (e) {
             infoEl.textContent = `⚠️ ${e.message}`;
@@ -13049,10 +13258,11 @@ GameLinkerApp.prototype.initPkgUnpackerUI = function() {
 
     if (startBtn) {
       startBtn.onclick = async () => {
+        const isEn = this.currentLang === 'en-US';
         const pkgPath = pkgInput?.value?.trim();
         const outputDir = destInput?.value?.trim();
         if (!pkgPath) {
-          this.showToast('Selecione primeiro um ficheiro .PKG.', 'warning');
+          this.showToast(isEn ? 'Select a .PKG file first.' : 'Selecione primeiro um ficheiro .PKG.', 'warning');
           return;
         }
         startBtn.disabled = true;
@@ -13061,7 +13271,7 @@ GameLinkerApp.prototype.initPkgUnpackerUI = function() {
         if (progBox) progBox.classList.remove('hidden');
         if (progBar) progBar.style.width = '2%';
         if (progPct) progPct.textContent = '2%';
-        if (statusText) statusText.textContent = 'A iniciar descompactação...';
+        if (statusText) statusText.textContent = isEn ? 'Starting extraction...' : 'A iniciar descompactação...';
 
         try {
           const res = await apiFetch('/api/pkg/unpack', {
@@ -13071,7 +13281,7 @@ GameLinkerApp.prototype.initPkgUnpackerUI = function() {
           });
           const data = await res.json();
           if (!res.ok || !data.success || !data.taskId) {
-            throw new Error(data.error || 'Falha ao iniciar descompactação');
+            throw new Error(data.error || (isEn ? 'Failed to start extraction' : 'Falha ao iniciar descompactação'));
           }
           if (this._pkgPollInterval) clearInterval(this._pkgPollInterval);
           this._pkgPollInterval = setInterval(async () => {
@@ -13083,7 +13293,7 @@ GameLinkerApp.prototype.initPkgUnpackerUI = function() {
               const pct = Math.max(0, Math.min(100, Number(t.progress) || 0));
               if (progBar) progBar.style.width = `${pct}%`;
               if (progPct) progPct.textContent = `${pct}%`;
-              if (statusText) statusText.textContent = t.message || 'A descompactar...';
+              if (statusText) statusText.textContent = t.message || (isEn ? 'Extracting...' : 'A descompactar...');
 
               if (t.status === 'completed') {
                 clearInterval(this._pkgPollInterval);
@@ -13092,19 +13302,19 @@ GameLinkerApp.prototype.initPkgUnpackerUI = function() {
                 this._lastPkgExtractPath = t.extractPath;
                 if (useBtn) useBtn.classList.remove('hidden');
                 if (openBtn) openBtn.classList.remove('hidden');
-                this.showToast(`📦 .PKG descompactado em ${t.extractPath}`, 'success');
+                this.showToast(isEn ? `📦 .PKG unpacked to ${t.extractPath}` : `📦 .PKG descompactado em ${t.extractPath}`, 'success');
               } else if (t.status === 'error') {
                 clearInterval(this._pkgPollInterval);
                 this._pkgPollInterval = null;
                 startBtn.disabled = false;
-                this.showToast(`Erro ao descompactar .PKG: ${t.error || 'falha'}`, 'error');
+                this.showToast(isEn ? `Error unpacking .PKG: ${t.error || 'failed'}` : `Erro ao descompactar .PKG: ${t.error || 'falha'}`, 'error');
               }
             } catch {}
           }, 500);
         } catch (err) {
           startBtn.disabled = false;
           if (statusText) statusText.textContent = `❌ ${err.message}`;
-          this.showToast(`Erro .PKG: ${err.message}`, 'error');
+          this.showToast(`${isEn ? '.PKG error' : 'Erro .PKG'}: ${err.message}`, 'error');
         }
       };
     }
@@ -13112,12 +13322,13 @@ GameLinkerApp.prototype.initPkgUnpackerUI = function() {
     if (useBtn) {
       useBtn.onclick = () => {
         if (!this._lastPkgExtractPath) return;
+        const isEn = this.currentLang === 'en-US';
         const romInput = document.getElementById('recomp-rom-path');
         const recompStart = document.getElementById('recomp-modal-start-btn');
         if (romInput) romInput.value = this._lastPkgExtractPath;
         if (recompStart) recompStart.disabled = false;
         if (panel) panel.classList.add('hidden');
-        this.showToast('✅ Pasta descompactada selecionada para o Recomp!', 'success');
+        this.showToast(isEn ? '✅ Unpacked folder selected for Recomp!' : '✅ Pasta descompactada selecionada para o Recomp!', 'success');
       };
     }
 

@@ -1453,20 +1453,34 @@ fn ensure_backend_server() {
         }
 
         if let (Some(dir), Some(script)) = (found_dir, found_script) {
-            let node_cmd = if Command::new("node").arg("-v").output().is_ok() {
-                "node".to_string()
-            } else {
-                let mut resolved = "node".to_string();
-                for candidate_node in [
-                    r"C:\Program Files\nodejs\node.exe",
-                    r"C:\Program Files (x86)\nodejs\node.exe",
-                ] {
-                    if Path::new(candidate_node).exists() {
-                        resolved = candidate_node.to_string();
-                        break;
+            let node_cmd = {
+                #[cfg(target_os = "windows")]
+                {
+                    const CREATE_NO_WINDOW: u32 = 0x08000000;
+                    if Command::new("node").arg("-v").creation_flags(CREATE_NO_WINDOW).output().is_ok() {
+                        "node".to_string()
+                    } else {
+                        let mut resolved = "node".to_string();
+                        for candidate_node in [
+                            r"C:\Program Files\nodejs\node.exe",
+                            r"C:\Program Files (x86)\nodejs\node.exe",
+                        ] {
+                            if Path::new(candidate_node).exists() {
+                                resolved = candidate_node.to_string();
+                                break;
+                            }
+                        }
+                        resolved
                     }
                 }
-                resolved
+                #[cfg(not(target_os = "windows"))]
+                {
+                    if Command::new("node").arg("-v").output().is_ok() {
+                        "node".to_string()
+                    } else {
+                        "node".to_string()
+                    }
+                }
             };
 
             #[cfg(target_os = "windows")]
@@ -1658,6 +1672,70 @@ fn app_show_from_tray(window: tauri::Window) {
 }
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
+#[tauri::command]
+fn get_windows_startup() -> bool {
+    #[cfg(target_os = "windows")]
+    {
+        const CREATE_NO_WINDOW: u32 = 0x08000000;
+        let out = Command::new("reg")
+            .args(["query", r"HKCU\Software\Microsoft\Windows\CurrentVersion\Run", "/v", "AZMEUS"])
+            .creation_flags(CREATE_NO_WINDOW)
+            .output();
+        if let Ok(res) = out {
+            return res.status.success();
+        }
+    }
+    false
+}
+
+#[tauri::command]
+fn set_windows_startup(enabled: bool) -> Result<bool, String> {
+    #[cfg(target_os = "windows")]
+    {
+        const CREATE_NO_WINDOW: u32 = 0x08000000;
+        if enabled {
+            let exe = std::env::current_exe().map_err(|e| e.to_string())?;
+            let exe_val = format!("\"{}\"", exe.to_string_lossy());
+            let status = Command::new("reg")
+                .args([
+                    "add",
+                    r"HKCU\Software\Microsoft\Windows\CurrentVersion\Run",
+                    "/v",
+                    "AZMEUS",
+                    "/t",
+                    "REG_SZ",
+                    "/d",
+                    &exe_val,
+                    "/f",
+                ])
+                .creation_flags(CREATE_NO_WINDOW)
+                .status()
+                .map_err(|e| e.to_string())?;
+            if !status.success() {
+                return Err("Falha ao registar arranque no Windows".to_string());
+            }
+            return Ok(true);
+        } else {
+            let _ = Command::new("reg")
+                .args([
+                    "delete",
+                    r"HKCU\Software\Microsoft\Windows\CurrentVersion\Run",
+                    "/v",
+                    "AZMEUS",
+                    "/f",
+                ])
+                .creation_flags(CREATE_NO_WINDOW)
+                .status();
+            return Ok(false);
+        }
+    }
+    #[cfg(not(target_os = "windows"))]
+    {
+        let _ = enabled;
+        Ok(false)
+    }
+}
+
 pub fn run() {
     #[cfg(target_os = "windows")]
     unsafe {
@@ -1774,7 +1852,9 @@ pub fn run() {
             app_hide_to_tray,
             app_show_from_tray,
             app_open_url,
-            fetch_game_cover
+            fetch_game_cover,
+            get_windows_startup,
+            set_windows_startup
         ])
         .build(tauri::generate_context!())
         .expect("error while building tauri application")

@@ -54,13 +54,14 @@ GameLinkerApp.prototype.renderGamesList = function() {
       return;
     }
 
+    const isEn = this.currentLang === 'en-US';
     if (total === 0) {
       this.dom.container.innerHTML = `
         <div class="empty-state">
           <div class="empty-icon">🔍🎮</div>
-          <div class="empty-title">Nenhum jogo encontrado com os filtros atuais</div>
-          <p>Tente alterar o termo de busca ou redefinir os filtros de plataforma e tipo de download.</p>
-          <button id="btn-empty-reset-filters" class="btn btn-secondary">Limpar Filtros e Busca</button>
+          <div class="empty-title">${isEn ? 'No games found with current filters' : 'Nenhum jogo encontrado com os filtros atuais'}</div>
+          <p>${isEn ? 'Try changing your search term or resetting platform and download type filters.' : 'Tente alterar o termo de busca ou redefinir os filtros de plataforma e tipo de download.'}</p>
+          <button id="btn-empty-reset-filters" class="btn btn-secondary">${isEn ? 'Reset Filters & Search' : 'Limpar Filtros e Busca'}</button>
         </div>
       `;
       const btnReset = document.getElementById('btn-empty-reset-filters');
@@ -546,7 +547,7 @@ GameLinkerApp.prototype.resetAllFilters = function() {
     if (this.dom.yearMinRange) this.dom.yearMinRange.value = 1980;
     if (this.dom.yearMaxRange) this.dom.yearMaxRange.value = 2026;
     const yearDisp = document.getElementById('year-range-display');
-    if (yearDisp) yearDisp.textContent = '1980 to 2026';
+    if (yearDisp) yearDisp.textContent = this.currentLang === 'en-US' ? '1980 to 2026' : '1980 a 2026';
     const sliderActive = document.getElementById('year-slider-active');
     if (sliderActive) {
       sliderActive.style.left = '0%';

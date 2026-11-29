@@ -843,21 +843,14 @@ GameLinkerApp.prototype.getGameById = function(id) {
           if (exactMatch) return exactMatch;
         }
 
-        // Tentar encontrar no catálogo pelo título canônico
-        const cleanLibTitle = this.cleanGameTitle(libItem.title || '').toLowerCase().trim();
-        if (cleanLibTitle && this.allGames) {
+        // Tentar encontrar no catálogo pela chave canônica normalizada (remove pontuação como ':')
+        const canonLibKey = this.canonicalGameKey ? this.canonicalGameKey(libItem.title || '') : this.cleanGameTitle(libItem.title || '').toLowerCase().trim();
+        if (canonLibKey && this.allGames) {
           const canonicalMatch = this.allGames.find(g => {
-            const cleanG = this.cleanGameTitle(g.title || '').toLowerCase().trim();
-            return cleanG === cleanLibTitle;
+            const keyG = this.canonicalGameKey ? this.canonicalGameKey(g.title || '') : this.cleanGameTitle(g.title || '').toLowerCase().trim();
+            return keyG === canonLibKey;
           });
           if (canonicalMatch) return canonicalMatch;
-
-          // Se for recomp ou port, tentar combinar o título base
-          const baseMatch = this.allGames.find(g => {
-            const cleanG = this.cleanGameTitle(g.title || '').toLowerCase().trim();
-            return (cleanG.length >= 8 && cleanLibTitle.length >= 8 && (cleanG.includes(cleanLibTitle) || cleanLibTitle.includes(cleanG)));
-          });
-          if (baseMatch) return baseMatch;
         }
 
         // Se não existir no catálogo, sintetizar objeto de jogo completo para exibir o perfil
@@ -2617,8 +2610,28 @@ GameLinkerApp.prototype.setLanguage = function(lang) {
         : `${count.toLocaleString('pt-BR')} jogos disponíveis`;
     }
 
-    // Atualizar seletores de plataforma ordenados
+    // Atualizar seletores de plataforma ordenados e opções de género
     this.renderPlatformSelectors();
+    if (this.dom.genreSelect) {
+      const genreMap = {
+        all: lang === 'en-US' ? 'All Genres' : 'Todos os Géneros',
+        Action: lang === 'en-US' ? 'Action' : 'Ação',
+        Adventure: lang === 'en-US' ? 'Adventure' : 'Aventura',
+        Shooter: lang === 'en-US' ? 'Shooter / FPS' : 'Tiro / FPS',
+        Racing: lang === 'en-US' ? 'Racing' : 'Corridas',
+        Fighting: lang === 'en-US' ? 'Fighting' : 'Luta',
+        Horror: lang === 'en-US' ? 'Horror' : 'Terror',
+        Strategy: lang === 'en-US' ? 'Strategy' : 'Estratégia',
+        Platformer: lang === 'en-US' ? 'Platformer' : 'Plataformas',
+        Sports: lang === 'en-US' ? 'Sports' : 'Desporto',
+        Simulation: lang === 'en-US' ? 'Simulation' : 'Simulação',
+        Puzzle: 'Puzzle'
+      };
+      Array.from(this.dom.genreSelect.options).forEach(opt => {
+        if (genreMap[opt.value]) opt.textContent = genreMap[opt.value];
+      });
+    }
+    this.renderSidebarLibraryList?.();
 
     // Atualizar resumo e view atual
     if (this.dom.resultsSummary) {
@@ -2657,8 +2670,11 @@ GameLinkerApp.prototype.t = function(key, params = {}) {
 
 GameLinkerApp.prototype.updateBatchBar = function() {
     const count = this.selectedGames.size;
+    const isEn = this.currentLang === 'en-US';
     if (count > 0) {
-      this.dom.batchCount.textContent = `${count} ${count === 1 ? 'jogo selecionado' : 'jogos selecionados'}`;
+      this.dom.batchCount.textContent = isEn
+        ? `${count} ${count === 1 ? 'game selected' : 'games selected'}`
+        : `${count} ${count === 1 ? 'jogo selecionado' : 'jogos selecionados'}`;
       this.dom.batchBar.classList.remove('hidden');
     } else {
       this.dom.batchBar.classList.add('hidden');

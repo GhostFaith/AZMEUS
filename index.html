@@ -160,7 +160,7 @@
           <span class="sidebar-lib-search-icon">
             <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
           </span>
-          <input type="text" id="sidebar-library-search" class="sidebar-lib-search" placeholder="Filtrar biblioteca..." autocomplete="off" spellcheck="false">
+          <input type="text" id="sidebar-library-search" class="sidebar-lib-search" placeholder="Filtrar biblioteca..." data-i18n-placeholder="lblFilterLibPlaceholder" autocomplete="off" spellcheck="false">
         </div>
         <div class="sidebar-library-list" id="sidebar-library-list">
           <div class="sidebar-lib-empty">Nenhum jogo na biblioteca ainda.</div>
@@ -171,7 +171,7 @@
       <div class="sidebar-footer">
         <button type="button" id="sidebar-quick-add-btn" class="sidebar-quick-add-btn" onclick="app.openAddGameModal()" title="Adicionar jogo local ou importar fontes JSON">
           <span>＋</span>
-          <span>Adicionar Jogo / Fonte</span>
+          <span data-i18n="lblAddGameOrSource">Adicionar Jogo / Fonte</span>
         </button>
       </div>
     </aside>
@@ -514,12 +514,12 @@
 
       <!-- Underline Tab Navigation Bar -->
       <nav class="gd-tabs-bar" id="gd-tabs-bar">
-        <button type="button" class="gd-tab-btn active" data-gd-tab="overview">Overview &amp; Fontes</button>
-        <button type="button" class="gd-tab-btn" data-gd-tab="saves">Cloud Saves</button>
+        <button type="button" class="gd-tab-btn active" data-gd-tab="overview" data-i18n="lblTabOverview">Overview &amp; Fontes</button>
+        <button type="button" class="gd-tab-btn" data-gd-tab="saves" data-i18n="lblTabCloudSaves">Cloud Saves</button>
         <button type="button" class="gd-tab-btn" data-gd-tab="achievements">
-          Conquistas <span class="gd-tab-count hidden" id="gd-tab-ach-badge">0</span>
+          <span data-i18n="lblTabAchievements">Conquistas</span> <span class="gd-tab-count hidden" id="gd-tab-ach-badge">0</span>
         </button>
-        <button type="button" class="gd-tab-btn" data-gd-tab="settings">Definições &amp; Pasta</button>
+        <button type="button" class="gd-tab-btn" data-gd-tab="settings" data-i18n="lblTabSettingsFolder">Definições &amp; Pasta</button>
       </nav>
 
       <div class="modal-body gd-body">
@@ -530,12 +530,12 @@
               <!-- Dedicated PC Recomp Highlight Card -->
               <div class="modal-recomp-highlight-card hidden" id="modal-recomp-highlight-card">
                 <div class="recomp-highlight-left">
-                  <div class="recomp-highlight-tag">⚡ PC RECOMP DISPONÍVEL</div>
-                  <div class="recomp-highlight-title" id="recomp-highlight-title">Versão Recompilada Nativa para PC</div>
-                  <div class="recomp-highlight-desc">Execute nativamente no Windows a 60+ FPS com suporte a ecrã panorâmico Ultrawide, texturas HD e sem necessitar de emulador!</div>
+                  <div class="recomp-highlight-tag" data-i18n="lblRecompAvailBadge">⚡ PC RECOMP DISPONÍVEL</div>
+                  <div class="recomp-highlight-title" id="recomp-highlight-title" data-i18n="lblRecompAvailTitle">Versão Recompilada Nativa para PC</div>
+                  <div class="recomp-highlight-desc" data-i18n="lblRecompAvailDesc">Execute nativamente no Windows a 60+ FPS com suporte a ecrã panorâmico Ultrawide, texturas HD e sem necessitar de emulador!</div>
                 </div>
                 <div class="recomp-highlight-right">
-                  <button type="button" class="btn btn-primary btn-recomp-highlight-btn" id="btn-recomp-highlight-action">
+                  <button type="button" class="btn btn-primary btn-recomp-highlight-btn" id="btn-recomp-highlight-action" data-i18n="lblRecompAvailBtn">
                     ⚡ Executar PC Recomp
                   </button>
                 </div>
@@ -544,8 +544,8 @@
               <!-- Seção de Seleção de Fontes & Versões -->
               <div class="modal-section hidden" id="modal-sources-selector-section">
                 <div class="section-label-row">
-                  <span class="meta-label" id="modal-sources-label">FONTES &amp; VERSÕES DISPONÍVEIS (<span id="modal-sources-count">1</span>)</span>
-                  <span class="modal-sources-hint" id="modal-sources-hint">Selecione a versão/repack desejada para download</span>
+                  <span class="meta-label" id="modal-sources-label"><span data-i18n="lblSourcesVersions">FONTES &amp; VERSÕES DISPONÍVEIS</span> (<span id="modal-sources-count">1</span>)</span>
+                  <span class="modal-sources-hint" id="modal-sources-hint" data-i18n="lblSourcesPickHint">Selecione a versão/repack desejada para download</span>
                 </div>
                 <div class="modal-sources-toolbar-container modal-platform-tabs" id="modal-platform-tabs"></div>
                 <div id="modal-sources-list" class="modal-sources-list"></div>
@@ -1182,27 +1182,34 @@
           </div>
 
           <div class="form-group">
+            <label for="cfg-windows-startup" class="checkbox-label" style="display: flex; align-items: center; gap: 0.5rem; cursor: pointer;">
+              <input type="checkbox" id="cfg-windows-startup">
+              <span data-i18n="chkWindowsStartup">Start AZMEUS automatically with Windows</span>
+            </label>
+          </div>
+
+          <div class="form-group">
             <label for="cfg-auto-extract" class="checkbox-label" style="display: flex; align-items: center; gap: 0.5rem; cursor: pointer;">
               <input type="checkbox" id="cfg-auto-extract" checked>
-              <span>Extrair automaticamente ficheiros compactados (.zip/.rar/.7z) ao concluir download</span>
+              <span data-i18n="chkAutoExtract">Extrair automaticamente ficheiros compactados (.zip/.rar/.7z) ao concluir download</span>
             </label>
           </div>
 
           <div class="form-group">
             <label for="cfg-never-seed" class="checkbox-label" style="display: flex; align-items: center; gap: 0.5rem; cursor: pointer;">
               <input type="checkbox" id="cfg-never-seed">
-              <span>Nunca semear (Seeding) torrents após concluir o download</span>
+              <span data-i18n="chkNeverSeed">Nunca semear (Seeding) torrents após concluir o download</span>
             </label>
           </div>
 
           <div class="form-row">
             <div class="form-group flex-1">
-              <label for="cfg-max-dl-kbps">Limite Máximo de Download (KB/s):</label>
-              <input type="number" id="cfg-max-dl-kbps" class="form-input" min="0" step="128" placeholder="0 = Ilimitado (ex: 5120 = 5 MB/s)">
+              <label for="cfg-max-dl-kbps" data-i18n="lblMaxDlKbps">Limite Máximo de Download (KB/s):</label>
+              <input type="number" id="cfg-max-dl-kbps" class="form-input" min="0" step="128" placeholder="0 = Unlimited (e.g. 5120 = 5 MB/s)">
             </div>
             <div class="form-group flex-1">
-              <label for="cfg-max-ul-kbps">Limite Máximo de Upload Torrent (KB/s):</label>
-              <input type="number" id="cfg-max-ul-kbps" class="form-input" min="0" step="64" placeholder="0 = Ilimitado (ex: 512)">
+              <label for="cfg-max-ul-kbps" data-i18n="lblMaxUlKbps">Limite Máximo de Upload Torrent (KB/s):</label>
+              <input type="number" id="cfg-max-ul-kbps" class="form-input" min="0" step="64" placeholder="0 = Unlimited (e.g. 512)">
             </div>
           </div>
 
@@ -1449,38 +1456,38 @@
             </button>
           </div>
           <div class="recomp-pkg-toggle-row">
-            <button type="button" id="btn-recomp-toggle-pkg-unpacker" class="btn btn-outline-cyan btn-sm">
+            <button type="button" id="btn-recomp-toggle-pkg-unpacker" class="btn btn-outline-cyan btn-sm" data-i18n="lblPKGHaveFile">
               📦 Tem um ficheiro .PKG? Descompactar PKG
             </button>
-            <span class="recomp-pkg-hint">Descompacte ficheiros .PKG de PS4 diretamente aqui sem sair da app</span>
+            <span class="recomp-pkg-hint" data-i18n="lblPKGHint">Descompacte ficheiros .PKG de PS4 diretamente aqui sem sair da app</span>
           </div>
 
           <div id="recomp-pkg-panel" class="recomp-pkg-panel hidden">
             <div class="recomp-pkg-panel-header">
-              <strong>📦 Descompactador Nativo PS4 (.PKG)</strong>
+              <strong data-i18n="lblPKGPanelTitle">📦 Descompactador Nativo PS4 (.PKG)</strong>
               <span class="badge badge-subtle">fPKG / PFS Unpacker</span>
             </div>
             <div class="recomp-pkg-field-row">
-              <input type="text" id="recomp-pkg-path" class="form-input flex-1" placeholder="Selecione o ficheiro .pkg (ex: CUSA00001.pkg)" readonly>
-              <button type="button" id="btn-recomp-browse-pkg" class="btn btn-secondary btn-sm">
+              <input type="text" id="recomp-pkg-path" class="form-input flex-1" placeholder="Select .pkg file (e.g. CUSA00001.pkg)" readonly>
+              <button type="button" id="btn-recomp-browse-pkg" class="btn btn-secondary btn-sm" data-i18n="lblPKGSelectBtn">
                 📄 Selecionar .PKG
               </button>
             </div>
             <div id="recomp-pkg-info" class="recomp-pkg-info-badge hidden"></div>
             <div class="recomp-pkg-field-row">
-              <input type="text" id="recomp-pkg-dest" class="form-input flex-1" placeholder="Pasta de destino para ficheiros extraídos">
-              <button type="button" id="btn-recomp-browse-pkg-dest" class="btn btn-secondary btn-sm">
+              <input type="text" id="recomp-pkg-dest" class="form-input flex-1" placeholder="Output folder for unpacked files">
+              <button type="button" id="btn-recomp-browse-pkg-dest" class="btn btn-secondary btn-sm" data-i18n="lblPKGDestBtn">
                 📁 Destino
               </button>
             </div>
             <div class="recomp-pkg-actions">
-              <button type="button" id="btn-recomp-start-pkg-unpack" class="btn btn-primary btn-sm">
+              <button type="button" id="btn-recomp-start-pkg-unpack" class="btn btn-primary btn-sm" data-i18n="lblPKGStartBtn">
                 ⚡ Descompactar .PKG Agora
               </button>
-              <button type="button" id="btn-recomp-use-unpacked" class="btn btn-outline-cyan btn-sm hidden">
+              <button type="button" id="btn-recomp-use-unpacked" class="btn btn-outline-cyan btn-sm hidden" data-i18n="lblPKGUseBtn">
                 ✅ Usar Pasta no Recomp
               </button>
-              <button type="button" id="btn-recomp-open-unpacked" class="btn btn-secondary btn-sm hidden">
+              <button type="button" id="btn-recomp-open-unpacked" class="btn btn-secondary btn-sm hidden" data-i18n="lblPKGOpenBtn">
                 📂 Abrir Pasta
               </button>
             </div>
@@ -1579,15 +1586,15 @@
           <h2 class="modal-title" style="display: flex; align-items: center; gap: 0.65rem;">
             <span>👤</span> <span data-i18n="profileCentralTitle">Central do Jogador & Contas</span>
           </h2>
-          <p class="modal-subtitle">Estatísticas de gameplay, login de utilizador, conquistas desbloqueadas e sincronização de saves na nuvem.</p>
+          <p class="modal-subtitle" data-i18n="lblProfSubtitle">Estatísticas de gameplay, login de utilizador, conquistas desbloqueadas e sincronização de saves na nuvem.</p>
         </div>
       </div>
 
       <div class="profiles-nav-tabs">
-        <button type="button" class="profile-tab-btn active" data-tab="tab-profile-overview">Meu Perfil</button>
-        <button type="button" class="profile-tab-btn" data-tab="tab-profile-auth">Entrar / Criar Conta</button>
-        <button type="button" class="profile-tab-btn" data-tab="tab-profile-achievements">Conquistas dos Jogos</button>
-        <button type="button" class="profile-tab-btn" data-tab="tab-profile-cloud">Google Drive Cloud</button>
+        <button type="button" class="profile-tab-btn active" data-tab="tab-profile-overview" data-i18n="lblTabMyProfile">Meu Perfil</button>
+        <button type="button" class="profile-tab-btn" data-tab="tab-profile-auth" data-i18n="lblTabAuth">Entrar / Criar Conta</button>
+        <button type="button" class="profile-tab-btn" data-tab="tab-profile-achievements" data-i18n="lblTabGameAch">Conquistas dos Jogos</button>
+        <button type="button" class="profile-tab-btn" data-tab="tab-profile-cloud" data-i18n="lblTabGDriveCloud">Google Drive Cloud</button>
       </div>
 
       <div class="modal-body profiles-modal-body">
@@ -1753,28 +1760,28 @@
               <span class="cloud-icon">☁️</span>
               <div class="cloud-title-block" style="flex: 1;">
                 <div style="display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; flex-wrap: wrap;">
-                  <h4>Google Drive Cloud Saves (Multi-Contas)</h4>
+                  <h4 data-i18n="lblCloudTitle">Google Drive Cloud Saves (Multi-Contas)</h4>
                   <span class="cloud-status-badge" id="cloud-connection-status">A verificar...</span>
                 </div>
-                <p>Inicie sessão com a sua conta Google através da app — o AZMEUS cria e gere automaticamente a pasta <code>Azmeus/Saves/&lt;Nome do jogo&gt;/</code> no seu Drive. Pode adicionar várias contas e desconectar quando quiser.</p>
+                <p data-i18n="lblCloudDesc">Inicie sessão com a sua conta Google através da app — o AZMEUS cria e gere automaticamente a pasta <code>Azmeus/Saves/&lt;Nome do jogo&gt;/</code> no seu Drive. Pode adicionar várias contas e desconectar quando quiser.</p>
               </div>
             </div>
 
             <!-- Barra de Ações de Conexão -->
             <div class="cloud-connect-toolbar">
-              <button type="button" class="btn btn-primary btn-glow" id="btn-gdrive-oauth-add">
+              <button type="button" class="btn btn-primary btn-glow" id="btn-gdrive-oauth-add" data-i18n="lblCloudGoogleBtn">
                 🔑 Iniciar Sessão com Google
               </button>
             </div>
 
             <!-- Opções avançadas recolhíveis -->
             <details style="margin: 0.25rem 0 0.75rem; font-size: 0.78rem; color: var(--text-muted);">
-              <summary style="cursor: pointer; user-select: none; color: var(--text-secondary);">Opções avançadas (Pasta local / OAuth próprio)</summary>
+              <summary style="cursor: pointer; user-select: none; color: var(--text-secondary);" data-i18n="lblCloudAdvanced">Opções avançadas (Pasta local / OAuth próprio)</summary>
               <div style="display: flex; gap: 0.5rem; flex-wrap: wrap; margin-top: 0.6rem;">
-                <button type="button" class="btn btn-secondary btn-sm" id="btn-cloud-toggle-local-form">
+                <button type="button" class="btn btn-secondary btn-sm" id="btn-cloud-toggle-local-form" data-i18n="lblCloudLocalBtn">
                   📁 + Pasta Cloud Local
                 </button>
-                <button type="button" class="btn btn-ghost btn-sm" id="btn-cloud-toggle-oauth-cfg">
+                <button type="button" class="btn btn-ghost btn-sm" id="btn-cloud-toggle-oauth-cfg" data-i18n="lblCloudOAuthBtn">
                   ⚙️ Credenciais OAuth
                 </button>
               </div>
@@ -2140,10 +2147,10 @@
         <button type="button" id="artwork-picker-close-btn" class="modal-close" title="Fechar">&times;</button>
       </div>
       <div class="sources-tabs-nav" id="modal-artwork-type-tabs" style="padding: 0.65rem 1.5rem;">
-        <button type="button" class="artwork-tab-btn active" data-art-type="grid">🖼️ Capa (Grid)</button>
-        <button type="button" class="artwork-tab-btn" data-art-type="hero">🌅 Banner (Hero)</button>
-        <button type="button" class="artwork-tab-btn" data-art-type="logo">✨ Logótipo (Logo)</button>
-        <button type="button" class="artwork-tab-btn" data-art-type="icon">🎯 Ícone (Icon)</button>
+        <button type="button" class="artwork-tab-btn active" data-art-type="grid" data-i18n="lblArtGrid">🖼️ Capa (Grid)</button>
+        <button type="button" class="artwork-tab-btn" data-art-type="hero" data-i18n="lblArtHero">🌅 Banner (Hero)</button>
+        <button type="button" class="artwork-tab-btn" data-art-type="logo" data-i18n="lblArtLogo">✨ Logótipo (Logo)</button>
+        <button type="button" class="artwork-tab-btn" data-art-type="icon" data-i18n="lblArtIcon">🎯 Ícone (Icon)</button>
       </div>
       <div class="modal-body artwork-picker-body">
         <div id="modal-artwork-picker-status" class="input-hint" style="margin-bottom: 0.75rem;"></div>

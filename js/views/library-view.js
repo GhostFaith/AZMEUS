@@ -484,8 +484,9 @@ GameLinkerApp.prototype.renderSidebarLibraryList = function() {
     const q = (this._sidebarLibraryQuery || '').trim();
     const filtered = q ? items.filter(i => (i.title || '').toLowerCase().includes(q)) : items;
 
+    const isEn = this.currentLang === 'en-US';
     if (filtered.length === 0) {
-      listEl.innerHTML = `<div class="sidebar-lib-empty">${q ? 'Sem correspondências.' : 'Adicione ou baixe jogos para aparecerem aqui.'}</div>`;
+      listEl.innerHTML = `<div class="sidebar-lib-empty">${q ? (isEn ? 'No matches.' : 'Sem correspondências.') : (isEn ? 'Add or download games to see them here.' : 'Adicione ou baixe jogos para aparecerem aqui.')}</div>`;
       return;
     }
 
@@ -510,7 +511,7 @@ GameLinkerApp.prototype.renderSidebarLibraryList = function() {
         missingIconItems.push({ clean, title: item.title, targetId: String(targetId) });
       }
       const plat = (item.platform || 'PC').toUpperCase();
-      const playStr = item.total_play_time_seconds ? this.formatPlaytime(item.total_play_time_seconds) : (item.executable_path ? 'Pronto' : 'Na fila');
+      const playStr = item.total_play_time_seconds ? this.formatPlaytime(item.total_play_time_seconds) : (item.executable_path ? (isEn ? 'Ready' : 'Pronto') : (isEn ? 'Queued' : 'Na fila'));
       const isActive = activeId && (String(targetId) === activeId || String(item.id) === activeId);
 
       html += `
@@ -552,14 +553,20 @@ GameLinkerApp.prototype.renderSidebarLibraryList = function() {
         this.closeProfilesModal?.();
         this.closeSettingsModal?.();
         document.getElementById('downloads-modal')?.classList.add('hidden');
-        const found = this.getGameById?.(gId) || this.getGameById?.(iId);
+        const inst = this.library.find(x => String(x.id) === String(iId));
+        let found = this.getGameById?.(gId) || this.getGameById?.(iId);
+        const keyOf = (t) => (this.canonicalGameKey ? this.canonicalGameKey(t || '') : (t || '').toLowerCase().trim());
+        if (inst && found && inst.title && found.title && keyOf(found.title) !== keyOf(inst.title)) {
+          const instKey = keyOf(inst.title);
+          const exactByTitle = this.allGames?.find(g => keyOf(g.title) === instKey);
+          if (exactByTitle) {
+            return this.openModal(exactByTitle.id, exactByTitle);
+          }
+        }
         if (found) {
           this.openModal(found.id);
-        } else {
-          const inst = this.library.find(x => String(x.id) === String(iId));
-          if (inst) {
-            this.openModal(inst.game_id || inst.id);
-          }
+        } else if (inst) {
+          this.openModal(inst.game_id || inst.id);
         }
       };
     });

@@ -11,8 +11,8 @@ GameLinkerApp.prototype.switchGameDetailsTab = function(tabName = 'overview') {
     });
   };
 
-GameLinkerApp.prototype.openModal = async function(id) {
-    let game = this.getGameById(id);
+GameLinkerApp.prototype.openModal = async function(id, explicitGame = null) {
+    let game = explicitGame || this.getGameById(id);
     if (!game && Array.isArray(this.library)) {
       const inst = this.library.find(x => String(x.id) === String(id) || String(x.game_id) === String(id));
       if (inst) {
@@ -170,17 +170,18 @@ GameLinkerApp.prototype.openModal = async function(id) {
             ? data.primarySavePath
             : (data.primarySavePath && data.primarySavePath.path) || '';
           this.activeModalSavePath = resolvedSavePath;
+          const isEnLang = this.currentLang === 'en-US';
           if (data.success && data.detected && resolvedSavePath) {
             if (pathEl) pathEl.textContent = resolvedSavePath;
             if (tagEl) {
-              tagEl.textContent = 'Save Local Detetado';
+              tagEl.textContent = isEnLang ? 'Local Save Detected' : 'Save Local Detetado';
               tagEl.style.background = 'rgba(34, 197, 94, 0.15)';
               tagEl.style.color = '#4ade80';
             }
           } else {
-            if (pathEl) pathEl.textContent = 'Nenhum save local identificado ainda.';
+            if (pathEl) pathEl.textContent = isEnLang ? 'No local save detected yet.' : 'Nenhum save local identificado ainda.';
             if (tagEl) {
-              tagEl.textContent = 'Sem Save Ativo';
+              tagEl.textContent = isEnLang ? 'No Active Save' : 'Sem Save Ativo';
               tagEl.style.background = 'rgba(234, 179, 8, 0.15)';
               tagEl.style.color = '#facc15';
             }
@@ -1229,8 +1230,9 @@ GameLinkerApp.prototype.loadModalGameAchievements = async function(game) {
       return true;
     });
 
+    const isEn = this.currentLang === 'en-US';
     if (filtered.length === 0) {
-      grid.innerHTML = '<div style="grid-column: 1/-1; color: var(--text-muted); font-size: 0.85rem; padding: 1.5rem; text-align: center;">Nenhuma conquista corresponde ao filtro selecionado.</div>';
+      grid.innerHTML = `<div style="grid-column: 1/-1; color: var(--text-muted); font-size: 0.85rem; padding: 1.5rem; text-align: center;">${isEn ? 'No achievements match the selected filter.' : 'Nenhuma conquista corresponde ao filtro selecionado.'}</div>`;
       return;
     }
 
@@ -1240,17 +1242,17 @@ GameLinkerApp.prototype.loadModalGameAchievements = async function(game) {
       const isSecret = !!a.hidden && !isUnlocked;
       const rarityClass = a.rarity ? `rarity-${a.rarity}` : 'rarity-comum';
       const rarityLabel = a.globalUnlockPercentage !== null 
-        ? `${a.globalUnlockPercentage}% DOS JOGADORES`
-        : (a.rarity ? a.rarity.toUpperCase() : 'COMUM');
+        ? `${a.globalUnlockPercentage}% ${isEn ? 'OF PLAYERS' : 'DOS JOGADORES'}`
+        : (a.rarity ? a.rarity.toUpperCase() : (isEn ? 'COMMON' : 'COMUM'));
 
       const iconSrc = isUnlocked ? a.icon : (a.icongray || a.icon);
-      const displayTitle = isSecret ? '🔒 Conquista Oculta' : this.escapeHtml(a.displayName || a.title || 'Conquista');
+      const displayTitle = isSecret ? (isEn ? '🔒 Hidden Achievement' : '🔒 Conquista Oculta') : this.escapeHtml(a.displayName || a.title || (isEn ? 'Achievement' : 'Conquista'));
       const displayDesc = isSecret 
-        ? 'Os detalhes desta conquista permanecem em segredo até serem desbloqueados.' 
+        ? (isEn ? 'Achievement details remain hidden until unlocked.' : 'Os detalhes desta conquista permanecem em segredo até serem desbloqueados.')
         : this.escapeHtml(a.description || '');
 
       const sourceTag = a.source ? `<span class="game-achievement-source-pill">${this.escapeHtml(a.source)}</span>` : '';
-      const dateStr = a.unlockDate ? `Desbloqueada em ${this.escapeHtml(a.unlockDate)}` : (isUnlocked ? '✔ Conquistada' : 'Bloqueada');
+      const dateStr = a.unlockDate ? `${isEn ? 'Unlocked on' : 'Desbloqueada em'} ${this.escapeHtml(a.unlockDate)}` : (isUnlocked ? (isEn ? '✔ Unlocked' : '✔ Conquistada') : (isEn ? 'Locked' : 'Bloqueada'));
 
       html += `
         <div class="game-achievement-card ${isUnlocked ? 'unlocked' : 'locked'} ${isSecret ? 'is-secret' : ''}">
