@@ -1,7 +1,7 @@
 /**
  * AZMEUS - Multi-Source Desktop Launcher
  * Compiled Modular Bundle (Built from js/ architecture)
- * Generated at: 2026-11-29T11:17:54.062Z
+ * Generated at: 2026-11-29T23:19:25.777Z
  */
 
 // ==========================================================================
@@ -11892,6 +11892,10 @@ GameLinkerApp.prototype.refreshCloudUI = async function() {
               } else if (action === 'sync') {
                 btn.disabled = true;
                 btn.textContent = '⏳...';
+                const progBox = document.getElementById('cloud-sync-progress-box');
+                const progText = document.getElementById('cloud-sync-progress-text');
+                if (progBox) progBox.classList.remove('hidden');
+                if (progText) progText.textContent = 'A ligar ao Google Drive e a verificar saves em Azmeus/Saves/...';
                 try {
                   const r = await apiFetch('/api/saves/cloud/sync', {
                     method: 'POST',
@@ -11900,11 +11904,13 @@ GameLinkerApp.prototype.refreshCloudUI = async function() {
                     timeoutMs: 60000
                   });
                   const d = await r.json();
+                  if (progText) progText.textContent = d.success ? (d.message || 'Sincronização concluída!') : (d.error || 'Erro ao sincronizar.');
                   this.showToast(d.success ? (d.message || 'Sincronizado!') : (d.error || 'Erro ao sincronizar.'), d.success ? 'success' : 'error');
                   await this.refreshCloudUI();
                 } finally {
                   btn.disabled = false;
                   btn.textContent = '☁️ Sincronizar';
+                  setTimeout(() => { if (progBox) progBox.classList.add('hidden'); }, 1500);
                 }
               } else if (action === 'disconnect') {
                 const ok = await this.showConfirmModal({
@@ -12256,6 +12262,51 @@ GameLinkerApp.prototype.refreshSavesList = async function(gameId) {
         }
       }
     } catch (e) {}
+
+    // Também carregar ficheiros reais guardados no Google Drive (Azmeus/Saves/<Jogo>/)
+    try {
+      const chosenAcc = document.getElementById('select-game-cloud-account')?.value || '';
+      const gameTitle = this.activeModalGame?.title || gameId;
+      const cfRes = await apiFetch(`/api/saves/cloud/files?id=${encodeURIComponent(gameId)}&title=${encodeURIComponent(gameTitle)}${chosenAcc && chosenAcc !== 'default' ? `&accountId=${encodeURIComponent(chosenAcc)}` : ''}`);
+      if (cfRes.ok) {
+        const cfData = await cfRes.json();
+        const container = document.getElementById('modal-saves-list');
+        if (container && cfData.success && cfData.connected) {
+          const files = Array.isArray(cfData.files) ? cfData.files : [];
+          let cloudHtml = `
+            <div style="margin-top: 0.85rem; padding-top: 0.75rem; border-top: 1px dashed rgba(255,255,255,0.12);">
+              <div style="display:flex; justify-content:space-between; align-items:center; gap:0.5rem; margin-bottom:0.45rem; flex-wrap:wrap;">
+                <span style="font-size:0.78rem; font-weight:700; color:var(--accent-cyan);">☁️ Ficheiros na Nuvem (${this.escapeHtml(cfData.destination || 'Azmeus/Saves')})</span>
+                ${files.length > 0 ? `<button type="button" class="btn btn-xs btn-outline-cyan" id="btn-restore-from-cloud-files">⬇️ Restaurar da Nuvem</button>` : ''}
+              </div>
+          `;
+          if (files.length === 0) {
+            cloudHtml += `<div style="font-size:0.76rem; color:var(--text-muted);">Ainda sem ficheiros sincronizados nesta pasta da nuvem.</div>`;
+          } else {
+            files.slice(0, 25).forEach(f => {
+              const sz = f.size > 1024 * 1024 ? `${(f.size / (1024 * 1024)).toFixed(2)} MB` : `${Math.max(1, Math.round((f.size || 0) / 1024))} KB`;
+              const dt = f.modifiedTime ? this.formatDate(f.modifiedTime) : '';
+              cloudHtml += `
+                <div class="snapshot-item">
+                  <div class="snapshot-item-meta">
+                    <span>☁️ ${this.escapeHtml(f.relPath || f.name)}${dt ? ` • ${dt}` : ''}</span>
+                  </div>
+                  <div class="snapshot-item-actions">
+                    <span style="font-family: var(--font-mono); color: var(--accent-cyan); font-size: 0.7rem;">${sz}</span>
+                  </div>
+                </div>
+              `;
+            });
+          }
+          cloudHtml += `</div>`;
+          container.insertAdjacentHTML('beforeend', cloudHtml);
+          const restoreBtn = document.getElementById('btn-restore-from-cloud-files');
+          if (restoreBtn) {
+            restoreBtn.onclick = () => document.getElementById('btn-sync-save-cloud')?.click();
+          }
+        }
+      }
+    } catch {}
 
     const accSel = document.getElementById('select-game-cloud-account');
     if (accSel) {
