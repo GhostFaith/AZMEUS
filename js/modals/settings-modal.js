@@ -6,6 +6,16 @@ GameLinkerApp.prototype.openSettingsModal = function(defaultTab = 'tab-cfg-gener
     if (!this.dom.settingsModal) return;
     if (this.dom.cfgDownloadDir) this.dom.cfgDownloadDir.value = this.settings.downloadDir || '';
     if (this.dom.cfgCloseOnLaunch) this.dom.cfgCloseOnLaunch.checked = !!this.settings.closeOnLaunch;
+    const winStartEl = document.getElementById('cfg-windows-startup');
+    if (winStartEl) {
+      winStartEl.checked = !!this.settings.windowsStartup;
+      if (window.__TAURI__?.core?.invoke) {
+        window.__TAURI__.core.invoke('get_windows_startup').then(val => {
+          winStartEl.checked = !!val;
+          this.settings.windowsStartup = !!val;
+        }).catch(() => {});
+      }
+    }
     const autoExtEl = document.getElementById('cfg-auto-extract');
     if (autoExtEl) autoExtEl.checked = this.settings.autoExtract !== false;
     const neverSeedEl = document.getElementById('cfg-never-seed');
@@ -115,6 +125,12 @@ GameLinkerApp.prototype.switchSettingsTab = function(tabId) {
 GameLinkerApp.prototype.saveSettingsFromForm = function() {
     this.settings.downloadDir = this.dom.cfgDownloadDir ? this.dom.cfgDownloadDir.value.trim() : '';
     this.settings.closeOnLaunch = this.dom.cfgCloseOnLaunch ? this.dom.cfgCloseOnLaunch.checked : false;
+    const winStartEl = document.getElementById('cfg-windows-startup');
+    const wantWinStart = winStartEl ? !!winStartEl.checked : false;
+    this.settings.windowsStartup = wantWinStart;
+    if (window.__TAURI__?.core?.invoke) {
+      window.__TAURI__.core.invoke('set_windows_startup', { enabled: wantWinStart }).catch(() => {});
+    }
     const autoExtEl = document.getElementById('cfg-auto-extract');
     this.settings.autoExtract = autoExtEl ? autoExtEl.checked : true;
     const neverSeedEl = document.getElementById('cfg-never-seed');

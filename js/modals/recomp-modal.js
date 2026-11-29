@@ -233,8 +233,9 @@ GameLinkerApp.prototype.initPkgUnpackerUI = function() {
         if (openBtn) openBtn.classList.add('hidden');
 
         if (infoEl) {
+          const isEn = this.currentLang === 'en-US';
           infoEl.classList.remove('hidden');
-          infoEl.textContent = '⏳ A analisar cabeçalho .PKG...';
+          infoEl.textContent = isEn ? '⏳ Inspecting .PKG header...' : '⏳ A analisar cabeçalho .PKG...';
           try {
             const res = await apiFetch('/api/pkg/inspect', {
               method: 'POST',
@@ -248,7 +249,7 @@ GameLinkerApp.prototype.initPkgUnpackerUI = function() {
               const flagsStr = Array.isArray(inf.flags) && inf.flags.length ? ` · ${inf.flags.join(', ')}` : '';
               infoEl.innerHTML = `<span>🎮 <strong>${this.escapeHtml(inf.title || inf.titleId)}</strong></span><span>🆔 ${this.escapeHtml(inf.titleId)}</span><span>📦 v${this.escapeHtml(inf.version || '1.00')}</span><span>💾 ${sizeStr}${this.escapeHtml(flagsStr)}</span>`;
             } else {
-              infoEl.textContent = `⚠️ ${data.error || 'Não foi possível ler metadados deste .PKG'}`;
+              infoEl.textContent = `⚠️ ${data.error || (isEn ? 'Could not read .PKG metadata' : 'Não foi possível ler metadados deste .PKG')}`;
             }
           } catch (e) {
             infoEl.textContent = `⚠️ ${e.message}`;
@@ -268,10 +269,11 @@ GameLinkerApp.prototype.initPkgUnpackerUI = function() {
 
     if (startBtn) {
       startBtn.onclick = async () => {
+        const isEn = this.currentLang === 'en-US';
         const pkgPath = pkgInput?.value?.trim();
         const outputDir = destInput?.value?.trim();
         if (!pkgPath) {
-          this.showToast('Selecione primeiro um ficheiro .PKG.', 'warning');
+          this.showToast(isEn ? 'Select a .PKG file first.' : 'Selecione primeiro um ficheiro .PKG.', 'warning');
           return;
         }
         startBtn.disabled = true;
@@ -280,7 +282,7 @@ GameLinkerApp.prototype.initPkgUnpackerUI = function() {
         if (progBox) progBox.classList.remove('hidden');
         if (progBar) progBar.style.width = '2%';
         if (progPct) progPct.textContent = '2%';
-        if (statusText) statusText.textContent = 'A iniciar descompactação...';
+        if (statusText) statusText.textContent = isEn ? 'Starting extraction...' : 'A iniciar descompactação...';
 
         try {
           const res = await apiFetch('/api/pkg/unpack', {
@@ -290,7 +292,7 @@ GameLinkerApp.prototype.initPkgUnpackerUI = function() {
           });
           const data = await res.json();
           if (!res.ok || !data.success || !data.taskId) {
-            throw new Error(data.error || 'Falha ao iniciar descompactação');
+            throw new Error(data.error || (isEn ? 'Failed to start extraction' : 'Falha ao iniciar descompactação'));
           }
           if (this._pkgPollInterval) clearInterval(this._pkgPollInterval);
           this._pkgPollInterval = setInterval(async () => {
@@ -302,7 +304,7 @@ GameLinkerApp.prototype.initPkgUnpackerUI = function() {
               const pct = Math.max(0, Math.min(100, Number(t.progress) || 0));
               if (progBar) progBar.style.width = `${pct}%`;
               if (progPct) progPct.textContent = `${pct}%`;
-              if (statusText) statusText.textContent = t.message || 'A descompactar...';
+              if (statusText) statusText.textContent = t.message || (isEn ? 'Extracting...' : 'A descompactar...');
 
               if (t.status === 'completed') {
                 clearInterval(this._pkgPollInterval);
@@ -311,19 +313,19 @@ GameLinkerApp.prototype.initPkgUnpackerUI = function() {
                 this._lastPkgExtractPath = t.extractPath;
                 if (useBtn) useBtn.classList.remove('hidden');
                 if (openBtn) openBtn.classList.remove('hidden');
-                this.showToast(`📦 .PKG descompactado em ${t.extractPath}`, 'success');
+                this.showToast(isEn ? `📦 .PKG unpacked to ${t.extractPath}` : `📦 .PKG descompactado em ${t.extractPath}`, 'success');
               } else if (t.status === 'error') {
                 clearInterval(this._pkgPollInterval);
                 this._pkgPollInterval = null;
                 startBtn.disabled = false;
-                this.showToast(`Erro ao descompactar .PKG: ${t.error || 'falha'}`, 'error');
+                this.showToast(isEn ? `Error unpacking .PKG: ${t.error || 'failed'}` : `Erro ao descompactar .PKG: ${t.error || 'falha'}`, 'error');
               }
             } catch {}
           }, 500);
         } catch (err) {
           startBtn.disabled = false;
           if (statusText) statusText.textContent = `❌ ${err.message}`;
-          this.showToast(`Erro .PKG: ${err.message}`, 'error');
+          this.showToast(`${isEn ? '.PKG error' : 'Erro .PKG'}: ${err.message}`, 'error');
         }
       };
     }
@@ -331,12 +333,13 @@ GameLinkerApp.prototype.initPkgUnpackerUI = function() {
     if (useBtn) {
       useBtn.onclick = () => {
         if (!this._lastPkgExtractPath) return;
+        const isEn = this.currentLang === 'en-US';
         const romInput = document.getElementById('recomp-rom-path');
         const recompStart = document.getElementById('recomp-modal-start-btn');
         if (romInput) romInput.value = this._lastPkgExtractPath;
         if (recompStart) recompStart.disabled = false;
         if (panel) panel.classList.add('hidden');
-        this.showToast('✅ Pasta descompactada selecionada para o Recomp!', 'success');
+        this.showToast(isEn ? '✅ Unpacked folder selected for Recomp!' : '✅ Pasta descompactada selecionada para o Recomp!', 'success');
       };
     }
 

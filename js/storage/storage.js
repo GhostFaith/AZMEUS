@@ -380,9 +380,11 @@ GameLinkerApp.prototype.getGameInLibrary = function(game) {
     const cleanGame = game._cleanLower || this.cleanGameTitle(game.title || '').toLowerCase().trim();
     if (cleanGame && this._libByCleanTitle.has(cleanGame)) return this._libByCleanTitle.get(cleanGame);
 
-    if (cleanGame && cleanGame.length >= 8 && Array.isArray(this._libCleanEntries)) {
+    const canonGame = this.canonicalGameKey ? this.canonicalGameKey(game.title || '') : cleanGame;
+    if (canonGame && Array.isArray(this._libCleanEntries)) {
       for (const entry of this._libCleanEntries) {
-        if (entry.clean.length >= 8 && (entry.clean.includes(cleanGame) || cleanGame.includes(entry.clean))) {
+        const entryCanon = this.canonicalGameKey ? this.canonicalGameKey(entry.item?.title || entry.clean || '') : entry.clean;
+        if (entryCanon && entryCanon === canonGame) {
           return entry.item;
         }
       }
