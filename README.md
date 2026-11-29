@@ -1,6 +1,6 @@
 # 🎮 AZMEUS — Dark Gaming Vault & Multi-Source Desktop Launcher
 
-[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+[![License: Non-Commercial](https://img.shields.io/badge/License-Non--Commercial-red.svg)](LICENSE)
 [![Tauri v2](https://img.shields.io/badge/Tauri-v2-cyan.svg)](https://v2.tauri.app/)
 [![JavaScript](https://img.shields.io/badge/Vanilla-JS-yellow.svg)](https://developer.mozilla.org/en-US/docs/Web/JavaScript)
 [![Privacy First](https://img.shields.io/badge/Privacy-100%25%20Local-green.svg)](#-privacy--local-first)
@@ -88,4 +88,4 @@ Designed as a **neutral client architecture** (following the Stremio / Hydra / K
 
 ## 📄 License
 
-This project is licensed under the **MIT License** — see the [`LICENSE`](LICENSE) file for details.
+This project is licensed under the **AZMEUS Source-Available Non-Commercial License** — see the [`LICENSE`](LICENSE) file for details. Commercial use, resale, and unauthorized use of the AZMEUS name or branding are prohibited.

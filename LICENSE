@@ -1,21 +1,36 @@
-MIT License
+AZMEUS Source-Available Non-Commercial License
 
-Copyright (c) 2026 AZMEUS Contributors
+Copyright (c) 2026 Ghost-Faith / AZMEUS. All Rights Reserved.
 
-Permission is hereby granted, free of charge, to any person obtaining a copy
-of this software and associated documentation files (the "Software"), to deal
-in the Software without restriction, including without limitation the rights
-to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-copies of the Software, and to permit persons to whom the Software is
-furnished to do so, subject to the following conditions:
+1. Grant of Non-Commercial License
+Subject to the terms and conditions of this License, the Copyright Holder
+grants you a personal, non-exclusive, non-transferable, revocable,
+royalty-free license to:
+  a) View, download, and run the Software for personal, non-commercial use; and
+  b) Modify the source code of the Software for your own personal,
+     non-commercial use, or submit contributions back to the official
+     AZMEUS repository.
 
-The above copyright notice and this permission notice shall be included in all
-copies or substantial portions of the Software.
+2. Restrictions
+You may NOT, without prior written permission from the Copyright Holder:
+  a) Sell, rent, lease, sublicense, monetize, or otherwise use the Software
+     or any derivative work for any commercial purpose;
+  b) Redistribute the Software or modified versions as a competing product,
+     paid bundle, ad-supported distribution, or commercial service;
+  c) Remove, obscure, or alter any copyright, trademark, or legal notices
+     contained in the Software.
 
+3. Brand, Name, and Visual Assets (No Trademark License)
+This License does NOT grant any rights to use the "AZMEUS" name, logo,
+icons, branding, artwork, or trade dress. You may not use the AZMEUS name
+or visual identity to endorse, promote, or misrepresent any fork or
+derivative work as an official AZMEUS release.
+
+4. Disclaimer of Warranty & Limitation of Liability
 THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
 IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
-SOFTWARE.
+FITNESS FOR A PARTICULAR PURPOSE, AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+COPYRIGHT HOLDER OR CONTRIBUTORS BE LIABLE FOR ANY CLAIM, DAMAGES, OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT, OR OTHERWISE, ARISING
+FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
+DEALINGS IN THE SOFTWARE.

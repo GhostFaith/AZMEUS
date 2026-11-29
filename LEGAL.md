@@ -77,4 +77,4 @@ Because AZMEUS is a decentralized, client-side software project that hosts no ga
 
 ## 8. Disclaimer of Warranties & Limitation of Liability
 
-AZMEUS is provided **"AS IS"**, without warranty of any kind, express or implied, including but not limited to warranties of merchantability, fitness for a particular purpose, or non-infringement, as set forth in the project's [MIT License](LICENSE). In no event shall the authors or copyright holders be liable for any claim, damages, or other liability arising from the software or the use of user-supplied content.
+AZMEUS is provided **"AS IS"**, without warranty of any kind, express or implied, including but not limited to warranties of merchantability, fitness for a particular purpose, or non-infringement, as set forth in the project's [License](LICENSE). In no event shall the authors or copyright holders be liable for any claim, damages, or other liability arising from the software or the use of user-supplied content.

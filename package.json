@@ -22,7 +22,7 @@
     "retro-gaming"
   ],
   "author": "",
-  "license": "MIT",
+  "license": "SEE LICENSE IN LICENSE",
   "devDependencies": {
     "@tauri-apps/api": "^2.12.5",
     "@tauri-apps/cli": "^2.12.6"
