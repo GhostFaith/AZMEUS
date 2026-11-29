@@ -2105,7 +2105,7 @@ async function gdriveFetchJson(accessToken, urlStr, options = {}, bodyBuf = null
     let json = {};
     try { json = res.text ? JSON.parse(res.text) : {}; } catch {}
     if (res.status < 200 || res.status >= 300) {
-      throw new Error(json?.error?.message || `Google Drive API HTTP ${res.status}`);
+      throw new Error(json?.error?.message || `Google Drive API HTTP ${res.status} (${new URL(urlStr).pathname})`);
     }
     return json;
   }
@@ -6150,7 +6150,7 @@ if ($res -eq [System.Windows.Forms.DialogResult]::OK -and $dialog.SelectedPath) 
       const tok = await googleDriveTokenExchange(tokenParams);
       const accessToken = tok.access_token;
 
-      const userRes = await gdriveFetchJson(accessToken, 'https://www.googleapis.com/oauth2/v2/me');
+      const userRes = await gdriveFetchJson(accessToken, 'https://openidconnect.googleapis.com/v1/userinfo');
       const about = await gdriveFetchJson(accessToken, 'https://www.googleapis.com/drive/v3/about?fields=storageQuota(limit,usage)').catch(() => ({}));
       const folderHolder = { azmeusFolderId: null, rootFolderId: null };
       const rootFolderId = await ensureAzmeusSavesRoot(accessToken, folderHolder);
@@ -6785,6 +6785,73 @@ if ($res -eq [System.Windows.Forms.DialogResult]::OK -and $dialog.SelectedPath) 
 
     return { pushed, pulled, skippedDedupe: 0, quotaWarning, provider: 'Google Drive', destination: `Google Drive/Azmeus/Saves/${gameFolderName}` };
   };
+
+  if (pathname === '/api/saves/cloud/files' && req.method === 'GET') {
+    try {
+      const id = parsedUrl.searchParams.get('id') || '';
+      const title = parsedUrl.searchParams.get('title') || '';
+      const accountId = parsedUrl.searchParams.get('accountId') || '';
+      if (!id) return sendJson(400, { success: false, error: 'id obrigatório' });
+      const safeId = id.replace(/[^a-zA-Z0-9_\-]/g, '_');
+      const meta = getGameSaveMeta(safeId);
+      const mappings = loadSaveMappings();
+      const mapped = mappings[id] || mappings[safeId] || null;
+      const resolvedTitle = (title && title.trim()) || meta.title || mapped?.title || safeId;
+      const gameFolderName = sanitizeGameFolderName(resolvedTitle, safeId);
+
+      const state = loadCloudAccountsState();
+      const mappedAccId = state.gameAccountMap?.[id];
+      const targetAcc = state.accounts.find(a => a.id === (accountId || mappedAccId || state.defaultAccountId)) || state.accounts[0] || null;
+      if (!targetAcc) {
+        return sendJson(200, { success: true, connected: false, destination: `Azmeus/Saves/${gameFolderName}`, files: [] });
+      }
+
+      if (targetAcc.provider === 'local_folder') {
+        const resolved = resolveCloudSyncTarget({ syncFolder: targetAcc.syncFolder });
+        const remoteDir = path.join(resolved.syncFolder, gameFolderName);
+        const files = fs.existsSync(remoteDir)
+          ? collectLiveSaveFiles(remoteDir, false).map(f => ({
+              name: path.basename(f.relPath),
+              relPath: f.relPath,
+              size: f.size,
+              modifiedTime: new Date(f.mtime).toISOString()
+            }))
+          : [];
+        return sendJson(200, {
+          success: true,
+          connected: true,
+          provider: resolved.provider,
+          accountEmail: targetAcc.email,
+          destination: remoteDir,
+          files
+        });
+      }
+
+      const accessToken = await ensureValidGDriveAccessToken(state, targetAcc);
+      await ensureAzmeusSavesRoot(accessToken, targetAcc);
+      const gameFolderId = await gdriveFindOrCreateFolder(accessToken, gameFolderName, targetAcc.rootFolderId);
+      const allFiles = await gdriveCollectFolderFiles(accessToken, gameFolderId);
+      const files = allFiles
+        .filter(f => f.relPath !== '_manifest.json' && f.relPath !== '_azmeus_manifest.json')
+        .map(f => ({
+          id: f.id,
+          name: f.name,
+          relPath: f.relPath,
+          size: Number(f.size) || 0,
+          modifiedTime: f.modifiedTime || null
+        }));
+      return sendJson(200, {
+        success: true,
+        connected: true,
+        provider: 'Google Drive',
+        accountEmail: targetAcc.email,
+        destination: `Google Drive / Azmeus / Saves / ${gameFolderName}`,
+        files
+      });
+    } catch (e) {
+      return sendJson(500, { success: false, error: e.message });
+    }
+  }
 
   if (pathname === '/api/saves/cloud/status' && req.method === 'GET') {
     try {

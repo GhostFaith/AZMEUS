@@ -374,3 +374,48 @@
   font-size: 0.8rem;
   color: var(--text-secondary);
 }
+
+/* Cloud Sync Loading Bar */
+.cloud-sync-progress-box {
+  margin-top: 0.75rem;
+  padding: 0.7rem 0.85rem;
+  border-radius: 8px;
+  background: rgba(0, 240, 255, 0.06);
+  border: 1px solid rgba(0, 240, 255, 0.25);
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+}
+
+.cloud-sync-progress-head {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  font-size: 0.8rem;
+  color: var(--accent-cyan);
+  font-weight: 600;
+}
+
+.cloud-sync-progress-track {
+  height: 6px;
+  border-radius: 99px;
+  background: rgba(255, 255, 255, 0.08);
+  overflow: hidden;
+  position: relative;
+}
+
+.cloud-sync-progress-bar {
+  position: absolute;
+  top: 0;
+  left: -40%;
+  width: 40%;
+  height: 100%;
+  border-radius: 99px;
+  background: linear-gradient(90deg, transparent, var(--accent-cyan), #38bdf8, transparent);
+  animation: cloudSyncSlide 1.1s infinite ease-in-out;
+}
+
+@keyframes cloudSyncSlide {
+  0% { left: -40%; }
+  100% { left: 100%; }
+}
