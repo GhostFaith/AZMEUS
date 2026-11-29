@@ -554,6 +554,7 @@ const SOURCES_FILE = path.join(__dirname, 'sources.json');
 const COMBINED_FILE = path.join(__dirname, 'rt_ps.json');
 const COVERS_CACHE_FILE = path.join(__dirname, 'covers_cache.json');
 const HEROES_CACHE_FILE = path.join(__dirname, 'heroes_cache.json');
+const ICONS_CACHE_FILE = path.join(__dirname, 'icons_cache.json');
 const LOGOS_CACHE_FILE = path.join(__dirname, 'logos_cache.json');
 const CONFIG_FILE = path.join(__dirname, 'config.json');
 const DOWNLOADS_DIR = path.join(__dirname, 'downloads');
@@ -612,6 +613,14 @@ function saveHeroesCache(immediate = false) {
     return;
   }
   scheduleCacheWrite('heroes', HEROES_CACHE_FILE, heroesCache);
+}
+
+let iconsCache = {};
+if (fs.existsSync(ICONS_CACHE_FILE)) {
+  try { iconsCache = JSON.parse(fs.readFileSync(ICONS_CACHE_FILE, 'utf8')); } catch { iconsCache = {}; }
+}
+function saveIconsCache() {
+  scheduleCacheWrite('icons', ICONS_CACHE_FILE, iconsCache);
 }
 
 let logosCache = {};
@@ -2350,11 +2359,13 @@ function loadConfig() {
   return { steamgridApiKey: '', downloadDir: DOWNLOADS_DIR };
 }
 
+const DEFAULT_STEAMGRID_API_KEY = '2e70f3a24381e0eddea8c6d35b9e84ad';
+
 function getSteamGridApiKey(overrideKey = '') {
   const override = String(overrideKey || '').trim();
   if (override) return override;
   const cfg = loadConfig();
-  return String(cfg.steamgridApiKey || process.env.STEAMGRID_API_KEY || '').trim();
+  return String(cfg.steamgridApiKey || process.env.STEAMGRID_API_KEY || DEFAULT_STEAMGRID_API_KEY).trim();
 }
 
 function saveConfig(cfg) {
@@ -3473,6 +3484,45 @@ async function fetchGameCover(rawTitle) {
   return coverUrl;
 }
 
+async function getSteamGridDBIcon(gameId, apiKey) {
+  const url = `https://www.steamgriddb.com/api/v2/icons/game/${gameId}`;
+  const res = await fetch(url, { headers: { 'Authorization': `Bearer ${apiKey}` } });
+  if (!res.ok) return null;
+  const data = await res.json();
+  if (data.success && Array.isArray(data.data) && data.data.length > 0) {
+    const preferred = data.data.find(i => !String(i.mime || '').includes('svg')) || data.data[0];
+    return preferred.url || preferred.thumb || null;
+  }
+  return null;
+}
+
+async function fetchGameIcon(rawTitle) {
+  const cleanTitle = cleanTitleForSearch(rawTitle);
+  if (!cleanTitle) return null;
+  const cached = iconsCache[cleanTitle] || iconsCache[rawTitle] || iconsCache[cleanTitle.toLowerCase()];
+  if (cached) {
+    if (typeof cached === 'string') return cached;
+    if (typeof cached === 'object' && cached.url) return cached.url;
+  }
+
+  const apiKey = getSteamGridApiKey();
+  let iconUrl = null;
+  if (apiKey) {
+    try {
+      const sgdbId = await searchSteamGridDB(cleanTitle, apiKey);
+      if (sgdbId) iconUrl = await getSteamGridDBIcon(sgdbId, apiKey);
+    } catch (e) {
+      console.warn(`[SteamGridDB Icon Error for "${cleanTitle}"]: ${e.message}`);
+    }
+  }
+  if (iconUrl) {
+    iconsCache[cleanTitle] = iconUrl;
+    iconsCache[rawTitle] = iconUrl;
+    saveIconsCache();
+  }
+  return iconUrl;
+}
+
 async function fetchGameHero(rawTitle) {
   const cleanTitle = cleanTitleForSearch(rawTitle);
   if (!cleanTitle) return null;
@@ -4248,6 +4298,17 @@ if ($res -eq [System.Windows.Forms.DialogResult]::OK -and $dialog.SelectedPath) 
       recentLogs: [],
       done: false
     });
+  }
+
+  if ((pathname === '/api/game-icon' || pathname === '/api/icon') && req.method === 'GET') {
+    const title = parsedUrl.searchParams.get('title') || '';
+    if (!title) return sendJson(400, { success: false, error: 'title required' });
+    try {
+      const iconUrl = await fetchGameIcon(title);
+      return sendJson(200, { success: true, iconUrl: iconUrl || null });
+    } catch (e) {
+      return sendJson(500, { success: false, error: e.message });
+    }
   }
 
   // ------------------------------------------------------------------------

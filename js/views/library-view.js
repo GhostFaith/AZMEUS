@@ -495,18 +495,26 @@ GameLinkerApp.prototype.renderSidebarLibraryList = function() {
       return tb - ta;
     }).slice(0, 60);
 
+    this.clientIconCache = this.clientIconCache || new Map();
+    this._iconFetchingSet = this._iconFetchingSet || new Set();
+
     const activeId = this.activeModalGame?.id ? String(this.activeModalGame.id) : null;
     let html = '';
+    const missingIconItems = [];
     sorted.forEach(item => {
       const targetId = item.game_id || item.id;
       const clean = this.cleanGameTitle ? this.cleanGameTitle(item.title || '').toLowerCase().trim() : (item.title || '').toLowerCase().trim();
-      const thumb = item.cover_url || this.clientCoverCache?.get(clean) || 'icons/icon.png';
+      const cachedIcon = this.clientIconCache.get(clean);
+      const thumb = item.icon_url || cachedIcon || item.cover_url || this.clientCoverCache?.get(clean) || 'icons/icon.png';
+      if (!item.icon_url && !cachedIcon && item.title && !this._iconFetchingSet.has(clean)) {
+        missingIconItems.push({ clean, title: item.title, targetId: String(targetId) });
+      }
       const plat = (item.platform || 'PC').toUpperCase();
       const playStr = item.total_play_time_seconds ? this.formatPlaytime(item.total_play_time_seconds) : (item.executable_path ? 'Pronto' : 'Na fila');
       const isActive = activeId && (String(targetId) === activeId || String(item.id) === activeId);
 
       html += `
-        <button type="button" class="sidebar-lib-item ${isActive ? 'is-active' : ''}" data-sidebar-game-id="${this.escapeHtml(String(targetId))}" data-sidebar-inst-id="${this.escapeHtml(String(item.id))}" title="${this.escapeHtml(item.title)}">
+        <button type="button" class="sidebar-lib-item ${isActive ? 'is-active' : ''}" data-sidebar-game-id="${this.escapeHtml(String(targetId))}" data-sidebar-inst-id="${this.escapeHtml(String(item.id))}" data-sidebar-clean="${this.escapeHtml(clean)}" title="${this.escapeHtml(item.title)}">
           <img class="sidebar-lib-thumb" src="${this.escapeHtml(thumb)}" alt="" loading="lazy" onerror="this.src='icons/icon.png'">
           <div class="sidebar-lib-meta">
             <span class="sidebar-lib-name">${this.escapeHtml(item.title || 'Jogo')}</span>
@@ -516,6 +524,26 @@ GameLinkerApp.prototype.renderSidebarLibraryList = function() {
       `;
     });
     listEl.innerHTML = html;
+
+    if (missingIconItems.length > 0) {
+      missingIconItems.slice(0, 15).forEach(async ({ clean, title }) => {
+        this._iconFetchingSet.add(clean);
+        try {
+          const res = await apiFetch(`/api/game-icon?title=${encodeURIComponent(title)}`);
+          if (!res.ok) return;
+          const data = await res.json();
+          if (data?.success && data.iconUrl) {
+            this.clientIconCache.set(clean, data.iconUrl);
+            listEl.querySelectorAll('.sidebar-lib-item').forEach(btn => {
+              if (btn.dataset.sidebarClean === clean) {
+                const img = btn.querySelector('.sidebar-lib-thumb');
+                if (img) img.src = data.iconUrl;
+              }
+            });
+          }
+        } catch {}
+      });
+    }
 
     listEl.querySelectorAll('.sidebar-lib-item').forEach(btn => {
       btn.onclick = () => {
