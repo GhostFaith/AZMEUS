@@ -6840,12 +6840,22 @@ if ($res -eq [System.Windows.Forms.DialogResult]::OK -and $dialog.SelectedPath) 
           size: Number(f.size) || 0,
           modifiedTime: f.modifiedTime || null
         }));
+      const folderSet = new Set();
+      for (const f of files) {
+        const parts = String(f.relPath || '').split('/');
+        if (parts.length > 1) {
+          for (let i = 1; i < parts.length; i++) {
+            folderSet.add(parts.slice(0, i).join('/'));
+          }
+        }
+      }
       return sendJson(200, {
         success: true,
         connected: true,
         provider: 'Google Drive',
         accountEmail: targetAcc.email,
         destination: `Google Drive / Azmeus / Saves / ${gameFolderName}`,
+        folders: Array.from(folderSet),
         files
       });
     } catch (e) {
