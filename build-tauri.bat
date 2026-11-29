@@ -1,23 +1,21 @@
 @echo off
-title AZMEUS - Compilar Desktop Tauri
+title AZMEUS - Build Tauri Desktop
 echo ===================================================
-echo     Compilando AZMEUS Desktop (Tauri)
+echo     Building AZMEUS Desktop (Tauri)
 echo ===================================================
 
-:: Encerrar instancia anterior se estiver aberta
+:: Kill previous instance if running
 taskkill /f /im AZMEUS.exe >nul 2>nul
 
-:: Garantir toolchain MinGW e Cargo no PATH
+:: Ensure MinGW and Cargo toolchain are on PATH
 if exist "%LOCALAPPDATA%\Microsoft\WinGet\Packages\BrechtSanders.WinLibs.POSIX.UCRT_Microsoft.Winget.Source_8wekyb3d8bbwe\mingw64\bin" (
     set "PATH=%LOCALAPPDATA%\Microsoft\WinGet\Packages\BrechtSanders.WinLibs.POSIX.UCRT_Microsoft.Winget.Source_8wekyb3d8bbwe\mingw64\bin;%PATH%"
-) else if exist "C:\Users\Faith\AppData\Local\Microsoft\WinGet\Packages\BrechtSanders.WinLibs.POSIX.UCRT_Microsoft.Winget.Source_8wekyb3d8bbwe\mingw64\bin" (
-    set "PATH=C:\Users\Faith\AppData\Local\Microsoft\WinGet\Packages\BrechtSanders.WinLibs.POSIX.UCRT_Microsoft.Winget.Source_8wekyb3d8bbwe\mingw64\bin;%PATH%"
 )
 if exist "%USERPROFILE%\.cargo\bin" (
     set "PATH=%USERPROFILE%\.cargo\bin;%PATH%"
 )
 
-:: Mapear drive virtual X: temporario para evitar bug de espacos de caminho no windres
+:: Map temporary virtual drive X: to avoid windres path-space bug
 subst X: /d >nul 2>nul
 subst X: "%~dp0." >nul 2>nul
 
@@ -26,8 +24,8 @@ cargo build --release
 
 if %errorlevel% equ 0 (
     echo.
-    echo [SUCESSO] AZMEUS.exe compilado com sucesso!
-    echo Copiando para raiz do projeto: %~dp0AZMEUS.exe
+    echo [SUCCESS] AZMEUS.exe compiled successfully!
+    echo Copying to project root: %~dp0AZMEUS.exe
     copy /y "X:\src-tauri\target\release\AZMEUS.exe" "X:\AZMEUS.exe" >nul
     if exist "X:\src-tauri\target\release\WebView2Loader.dll" (
         copy /y "X:\src-tauri\target\release\WebView2Loader.dll" "X:\WebView2Loader.dll" >nul
@@ -38,16 +36,16 @@ if %errorlevel% equ 0 (
             copy /y "X:\src-tauri\target\release\WebView2Loader.dll" "%USERPROFILE%\.cargo\bin\WebView2Loader.dll" >nul 2>nul
         )
     )
-    echo Localizacao: AZMEUS.exe e WebView2Loader.dll
+    echo Location: AZMEUS.exe and WebView2Loader.dll
 
-    :: Criar ou atualizar atalho no Desktop
+    :: Create or update Desktop shortcut
     powershell -NoProfile -ExecutionPolicy Bypass -Command "$ws = New-Object -ComObject WScript.Shell; $sc = $ws.CreateShortcut([IO.Path]::Combine([Environment]::GetFolderPath('Desktop'), 'AZMEUS.lnk')); $sc.TargetPath = '%~dp0AZMEUS.exe'; $sc.WorkingDirectory = '%~dp0.'; $sc.IconLocation = '%~dp0src-tauri\icons\icon.ico'; $sc.Description = 'AZMEUS - Dark Gaming Vault'; $sc.Save()" >nul 2>nul
-    echo Atalho na Area de Trabalho: Atualizado com sucesso.
+    echo Desktop shortcut: Updated successfully.
 ) else (
     echo.
-    echo [ERRO] Falha na compilacao.
+    echo [ERROR] Build failed.
 )
 
-:: Desmapear drive virtual
+:: Unmap virtual drive
 subst X: /d >nul 2>nul
 if "%~1"=="" timeout /t 3
