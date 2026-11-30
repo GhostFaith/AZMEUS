@@ -1567,16 +1567,58 @@ fn terminate_spawned_backend() {
 }
 
 static COMPANION_MODE_ENABLED: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
+static COMPANION_HIBERNATED: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
+static LAST_WEBVIEW_URL: std::sync::OnceLock<Mutex<Option<String>>> = std::sync::OnceLock::new();
 
-#[tauri::command]
-fn set_companion_mode(enabled: bool) {
-    COMPANION_MODE_ENABLED.store(enabled, std::sync::atomic::Ordering::Relaxed);
+fn hibernate_to_companion(app_handle: &tauri::AppHandle) {
+    if let Some(win) = app_handle.get_webview_window("main") {
+        if let Ok(cur_url) = win.url() {
+            let s = cur_url.to_string();
+            if s != "about:blank" {
+                let lock_ref = LAST_WEBVIEW_URL.get_or_init(|| Mutex::new(None));
+                if let Ok(mut lock) = lock_ref.lock() {
+                    *lock = Some(s);
+                }
+            }
+        }
+        COMPANION_HIBERNATED.store(true, std::sync::atomic::Ordering::Relaxed);
+        let _ = win.eval("window.location.replace('about:blank')");
+        let _ = win.hide();
+    }
+    if let Some(tray) = app_handle.tray_by_id("azmeus_tray") {
+        let _ = tray.set_tooltip(Some("AZMEUS Companion"));
+    }
+}
+
+fn restore_from_companion(app_handle: &tauri::AppHandle) {
+    if let Some(win) = app_handle.get_webview_window("main") {
+        if COMPANION_HIBERNATED.swap(false, std::sync::atomic::Ordering::Relaxed) {
+            let target_url = LAST_WEBVIEW_URL
+                .get()
+                .and_then(|m| m.lock().ok())
+                .and_then(|g| g.clone())
+                .unwrap_or_else(|| "http://tauri.localhost/".to_string());
+            let _ = win.eval(&format!("window.location.replace({})", serde_json::to_string(&target_url).unwrap_or_else(|_| "\"http://tauri.localhost/\"".to_string())));
+        }
+        let _ = win.show();
+        let _ = win.unminimize();
+        let _ = win.set_focus();
+    }
 }
 
 #[tauri::command]
-fn app_close(window: tauri::Window) {
+fn set_companion_mode(app_handle: tauri::AppHandle, enabled: bool) {
+    COMPANION_MODE_ENABLED.store(enabled, std::sync::atomic::Ordering::Relaxed);
+    if let Some(tray) = app_handle.tray_by_id("azmeus_tray") {
+        let tip = if enabled { "AZMEUS Companion" } else { "AZMEUS Gaming Vault & Launcher" };
+        let _ = tray.set_tooltip(Some(tip));
+    }
+}
+
+#[tauri::command]
+fn app_close(app_handle: tauri::AppHandle, window: tauri::Window) {
     if COMPANION_MODE_ENABLED.load(std::sync::atomic::Ordering::Relaxed) {
-        let _ = window.hide();
+        hibernate_to_companion(&app_handle);
     } else {
         terminate_spawned_backend();
         let _ = window.close();
@@ -1776,26 +1818,20 @@ pub fn run() {
             use tauri::tray::{MouseButton, MouseButtonState, TrayIconBuilder, TrayIconEvent};
 
             let show_item = MenuItem::with_id(app, "tray_show", "Abrir AZMEUS", true, None::<&str>)?;
-            let hide_item = MenuItem::with_id(app, "tray_hide", "Minimizar para Tray", true, None::<&str>)?;
-            let quit_item = MenuItem::with_id(app, "tray_quit", "Sair do AZMEUS", true, None::<&str>)?;
+            let hide_item = MenuItem::with_id(app, "tray_hide", "Ocultar (AZMEUS Companion)", true, None::<&str>)?;
+            let quit_item = MenuItem::with_id(app, "tray_quit", "Sair Completamente", true, None::<&str>)?;
             let menu = Menu::with_items(app, &[&show_item, &hide_item, &quit_item])?;
 
-            let mut tray_builder = TrayIconBuilder::new()
+            let mut tray_builder = TrayIconBuilder::with_id("azmeus_tray")
                 .menu(&menu)
-                .tooltip("AZMEUS Gaming Vault & Launcher")
+                .tooltip(if COMPANION_MODE_ENABLED.load(std::sync::atomic::Ordering::Relaxed) { "AZMEUS Companion" } else { "AZMEUS Gaming Vault & Launcher" })
                 .on_menu_event(|app_handle, event| {
                     match event.id.as_ref() {
                         "tray_show" => {
-                            if let Some(win) = app_handle.get_webview_window("main") {
-                                let _ = win.show();
-                                let _ = win.unminimize();
-                                let _ = win.set_focus();
-                            }
+                            restore_from_companion(app_handle);
                         }
                         "tray_hide" => {
-                            if let Some(win) = app_handle.get_webview_window("main") {
-                                let _ = win.hide();
-                            }
+                            hibernate_to_companion(app_handle);
                         }
                         "tray_quit" => {
                             terminate_spawned_backend();
@@ -1811,18 +1847,7 @@ pub fn run() {
                         ..
                     } = event
                     {
-                        let app_handle = tray.app_handle();
-                        if let Some(win) = app_handle.get_webview_window("main") {
-                            let is_visible = win.is_visible().unwrap_or(false);
-                            if is_visible {
-                                let _ = win.unminimize();
-                                let _ = win.set_focus();
-                            } else {
-                                let _ = win.show();
-                                let _ = win.unminimize();
-                                let _ = win.set_focus();
-                            }
-                        }
+                        restore_from_companion(tray.app_handle());
                     }
                 });
 
@@ -1837,7 +1862,7 @@ pub fn run() {
                 tauri::WindowEvent::CloseRequested { api, .. } => {
                     if COMPANION_MODE_ENABLED.load(std::sync::atomic::Ordering::Relaxed) {
                         api.prevent_close();
-                        let _ = window.hide();
+                        hibernate_to_companion(window.app_handle());
                     }
                 }
                 tauri::WindowEvent::Destroyed => {
