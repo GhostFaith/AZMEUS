@@ -1131,6 +1131,10 @@ GameLinkerApp.prototype.loadModalGameAchievements = async function(game) {
     const pillsWrap = document.getElementById('modal-game-ach-filter-pills');
     const searchInput = document.getElementById('modal-game-ach-search');
     if (!section || !grid) return;
+    this.modalAchievements = [];
+    this.modalAchievementsFilter = 'all';
+    this.modalAchievementsQuery = '';
+    grid.innerHTML = '';
 
     const achBadge = document.getElementById('gd-tab-ach-badge');
     if (achBadge) { achBadge.classList.add('hidden'); achBadge.textContent = '0'; }
