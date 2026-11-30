@@ -218,15 +218,15 @@
       - Adicionado nos botões de download e na secção de FAQ detalhando o estado de Early Access do projeto.
     - **Primeiro Release no GitHub & Upload do Executável**:
       - Compilado binário Rust/Tauri em modo release otimizado (`src-tauri/target/release/AZMEUS.exe`, 24.4 MB, redução de 90% em relação ao debug).
-      - Criado o primeiro release oficial `v1.0.0-alpha` via API REST no repositório `Ghost-Faith/AZMEUS`.
+      - Criado o primeiro release oficial `v1.0.0-alpha` via API REST no repositório `GhostFaith/AZMEUS`.
       - Realizado o upload do asset `AZMEUS.exe`.
-      - Links de download do site configurados para redirecionar diretamente para o executável do release: `https://github.com/Ghost-Faith/AZMEUS/releases/download/v1.0.0-alpha/AZMEUS.exe`.
+      - Links de download do site configurados para redirecionar diretamente para o executável do release: `https://github.com/GhostFaith/AZMEUS/releases/download/v1.0.0-alpha/AZMEUS.exe`.
     - **Internacionalização Bilíngue Completa**: Módulo `website/scripts/i18n.js` com suporte completo a Português (PT) e Inglês (EN), com alternância instantânea e persistência em `localStorage`.
     - **Componentes Interativos**: Simulador de busca do catálogo com deduplicação instantânea e chime melódico real de conquistas sintetizado via Web Audio API.
     - **Repositório Isolado & Deploy Online Imediato**:
-      - Criado o repositório público independente [Ghost-Faith/AZMEUS-website](https://github.com/Ghost-Faith/AZMEUS-website) contendo exclusivamente os arquivos estáticos do site (eliminando 100% de conflitos com scanners de P2P/torrent do Render/Vercel).
+      - Criado o repositório público independente [GhostFaith/AZMEUS-website](https://github.com/GhostFaith/AZMEUS-website) contendo exclusivamente os arquivos estáticos do site (eliminando 100% de conflitos com scanners de P2P/torrent do Render/Vercel).
       - Integradas capturas reais da aplicação (incluindo substituição da imagem principal pela versão limpa sem sobreposições do Snipping Tool) e logótipo oficial.
-      - Ativado e publicado via **GitHub Pages**: O site já se encontra 100% online em: `https://ghost-faith.github.io/AZMEUS-website/` (com status HTTP 200 OK).
+      - Ativado e publicado via **GitHub Pages**: O site já se encontra 100% online em: `https://GhostFaith.github.io/AZMEUS-website/` (com status HTTP 200 OK).
 
 20. **Estabilização Vertical do Spotlight e Carrossel no Modo Big Picture (Zero Deslocamento)**:
     - **Causa Raiz do Deslocamento da Lista**: A `.bp-spotlight-card` e o container de título `.bp-spotlight-title-container` não possuíam altura rígida no CSS flexbox. Conforme o utilizador navegava entre jogos com logótipos altos (SteamGridDB com até 110px), logótipos em banner curto (30px) ou títulos em texto padrão, o spotlight expandia ou encolhia verticalmente. Por ter `flex: 1` e alinhamento centrado (`align-items: center`), o container pai do carrossel (`.bp-carousel-wrap`) sofria alteração de altura disponível e recalculava a sua posição vertical a cada jogo, fazendo toda a lista de jogos subir e descer (pular) no ecrã.
@@ -277,12 +277,12 @@
     - **Validação de Compilação**: Bundle JS compilado via `node scripts/build-js.js` (10.277 linhas, 0 erros sintáticos), `node --check server.js` verificado e endpoint `/api/hydra/sources` testado com sucesso com 14 fontes retornadas.
 
 25. **Sincronização do 1º Release Oficial (`v1.0.0-alpha`) em Todos os Repositórios AZMEUS e no Website**:
-    - **Repositório Principal (`Ghost-Faith/AZMEUS`)**: Atualizada a nota oficial do release `v1.0.0-alpha` (Release ID: `456247693`) com descrição jurídica saneada, enfatizando a arquitetura de cliente neutro e o binário `AZMEUS.exe` (24.44 MB) validado com digest SHA-256.
-    - **Repositório do Website (`Ghost-Faith/AZMEUS-website`)**: Criado o release oficial `v1.0.0-alpha` (Release ID: `456301035`) no GitHub e realizado o upload do binário executável `AZMEUS.exe` diretamente nos assets do release.
+    - **Repositório Principal (`GhostFaith/AZMEUS`)**: Atualizada a nota oficial do release `v1.0.0-alpha` (Release ID: `456247693`) com descrição jurídica saneada, enfatizando a arquitetura de cliente neutro e o binário `AZMEUS.exe` (24.44 MB) validado com digest SHA-256.
+    - **Repositório do Website (`GhostFaith/AZMEUS-website`)**: Criado o release oficial `v1.0.0-alpha` (Release ID: `456301035`) no GitHub e realizado o upload do binário executável `AZMEUS.exe` diretamente nos assets do release.
     - **Website Local e Espelhos (`website/`)**:
       - Copiados os executáveis `AZMEUS.exe` e `AZMEUS-v1.0.0-alpha.exe` para a raiz da pasta `website/`.
       - Atualizado `website/README.md` com emblemas de release e links de download direto para ambos os repositórios oficiais.
-      - Efetuado commit e push limpo das atualizações para a branch `main` de `Ghost-Faith/AZMEUS-website`.
+      - Efetuado commit e push limpo das atualizações para a branch `main` de `GhostFaith/AZMEUS-website`.
 
 26. **Diálogo Interativo de Desafio Cloudflare (Confirmação Humana, Auto-Detecção em Tempo Real & Auto-Fecho)**:
     - **Demanda do Utilizador**: Ao adicionar qualquer link protegido por desafio anti-bot (Cloudflare Turnstile), perguntar se o utilizador deseja aceder ao link para passar o desafio; em caso afirmativo, abrir o link, monitorizar a chegada do ficheiro por trás dos panos, importá-lo automaticamente e fechar todas as telas auxiliares ("fechas tudo"), mantendo a ação 100% legítima realizada pelo utilizador.

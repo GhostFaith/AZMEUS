@@ -38,8 +38,8 @@ Bem-vindo ao primeiro release oficial do **AZMEUS** (Dark Gaming Vault & Desktop
 3. Se necessário, certifique-se de que o Microsoft Edge WebView2 Runtime está ativo no sistema.`;
 
 async function updateReleaseAZMEUS() {
-  console.log('1. Updating release on Ghost-Faith/AZMEUS...');
-  const res = await fetch('https://api.github.com/repos/Ghost-Faith/AZMEUS/releases/456247693', {
+  console.log('1. Updating release on GhostFaith/AZMEUS...');
+  const res = await fetch('https://api.github.com/repos/GhostFaith/AZMEUS/releases/456247693', {
     method: 'PATCH',
     headers: {
       'Authorization': 'token ' + token,
@@ -50,15 +50,15 @@ async function updateReleaseAZMEUS() {
     body: JSON.stringify({ body: releaseBody })
   });
   if (res.ok) {
-    console.log('Successfully updated release on Ghost-Faith/AZMEUS!');
+    console.log('Successfully updated release on GhostFaith/AZMEUS!');
   } else {
     console.error('Failed to update AZMEUS release:', res.status, await res.text());
   }
 }
 
 async function createReleaseAZMEUSWebsite() {
-  console.log('2. Checking release on Ghost-Faith/AZMEUS-website...');
-  const repo = 'Ghost-Faith/AZMEUS-website';
+  console.log('2. Checking release on GhostFaith/AZMEUS-website...');
+  const repo = 'GhostFaith/AZMEUS-website';
   const tag = 'v1.0.0-alpha';
   
   const listRes = await fetch(`https://api.github.com/repos/${repo}/releases`, {
