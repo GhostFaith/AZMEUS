@@ -894,29 +894,89 @@ async function fetchSteamAchievementsSchema(appId, gameDir, options = {}) {
 
   if (options.localOnly) return [];
 
-  // Fallback para schema público de conquistas
+  // Fallback oficial direto da Steam Community (sem depender de API externa)
   try {
-    const url = `https://hydra-api-us-east-1.losbroxas.org/games/steam/${appId}/achievements`;
-    const fetched = await new Promise((resolve) => {
-      let done = false;
-      const finish = (val) => { if (!done) { done = true; resolve(val); } };
-      const req = https.get(url, { headers: { 'User-Agent': 'AZMEUS/1.0 (Desktop Game Launcher)' } }, (res) => {
-        if (res.statusCode !== 200) { res.resume(); return finish(null); }
-        let data = '';
-        res.on('data', chunk => data += chunk);
-        res.on('end', () => {
-          try { finish(JSON.parse(data)); } catch (e) { finish(null); }
-        });
-      });
-      req.setTimeout(2500, () => { try { req.destroy(); } catch {} finish(null); });
-      req.on('error', () => finish(null));
-    });
+    const [pageRes, pctRes] = await Promise.all([
+      fetch(`https://steamcommunity.com/achievements/${appId}`, {
+        headers: { 'User-Agent': 'Mozilla/5.0', 'Accept-Language': 'en-US,en;q=0.9' }
+      }).catch(() => null),
+      fetch(`https://api.steampowered.com/ISteamUserStats/GetGlobalAchievementPercentagesForApp/v2/?gameid=${appId}`).catch(() => null)
+    ]);
 
-    if (Array.isArray(fetched) && fetched.length > 0) {
-      try { fs.writeFileSync(cacheFile, JSON.stringify(fetched, null, 2), 'utf8'); } catch {}
-      return fetched;
+    const pctMap = new Map();
+    if (pctRes && pctRes.ok) {
+      try {
+        const pctJson = await pctRes.json();
+        for (const row of (pctJson?.achievementpercentages?.achievements || [])) {
+          if (row?.name) pctMap.set(String(row.name).toLowerCase(), Math.round(Number(row.percent) * 10) / 10);
+        }
+      } catch {}
     }
-  } catch (err) {}
+
+    if (pageRes && pageRes.ok) {
+      const html = await pageRes.text();
+      let jsonStr = null;
+      let escaped = true;
+      let grpIdx = html.indexOf('\\"groups\\":[{');
+      let startIdx = grpIdx !== -1 ? html.lastIndexOf('{\\"appid\\":', grpIdx) : -1;
+      if (startIdx === -1) {
+        grpIdx = html.indexOf('"groups":[{');
+        startIdx = grpIdx !== -1 ? html.lastIndexOf('{"appid":', grpIdx) : -1;
+        escaped = false;
+      }
+      if (startIdx !== -1) {
+        const rawSlice = html.slice(startIdx, startIdx + 250000);
+        const unesc = escaped ? rawSlice.replace(/\\"/g, '"').replace(/\\\\/g, '\\') : rawSlice;
+        // Balanced brace extraction
+        let depth = 0;
+        let inStr = false;
+        let esc = false;
+        let endPos = -1;
+        for (let i = 0; i < unesc.length; i++) {
+          const ch = unesc[i];
+          if (esc) { esc = false; continue; }
+          if (ch === '\\') { esc = true; continue; }
+          if (ch === '"') { inStr = !inStr; continue; }
+          if (!inStr) {
+            if (ch === '{') depth++;
+            else if (ch === '}') {
+              depth--;
+              if (depth === 0) { endPos = i + 1; break; }
+            }
+          }
+        }
+        if (endPos > 0) jsonStr = unesc.slice(0, endPos);
+      }
+
+      if (jsonStr) {
+        const parsed = JSON.parse(jsonStr);
+        const flat = [];
+        for (const grp of (parsed.groups || [])) {
+          for (const a of (grp.achievements || [])) {
+            const apiName = a.api_name || a.name;
+            if (!apiName) continue;
+            const pct = pctMap.get(String(apiName).toLowerCase()) ?? null;
+            flat.push({
+              name: apiName,
+              displayName: a.name || apiName,
+              description: a.description || '',
+              icon: a.icon_achieved ? `https://shared.steamstatic.com/community_assets/images/apps/${appId}/${a.icon_achieved}` : `https://shared.steamstatic.com/community_assets/images/apps/${appId}/${apiName}.jpg`,
+              icongray: a.icon_unachieved ? `https://shared.steamstatic.com/community_assets/images/apps/${appId}/${a.icon_unachieved}` : null,
+              points: 50,
+              globalUnlockPercentage: pct,
+              hidden: !!a.hidden
+            });
+          }
+        }
+        if (flat.length > 0) {
+          try { fs.writeFileSync(cacheFile, JSON.stringify(flat, null, 2), 'utf8'); } catch {}
+          return flat;
+        }
+      }
+    }
+  } catch (err) {
+    console.warn(`[Steam Achievements Fallback Error ${appId}]:`, err.message);
+  }
 
   return [];
 }
@@ -4457,6 +4517,35 @@ if ($res -eq [System.Windows.Forms.DialogResult]::OK -and $dialog.SelectedPath) 
     try {
       const iconUrl = await fetchGameIcon(title);
       return sendJson(200, { success: true, iconUrl: iconUrl || null });
+    } catch (e) {
+      return sendJson(500, { success: false, error: e.message });
+    }
+  }
+
+  if (pathname === '/api/companion/status' && req.method === 'GET') {
+    const cfg = loadConfig();
+    return sendJson(200, {
+      success: true,
+      enabled: !!cfg.companionEnabled,
+      activeSessions: Array.from(companionActiveExes.entries()).map(([id, s]) => ({
+        id,
+        title: s.title,
+        exeName: s.exeName,
+        startedAt: s.startedAt
+      }))
+    });
+  }
+
+  if (pathname === '/api/companion/config' && req.method === 'POST') {
+    try {
+      const body = await readBodyJson();
+      const enabled = !!body.enabled;
+      const cfg = loadConfig();
+      cfg.companionEnabled = enabled;
+      saveConfig(cfg);
+      if (enabled) startCompanionWatcher();
+      else stopCompanionWatcher();
+      return sendJson(200, { success: true, enabled });
     } catch (e) {
       return sendJson(500, { success: false, error: e.message });
     }
@@ -8795,6 +8884,116 @@ function flushCachesOnExit() {
 process.on('SIGINT', () => { flushCachesOnExit(); process.exit(0); });
 process.on('SIGTERM', () => { flushCachesOnExit(); process.exit(0); });
 
+let companionTimer = null;
+const companionActiveExes = new Map(); // instId -> { startedAt, title, exeName, exePath, workingDir }
+const IGNORED_COMPANION_EXES = new Set(['cmd.exe', 'powershell.exe', 'explorer.exe', 'node.exe', 'conhost.exe', 'azmeus.exe']);
+
+function getRunningProcessNamesWin() {
+  return new Promise((resolve) => {
+    if (process.platform !== 'win32') return resolve(new Set());
+    execFile('tasklist', ['/FO', 'CSV', '/NH'], { windowsHide: true, timeout: 4000 }, (err, stdout) => {
+      if (err || !stdout) return resolve(new Set());
+      const names = new Set();
+      for (const line of stdout.split(/\r?\n/)) {
+        const m = line.match(/^"([^"]+)"/);
+        if (m && m[1]) names.add(m[1].toLowerCase());
+      }
+      resolve(names);
+    });
+  });
+}
+
+async function runCompanionTick() {
+  const cfg = loadConfig();
+  if (!cfg.companionEnabled) return;
+  const running = await getRunningProcessNamesWin();
+  if (running.size === 0) return;
+
+  const lib = getLibraryInstallations();
+  const libById = new Map(lib.map(i => [String(i.id), i]));
+
+  // Detect newly launched library games (even launched outside AZMEUS)
+  for (const item of lib) {
+    if (!item.executable_path) continue;
+    const exeName = path.basename(item.executable_path).toLowerCase();
+    if (!exeName || IGNORED_COMPANION_EXES.has(exeName)) continue;
+    if (running.has(exeName) && !companionActiveExes.has(String(item.id))) {
+      companionActiveExes.set(String(item.id), {
+        startedAt: Date.now(),
+        title: item.title || exeName,
+        exeName,
+        exePath: item.executable_path,
+        workingDir: item.working_dir || ''
+      });
+    }
+  }
+
+  // Detect exited library games -> record playtime, scan achievements, auto-sync saves
+  let libDirty = false;
+  for (const [instId, sess] of Array.from(companionActiveExes.entries())) {
+    if (running.has(sess.exeName)) continue;
+    companionActiveExes.delete(instId);
+    const elapsedSec = Math.round((Date.now() - sess.startedAt) / 1000);
+    const item = libById.get(instId);
+    if (item && elapsedSec >= 5) {
+      item.total_play_time_seconds = (Number(item.total_play_time_seconds) || 0) + elapsedSec;
+      item.last_played_at = new Date().toISOString();
+      libDirty = true;
+    }
+
+    // Refresh local achievements cache
+    buildAchievementsSummaryPayload({ fast: false }).catch(() => {});
+
+    // Auto-sync saves to connected cloud account
+    try {
+      const cloudState = loadCloudAccountsState();
+      if (cloudState.settings?.autoSyncOnExit && Array.isArray(cloudState.accounts) && cloudState.accounts.length > 0) {
+        const detected = detectSavePathsForGame(sess.title, sess.workingDir, sess.exePath);
+        const savePath = detected[0]?.path || null;
+        if (savePath) {
+          const safeId = instId.replace(/[^a-zA-Z0-9_\-]/g, '_');
+          const mappedAccId = cloudState.gameAccountMap?.[instId] || cloudState.defaultAccountId;
+          const acc = cloudState.accounts.find(a => a.id === mappedAccId) || cloudState.accounts[0];
+          if (acc) {
+            const targetDir = path.join(SAVES_DIR, safeId);
+            if (!fs.existsSync(targetDir)) fs.mkdirSync(targetDir, { recursive: true });
+            const cloudZip = path.join(targetDir, `${safeId}_${Date.now()}.zip`);
+            const escPs = (s) => String(s).replace(/'/g, "''");
+            await new Promise((res) => exec(`powershell -NoProfile -Command "Compress-Archive -LiteralPath '${escPs(savePath)}' -DestinationPath '${escPs(cloudZip)}' -Force"`, { windowsHide: true }, () => res()));
+            await syncGameWithAccount({
+              state: cloudState,
+              account: acc,
+              safeId,
+              rawGameId: instId,
+              title: sess.title,
+              savePath,
+              resolution: 'auto'
+            }).catch(() => {});
+          }
+        }
+      }
+    } catch {}
+  }
+
+  if (libDirty) {
+    try { fs.writeFileSync(path.join(__dirname, 'library_installations.json'), JSON.stringify(lib, null, 2), 'utf8'); } catch {}
+  }
+}
+
+function startCompanionWatcher() {
+  if (companionTimer) return;
+  companionTimer = setInterval(() => {
+    runCompanionTick().catch(() => {});
+  }, 15000);
+}
+
+function stopCompanionWatcher() {
+  if (companionTimer) {
+    clearInterval(companionTimer);
+    companionTimer = null;
+  }
+}
+
 server.listen(PORT, () => {
   const url = `http://localhost:${PORT}`;
   console.log(`=================================================`);
@@ -8818,5 +9017,8 @@ server.listen(PORT, () => {
 
   if (process.platform === 'win32' && process.argv.includes('--open')) {
     exec(`start ${url}`);
+  }
+  if (loadConfig().companionEnabled) {
+    startCompanionWatcher();
   }
 });

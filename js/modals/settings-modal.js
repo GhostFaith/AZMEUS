@@ -16,6 +16,10 @@ GameLinkerApp.prototype.openSettingsModal = function(defaultTab = 'tab-cfg-gener
         }).catch(() => {});
       }
     }
+    const compEl = document.getElementById('cfg-azmeus-companion');
+    if (compEl) {
+      compEl.checked = !!this.settings.companionEnabled;
+    }
     const autoExtEl = document.getElementById('cfg-auto-extract');
     if (autoExtEl) autoExtEl.checked = this.settings.autoExtract !== false;
     const neverSeedEl = document.getElementById('cfg-never-seed');
@@ -131,6 +135,17 @@ GameLinkerApp.prototype.saveSettingsFromForm = function() {
     if (window.__TAURI__?.core?.invoke) {
       window.__TAURI__.core.invoke('set_windows_startup', { enabled: wantWinStart }).catch(() => {});
     }
+    const compEl = document.getElementById('cfg-azmeus-companion');
+    const wantCompanion = compEl ? !!compEl.checked : false;
+    this.settings.companionEnabled = wantCompanion;
+    if (window.__TAURI__?.core?.invoke) {
+      window.__TAURI__.core.invoke('set_companion_mode', { enabled: wantCompanion }).catch(() => {});
+    }
+    apiFetch('/api/companion/config', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ enabled: wantCompanion })
+    }).catch(() => {});
     const autoExtEl = document.getElementById('cfg-auto-extract');
     this.settings.autoExtract = autoExtEl ? autoExtEl.checked : true;
     const neverSeedEl = document.getElementById('cfg-never-seed');

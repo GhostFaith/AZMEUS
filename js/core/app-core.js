@@ -243,6 +243,16 @@ GameLinkerApp.prototype.init = async function() {
       this.startRunningSessionsMonitor();
       this.initGamepadNavigation();
       this.initBigPicture();
+      if (this.settings?.companionEnabled) {
+        if (window.__TAURI__?.core?.invoke) {
+          window.__TAURI__.core.invoke('set_companion_mode', { enabled: true }).catch(() => {});
+        }
+        apiFetch('/api/companion/config', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ enabled: true })
+        }).catch(() => {});
+      }
       window.__AZMEUS_BOOTED__ = true;
     } catch (err) {
       console.error('[Boot Error]', err);
