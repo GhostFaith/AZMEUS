@@ -2341,7 +2341,7 @@ GameLinkerApp.prototype.killGame = async function(installationId) {
       const accData = await accRes.json();
       if (!accData.settings?.autoSyncOnExit || !Array.isArray(accData.accounts) || accData.accounts.length === 0) return;
 
-      const detRes = await apiFetch(`/api/saves/detect?title=${encodeURIComponent(inst.title || '')}&gameId=${encodeURIComponent(inst.id)}&workingDir=${encodeURIComponent(inst.working_dir || '')}`);
+      const detRes = await apiFetch(`/api/saves/detect?title=${encodeURIComponent(inst.title || '')}&gameId=${encodeURIComponent(inst.id)}&workingDir=${encodeURIComponent(inst.working_dir || '')}&exePath=${encodeURIComponent(inst.executable_path || '')}`);
       if (!detRes.ok) return;
       const detData = await detRes.json();
       const savePath = typeof detData.primarySavePath === 'string' ? detData.primarySavePath : detData.primarySavePath?.path;

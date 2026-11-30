@@ -1,7 +1,7 @@
 /**
  * AZMEUS - Multi-Source Desktop Launcher
  * Compiled Modular Bundle (Built from js/ architecture)
- * Generated at: 2026-11-30T01:18:31.620Z
+ * Generated at: 2026-11-30T01:26:52.618Z
  */
 
 // ==========================================================================
@@ -2909,7 +2909,7 @@ GameLinkerApp.prototype.killGame = async function(installationId) {
       const accData = await accRes.json();
       if (!accData.settings?.autoSyncOnExit || !Array.isArray(accData.accounts) || accData.accounts.length === 0) return;
 
-      const detRes = await apiFetch(`/api/saves/detect?title=${encodeURIComponent(inst.title || '')}&gameId=${encodeURIComponent(inst.id)}&workingDir=${encodeURIComponent(inst.working_dir || '')}`);
+      const detRes = await apiFetch(`/api/saves/detect?title=${encodeURIComponent(inst.title || '')}&gameId=${encodeURIComponent(inst.id)}&workingDir=${encodeURIComponent(inst.working_dir || '')}&exePath=${encodeURIComponent(inst.executable_path || '')}`);
       if (!detRes.ok) return;
       const detData = await detRes.json();
       const savePath = typeof detData.primarySavePath === 'string' ? detData.primarySavePath : detData.primarySavePath?.path;
@@ -9013,8 +9013,9 @@ GameLinkerApp.prototype.openModal = async function(id, explicitGame = null) {
       savesSection.classList.remove('hidden');
       const instForSaves = this.getGameInLibrary(game);
       const wd = instForSaves?.working_dir || '';
+      const ep = instForSaves?.executable_path || '';
       this.activeModalSavePath = '';
-      apiFetch(`/api/saves/detect?title=${encodeURIComponent(game.title)}&gameId=${encodeURIComponent(game.id)}&workingDir=${encodeURIComponent(wd)}`)
+      apiFetch(`/api/saves/detect?title=${encodeURIComponent(game.title)}&gameId=${encodeURIComponent(game.id)}&workingDir=${encodeURIComponent(wd)}&exePath=${encodeURIComponent(ep)}`)
         .then(r => r.json())
         .then(data => {
           const pathEl = document.getElementById('saves-detected-path');

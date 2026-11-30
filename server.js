@@ -1652,8 +1652,8 @@ async function getHowLongToBeatData(title) {
 // ============================================================================
 // SAVE GAME DETECTOR & SNAPSHOT ROTATION (Agente 4)
 // ============================================================================
-function detectSavePathsForGame(title, workingDir) {
-  if (!title && !workingDir) return [];
+function detectSavePathsForGame(title, workingDir, exePath = '') {
+  if (!title && !workingDir && !exePath) return [];
   const rawTitle = String(title || '').trim();
   const cleanTitle = cleanTitleForSearch(rawTitle) || rawTitle.replace(/[:\-_—–\.\,\'\"\\\/\|]+/g, ' ').replace(/\s+/g, ' ').trim();
   const noPunct = rawTitle.replace(/[:\-_—–\.\,\'\"\\\/\|]+/g, ' ').replace(/\s+/g, ' ').trim();
@@ -1687,10 +1687,15 @@ function detectSavePathsForGame(title, workingDir) {
   const candidates = new Set();
   const addCand = (p) => { if (p) candidates.add(path.normalize(p)); };
 
-  // 1. Working directory & Recomp / Portable save folders
-  if (workingDir && fs.existsSync(workingDir)) {
+  // 1. Working directory, executable directory & Recomp / Portable save folders
+  const baseDirs = Array.from(new Set([
+    exePath ? path.dirname(exePath) : '',
+    workingDir || ''
+  ].filter(d => d && fs.existsSync(d)).map(d => path.normalize(d))));
+
+  for (const baseDir of baseDirs) {
     for (const sub of ['saves', 'save', 'SaveData', 'SaveGames', 'Saved', 'user\\save', 'user\\saves', 'data\\saves']) {
-      addCand(path.join(workingDir, sub));
+      addCand(path.join(baseDir, sub));
     }
   }
 
@@ -5923,9 +5928,10 @@ if ($res -eq [System.Windows.Forms.DialogResult]::OK -and $dialog.SelectedPath) 
       const title = parsedUrl.searchParams.get('title') || '';
       const gameId = parsedUrl.searchParams.get('gameId') || '';
       const workingDir = parsedUrl.searchParams.get('workingDir') || '';
+      const exePath = parsedUrl.searchParams.get('exePath') || '';
       const mappings = loadSaveMappings();
       const mapped = gameId && mappings[gameId] ? expandPortablePath(mappings[gameId].savePath) : null;
-      const detected = detectSavePathsForGame(title, workingDir);
+      const detected = detectSavePathsForGame(title, workingDir, exePath);
       if (mapped && fs.existsSync(mapped)) {
         const already = detected.some(d => d.path.toLowerCase() === mapped.toLowerCase());
         if (!already) {

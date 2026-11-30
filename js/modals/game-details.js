@@ -160,8 +160,9 @@ GameLinkerApp.prototype.openModal = async function(id, explicitGame = null) {
       savesSection.classList.remove('hidden');
       const instForSaves = this.getGameInLibrary(game);
       const wd = instForSaves?.working_dir || '';
+      const ep = instForSaves?.executable_path || '';
       this.activeModalSavePath = '';
-      apiFetch(`/api/saves/detect?title=${encodeURIComponent(game.title)}&gameId=${encodeURIComponent(game.id)}&workingDir=${encodeURIComponent(wd)}`)
+      apiFetch(`/api/saves/detect?title=${encodeURIComponent(game.title)}&gameId=${encodeURIComponent(game.id)}&workingDir=${encodeURIComponent(wd)}&exePath=${encodeURIComponent(ep)}`)
         .then(r => r.json())
         .then(data => {
           const pathEl = document.getElementById('saves-detected-path');
