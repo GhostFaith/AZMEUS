@@ -1653,43 +1653,179 @@ async function getHowLongToBeatData(title) {
 // SAVE GAME DETECTOR & SNAPSHOT ROTATION (Agente 4)
 // ============================================================================
 function detectSavePathsForGame(title, workingDir) {
-  if (!title) return [];
-  const detected = [];
-  const cleanTitle = title.replace(/[:\-_—–\.\,\'\"\\\/\|]+/g, ' ').trim();
-  const userProf = process.env.USERPROFILE || 'C:\\Users\\' + (process.env.USERNAME || 'User');
+  if (!title && !workingDir) return [];
+  const rawTitle = String(title || '').trim();
+  const cleanTitle = cleanTitleForSearch(rawTitle) || rawTitle.replace(/[:\-_—–\.\,\'\"\\\/\|]+/g, ' ').replace(/\s+/g, ' ').trim();
+  const noPunct = rawTitle.replace(/[:\-_—–\.\,\'\"\\\/\|]+/g, ' ').replace(/\s+/g, ' ').trim();
+  const compactClean = cleanTitle.replace(/\s+/g, '').toLowerCase();
+  const normTokens = (s) => String(s || '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim().split(' ').filter(t => t.length >= 2);
+  const targetTokens = normTokens(cleanTitle);
+
+  const userProf = process.env.USERPROFILE || ('C:\\Users\\' + (process.env.USERNAME || 'User'));
   const appData = process.env.APPDATA || path.join(userProf, 'AppData', 'Roaming');
   const localAppData = process.env.LOCALAPPDATA || path.join(userProf, 'AppData', 'Local');
+  const localLow = path.join(userProf, 'AppData', 'LocalLow');
+  const publicDocs = path.join(process.env.PUBLIC || 'C:\\Users\\Public', 'Documents');
+  const oneDrive = process.env.OneDrive || process.env.OneDriveConsumer || '';
 
-  const candidates = [
-    path.join(userProf, 'Saved Games', cleanTitle),
-    path.join(userProf, 'Saved Games', title),
-    path.join(userProf, 'Documents', 'My Games', cleanTitle),
-    path.join(userProf, 'Documents', 'My Games', title),
-    path.join(userProf, 'Documents', cleanTitle),
-    path.join(appData, cleanTitle),
-    path.join(localAppData, cleanTitle)
+  const titleVariants = Array.from(new Set([
+    cleanTitle,
+    noPunct,
+    rawTitle,
+    cleanTitle.replace(/\s+/g, ''),
+    cleanTitle.replace(/\s+/g, '_'),
+    cleanTitle.replace(/\s+/g, '-')
+  ].filter(Boolean)));
+
+  const docRoots = Array.from(new Set([
+    path.join(userProf, 'Documents'),
+    path.join(userProf, 'Documentos'),
+    oneDrive ? path.join(oneDrive, 'Documents') : '',
+    oneDrive ? path.join(oneDrive, 'Documentos') : ''
+  ].filter(Boolean)));
+
+  const candidates = new Set();
+  const addCand = (p) => { if (p) candidates.add(path.normalize(p)); };
+
+  // 1. Working directory & Recomp / Portable save folders
+  if (workingDir && fs.existsSync(workingDir)) {
+    for (const sub of ['saves', 'save', 'SaveData', 'SaveGames', 'Saved', 'user\\save', 'user\\saves', 'data\\saves']) {
+      addCand(path.join(workingDir, sub));
+    }
+  }
+
+  // 2. Direct standard Windows save roots
+  for (const tv of titleVariants) {
+    addCand(path.join(userProf, 'Saved Games', tv));
+    addCand(path.join(appData, tv));
+    addCand(path.join(appData, tv, 'Saved', 'SaveGames'));
+    addCand(path.join(localAppData, tv));
+    addCand(path.join(localAppData, tv, 'Saved', 'SaveGames'));
+    addCand(path.join(localLow, tv));
+    for (const dr of docRoots) {
+      addCand(path.join(dr, 'My Games', tv));
+      addCand(path.join(dr, tv));
+    }
+  }
+
+  // 3. Scan 1-level publisher folders under LocalLow, Roaming, Local, Saved Games, My Games (e.g. Team Cherry\Hollow Knight Silksong)
+  const matchesTitleFuzzy = (folderName) => {
+    const fnCompact = folderName.toLowerCase().replace(/[^a-z0-9]/g, '');
+    if (!fnCompact || fnCompact.length < 4) return 0;
+    if (fnCompact === compactClean) return 100;
+    const fTokens = normTokens(folderName);
+    if (targetTokens.length === 0 || fTokens.length === 0) return 0;
+    let hits = 0;
+    for (const t of targetTokens) {
+      if (fTokens.includes(t)) hits++;
+    }
+    const ratio = hits / Math.max(targetTokens.length, fTokens.length);
+    if (hits === targetTokens.length && fTokens.length === targetTokens.length) return 95;
+    if (ratio >= 0.75) return Math.round(ratio * 80);
+    return 0;
+  };
+
+  const scanRoots = [
+    localLow,
+    appData,
+    localAppData,
+    path.join(userProf, 'Saved Games'),
+    ...docRoots.map(dr => path.join(dr, 'My Games'))
   ];
 
-  if (workingDir) {
-    candidates.push(path.join(workingDir, 'saves'));
-    candidates.push(path.join(workingDir, 'save'));
-    candidates.push(path.join(workingDir, 'SaveData'));
+  const scoredCandidates = [];
+  for (const root of scanRoots) {
+    if (!fs.existsSync(root)) continue;
+    let level1 = [];
+    try { level1 = fs.readdirSync(root, { withFileTypes: true }); } catch { continue; }
+    for (const d1 of level1) {
+      if (!d1.isDirectory()) continue;
+      const p1 = path.join(root, d1.name);
+      const s1 = matchesTitleFuzzy(d1.name);
+      if (s1 >= 70) {
+        addCand(p1);
+        scoredCandidates.push({ path: p1, score: s1 });
+        // Check Unreal Saved\SaveGames inside
+        const ueSave = path.join(p1, 'Saved', 'SaveGames');
+        if (fs.existsSync(ueSave)) {
+          addCand(ueSave);
+          scoredCandidates.push({ path: ueSave, score: s1 + 10 });
+        }
+      }
+      // Check level-2 (Studio\Game)
+      if (/^(microsoft|windows|temp|cache|packages|programs|google|mozilla|discord|nvidia|amd|intel|electron|node)/i.test(d1.name)) continue;
+      let level2 = [];
+      try { level2 = fs.readdirSync(p1, { withFileTypes: true }); } catch { continue; }
+      for (const d2 of level2) {
+        if (!d2.isDirectory()) continue;
+        const s2 = matchesTitleFuzzy(d2.name);
+        if (s2 >= 70) {
+          const p2 = path.join(p1, d2.name);
+          addCand(p2);
+          scoredCandidates.push({ path: p2, score: s2 + 5 });
+        }
+      }
+    }
   }
 
-  for (const c of candidates) {
-    try {
-      if (fs.existsSync(c)) {
-        const stat = fs.statSync(c);
-        detected.push({
-          path: c,
-          isDirectory: stat.isDirectory(),
-          sizeBytes: stat.size,
-          lastModified: stat.mtime.toISOString()
-        });
+  // 4. Steam AppID based saves (Goldberg / GSE / CODEX / EMPRESS / Steam userdata)
+  try {
+    let matchedAppId = null;
+    const appIdCache = getSteamAppIdsCache();
+    const cleanLower = cleanTitle.toLowerCase();
+    for (const [k, v] of Object.entries(appIdCache || {})) {
+      if (v && k.toLowerCase() === cleanLower) {
+        matchedAppId = String(v);
+        break;
       }
+    }
+    if (matchedAppId) {
+      addCand(path.join(appData, 'Goldberg SteamEmu Saves', matchedAppId));
+      addCand(path.join(appData, 'GSE Saves', matchedAppId));
+      addCand(path.join(publicDocs, 'Steam', 'CODEX', matchedAppId));
+      addCand(path.join(publicDocs, 'EMPRESS', matchedAppId));
+      addCand(path.join(appData, 'Steam', 'CODEX', matchedAppId));
+      for (const steamDir of ['C:\\Program Files (x86)\\Steam\\userdata', 'D:\\Steam\\userdata']) {
+        if (fs.existsSync(steamDir)) {
+          for (const uid of fs.readdirSync(steamDir)) {
+            addCand(path.join(steamDir, uid, matchedAppId, 'remote'));
+          }
+        }
+      }
+    }
+  } catch {}
+
+  const scoreMap = new Map(scoredCandidates.map(x => [path.normalize(x.path), x.score]));
+  const detected = [];
+  const seen = new Set();
+
+  for (const c of candidates) {
+    const norm = path.normalize(c);
+    if (seen.has(norm.toLowerCase())) continue;
+    seen.add(norm.toLowerCase());
+    try {
+      if (!fs.existsSync(norm)) continue;
+      const stat = fs.statSync(norm);
+      if (!stat.isDirectory()) continue;
+      let hasFiles = false;
+      try {
+        const entries = fs.readdirSync(norm);
+        hasFiles = entries.length > 0;
+      } catch {}
+      if (!hasFiles) continue;
+      detected.push({
+        path: norm,
+        isDirectory: true,
+        sizeBytes: stat.size,
+        lastModified: stat.mtime.toISOString(),
+        _score: (scoreMap.get(norm) || 80) + (workingDir && norm.startsWith(path.normalize(workingDir)) ? 20 : 0),
+        _mtime: stat.mtimeMs
+      });
     } catch {}
   }
-  return detected;
+
+  detected.sort((a, b) => (b._score - a._score) || (b._mtime - a._mtime));
+  return detected.map(({ _score, _mtime, ...rest }) => rest);
 }
 
 function rotateSnapshots(gameId, maxSnapshots = 5) {
