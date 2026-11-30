@@ -1,7 +1,7 @@
 /**
  * AZMEUS - Multi-Source Desktop Launcher
  * Compiled Modular Bundle (Built from js/ architecture)
- * Generated at: 2026-11-30T01:39:59.798Z
+ * Generated at: 2026-11-30T01:45:20.838Z
  */
 
 // ==========================================================================
@@ -252,6 +252,7 @@ const I18N_DICT = {
     btnDeleteAllSources: 'Apagar Todas as Fontes',
     profileCentralTitle: 'Central do Jogador & Contas',
     chkWindowsStartup: 'Iniciar o AZMEUS automaticamente com o Windows',
+    chkAzmeusCompanion: 'AZMEUS Companion — Monitorizar tempo de jogo, conquistas e auto-sync de saves em segundo plano mesmo com a janela fechada',
     chkAutoExtract: 'Extrair automaticamente ficheiros compactados (.zip/.rar/.7z) ao concluir download',
     chkNeverSeed: 'Nunca semear (Seeding) torrents após concluir o download',
     lblMaxDlKbps: 'Limite Máximo de Download (KB/s):',
@@ -498,6 +499,7 @@ const I18N_DICT = {
     btnDeleteAllSources: 'Delete All Sources',
     profileCentralTitle: 'Player Hub & Accounts',
     chkWindowsStartup: 'Start AZMEUS automatically with Windows',
+    chkAzmeusCompanion: 'AZMEUS Companion — Track playtime, achievements & auto-sync saves in background even when window is closed',
     chkAutoExtract: 'Automatically extract compressed archives (.zip/.rar/.7z) after download',
     chkNeverSeed: 'Never seed torrents after download finishes',
     lblMaxDlKbps: 'Max Download Speed Limit (KB/s):',
@@ -811,6 +813,16 @@ GameLinkerApp.prototype.init = async function() {
       this.startRunningSessionsMonitor();
       this.initGamepadNavigation();
       this.initBigPicture();
+      if (this.settings?.companionEnabled) {
+        if (window.__TAURI__?.core?.invoke) {
+          window.__TAURI__.core.invoke('set_companion_mode', { enabled: true }).catch(() => {});
+        }
+        apiFetch('/api/companion/config', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ enabled: true })
+        }).catch(() => {});
+      }
       window.__AZMEUS_BOOTED__ = true;
     } catch (err) {
       console.error('[Boot Error]', err);
@@ -10581,6 +10593,10 @@ GameLinkerApp.prototype.openSettingsModal = function(defaultTab = 'tab-cfg-gener
         }).catch(() => {});
       }
     }
+    const compEl = document.getElementById('cfg-azmeus-companion');
+    if (compEl) {
+      compEl.checked = !!this.settings.companionEnabled;
+    }
     const autoExtEl = document.getElementById('cfg-auto-extract');
     if (autoExtEl) autoExtEl.checked = this.settings.autoExtract !== false;
     const neverSeedEl = document.getElementById('cfg-never-seed');
@@ -10696,6 +10712,17 @@ GameLinkerApp.prototype.saveSettingsFromForm = function() {
     if (window.__TAURI__?.core?.invoke) {
       window.__TAURI__.core.invoke('set_windows_startup', { enabled: wantWinStart }).catch(() => {});
     }
+    const compEl = document.getElementById('cfg-azmeus-companion');
+    const wantCompanion = compEl ? !!compEl.checked : false;
+    this.settings.companionEnabled = wantCompanion;
+    if (window.__TAURI__?.core?.invoke) {
+      window.__TAURI__.core.invoke('set_companion_mode', { enabled: wantCompanion }).catch(() => {});
+    }
+    apiFetch('/api/companion/config', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ enabled: wantCompanion })
+    }).catch(() => {});
     const autoExtEl = document.getElementById('cfg-auto-extract');
     this.settings.autoExtract = autoExtEl ? autoExtEl.checked : true;
     const neverSeedEl = document.getElementById('cfg-never-seed');

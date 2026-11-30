@@ -1566,10 +1566,21 @@ fn terminate_spawned_backend() {
     }
 }
 
+static COMPANION_MODE_ENABLED: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
+
+#[tauri::command]
+fn set_companion_mode(enabled: bool) {
+    COMPANION_MODE_ENABLED.store(enabled, std::sync::atomic::Ordering::Relaxed);
+}
+
 #[tauri::command]
 fn app_close(window: tauri::Window) {
-    terminate_spawned_backend();
-    let _ = window.close();
+    if COMPANION_MODE_ENABLED.load(std::sync::atomic::Ordering::Relaxed) {
+        let _ = window.hide();
+    } else {
+        terminate_spawned_backend();
+        let _ = window.close();
+    }
 }
 
 fn percent_encode_query(input: &str) -> String {
@@ -1821,9 +1832,18 @@ pub fn run() {
             let _ = tray_builder.build(app)?;
             Ok(())
         })
-        .on_window_event(|_window, event| {
-            if let tauri::WindowEvent::Destroyed = event {
-                terminate_spawned_backend();
+        .on_window_event(|window, event| {
+            match event {
+                tauri::WindowEvent::CloseRequested { api, .. } => {
+                    if COMPANION_MODE_ENABLED.load(std::sync::atomic::Ordering::Relaxed) {
+                        api.prevent_close();
+                        let _ = window.hide();
+                    }
+                }
+                tauri::WindowEvent::Destroyed => {
+                    terminate_spawned_backend();
+                }
+                _ => {}
             }
         })
         .invoke_handler(tauri::generate_handler![
@@ -1854,7 +1874,8 @@ pub fn run() {
             app_open_url,
             fetch_game_cover,
             get_windows_startup,
-            set_windows_startup
+            set_windows_startup,
+            set_companion_mode
         ])
         .build(tauri::generate_context!())
         .expect("error while building tauri application")
