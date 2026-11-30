@@ -859,7 +859,7 @@ GameLinkerApp.prototype.getGameById = function(id) {
         const hasMagnet = uris.some(u => u.startsWith('magnet:'));
         const hasDirect = uris.some(u => u.startsWith('http://') || u.startsWith('https://'));
         const isRecomp = libItem.platform === 'recomp' || !!libItem.is_recomp;
-        const cleanKey = cleanLibTitle || rawTitle || 'game';
+        const cleanKey = canonLibKey || rawTitle || 'game';
 
         return {
           id: libItem.id,
