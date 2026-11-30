@@ -1,7 +1,7 @@
 /**
  * AZMEUS - Multi-Source Desktop Launcher
  * Compiled Modular Bundle (Built from js/ architecture)
- * Generated at: 2026-11-30T01:37:57.490Z
+ * Generated at: 2026-11-30T01:39:59.798Z
  */
 
 // ==========================================================================
@@ -9988,6 +9988,9 @@ GameLinkerApp.prototype.loadModalGameAchievements = async function(game) {
     this.modalAchievementsFilter = 'all';
     this.modalAchievementsQuery = '';
     grid.innerHTML = '';
+    if (pillsWrap) pillsWrap.innerHTML = '';
+    if (progressFill) progressFill.style.width = '0%';
+    if (progressText) progressText.textContent = this.currentLang === 'en-US' ? '0 / 0 Achievements' : '0 / 0 Conquistas';
 
     const achBadge = document.getElementById('gd-tab-ach-badge');
     if (achBadge) { achBadge.classList.add('hidden'); achBadge.textContent = '0'; }
@@ -10010,10 +10013,11 @@ GameLinkerApp.prototype.loadModalGameAchievements = async function(game) {
       const data = await res.json();
       const achievements = data.achievements || [];
       if (achievements.length === 0) {
+        const isEn = this.currentLang === 'en-US';
         section.classList.remove('hidden');
-        if (progressText) progressText.textContent = '0 / 0 Conquistas';
+        if (progressText) progressText.textContent = isEn ? '0 / 0 Achievements' : '0 / 0 Conquistas';
         if (progressFill) progressFill.style.width = '0%';
-        grid.innerHTML = '<div style="grid-column:1/-1;color:var(--text-muted);font-size:0.85rem;padding:1.5rem;text-align:center;">Nenhuma conquista encontrada para este título.</div>';
+        grid.innerHTML = `<div style="grid-column:1/-1;color:var(--text-muted);font-size:0.85rem;padding:1.5rem;text-align:center;">${isEn ? 'No achievements found for this title.' : 'Nenhuma conquista encontrada para este título.'}</div>`;
         return;
       }
 
