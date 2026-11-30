@@ -1953,7 +1953,7 @@ function defaultCloudAccountsState() {
     settings: {
       autoSyncOnExit: true,
       checkBeforeLaunch: true,
-      maxSnapshotsPerGame: 5,
+      maxSnapshotsPerGame: 3,
       maxSaveSizeMB: 250,
       excludeTempFiles: true
     },
@@ -5973,7 +5973,7 @@ if ($res -eq [System.Windows.Forms.DialogResult]::OK -and $dialog.SelectedPath) 
       if (!fs.existsSync(targetDir)) fs.mkdirSync(targetDir, { recursive: true });
 
       const cloudState = loadCloudAccountsState();
-      const maxSnaps = Number(cloudState.settings?.maxSnapshotsPerGame) || 5;
+      const maxSnaps = Number(cloudState.settings?.maxSnapshotsPerGame) || 3;
       const maxMB = Number(cloudState.settings?.maxSaveSizeMB) || 250;
       const excludeTemp = cloudState.settings?.excludeTempFiles !== false;
 
@@ -6020,7 +6020,7 @@ if ($res -eq [System.Windows.Forms.DialogResult]::OK -and $dialog.SelectedPath) 
       if (!id) return sendJson(400, { success: false, error: 'ID de jogo obrigatório' });
       const safeId = id.replace(/[^a-zA-Z0-9_\-]/g, '_');
       const cloudState = loadCloudAccountsState();
-      const maxSnaps = Number(cloudState.settings?.maxSnapshotsPerGame) || 5;
+      const maxSnaps = Number(cloudState.settings?.maxSnapshotsPerGame) || 3;
       const snapshots = rotateSnapshots(safeId, maxSnaps);
       const meta = getGameSaveMeta(safeId);
       const assignedAccountId = cloudState.gameAccountMap?.[id] || null;

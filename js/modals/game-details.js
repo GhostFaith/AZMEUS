@@ -1194,7 +1194,9 @@ GameLinkerApp.prototype.loadModalGameAchievements = async function(game) {
             pillsWrap.querySelectorAll('.game-ach-pill-btn').forEach(b => b.classList.remove('active'));
             btn.classList.add('active');
             this.modalAchievementsFilter = btn.dataset.filter;
-            this.renderModalGameAchievementsGrid();
+            this.modalAchievementsFilter = 'all';
+      this.modalAchievementsQuery = '';
+      this.renderModalGameAchievementsGrid();
           };
         });
       }
@@ -1203,10 +1205,14 @@ GameLinkerApp.prototype.loadModalGameAchievements = async function(game) {
         searchInput.value = '';
         searchInput.oninput = (e) => {
           this.modalAchievementsQuery = e.target.value.toLowerCase().trim();
-          this.renderModalGameAchievementsGrid();
+          this.modalAchievementsFilter = 'all';
+      this.modalAchievementsQuery = '';
+      this.renderModalGameAchievementsGrid();
         };
       }
 
+      this.modalAchievementsFilter = 'all';
+      this.modalAchievementsQuery = '';
       this.renderModalGameAchievementsGrid();
     } catch (e) {
       if (section) section.classList.add('hidden');
