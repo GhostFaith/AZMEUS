@@ -12,7 +12,7 @@ async function main() {
     process.exit(1);
   }
 
-  const repo = 'Ghost-Faith/AZMEUS';
+  const repo = 'GhostFaith/AZMEUS';
   const tag = 'v1.0.0-alpha';
 
   // 1. Verify executable exists
