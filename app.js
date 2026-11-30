@@ -1,7 +1,7 @@
 /**
  * AZMEUS - Multi-Source Desktop Launcher
  * Compiled Modular Bundle (Built from js/ architecture)
- * Generated at: 2026-11-30T01:32:26.878Z
+ * Generated at: 2026-11-30T01:37:57.490Z
  */
 
 // ==========================================================================
@@ -9984,6 +9984,10 @@ GameLinkerApp.prototype.loadModalGameAchievements = async function(game) {
     const pillsWrap = document.getElementById('modal-game-ach-filter-pills');
     const searchInput = document.getElementById('modal-game-ach-search');
     if (!section || !grid) return;
+    this.modalAchievements = [];
+    this.modalAchievementsFilter = 'all';
+    this.modalAchievementsQuery = '';
+    grid.innerHTML = '';
 
     const achBadge = document.getElementById('gd-tab-ach-badge');
     if (achBadge) { achBadge.classList.add('hidden'); achBadge.textContent = '0'; }
@@ -12527,20 +12531,28 @@ GameLinkerApp.prototype.refreshSavesList = async function(gameId) {
               if (t > g.latestMs) g.latestMs = t;
             });
 
+            const fmtDateTime = (msOrIso) => {
+              if (!msOrIso) return '';
+              try {
+                return new Date(msOrIso).toLocaleString(this.currentLang === 'en-US' ? 'en-US' : 'pt-PT', {
+                  day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit'
+                });
+              } catch { return this.formatDate(msOrIso); }
+            };
             const groups = Array.from(groupsMap.values()).sort((a, b) => b.latestMs - a.latestMs);
             groups.forEach((g, idx) => {
               const sz = g.totalSize > 1024 * 1024 ? `${(g.totalSize / (1024 * 1024)).toFixed(2)} MB` : `${Math.max(1, Math.round(g.totalSize / 1024))} KB`;
-              const dt = g.latestMs ? this.formatDate(new Date(g.latestMs).toISOString()) : '';
+              const dt = g.latestMs ? fmtDateTime(g.latestMs) : '';
               cloudHtml += `
                 <details style="margin-bottom:0.45rem; background:rgba(255,255,255,0.025); border:1px solid var(--border-subtle); border-radius:8px; padding:0.45rem 0.65rem;">
                   <summary style="cursor:pointer; display:flex; justify-content:space-between; align-items:center; gap:0.5rem; list-style:none;">
                     <span style="font-size:0.8rem; font-weight:600; color:var(--text-primary);">💾 ${this.escapeHtml(g.label || `Save ${idx + 1}`)}</span>
-                    <span style="font-size:0.72rem; color:var(--text-muted);">${dt ? `Atualizado em ${dt} • ` : ''}${g.items.length} ficheiro(s) • <strong style="color:var(--accent-cyan);">${sz}</strong></span>
+                    <span style="font-size:0.72rem; color:var(--text-muted);">${dt ? `${this.currentLang === 'en-US' ? 'Updated' : 'Atualizado'} ${dt} • ` : ''}${g.items.length} ${this.currentLang === 'en-US' ? 'file(s)' : 'ficheiro(s)'} • <strong style="color:var(--accent-cyan);">${sz}</strong></span>
                   </summary>
                   <div style="margin-top:0.5rem; padding-top:0.45rem; border-top:1px solid rgba(255,255,255,0.06); display:flex; flex-direction:column; gap:0.3rem;">
                     ${g.items.map(f => {
                       const fsz = f.size > 1024 * 1024 ? `${(f.size / (1024 * 1024)).toFixed(2)} MB` : `${Math.max(1, Math.round((f.size || 0) / 1024))} KB`;
-                      const fdt = f.modifiedTime ? this.formatDate(f.modifiedTime) : '';
+                      const fdt = f.modifiedTime ? fmtDateTime(f.modifiedTime) : '';
                       return `<div style="display:flex; justify-content:space-between; font-size:0.74rem; color:var(--text-secondary);"><span>📄 ${this.escapeHtml(f.name || f.relPath)}${fdt ? ` • ${fdt}` : ''}</span><span style="font-family:var(--font-mono); color:var(--accent-cyan);">${fsz}</span></div>`;
                     }).join('')}
                   </div>
