@@ -1,11 +1,19 @@
 # AZMEUS — Task & Session Continuity Context (TASK_CONTEXT.md)
 
-*Last Updated: 2026-11-30*
+*Last Updated: 2026-12-03*
 
 ---
 
 ## 1. Current Project State
-- **Status**: Production-ready, optimized (RAM, startup, rendering & HTTP gzip), compiled (`AZMEUS.exe`), backed up at `d:\Code Antigravity\AZMEUS_Backup_2026-11-26`, and verified with 38/38 API tests + headless Edge CDP suite.
+- **Status**: Production-ready, optimized (RAM, startup, rendering & HTTP gzip), compiled (`AZMEUS.exe`), backed up at `d:\Code Antigravity\AZMEUS - design antigo` (pre-v2 design) and `d:\Code Antigravity\AZMEUS_Backup_2026-11-26`, and verified with headless Edge CDP suite across all views (`01`..`09`).
+- **Design System**: **AZMEUS Minimalist v2** (from Penpot `AZMEUS Design`) is now the principal/default theme (`azmeus-v2`), with **AZMEUS First design** (`first-design`) and its variants (`obsidian`, `neon-violet`) preserved in Settings. Zero emojis across the entire UI (`index.html`, `js/`, `styles/`) — replaced by Lucide-style SVG icons (`window.azIcon(...)` in `js/utils/dom.js`).
+- **New v2 Features Implemented**:
+  - **Shell (`styles/layout/`, `server.js`, `js/core/app-core.js`)**: `#sidebar-disk-widget` powered by `GET /api/disk-space` (`fs.statfsSync`), topbar live `#topbar-net-pill` (`MB/s`), and compact Quick Launch status dots.
+  - **Grid `2:3` & Compact List `92:43`**: `2:3` SteamGridDB portrait cards in Grid mode (`01`, `02`, `03`) with `READY`/`INSTALLED` pills, achievement bar, and HLTB badges; `190×89px` (`01B`/`03B` Home/Library) and `150×70px` (`02B` Catalogue) horizontal `92:43` covers in Compact List mode; Catalogue quick-filter chips (`All`, `Installed`, `RecompHub`, `Controller Ready`, `2024–2026`).
+  - **Downloads (`04`)**: KPI strip + live 60s SVG bandwidth sparkline with Peak MB/s.
+  - **Game Details (`05`)**: `Controller Ready` pill, HLTB Main/Extras strip, 4-thumbnail Screenshots strip (`GET /api/screenshots?title=...` in `server.js` via `resolveSteamAppId` + Steam Store `appdetails`), 2-column Sources & Achievements layout without browser links.
+  - **Player Profile (`06` & `06B`)**: Detected Emulators 2×2 grid (`RUNE`, `OnlineFix`, `Goldberg / GSE Saves`, `CODEX / FLT`), Recently Unlocked 3-card strip, 7-day Weekly Playtime chart, Completion Milestones progress card, game-filter carousel, and Reveal Secret cyber toggle switch.
+  - **Settings (`07` & `07B`) & Modals (`08` Big Picture, `09` Modals)**: 2-column General & Downloads/Paths cards with cyber toggle switches, Recomp ROM directory, concurrency/seed/SHA-256 selectors, DMCA Safe Harbor About card, zero-emoji Big Picture category tabs (`Início`, `Installed`, `Favorites`, `RecompHub`, `Recent`, `All`, `Downloads`), and minimalist `#0d1017` modal styling.
 - **Official Website Repository**: Cloned and isolated at `d:\Code Antigravity\AZMEUS-website` (GitHub: `GhostFaith/AZMEUS-website`). Fully decoupled from desktop launcher codebase to prevent any platform risk or cross-contamination. Configured with Vercel Web Analytics (`@vercel/analytics`).
 - **Desktop Wrapper**: Tauri v2 (`AZMEUS.exe`) compiles cleanly via `build-tauri.bat`.
 - **Catalog Architecture**: Neutral client model (Stremio / Hydra model). 0 bundled piracy sources. Clean by default, with support for official legal recompilations (RecompLauncher Hub) and user-added external JSON repositories.
@@ -35,6 +43,12 @@
 6. **Correção do falso 100% em Downloads Diretos (DDL)**:
    - `server.js`: progresso real via `Content-Length`/`Content-Range` ou sonda `HEAD`; barra indeterminada quando o tamanho é desconhecido; validação do tamanho em disco antes de marcar `completed`; tratamento de `aborted`/`close`/timeout; retries automáticos (3x) e retoma com `Range` sobre ficheiro `.part`; pausa já não descarta chunks em voo; nomes saneados e `Content-Disposition` consistente com `file_path`.
    - `src-tauri/src/lib.rs`: sonda `HEAD` para tamanho total, validação `downloaded == total` antes de concluir, emissão do progresso final, pausa com `Condvar` (sem busy-wait) e remoção do `downloaded_bytes = total` fabricado.
+7. **Auditoria 1:1 Penpot & Correções em Tempo Real (2026-12-03)**:
+   - **Downloads & Topbar em Tempo Real (0 cliques)**: Extraído `updateLiveNetworkMetrics()` e `startGlobalLiveSpeedLoop()` (1s) em `js/views/downloads-view.js`, polling ativo a `1000ms` em `js/services/downloads.js`, suporte a `speed_bytes_per_sec` de DDL + `downloadSpeed` de Torrent, sparkline de 60 amostras (`#dl-sparkline-polyline` + `#dl-sparkline-peak`), KPIs ao vivo por DOM direto e atualização global de `#topbar-net-speed` / `#topbar-net-pill` em qualquer página (incluindo eventos `download://progress` em `js/core/app-core.js`).
+   - **Home Compact List (`01B`) & Disco (`NVMe`)**: `renderHomeInstalledCard()` e `renderHomeCard()` em `js/views/home-view.js` agora renderizam botões `Play Now`/`Download`, `Details` e `Heart` no modo Compact List `92:43`; `/api/disk-space` em `server.js` exibe `NVMe <Drive>:`.
+   - **Modais (`09 · Modals & Sub-flows`)**: Bordas `#262D3D`, fundo `#0D1017`, `border-radius: 14px`, pílulas de passos (`1. Select ROM`, `2. Verify Hash`, `3. Compile Native`) e destaque `#8B5CF6` em `#recomp-setup-modal`, abas pill em `#artwork-picker-modal`, e diálogo de confirmação danger em `styles/modals/modal-base.css`, `styles/modals/game-details.css` e `index.html`.
+   - **Perfil (`Detected Emulators`)**: `/api/achievements/all` em `server.js` agora verifica os diretórios reais em disco (`RUNE`, `OnlineFix`, `Goldberg / GSE Saves`, `CODEX / FLT`) e devolve `detectedEmulators` isolado das fontes JSON em `js/modals/profiles-modal.js`.
+   - **Catálogo (`Installed` O(1))**: Adicionado `_libByCanonTitle` (`Map`) em `rebuildLibraryIndex()` + cache `_canonKey` em `js/storage/storage.js` e filtragem única em `applyFiltersAndSort()` (`js/views/catalog-view.js`, `js/core/app-core.js`), reduzindo o filtro `Installed` para `~7.8 ms` em 34.521 jogos.
    - Frontend modular: `js/services/downloads.js`, `js/views/downloads-view.js`, `js/core/app-core.js` — barra indeterminada, estados/percentagens consistentes, re-render apenas em mudança de estado e proteção contra eventos Tauri atrasados a reverter a pausa.
    - CSS: `styles/pages/downloads.css` ganhou `.download-progress-fill.indeterminate` com animação.
 

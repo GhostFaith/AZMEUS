@@ -103,10 +103,10 @@
   display: inline-block;
 }
 
-/* Capa do Jogo na Visualização em Tabela (Formato SteamGrid 92:43 Horizontal Ampliado +20%) */
+/* Capa do Jogo na Visualização em Tabela (Formato SteamGrid 92:43 Compact List Penpot 02B) */
 .table-cover-wrap {
-  width: 230px;
-  height: 108px;
+  width: 150px;
+  height: 70px;
   aspect-ratio: 92 / 43;
   border-radius: var(--radius-sm);
   overflow: hidden;

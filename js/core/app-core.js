@@ -198,7 +198,7 @@ class GameLinkerApp {
 
 GameLinkerApp.prototype.init = async function() {
     this.initSplashScreen();
-    this.applyTheme(this.settings?.theme || 'oled');
+    this.applyTheme(this.settings?.theme || 'azmeus-v2');
     this.initTitlebar();
     this.setupCoverObserver();
     this.bindEvents();
@@ -209,6 +209,7 @@ GameLinkerApp.prototype.init = async function() {
     this.setLanguage(this.currentLang);
     this.startTorrentPolling();
     this.startDirectDownloadPolling();
+    this.startGlobalLiveSpeedLoop?.();
 
     // Sincronizar botões de modo de visualização (Grelha vs Lista)
     if (this.viewMode === 'list') {
@@ -236,6 +237,7 @@ GameLinkerApp.prototype.init = async function() {
       ]);
       await this.loadData().catch(err => console.warn('[Boot] loadData warning:', err));
       this.renderSidebarLibraryList?.();
+      this.refreshDiskSpaceWidget?.();
       if (this.clientCoverCache.size === 0 && this.clientHeroCache.size === 0 && this.clientLogoCache.size === 0) {
         setTimeout(() => { this.preloadCoversCache().catch(() => {}); }, 1200);
       }
@@ -1039,7 +1041,47 @@ GameLinkerApp.prototype.bindEvents = function() {
     });
 
     if (this.dom.btnResetFilters) {
-      this.dom.btnResetFilters.addEventListener('click', () => this.resetAllFilters());
+      this.dom.btnResetFilters.addEventListener('click', () => {
+        this.catalogQuickChip = 'all';
+        document.querySelectorAll('.catalog-qchip').forEach(c => c.classList.toggle('active', c.dataset.qchip === 'all'));
+        this.resetAllFilters();
+      });
+    }
+
+    const qchipsWrap = document.getElementById('catalog-quick-chips');
+    if (qchipsWrap) {
+      qchipsWrap.addEventListener('click', (e) => {
+        const chip = e.target.closest('.catalog-qchip');
+        if (!chip) return;
+        qchipsWrap.querySelectorAll('.catalog-qchip').forEach(c => c.classList.remove('active'));
+        chip.classList.add('active');
+        const mode = chip.dataset.qchip || 'all';
+        this.catalogQuickChip = mode;
+        if (mode === 'all') {
+          this.resetAllFilters();
+          return;
+        }
+        if (mode === 'installed') {
+          if (this.dom.platformSelect) this.dom.platformSelect.value = 'all';
+          this.currentPlatform = 'all';
+          this.applyFiltersAndSort();
+        } else if (mode === 'recomp') {
+          if (this.dom.platformSelect) this.dom.platformSelect.value = 'recomp';
+          this.currentPlatform = 'recomp';
+          this.applyFiltersAndSort();
+        } else if (mode === 'controller') {
+          if (this.dom.platformSelect) this.dom.platformSelect.value = 'all';
+          this.currentPlatform = 'all';
+          this.applyFiltersAndSort();
+        } else if (mode === 'recent') {
+          if (this.dom.yearMinRange) this.dom.yearMinRange.value = '2024';
+          if (this.dom.yearMaxRange) this.dom.yearMaxRange.value = '2026';
+          this.minYear = 2024;
+          this.maxYear = 2026;
+          if (this.dom.yearRangeDisplay) this.dom.yearRangeDisplay.textContent = '2024 - 2026';
+          this.applyFiltersAndSort();
+        }
+      });
     }
 
     if (this.dom.genreSelect) {
@@ -1125,6 +1167,7 @@ GameLinkerApp.prototype.bindEvents = function() {
         this.render();
       }
     };
+    this.setViewMode = setViewMode;
 
     this.dom.btnViewGrid.addEventListener('click', () => setViewMode('grid'));
     this.dom.btnViewList.addEventListener('click', () => setViewMode('list'));
@@ -1638,7 +1681,7 @@ GameLinkerApp.prototype.bindEvents = function() {
         if (fillEl) fillEl.style.width = '10%';
         if (spinnerEl) {
           spinnerEl.classList.add('recomp-spinner');
-          spinnerEl.textContent = '⚙️';
+          spinnerEl.innerHTML = azIcon('cpu', 20);
         }
 
         try {
@@ -1666,9 +1709,9 @@ GameLinkerApp.prototype.bindEvents = function() {
           if (data.ready || data.status === 'completed') {
             if (spinnerEl) {
               spinnerEl.classList.remove('recomp-spinner');
-              spinnerEl.textContent = '✅';
+              spinnerEl.innerHTML = azIcon('check', 20);
             }
-            if (phaseEl) phaseEl.textContent = isEn ? 'Recomp ready to play! ⚡' : 'Recomp pronto para jogar! ⚡';
+            if (phaseEl) phaseEl.textContent = isEn ? 'Recomp ready to play!' : 'Recomp pronto para jogar!';
             if (detailsEl) detailsEl.textContent = isEn ? 'Executable registered and ready.' : 'Executável configurado e pronto.';
             if (pctEl) pctEl.textContent = '100%';
             if (fillEl) fillEl.style.width = '100%';
@@ -1701,7 +1744,7 @@ GameLinkerApp.prototype.bindEvents = function() {
           if (phaseEl) phaseEl.textContent = isEn ? 'Installation Error' : 'Erro na Instalação';
           if (detailsEl) detailsEl.textContent = err.message;
           recompStartBtn.disabled = false;
-          recompStartBtn.innerHTML = `⚡ <span>${isEn ? 'Retry Installation' : 'Tentar Novamente'}</span>`;
+          recompStartBtn.innerHTML = `${azIcon('zap', 14)} <span>${isEn ? 'Retry Installation' : 'Tentar Novamente'}</span>`;
           this.showToast(err.message, 'error');
         }
       });
@@ -1979,7 +2022,7 @@ GameLinkerApp.prototype.initTauriListeners = async function() {
           const payload = event.payload || {};
           const { sessionId, installationId } = payload;
           if (installationId) this.runningSessions.set(installationId, sessionId);
-          this.showToast('Jogo em execução no Windows! 🚀', 'success');
+          this.showToast('Jogo em execução no Windows!', 'success');
           if (this.currentView === 'library') this.renderLibraryView();
         });
 
@@ -2032,6 +2075,7 @@ GameLinkerApp.prototype.initTauriListeners = async function() {
             // Não reverter um download pausado quando chega um evento de progresso atrasado.
             if (task.status !== 'paused') task.status = 'downloading';
             this.updateDownloadsBadge();
+            this.updateLiveNetworkMetrics?.(false);
             if (this.currentView === 'downloads') this.updateDownloadCardDOM(task);
           }
         });
@@ -2046,7 +2090,7 @@ GameLinkerApp.prototype.initTauriListeners = async function() {
             if (p.filePath) task.file_path = p.filePath;
             this.updateDownloadsBadge();
             if (this.currentView === 'downloads') this.renderDownloadsView();
-            this.showToast(`Download de "${task.title}" concluído com sucesso! 🎮`, 'success');
+            this.showToast(`Download de "${task.title}" concluído com sucesso!`, 'success');
             this.handlePostDownloadCompleted(task);
           }
         });
@@ -2117,7 +2161,12 @@ GameLinkerApp.prototype.switchView = function(viewName) {
     const isEn = this.currentLang === 'en-US';
 
     if (this.dom.resultsSummary) {
-      if (viewName === 'home') {
+      const catalogQuickBar = document.getElementById('catalog-quick-bar');
+    if (catalogQuickBar) {
+      catalogQuickBar.classList.toggle('hidden', viewName !== 'catalog');
+    }
+
+    if (viewName === 'home') {
         const total = (this.allGames || []).length;
         this.dom.resultsSummary.textContent = isEn ? `${total.toLocaleString('en-US')} games available` : `${total.toLocaleString('pt-BR')} jogos disponíveis`;
       } else if (viewName === 'library') {
@@ -2146,6 +2195,11 @@ GameLinkerApp.prototype.switchView = function(viewName) {
       }
       const group = this.dom.searchInput.closest('.search-input-group');
       if (group) group.classList.toggle('has-text', hasText);
+    }
+
+    const catalogQuickBar = document.getElementById('catalog-quick-bar');
+    if (catalogQuickBar) {
+      catalogQuickBar.classList.toggle('hidden', viewName !== 'catalog');
     }
 
     if (viewName === 'home') {
@@ -2236,7 +2290,7 @@ GameLinkerApp.prototype.launchGame = async function(installationId) {
 
     if (window.__TAURI__ && window.__TAURI__.core) {
       try {
-        this.showToast(`Iniciando ${inst.title}... 🚀`, 'info');
+        this.showToast(`Iniciando ${inst.title}...`, 'info');
         await this.autoSyncGameSaveBeforeLaunch(inst);
         const session = await window.__TAURI__.core.invoke('launch_game', {
           id: installationId,
@@ -2250,7 +2304,7 @@ GameLinkerApp.prototype.launchGame = async function(installationId) {
       }
     } else {
       try {
-        this.showToast(`Iniciando ${inst.title}... 🚀`, 'info');
+        this.showToast(`Iniciando ${inst.title}...`, 'info');
         await this.autoSyncGameSaveBeforeLaunch(inst);
         const res = await apiFetch('/api/library/launch', {
           method: 'POST',
@@ -2331,7 +2385,7 @@ GameLinkerApp.prototype.killGame = async function(installationId) {
           if (data.hasNew && Array.isArray(data.newlyUnlocked)) {
             data.newlyUnlocked.forEach(a => {
               if (typeof this.playAchievementChime === 'function') this.playAchievementChime();
-              this.showToast(`🏆 Conquista Desbloqueada: ${a.displayName || a.name}! (+${a.xp || 50} XP)`, 'success');
+              this.showToast(`Conquista Desbloqueada: ${a.displayName || a.name}! (+${a.xp || 50} XP)`, 'success');
             });
             if (typeof this.updateProfileTopbarUI === 'function') this.updateProfileTopbarUI();
             if (this.modalAchievements && inst.title === this.activeModalGame?.title) {
@@ -2360,7 +2414,7 @@ GameLinkerApp.prototype.killGame = async function(installationId) {
       const effectiveMode = (mode === 'startup' && isDirty) ? 'push' : mode;
       const prefs = {
         language: this.settings?.language || this.currentLang || 'pt-BR',
-        theme: this.settings?.theme || 'oled',
+        theme: this.settings?.theme || 'azmeus-v2',
         closeOnLaunch: !!this.settings?.closeOnLaunch,
         autoExtract: this.settings?.autoExtract !== false,
         neverSeed: !!this.settings?.neverSeed,
@@ -2435,7 +2489,7 @@ GameLinkerApp.prototype.killGame = async function(installationId) {
       const syncData = await syncRes.json().catch(() => ({}));
       if (syncData.success && syncData.pulled > 0) {
         const isEn = this.currentLang === 'en-US';
-        this.showToast(isEn ? `☁️ Save for "${inst.title}" downloaded from cloud before launch!` : `☁️ Save de "${inst.title}" transferido da nuvem antes de iniciar!`, 'success');
+        this.showToast(isEn ? `Save for "${inst.title}" downloaded from cloud before launch!` : `Save de "${inst.title}" transferido da nuvem antes de iniciar!`, 'success');
       }
     } catch {}
   };
@@ -2474,7 +2528,7 @@ GameLinkerApp.prototype.killGame = async function(installationId) {
       const syncData = await syncRes.json().catch(() => ({}));
       if (syncData.success && syncData.pushed > 0) {
         const isEn = this.currentLang === 'en-US';
-        this.showToast(isEn ? `☁️ Save for "${inst.title}" synced to cloud!` : `☁️ Save de "${inst.title}" sincronizado na nuvem!`, 'success');
+        this.showToast(isEn ? `Save for "${inst.title}" synced to cloud!` : `Save de "${inst.title}" sincronizado na nuvem!`, 'success');
       }
     } catch {}
   };
@@ -2489,7 +2543,7 @@ GameLinkerApp.prototype.killGame = async function(installationId) {
       const data = await res.json();
       if (data.newlyUnlocked && data.newlyUnlocked.length > 0) {
         if (typeof this.playAchievementChime === 'function') this.playAchievementChime();
-        this.showToast(`🏆 ${data.newlyUnlocked.length} Conquista(s) Sincronizada(s) no encerramento do jogo!`, 'success');
+        this.showToast(`${data.newlyUnlocked.length} Conquista(s) Sincronizada(s) no encerramento do jogo!`, 'success');
         if (typeof this.updateProfileTopbarUI === 'function') this.updateProfileTopbarUI();
       }
     } catch {}
@@ -2549,13 +2603,13 @@ GameLinkerApp.prototype.startRunningSessionsMonitor = function() {
               const mins = Math.floor(session.elapsedSeconds / 60);
               const secs = session.elapsedSeconds % 60;
               const timeStr = `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
-              playBtn.innerHTML = `<span>🟢 ${isEn ? 'Running' : 'Em Execução'} (${timeStr})</span>`;
+              playBtn.innerHTML = `<span class="status-dot-sm running"></span> <span>${isEn ? 'Running' : 'Em Execução'} (${timeStr})</span>`;
               playBtn.classList.remove('hidden');
               playBtn.classList.add('btn-running');
             } else {
               playBtn.classList.remove('btn-running');
               if (this.isGameInstalled(this.activeModalGame)) {
-                playBtn.innerHTML = `<span>▶ ${isEn ? 'Play Now' : 'Jogar Agora'}</span>`;
+                playBtn.innerHTML = `${azIcon('play', 14)} <span>${isEn ? 'Play Now' : 'Jogar Agora'}</span>`;
                 playBtn.classList.remove('hidden');
               }
             }
@@ -2577,13 +2631,41 @@ GameLinkerApp.prototype.startRunningSessionsMonitor = function() {
     checkStatus();
   }
 
+GameLinkerApp.prototype.refreshDiskSpaceWidget = async function() {
+    try {
+      const res = await apiFetch('/api/disk-space');
+      if (!res.ok) return;
+      const data = await res.json();
+      const lblEl = document.getElementById('sidebar-disk-label');
+      const freeEl = document.getElementById('sidebar-disk-free');
+      const fillEl = document.getElementById('sidebar-disk-fill');
+      if (lblEl && data.drive) lblEl.textContent = data.drive;
+      if (freeEl && data.freeBytes > 0) {
+        const gb = data.freeBytes / (1024 * 1024 * 1024);
+        const label = gb >= 1024 ? `${(gb / 1024).toFixed(2)} TB free` : `${Math.round(gb)} GB free`;
+        freeEl.textContent = label;
+      }
+      if (fillEl && typeof data.usedPct === 'number') {
+        fillEl.style.width = `${Math.max(5, Math.min(100, data.usedPct))}%`;
+      }
+    } catch {}
+  }
+
 GameLinkerApp.prototype.applyTheme = function(themeName) {
-    const allowed = new Set(['oled', 'obsidian', 'neon-violet']);
-    const chosen = allowed.has(themeName) ? themeName : 'oled';
-    if (chosen === 'oled') {
+    const allowed = new Set(['azmeus-v2', 'first-design', 'obsidian', 'neon-violet']);
+    // Migrate legacy 'oled' default to the new principal design ('azmeus-v2')
+    const normalized = themeName === 'oled' ? 'azmeus-v2' : themeName;
+    const chosen = allowed.has(normalized) ? normalized : 'azmeus-v2';
+    if (chosen === 'azmeus-v2') {
       document.body.removeAttribute('data-theme');
     } else {
       document.body.setAttribute('data-theme', chosen);
+    }
+    if (window.__AZMEUS_BOOTED__) {
+      if (this.currentView === 'home') this.renderHomeView?.();
+      else if (this.currentView === 'catalog') this.render?.();
+      else if (this.currentView === 'library') this.renderLibraryView?.();
+      else if (this.currentView === 'downloads') this.renderDownloadsView?.();
     }
   }
 
@@ -2903,8 +2985,8 @@ GameLinkerApp.prototype.processUploadedFiles = async function(fileList) {
       if (importedCount > 0) {
         updateUploadProgressUI(
           isEn
-            ? `✓ Finished! ${importedCount}/${jsonFiles.length} JSON file(s) imported.`
-            : `✓ Concluído! ${importedCount}/${jsonFiles.length} ficheiro(s) JSON importado(s).`,
+            ? `Finished! ${importedCount}/${jsonFiles.length} JSON file(s) imported.`
+            : `Concluído! ${importedCount}/${jsonFiles.length} ficheiro(s) JSON importado(s).`,
           100,
           true
         );

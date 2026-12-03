@@ -2,31 +2,134 @@
  * AZMEUS - Downloads & Queue Management View
  */
 
-GameLinkerApp.prototype.renderDownloadsView = function(targetContainer) {
-    const isEn = this.currentLang === 'en-US';
-    const target = targetContainer || (this.bigPictureActive && document.getElementById('downloads-modal-body')) || this.dom.container;
-    if (!target) return;
-
-    const activeDirect = (this.downloads || []).filter(t => t.status === 'downloading').length;
-    const activeTorrents = (this.torrentTasks || []).filter(t => t.status === 'downloading').length;
+GameLinkerApp.prototype.getNetworkBandwidthStats = function(pushSample = false) {
+    const activeDirect = (this.downloads || []).filter(t => t.status === 'downloading' || t.status === 'connecting' || t.status === 'queued').length;
+    const activeTorrents = (this.torrentTasks || []).filter(t => t.status === 'downloading' || t.status === 'connecting' || t.status === 'queued').length;
     const completedDirect = (this.downloads || []).filter(t => t.status === 'completed').length;
     const completedTorrents = (this.torrentTasks || []).filter(t => t.status === 'completed').length;
     const totalActive = activeDirect + activeTorrents;
     const totalCompleted = completedDirect + completedTorrents;
 
+    let totalBytesPerSec = 0;
+    (this.downloads || []).forEach(t => {
+      if (t.status === 'downloading') {
+        totalBytesPerSec += (Number(t.speed_bytes_per_sec || t.speed_bps || t.downloadSpeed || 0) || 0);
+      }
+    });
+    (this.torrentTasks || []).forEach(t => {
+      if (t.status === 'downloading') {
+        totalBytesPerSec += (Number(t.downloadSpeed || t.speed_bps || t.speed_bytes_per_sec || 0) || 0);
+      }
+    });
+    const speedMBs = totalBytesPerSec / (1024 * 1024);
+
+    if (!Array.isArray(this._speedHistory)) this._speedHistory = new Array(60).fill(0);
+    if (pushSample) {
+      this._speedHistory.push(speedMBs);
+      while (this._speedHistory.length > 60) this._speedHistory.shift();
+    }
+    const peakMBs = Math.max(0.1, ...this._speedHistory);
+    const pts = this._speedHistory.map((v, idx) => {
+      const x = (idx / Math.max(1, this._speedHistory.length - 1)) * 400;
+      const y = 40 - Math.min(1, v / peakMBs) * 34;
+      return `${x.toFixed(1)},${y.toFixed(1)}`;
+    }).join(' ');
+
+    return { totalActive, totalCompleted, speedMBs, peakMBs, pts };
+  };
+
+GameLinkerApp.prototype.updateLiveNetworkMetrics = function(pushSample = false) {
+    const isEn = this.currentLang === 'en-US';
+    const { totalActive, totalCompleted, speedMBs, peakMBs, pts } = this.getNetworkBandwidthStats(pushSample);
+
+    // Always update global Topbar live net pill on every page
+    const netSpeedEl = document.getElementById('topbar-net-speed');
+    const netPillEl = document.getElementById('topbar-net-pill');
+    if (netSpeedEl) netSpeedEl.textContent = `${speedMBs.toFixed(1)} MB/s`;
+    if (netPillEl) netPillEl.classList.toggle('is-idle', totalActive === 0 && speedMBs < 0.05);
+
+    // Update Downloads KPIs & 60s Sparkline via direct DOM when Downloads view/modal is open
+    const activeEl = document.getElementById('dl-kpi-active');
+    const speedEl = document.getElementById('dl-kpi-speed');
+    const completedEl = document.getElementById('dl-kpi-completed');
+    const peakEl = document.getElementById('dl-sparkline-peak');
+    const polyEl = document.getElementById('dl-sparkline-polyline');
+    const subEl = document.getElementById('dl-subtitle');
+
+    if (activeEl) activeEl.textContent = String(totalActive);
+    if (speedEl) speedEl.textContent = `${speedMBs.toFixed(1)} MB/s`;
+    if (completedEl) completedEl.textContent = String(totalCompleted);
+    if (peakEl) peakEl.textContent = `PEAK ${peakMBs.toFixed(1)} MB/s`;
+    if (polyEl) polyEl.setAttribute('points', pts);
+    if (subEl) subEl.textContent = `${totalActive} ${isEn ? 'in progress' : 'em andamento'} • ${totalCompleted} ${isEn ? 'completed' : 'concluídos'}`;
+  };
+
+GameLinkerApp.prototype.startGlobalLiveSpeedLoop = function() {
+    if (this._liveSpeedTimer) clearInterval(this._liveSpeedTimer);
+    this._liveSpeedTimer = setInterval(() => {
+      const hasActive = (this.downloads || []).some(d => d.status === 'downloading' || d.status === 'queued' || d.status === 'connecting') ||
+                        (this.torrentTasks || []).some(t => t.status === 'downloading' || t.status === 'queued' || t.status === 'connecting');
+      const isViewVisible = this.currentView === 'downloads' || !document.getElementById('downloads-modal')?.classList.contains('hidden');
+      const hasNonZeroHistory = Array.isArray(this._speedHistory) && this._speedHistory[this._speedHistory.length - 1] > 0;
+      if (hasActive || isViewVisible || hasNonZeroHistory) {
+        this.updateLiveNetworkMetrics(true);
+      }
+    }, 1000);
+  };
+
+GameLinkerApp.prototype.renderDownloadsView = function(targetContainer) {
+    const isEn = this.currentLang === 'en-US';
+    const target = targetContainer || (this.bigPictureActive && document.getElementById('downloads-modal-body')) || this.dom.container;
+    if (!target) return;
+
+    const { totalActive, totalCompleted, speedMBs, peakMBs, pts } = this.getNetworkBandwidthStats(false);
+
+    // Update topbar live net pill immediately
+    const netSpeedEl = document.getElementById('topbar-net-speed');
+    const netPillEl = document.getElementById('topbar-net-pill');
+    if (netSpeedEl) netSpeedEl.textContent = `${speedMBs.toFixed(1)} MB/s`;
+    if (netPillEl) netPillEl.classList.toggle('is-idle', totalActive === 0 && speedMBs < 0.05);
+
     let html = `
       <div class="downloads-section-header">
         <div class="downloads-header-info">
-          <div class="downloads-icon-badge">📥</div>
+          <div class="downloads-icon-badge">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+          </div>
           <div class="downloads-header-titles">
             <h2 class="downloads-title">${isEn ? 'Downloads & Queue Manager' : 'Gerenciador de Downloads & Fila'}</h2>
-            <p class="downloads-subtitle">${totalActive} ${isEn ? 'in progress' : 'em andamento'} • ${totalCompleted} ${isEn ? 'completed' : 'concluídos'}</p>
+            <p id="dl-subtitle" class="downloads-subtitle">${totalActive} ${isEn ? 'in progress' : 'em andamento'} • ${totalCompleted} ${isEn ? 'completed' : 'concluídos'}</p>
           </div>
         </div>
         <div class="downloads-header-actions">
           <button id="btn-open-catalog-from-dl" class="btn btn-secondary btn-sm" data-action="goto-catalog">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/></svg>
             <span>${isEn ? 'Explore Catalog' : 'Explorar Catálogo'}</span>
           </button>
+        </div>
+      </div>
+
+      <div class="dl-kpi-grid">
+        <div class="dl-kpi-card">
+          <span class="dl-kpi-lbl">${isEn ? 'ACTIVE TRANSFERS' : 'TRANSFERÊNCIAS ATIVAS'}</span>
+          <span id="dl-kpi-active" class="dl-kpi-val is-cyan">${totalActive}</span>
+        </div>
+        <div class="dl-kpi-card">
+          <span class="dl-kpi-lbl">${isEn ? 'CURRENT SPEED' : 'VELOCIDADE ATUAL'}</span>
+          <span id="dl-kpi-speed" class="dl-kpi-val is-green">${speedMBs.toFixed(1)} MB/s</span>
+        </div>
+        <div class="dl-kpi-card">
+          <span class="dl-kpi-lbl">${isEn ? 'COMPLETED' : 'CONCLUÍDOS'}</span>
+          <span id="dl-kpi-completed" class="dl-kpi-val">${totalCompleted}</span>
+        </div>
+        <div class="dl-kpi-card dl-sparkline-card">
+          <div class="dl-sparkline-head">
+            <span class="dl-kpi-lbl">${isEn ? 'NETWORK BANDWIDTH (60S)' : 'LARGURA DE BANDA (60S)'}</span>
+            <span id="dl-sparkline-peak" class="dl-sparkline-peak">PEAK ${peakMBs.toFixed(1)} MB/s</span>
+          </div>
+          <svg class="dl-sparkline-svg" viewBox="0 0 400 44" preserveAspectRatio="none">
+            <polyline id="dl-sparkline-polyline" fill="none" stroke="var(--accent-cyan)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" points="${pts}" />
+          </svg>
         </div>
       </div>
     `;
@@ -124,10 +227,10 @@ GameLinkerApp.prototype.renderDownloadsView = function(targetContainer) {
 
       let statusPillClass = 'downloading';
       let statusLabel = isConnecting
-        ? (isEn ? '🔍 Searching torrent...' : '🔍 A procurar torrent...')
+        ? (isEn ? 'Searching torrent...' : 'A procurar torrent...')
         : (isEn ? `Downloading (${progress}%)` : `Baixando (${progress}%)`);
       if (isPaused) { statusPillClass = 'paused'; statusLabel = isEn ? 'Paused' : 'Pausado'; }
-      else if (isSeeding) { statusPillClass = 'completed'; statusLabel = isEn ? `🌱 Seeding (↑ ${upSpeedMB} MB/s)` : `🌱 Semeando (↑ ${upSpeedMB} MB/s)`; }
+      else if (isSeeding) { statusPillClass = 'completed'; statusLabel = isEn ? `Seeding (UP ${upSpeedMB} MB/s)` : `Semeando (UP ${upSpeedMB} MB/s)`; }
       else if (isCompleted) { statusPillClass = 'completed'; statusLabel = isEn ? 'Completed' : 'Concluído'; }
       else if (isError) { statusPillClass = 'error'; statusLabel = isEn ? 'Error' : 'Erro'; }
 
@@ -166,9 +269,9 @@ GameLinkerApp.prototype.renderDownloadsView = function(targetContainer) {
             <div class="download-task-thumb-wrap">
               ${resolvedCover 
                 ? `<img class="download-task-thumb" src="${resolvedCover}" alt="${this.escapeHtml(task.title)}" onerror="this.style.display='none'; if (this.nextElementSibling) this.nextElementSibling.style.display='flex';">
-                   <div class="download-task-thumb-placeholder" style="display:none;">🎮</div>`
+                   <div class="download-task-thumb-placeholder" style="display:none;">${azIcon('gamepad', 22)}</div>`
                 : `<img class="download-task-thumb" alt="${this.escapeHtml(task.title)}" style="display:none;" onerror="this.style.display='none';">
-                   <div class="download-task-thumb-placeholder">🎮</div>`
+                   <div class="download-task-thumb-placeholder">${azIcon('gamepad', 22)}</div>`
               }
             </div>
             <div class="download-task-content">
@@ -192,7 +295,7 @@ GameLinkerApp.prototype.renderDownloadsView = function(targetContainer) {
               <div class="download-task-meta-row">
                 <div>
                   ${isSeeding
-                    ? `${isEn ? 'Seeding' : 'A semear'} • ↑ ${upSpeedMB} MB/s (${uploadedStr} ${isEn ? 'uploaded' : 'enviados'}) • 👥 ${peers} peers`
+                    ? `${isEn ? 'Seeding' : 'A semear'} • UP ${upSpeedMB} MB/s (${uploadedStr} ${isEn ? 'uploaded' : 'enviados'}) • ${peers} peers`
                     : (isCompleted 
                         ? `${isEn ? 'Finished size' : 'Tamanho final'}: ${downloadedStr} • ${this.escapeHtml(task.path || 'Downloads')}` 
                         : (isError
@@ -201,19 +304,19 @@ GameLinkerApp.prototype.renderDownloadsView = function(targetContainer) {
                 </div>
                 <div class="download-task-actions">
                   ${isDownloading ? `
-                    <button class="btn btn-secondary btn-sm" onclick="app.pauseTorrent('${hashKey}')">${isEn ? 'Pause' : 'Pausar'}</button>
-                    <button class="btn btn-ghost btn-sm" onclick="app.cancelTorrent('${hashKey}')">${isEn ? 'Cancel' : 'Cancelar'}</button>
+                    <button class="btn btn-secondary btn-sm" onclick="app.pauseTorrent('${hashKey}')">${azIcon('pause', 12)} ${isEn ? 'Pause' : 'Pausar'}</button>
+                    <button class="btn btn-ghost btn-sm" onclick="app.cancelTorrent('${hashKey}')">${azIcon('close', 12)} ${isEn ? 'Cancel' : 'Cancelar'}</button>
                   ` : ''}
                   ${isPaused ? `
-                    <button class="btn btn-primary btn-sm" onclick="app.resumeTorrent('${hashKey}')">${isEn ? 'Resume' : 'Continuar'}</button>
-                    <button class="btn btn-ghost btn-sm" onclick="app.cancelTorrent('${hashKey}')">${isEn ? 'Cancel' : 'Cancelar'}</button>
+                    <button class="btn btn-primary btn-sm" onclick="app.resumeTorrent('${hashKey}')">${azIcon('play', 12)} ${isEn ? 'Resume' : 'Continuar'}</button>
+                    <button class="btn btn-ghost btn-sm" onclick="app.cancelTorrent('${hashKey}')">${azIcon('close', 12)} ${isEn ? 'Cancel' : 'Cancelar'}</button>
                   ` : ''}
                   ${isSeeding ? `
-                    <button class="btn btn-secondary btn-sm" onclick="app.stopTorrentSeeding('${hashKey}')">⏹️ ${isEn ? 'Stop Seeding' : 'Parar Seeding'}</button>
+                    <button class="btn btn-secondary btn-sm" onclick="app.stopTorrentSeeding('${hashKey}')">${azIcon('pause', 12)} ${isEn ? 'Stop Seeding' : 'Parar Seeding'}</button>
                   ` : ''}
                   ${isCompleted ? `
-                    ${/\.iso$/i.test(task.name || task.title || '') ? `<button class="btn btn-secondary btn-sm" onclick="app.mountDownloadIso('${hashKey}')">💿 ${isEn ? 'Mount ISO' : 'Montar ISO'}</button>` : ''}
-                    <button class="btn btn-secondary btn-sm" data-action="inspect-dl-link" data-task-id="${this.escapeHtml(hashKey)}" data-path="${this.escapeHtml(task.path || '')}">🔗 ${isEn ? 'Link Game' : 'Vincular'}</button>
+                    ${/\.iso$/i.test(task.name || task.title || '') ? `<button class="btn btn-secondary btn-sm" onclick="app.mountDownloadIso('${hashKey}')">${azIcon('hardDrive', 12)} ${isEn ? 'Mount ISO' : 'Montar ISO'}</button>` : ''}
+                    <button class="btn btn-secondary btn-sm" data-action="inspect-dl-link" data-task-id="${this.escapeHtml(hashKey)}" data-path="${this.escapeHtml(task.path || '')}">${azIcon('link', 12)} ${isEn ? 'Link Game' : 'Vincular'}</button>
                     <button class="btn btn-secondary btn-sm" data-action="open-folder" data-path="${this.escapeHtml(task.path || '')}">${isEn ? 'Open Folder' : 'Abrir Pasta'}</button>
                     <button class="btn btn-primary btn-sm" onclick="app.switchView('library')">${isEn ? 'View in Library' : 'Ver na Biblioteca'}</button>
                     <button class="btn btn-ghost btn-sm" onclick="app.cancelTorrent('${hashKey}', true)">${isEn ? 'Remove' : 'Remover'}</button>
@@ -277,9 +380,9 @@ GameLinkerApp.prototype.renderDownloadsView = function(targetContainer) {
             <div class="download-task-thumb-wrap">
               ${resolvedCover 
                 ? `<img class="download-task-thumb" src="${resolvedCover}" alt="${this.escapeHtml(task.title)}" onerror="this.style.display='none'; if (this.nextElementSibling) this.nextElementSibling.style.display='flex';">
-                   <div class="download-task-thumb-placeholder" style="display:none;">🎮</div>`
+                   <div class="download-task-thumb-placeholder" style="display:none;">${azIcon('gamepad', 22)}</div>`
                 : `<img class="download-task-thumb" alt="${this.escapeHtml(task.title)}" style="display:none;" onerror="this.style.display='none';">
-                   <div class="download-task-thumb-placeholder">🎮</div>`
+                   <div class="download-task-thumb-placeholder">${azIcon('gamepad', 22)}</div>`
               }
             </div>
             <div class="download-task-content">
@@ -318,9 +421,9 @@ GameLinkerApp.prototype.renderDownloadsView = function(targetContainer) {
                     <button class="btn btn-ghost btn-sm" onclick="app.cancelDownload('${task.id}')">${isEn ? 'Cancel' : 'Cancelar'}</button>
                   ` : ''}
                   ${isCompleted ? `
-                    ${/\.(zip|rar|7z|tar|gz|tgz)$/i.test(task.file_name || '') ? `<button class="btn btn-secondary btn-sm" onclick="app.extractDownloadTask('${task.id}')">📦 ${isEn ? 'Extract' : 'Extrair'}</button>` : ''}
-                    ${/\.iso$/i.test(task.file_name || '') ? `<button class="btn btn-secondary btn-sm" onclick="app.mountDownloadIso('${task.id}')">💿 ${isEn ? 'Mount ISO' : 'Montar ISO'}</button>` : ''}
-                    <button class="btn btn-secondary btn-sm" data-action="inspect-dl-link" data-task-id="${this.escapeHtml(task.id)}" data-path="${this.escapeHtml(task.extracted_dir || task.destination_path || '')}">🔗 ${isEn ? 'Link Game' : 'Vincular'}</button>
+                    ${/\.(zip|rar|7z|tar|gz|tgz)$/i.test(task.file_name || '') ? `<button class="btn btn-secondary btn-sm" onclick="app.extractDownloadTask('${task.id}')">${azIcon('package', 12)} ${isEn ? 'Extract' : 'Extrair'}</button>` : ''}
+                    ${/\.iso$/i.test(task.file_name || '') ? `<button class="btn btn-secondary btn-sm" onclick="app.mountDownloadIso('${task.id}')">${azIcon('hardDrive', 12)} ${isEn ? 'Mount ISO' : 'Montar ISO'}</button>` : ''}
+                    <button class="btn btn-secondary btn-sm" data-action="inspect-dl-link" data-task-id="${this.escapeHtml(task.id)}" data-path="${this.escapeHtml(task.extracted_dir || task.destination_path || '')}">${azIcon('link', 12)} ${isEn ? 'Link Game' : 'Vincular'}</button>
                     <button class="btn btn-secondary btn-sm" data-action="open-folder" data-path="${this.escapeHtml(task.destination_path || '')}">${isEn ? 'Open Folder' : 'Abrir Pasta'}</button>
                     <button class="btn btn-primary btn-sm" onclick="app.switchView('library')">${isEn ? 'View in Library' : 'Ver na Biblioteca'}</button>
                     <button class="btn btn-ghost btn-sm" onclick="app.cancelDownload('${task.id}', true)">${isEn ? 'Remove' : 'Remover'}</button>
@@ -429,7 +532,7 @@ GameLinkerApp.prototype.updateDownloadsViewLive = function() {
         } else if (task.status === 'seeding') {
           const upMB = ((task.uploadSpeed || 0) / (1024 * 1024)).toFixed(2);
           pill.className = 'download-task-status-pill completed';
-          pill.textContent = isEn ? `🌱 Seeding (↑ ${upMB} MB/s)` : `🌱 Semeando (↑ ${upMB} MB/s)`;
+          pill.textContent = isEn ? `Seeding (UP ${upMB} MB/s)` : `Semeando (UP ${upMB} MB/s)`;
         } else if (task.status === 'completed') {
           pill.className = 'download-task-status-pill completed';
           pill.textContent = isEn ? 'Completed' : 'Concluído';
@@ -447,16 +550,17 @@ GameLinkerApp.prototype.updateDownloadsViewLive = function() {
         const upMB = ((task.uploadSpeed || 0) / (1024 * 1024)).toFixed(2);
         const upStr = this.formatBytes(task.uploaded || 0);
         const peers = task.numPeers || 0;
-        meta.textContent = `${isEn ? 'Seeding' : 'A semear'} • ↑ ${upMB} MB/s (${upStr} ${isEn ? 'uploaded' : 'enviados'}) • 👥 ${peers} peers`;
+        meta.textContent = `${isEn ? 'Seeding' : 'A semear'} • UP ${upMB} MB/s (${upStr} ${isEn ? 'uploaded' : 'enviados'}) • ${peers} peers`;
       } else if (meta && task.status !== 'completed') {
         const downloadedStr = this.formatBytes(task.downloaded);
         const totalStr = task.total > 0 ? this.formatBytes(task.total) : (isEn ? 'Calculating...' : 'Calculando...');
         const speedMB = ((task.downloadSpeed || 0) / (1024 * 1024)).toFixed(2);
         const peers = task.numPeers || 0;
         const eta = this.formatEta(task.timeRemaining);
-        meta.textContent = `${downloadedStr} ${isEn ? 'of' : 'de'} ${totalStr} • ${speedMB} MB/s • 👥 ${peers} peers • ⏱️ ${eta}`;
+        meta.textContent = `${downloadedStr} ${isEn ? 'of' : 'de'} ${totalStr} • ${speedMB} MB/s • ${peers} peers • ${eta}`;
       }
     });
+    this.updateLiveNetworkMetrics?.(false);
   }
 
 GameLinkerApp.prototype.updateDownloadCardDOM = function(task) {
@@ -498,9 +602,10 @@ GameLinkerApp.prototype.updateDownloadCardDOM = function(task) {
         meta.textContent = `${isEn ? 'Finished size' : 'Tamanho final'}: ${this.formatBytes(task.downloaded_bytes)}`;
       } else if (totalKnown) {
         const eta = this.formatEta(task.time_remaining);
-        meta.textContent = `${this.formatBytes(task.downloaded_bytes)} ${isEn ? 'of' : 'de'} ${this.formatBytes(task.total_bytes)} • ${speedMB} MB/s • ⏱️ ${eta}`;
+        meta.textContent = `${this.formatBytes(task.downloaded_bytes)} ${isEn ? 'of' : 'de'} ${this.formatBytes(task.total_bytes)} • ${speedMB} MB/s • ${eta}`;
       } else {
         meta.textContent = `${this.formatBytes(task.downloaded_bytes)} • ${speedMB} MB/s • ${isEn ? 'unknown size' : 'tamanho desconhecido'}`;
       }
     }
+    this.updateLiveNetworkMetrics?.(false);
   }

@@ -147,7 +147,7 @@ GameLinkerApp.prototype.renderScannedGamesList = function() {
           <div class="scanned-game-info">
             <div style="display:flex; align-items:center; gap:0.5rem;">
               <span class="scanned-game-title">${this.escapeHtml(g.title)}</span>
-              ${alreadyInstalled ? `<span style="font-size:0.72rem; color:var(--accent-green); font-weight:600;">${isEn ? '✔ In Library' : '✔ Já na biblioteca'}</span>` : ''}
+              ${alreadyInstalled ? `<span style="font-size:0.72rem; color:var(--accent-green); font-weight:600; display:inline-flex; align-items:center; gap:0.25rem;">${azIcon('check', 12)} ${isEn ? 'In Library' : 'Já na biblioteca'}</span>` : ''}
             </div>
             <span class="scanned-game-path" title="${this.escapeHtml(g.executable_path)}">${this.escapeHtml(g.executable_path)}</span>
           </div>
@@ -183,7 +183,7 @@ GameLinkerApp.prototype.updateScanImportButtonState = function() {
     const checked = list.querySelectorAll('input[type="checkbox"]:checked:not(:disabled)');
     importBtn.disabled = checked.length === 0;
     const isEn = this.currentLang === 'en-US';
-    importBtn.innerHTML = `<span>📥 ${isEn ? `Add Selected (${checked.length}) to Library` : `Adicionar Selecionados (${checked.length}) à Biblioteca`}</span>`;
+    importBtn.innerHTML = `${azIcon('download', 14)} <span>${isEn ? `Add Selected (${checked.length}) to Library` : `Adicionar Selecionados (${checked.length}) à Biblioteca`}</span>`;
   }
 
 GameLinkerApp.prototype.importSelectedScannedGames = async function() {
@@ -254,5 +254,5 @@ GameLinkerApp.prototype.importSelectedScannedGames = async function() {
     }
 
     if (modal) modal.classList.add('hidden');
-    this.showToast(isEn ? `Successfully added ${addedCount} games to your library! 🎮` : `${addedCount} jogos adicionados à sua biblioteca com sucesso! 🎮`, 'success');
+    this.showToast(isEn ? `Successfully added ${addedCount} games to your library!` : `${addedCount} jogos adicionados à sua biblioteca com sucesso!`, 'success');
   }

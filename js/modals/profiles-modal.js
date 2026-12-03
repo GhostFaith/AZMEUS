@@ -575,13 +575,83 @@ GameLinkerApp.prototype.renderProfileOverviewUI = function() {
     if (oXpFill) oXpFill.style.width = `${percent}%`;
     if (oXpText) oXpText.textContent = `${xp % 1000} / 1000 XP`;
 
-    const totalSecs = active?.totalPlayTimeSeconds || 0;
+    const totalSecs = active?.totalPlayTimeSeconds || (this.library || []).reduce((s, g) => s + (Number(g.total_play_time_seconds) || 0), 0);
     const hrs = Math.floor(totalSecs / 3600);
     const mins = Math.floor((totalSecs % 3600) / 60);
     const pTime = document.getElementById('stat-playtime');
     const pGames = document.getElementById('stat-games');
     if (pTime) pTime.textContent = `${hrs}h ${mins}m`;
     if (pGames) pGames.textContent = this.library ? this.library.length : 0;
+
+    this.renderProfileOverviewExtras?.();
+  };
+
+GameLinkerApp.prototype.renderProfileOverviewExtras = function() {
+    const isEn = this.currentLang === 'en-US';
+    const allAch = this.profileAllAchievements || [];
+    const unlockedAch = allAch.filter(a => !!a.unlocked);
+
+    // 1. Detected Emulators 2x2 Grid (RUNE, OnlineFix, Goldberg / GSE Saves, CODEX / FLT)
+    const emuGrid = document.getElementById('profile-emulators-grid');
+    if (emuGrid) {
+      const serverEmus = Array.isArray(this.profileDetectedEmulators) && this.profileDetectedEmulators.length > 0
+        ? this.profileDetectedEmulators
+        : null;
+      const emus = serverEmus || [
+        { id: 'RUNE', name: 'RUNE', path: 'C:\\Users\\Public\\Documents\\Steam\\RUNE', match: /rune/i },
+        { id: 'OnlineFix', name: 'OnlineFix', path: 'C:\\Users\\Public\\Documents\\OnlineFix', match: /onlinefix/i },
+        { id: 'GSE', name: 'Goldberg / GSE Saves', path: '%APPDATA%\\GSE Saves', match: /gse|goldberg/i },
+        { id: 'CODEX', name: 'CODEX / FLT', path: 'C:\\Users\\Public\\Documents\\Steam\\CODEX', match: /codex|flt|ali213/i }
+      ];
+      emuGrid.innerHTML = emus.map(e => {
+        const count = typeof e.achievementsCount === 'number'
+          ? e.achievementsCount
+          : unlockedAch.filter(a => e.match && e.match.test(String(a.source || ''))).length;
+        const detected = typeof e.detected === 'boolean' ? e.detected : (count > 0);
+        const countLbl = isEn ? `${count} achievements` : `${count} conquistas`;
+        const pillLbl = detected ? (isEn ? 'DETECTED' : 'DETETADO') : (isEn ? 'NOT FOUND' : 'NÃO DETETADO');
+        return `
+          <div class="profile-emu-card">
+            <div class="profile-emu-left">
+              <div class="profile-emu-icon">${azIcon('cpu', 18)}</div>
+              <div style="min-width: 0;">
+                <div class="profile-emu-name">${this.escapeHtml(e.name)}</div>
+                <div class="profile-emu-path" title="${this.escapeHtml(e.path)}">${this.escapeHtml(e.path)}</div>
+                <div class="profile-emu-count">${countLbl}</div>
+              </div>
+            </div>
+            <span class="profile-emu-pill ${detected ? '' : 'idle'}">${pillLbl}</span>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // 2. Recently Unlocked 3-Card Strip
+    const recentGrid = document.getElementById('profile-recent-ach-grid');
+    if (recentGrid) {
+      const recent = unlockedAch.slice(0, 3);
+      if (recent.length === 0) {
+        recentGrid.innerHTML = `
+          <div class="profile-recent-ach-card" style="grid-column: 1 / -1;">
+            <div class="profile-recent-trophy">${azIcon('trophy', 18)}</div>
+            <div style="min-width:0;">
+              <div class="profile-emu-name">${isEn ? 'No achievements unlocked yet' : 'Nenhuma conquista desbloqueada ainda'}</div>
+              <div class="profile-emu-path">${isEn ? 'Click Scan Achievements or launch a game to track progress.' : 'Clique em Verificar Conquistas ou inicie um jogo para rastrear.'}</div>
+            </div>
+          </div>
+        `;
+      } else {
+        recentGrid.innerHTML = recent.map(a => `
+          <div class="profile-recent-ach-card">
+            <div class="profile-recent-trophy">${azIcon('trophy', 18)}</div>
+            <div style="min-width: 0;">
+              <div class="profile-emu-name" style="white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${this.escapeHtml(a.displayName || a.title || 'Achievement')}</div>
+              <div class="profile-emu-path">${this.escapeHtml(a.gameTitle || 'Game')} • ${this.escapeHtml((a.source || 'STEAM').toUpperCase())}</div>
+            </div>
+          </div>
+        `).join('');
+      }
+    }
   };
 
 GameLinkerApp.prototype.openProfilesModal = function() {
@@ -634,8 +704,12 @@ GameLinkerApp.prototype.openProfilesModal = function() {
         .then(data => {
           if (data && data.success) {
             this._cachedAchievementsTotal = data.totalUnlocked || 0;
+            this.profileGamesList = data.games || this.profileGamesList || [];
+            this.profileAllAchievements = data.achievements || this.profileAllAchievements || [];
+            if (Array.isArray(data.detectedEmulators)) this.profileDetectedEmulators = data.detectedEmulators;
             const sEl = document.getElementById('stat-achievements');
             if (sEl) sEl.textContent = `${this._cachedAchievementsTotal} Conquistas`;
+            this.renderProfileOverviewExtras?.();
           }
         })
         .catch(() => {});
@@ -662,8 +736,8 @@ GameLinkerApp.prototype.applyProfilesLanguage = function() {
       if (titleEl) titleEl.textContent = isEn ? 'Player Hub & Accounts' : 'Central do Jogador & Contas';
       const tabs = modal.querySelectorAll('.profile-tab-btn');
       const tabLabels = isEn
-        ? ['👤 Profile Overview', '🔐 Google Account', '🏆 Game Achievements', '☁️ Google Drive Cloud']
-        : ['👤 Meu Perfil', '🔐 Conta Google', '🏆 Conquistas dos Jogos', '☁️ Google Drive Cloud'];
+        ? ['Profile Overview', 'Google Account', 'Game Achievements', 'Google Drive Cloud']
+        : ['Meu Perfil', 'Conta Google', 'Conquistas dos Jogos', 'Google Drive Cloud'];
       tabs.forEach((t, i) => { if (tabLabels[i]) t.textContent = tabLabels[i]; });
     }
     this.renderProfileOverviewUI?.();
@@ -753,7 +827,7 @@ GameLinkerApp.prototype.refreshAuthUI = async function() {
                 </div>
                 <div style="display: flex; align-items: center; gap: 0.5rem;">
                   ${!isActive ? `<button type="button" class="btn btn-sm btn-secondary" data-acc-id="${this.escapeHtml(acc.id)}" onclick="app.switchAuthAccount(this.dataset.accId)">${enterLabel}</button>` : `<span style="color: var(--accent-cyan); font-size: 0.8rem; font-weight: 700;">${activeLabel}</span>`}
-                  <button type="button" class="btn btn-sm btn-ghost" style="color: var(--accent-danger); border-color: rgba(239,68,68,0.35);" data-acc-id="${this.escapeHtml(acc.id)}" data-acc-name="${this.escapeHtml(acc.name || acc.username || acc.email)}" onclick="app.removeAuthAccount(this.dataset.accId, this.dataset.accName)" title="${removeTitle}">🗑️</button>
+                  <button type="button" class="btn btn-sm btn-ghost" style="color: var(--accent-danger); border-color: rgba(239,68,68,0.35);" data-acc-id="${this.escapeHtml(acc.id)}" data-acc-name="${this.escapeHtml(acc.name || acc.username || acc.email)}" onclick="app.removeAuthAccount(this.dataset.accId, this.dataset.accName)" title="${removeTitle}">${azIcon('trash', 14)}</button>
                 </div>
               </div>
             `;
@@ -797,7 +871,7 @@ GameLinkerApp.prototype.removeAuthAccount = async function(accId, accName) {
       confirmText: isEn ? 'Yes, remove' : 'Sim, remover',
       cancelText: isEn ? 'Cancel' : 'Cancelar',
       danger: true,
-      icon: '🗑️'
+      iconName: 'trash'
     });
     if (ok === false) return;
     try {
@@ -876,19 +950,19 @@ GameLinkerApp.prototype.refreshCloudUI = async function() {
 
       if (accounts.length > 0) {
         if (statusBadge) {
-          statusBadge.textContent = `🟢 ${accounts.length} Conta(s) Conectada(s)`;
+          statusBadge.textContent = `${accounts.length} Conta(s) Conectada(s)`;
           statusBadge.style.background = 'rgba(34, 197, 94, 0.15)';
           statusBadge.style.color = '#4ade80';
           statusBadge.style.borderColor = 'rgba(34, 197, 94, 0.3)';
         }
         const defAcc = accounts.find(a => a.isDefault) || accounts[0];
         if (statCloud) {
-          statCloud.textContent = `🟢 ${defAcc.email || defAcc.label} (${accounts.length})`;
+          statCloud.textContent = `${defAcc.email || defAcc.label} (${accounts.length})`;
           statCloud.style.color = '#4ade80';
         }
       } else {
         if (statusBadge) {
-          statusBadge.textContent = '⚪ Nenhuma Conta Conectada';
+          statusBadge.textContent = 'Nenhuma Conta Conectada';
           statusBadge.style.background = 'rgba(255, 255, 255, 0.05)';
           statusBadge.style.color = 'var(--text-muted)';
           statusBadge.style.borderColor = 'rgba(255, 255, 255, 0.1)';
@@ -911,7 +985,7 @@ GameLinkerApp.prototype.refreshCloudUI = async function() {
             const pct = (acc.quotaUsed && acc.quotaTotal) ? Math.min(100, Math.round((acc.quotaUsed / acc.quotaTotal) * 100)) : 0;
             const quotaLine = (used && total) ? `${used} / ${total} (${pct}%)` : (used ? `${used} em snapshots` : 'Pronto para sincronização');
             const syncTime = acc.lastSyncAt ? `Último sync: ${this.formatDate(acc.lastSyncAt)}` : 'Nunca sincronizado';
-            const errNote = acc.status === 'reauth_required' ? `<span style="color:#f87171;font-weight:700;">⚠ Sessão expirada — reconecte</span>` : '';
+            const errNote = acc.status === 'reauth_required' ? `<span style="color:#f87171;font-weight:700;">Sessão expirada — reconecte</span>` : '';
             return `
               <div class="cloud-account-card ${acc.isDefault ? 'is-default' : ''}">
                 <div class="cloud-account-left">
@@ -920,7 +994,7 @@ GameLinkerApp.prototype.refreshCloudUI = async function() {
                     <div class="cloud-account-title-row">
                       <span class="cloud-account-name">${this.escapeHtml(acc.label || acc.name)}</span>
                       <span class="cloud-provider-pill">${provLabel}</span>
-                      ${acc.isDefault ? '<span class="cloud-default-pill">⭐ Padrão</span>' : ''}
+                      ${acc.isDefault ? '<span class="cloud-default-pill">Padrão</span>' : ''}
                     </div>
                     <div class="cloud-account-sub">${this.escapeHtml(acc.email || '')} • ${this.escapeHtml(acc.syncFolder || '')}</div>
                     <div class="cloud-account-sub">${quotaLine} • ${syncTime} ${errNote}</div>
@@ -929,8 +1003,8 @@ GameLinkerApp.prototype.refreshCloudUI = async function() {
                 </div>
                 <div class="cloud-account-actions">
                   ${!acc.isDefault ? `<button type="button" class="btn btn-xs btn-secondary" data-cloud-action="default" data-acc-id="${this.escapeHtml(acc.id)}">Definir Padrão</button>` : ''}
-                  <button type="button" class="btn btn-xs btn-primary" data-cloud-action="sync" data-acc-id="${this.escapeHtml(acc.id)}">☁️ Sincronizar</button>
-                  <button type="button" class="btn btn-xs btn-secondary" data-cloud-action="refresh" data-acc-id="${this.escapeHtml(acc.id)}">🔄 Testar</button>
+                  <button type="button" class="btn btn-xs btn-primary" data-cloud-action="sync" data-acc-id="${this.escapeHtml(acc.id)}">${azIcon('cloud', 12)} Sincronizar</button>
+                  <button type="button" class="btn btn-xs btn-secondary" data-cloud-action="refresh" data-acc-id="${this.escapeHtml(acc.id)}">${azIcon('refresh', 12)} Testar</button>
                   <button type="button" class="btn btn-xs btn-ghost" style="color:#ef4444;border:1px solid rgba(239,68,68,0.3);" data-cloud-action="disconnect" data-acc-id="${this.escapeHtml(acc.id)}">Desconectar</button>
                 </div>
               </div>
@@ -957,7 +1031,7 @@ GameLinkerApp.prototype.refreshCloudUI = async function() {
                 } finally { btn.disabled = false; }
               } else if (action === 'sync') {
                 btn.disabled = true;
-                btn.textContent = '⏳...';
+                btn.textContent = '...';
                 const progBox = document.getElementById('cloud-sync-progress-box');
                 const progText = document.getElementById('cloud-sync-progress-text');
                 if (progBox) progBox.classList.remove('hidden');
@@ -975,7 +1049,7 @@ GameLinkerApp.prototype.refreshCloudUI = async function() {
                   await this.refreshCloudUI();
                 } finally {
                   btn.disabled = false;
-                  btn.textContent = '☁️ Sincronizar';
+                  btn.innerHTML = `${azIcon('cloud', 12)} Sincronizar`;
                   setTimeout(() => { if (progBox) progBox.classList.add('hidden'); }, 1500);
                 }
               } else if (action === 'disconnect') {
@@ -984,7 +1058,7 @@ GameLinkerApp.prototype.refreshCloudUI = async function() {
                   message: 'Deseja desconectar esta conta do AZMEUS? Os saves já guardados no Google Drive não serão apagados.',
                   confirmText: 'Sim, desconectar',
                   cancelText: 'Cancelar',
-                  icon: '🔌',
+                  iconName: 'shield',
                   danger: true
                 });
                 if (!ok) return;
@@ -1034,16 +1108,16 @@ GameLinkerApp.prototype.renderAchievementsList = async function(options = {}) {
       scanBtn.onclick = async () => {
         const origText = scanBtn.innerHTML;
         scanBtn.disabled = true;
-        scanBtn.innerHTML = '🔄 A verificar emuladores...';
+        scanBtn.innerHTML = `${azIcon('refresh', 13)} A verificar emuladores...`;
         try {
           const res = await apiFetch('/api/game-achievements/scan', { method: 'POST' });
           const scanData = await res.json();
           if (scanData.success) {
             if (scanData.newlyUnlocked && scanData.newlyUnlocked.length > 0) {
               this.playAchievementChime();
-              this.showToast(`🏆 ${scanData.newlyUnlocked.length} Nova(s) Conquista(s) Detectada(s)! (+${scanData.totalXpGained} XP)`, 'success');
+              this.showToast(`${scanData.newlyUnlocked.length} Nova(s) Conquista(s) Detectada(s)! (+${scanData.totalXpGained} XP)`, 'success');
             } else {
-              this.showToast(`✅ Sincronizado: ${scanData.totalUnlocked} conquistas encontradas nos emuladores locais.`, 'info');
+              this.showToast(`Sincronizado: ${scanData.totalUnlocked} conquistas encontradas nos emuladores locais.`, 'info');
             }
             await this.renderAchievementsList({ refresh: true });
             this.updateProfileTopbarUI();
@@ -1065,6 +1139,7 @@ GameLinkerApp.prototype.renderAchievementsList = async function(options = {}) {
       
       this.profileGamesList = data.games || [];
       this.profileAllAchievements = data.achievements || [];
+      if (Array.isArray(data.detectedEmulators)) this.profileDetectedEmulators = data.detectedEmulators;
       this.profileSelectedGameAppId = this.profileSelectedGameAppId || 'all';
       this.profileAchievementsQuery = '';
 
@@ -1077,11 +1152,13 @@ GameLinkerApp.prototype.renderAchievementsList = async function(options = {}) {
       if (gamesCountBadge) gamesCountBadge.textContent = `${gamesCount} Jogo(s) Rastreado(s)`;
       if (statEl) statEl.textContent = `${totalUnlocked} Conquistas`;
 
+      this.renderProfileWeeklyAnalytics(data);
+
       // Renderizar barra de jogos
       if (gamesBar) {
         let barHtml = `
           <button type="button" class="profile-ach-game-pill ${this.profileSelectedGameAppId === 'all' ? 'active' : ''}" data-appid="all">
-            <span>🌟 Todos os Jogos</span>
+            <span>All Games</span>
             <span class="profile-ach-game-pill-count">${totalUnlocked}</span>
           </button>
         `;
@@ -1090,7 +1167,7 @@ GameLinkerApp.prototype.renderAchievementsList = async function(options = {}) {
           const isAct = this.profileSelectedGameAppId === String(g.appId);
           barHtml += `
             <button type="button" class="profile-ach-game-pill ${isAct ? 'active' : ''}" data-appid="${this.escapeHtml(String(g.appId))}">
-              <span>🎮 ${this.escapeHtml(g.title)}</span>
+              <span>${azIcon('gamepad', 12)} ${this.escapeHtml(g.title)}</span>
               <span class="profile-ach-game-pill-count">${g.unlockedCount} / ${g.totalCount}</span>
             </button>
           `;
@@ -1127,7 +1204,15 @@ GameLinkerApp.prototype.renderAchievementsList = async function(options = {}) {
         });
       }
 
-      // Configurar pesquisa
+      // Configurar pesquisa & Reveal Secret
+      const revealChk = document.getElementById('chk-profile-reveal-secret');
+      if (revealChk) {
+        revealChk.checked = !!this.profileRevealSecret;
+        revealChk.onchange = () => {
+          this.profileRevealSecret = !!revealChk.checked;
+          this.renderProfileFilteredAchievements();
+        };
+      }
       if (searchInput) {
         searchInput.value = '';
         searchInput.oninput = (e) => {
@@ -1140,6 +1225,65 @@ GameLinkerApp.prototype.renderAchievementsList = async function(options = {}) {
     } catch (e) {
       gridEl.innerHTML = '<div style="color: var(--text-muted); font-size: 0.85rem; padding: 1.5rem; text-align: center;">Não foi possível carregar o histórico de conquistas.</div>';
     }
+  };
+
+GameLinkerApp.prototype.renderProfileWeeklyAnalytics = function(achData) {
+    const isEn = this.currentLang === 'en-US';
+    // 1. Weekly Playtime Bars (MON..SUN from library last_played_at or playtime totals)
+    const barsEl = document.getElementById('profile-weekly-bars');
+    const titleEl = document.getElementById('weekly-playtime-title');
+    const avgEl = document.getElementById('weekly-playtime-avg');
+    if (barsEl) {
+      const days = ['MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT', 'SUN'];
+      const buckets = [0, 0, 0, 0, 0, 0, 0];
+      const nowMs = Date.now();
+      const weekMs = 7 * 86400 * 1000;
+      (this.library || []).forEach(item => {
+        const secs = Number(item.total_play_time_seconds) || 0;
+        if (secs <= 0) return;
+        const dt = item.last_played_at ? new Date(item.last_played_at).getTime() : 0;
+        const dIdx = dt ? ((new Date(dt).getDay() + 6) % 7) : 5;
+        if (dt && nowMs - dt <= weekMs * 4) {
+          buckets[dIdx] += secs / 3600;
+        } else {
+          buckets[dIdx] += (secs / 3600) * 0.15;
+        }
+      });
+      const totalHrs = buckets.reduce((a, b) => a + b, 0);
+      const maxVal = Math.max(0.5, ...buckets);
+      const avgHrs = totalHrs / 7;
+      if (titleEl) titleEl.textContent = `${isEn ? 'WEEKLY PLAYTIME' : 'TEMPO SEMANAL'} (${totalHrs.toFixed(1)} HRS)`;
+      if (avgEl) avgEl.textContent = `AVG ${avgHrs.toFixed(1)}h / ${isEn ? 'DAY' : 'DIA'}`;
+      let peakIdx = 0;
+      buckets.forEach((v, i) => { if (v > buckets[peakIdx]) peakIdx = i; });
+      barsEl.innerHTML = days.map((lbl, idx) => {
+        const hPct = totalHrs > 0 ? Math.max(8, Math.round((buckets[idx] / maxVal) * 100)) : 8;
+        const isPeak = totalHrs > 0 && idx === peakIdx;
+        return `
+          <div class="weekly-bar-col" title="${lbl}: ${buckets[idx].toFixed(1)}h">
+            <div class="weekly-bar-track">
+              <div class="weekly-bar-fill ${isPeak ? 'peak' : ''}" style="height: ${hPct}%;"></div>
+            </div>
+            <span class="weekly-bar-day">${lbl}</span>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // 2. Completion Milestones
+    const ratioEl = document.getElementById('milestones-ratio');
+    const subEl = document.getElementById('milestones-sub');
+    const fillEl = document.getElementById('milestones-fill');
+    const xpEl = document.getElementById('milestones-xp-badge');
+    const games = achData?.games || this.profileGamesList || [];
+    const unlocked = achData?.totalUnlocked || 0;
+    const total = games.reduce((s, g) => s + (Number(g.totalCount) || 0), 0) || (this.profileAllAchievements?.length || 0);
+    const points = achData?.totalPoints || 0;
+    const pct = total > 0 ? Math.min(100, (unlocked / total) * 100) : 0;
+    if (ratioEl) ratioEl.textContent = `${unlocked} / ${total}`;
+    if (subEl) subEl.textContent = `${pct.toFixed(1)}% ${isEn ? 'Global Completion' : 'Conclusão Global'}`;
+    if (fillEl) fillEl.style.width = `${pct.toFixed(1)}%`;
+    if (xpEl) xpEl.textContent = `${points.toLocaleString()} XP`;
   };
 
   GameLinkerApp.prototype.renderProfileFilteredAchievements = function() {
@@ -1188,21 +1332,24 @@ GameLinkerApp.prototype.renderAchievementsList = async function(options = {}) {
 
       const iconSrc = isUnlocked ? a.icon : (a.icongray || a.icon);
       const sourceTag = a.source ? `<span class="game-achievement-source-pill">${this.escapeHtml(a.source)}</span>` : '';
-      const dateStr = a.unlockDate ? `Desbloqueada em ${this.escapeHtml(a.unlockDate)}` : (isUnlocked ? '✔ Desbloqueada' : 'Bloqueada');
+      const dateStr = a.unlockDate ? `${this.escapeHtml(a.unlockDate)}` : (isUnlocked ? 'Unlocked' : 'Locked');
+      const isHiddenMasked = !isUnlocked && !this.profileRevealSecret && (a.hidden === 1 || a.hidden === true);
+      const achTitle = isHiddenMasked ? 'Hidden Achievement' : this.escapeHtml(a.displayName || a.title || 'Conquista');
+      const achDesc = isHiddenMasked ? 'Enable Reveal Secret to view details.' : this.escapeHtml(a.description || '');
 
       html += `
         <div class="achievement-card ${isUnlocked ? 'unlocked' : 'locked'}">
           <div class="achievement-icon-wrap">
             <img class="achievement-icon-img" src="${this.escapeHtml(iconSrc)}" alt="${this.escapeHtml(a.displayName || 'Conquista')}" loading="lazy" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" />
-            <div class="achievement-icon" style="display:none;">${isUnlocked ? '🏆' : '🔒'}</div>
+            <div class="achievement-icon" style="display:none;">${isUnlocked ? azIcon('trophy', 20) : azIcon('lock', 18)}</div>
           </div>
           <div class="achievement-meta">
             <div style="display: flex; align-items: center; justify-content: space-between; gap: 0.5rem;">
               <span class="achievement-game-tag" style="font-size: 0.68rem; font-weight: 700; color: var(--accent-cyan); text-transform: uppercase; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 140px;">${this.escapeHtml(a.gameTitle || 'Jogo')}</span>
               <span class="game-achievement-rarity ${rarityClass}">${rarityLabel}</span>
             </div>
-            <div class="achievement-title" style="margin-top: 2px;">${this.escapeHtml(a.displayName || a.title || 'Conquista')}</div>
-            <div class="achievement-desc">${this.escapeHtml(a.description || '')}</div>
+            <div class="achievement-title" style="margin-top: 2px;">${achTitle}</div>
+            <div class="achievement-desc">${achDesc}</div>
             <div style="display: flex; align-items: center; justify-content: space-between; margin-top: 4px;">
               <span class="achievement-xp">+${a.xp || a.points || 50} XP</span>
               <div style="display: flex; align-items: center; gap: 0.4rem;">
@@ -1261,7 +1408,7 @@ GameLinkerApp.prototype.triggerAchievement = async function(achievementId) {
       const data = await res.json();
       if (data.success && data.unlocked) {
         this.playAchievementChime();
-        this.showToast(`🏆 Conquista Desbloqueada: ${data.achievement.title}! (+${data.achievement.xp} XP)`, 'success');
+        this.showToast(`Conquista Desbloqueada: ${data.achievement.title}! (+${data.achievement.xp} XP)`, 'success');
         this.renderAchievementsList();
         this.updateProfileTopbarUI();
       }
@@ -1303,12 +1450,12 @@ GameLinkerApp.prototype.refreshSavesList = async function(gameId) {
             html += `
               <div class="snapshot-item">
                 <div class="snapshot-item-meta">
-                  <span>${s.pinned ? '📌' : '💾'} ${this.escapeHtml(s.file || 'Snapshot')} • ${dt ? this.formatDate(dt) : ''}</span>
+                  <span>${s.pinned ? azIcon('star', 12) : azIcon('save', 12)} ${this.escapeHtml(s.file || 'Snapshot')} • ${dt ? this.formatDate(dt) : ''}</span>
                   ${shaShort}
                 </div>
                 <div class="snapshot-item-actions">
                   <span style="font-family: var(--font-mono); color: var(--accent-cyan); font-size: 0.7rem;">${sz}</span>
-                  <button type="button" class="snapshot-pin-btn ${s.pinned ? 'pinned' : ''}" data-pin-file="${this.escapeHtml(s.file)}" data-pinned="${s.pinned ? '1' : '0'}" title="${s.pinned ? 'Desafixar' : 'Fixar marco (protegido da rotação)'}">📌</button>
+                  <button type="button" class="snapshot-pin-btn ${s.pinned ? 'pinned' : ''}" data-pin-file="${this.escapeHtml(s.file)}" data-pinned="${s.pinned ? '1' : '0'}" title="${s.pinned ? 'Desafixar' : 'Fixar marco (protegido da rotação)'}">${azIcon('star', 12)}</button>
                 </div>
               </div>
             `;
@@ -1343,8 +1490,8 @@ GameLinkerApp.prototype.refreshSavesList = async function(gameId) {
           let cloudHtml = `
             <div style="margin-top: 0.85rem; padding-top: 0.75rem; border-top: 1px dashed rgba(255,255,255,0.12);">
               <div style="display:flex; justify-content:space-between; align-items:center; gap:0.5rem; margin-bottom:0.55rem; flex-wrap:wrap;">
-                <span style="font-size:0.78rem; font-weight:700; color:var(--accent-cyan);">☁️ Saves no Google Drive (${this.escapeHtml(cleanTitle)})</span>
-                ${files.length > 0 ? `<button type="button" class="btn btn-xs btn-outline-cyan" id="btn-restore-from-cloud-files">⬇️ Restaurar da Nuvem</button>` : ''}
+                <span style="font-size:0.78rem; font-weight:700; color:var(--accent-cyan); display:inline-flex; align-items:center; gap:0.35rem;">${azIcon('cloud', 13)} Saves no Google Drive (${this.escapeHtml(cleanTitle)})</span>
+                ${files.length > 0 ? `<button type="button" class="btn btn-xs btn-outline-cyan" id="btn-restore-from-cloud-files">${azIcon('download', 12)} Restaurar da Nuvem</button>` : ''}
               </div>
           `;
           if (files.length === 0) {
@@ -1393,14 +1540,14 @@ GameLinkerApp.prototype.refreshSavesList = async function(gameId) {
               cloudHtml += `
                 <details style="margin-bottom:0.45rem; background:rgba(255,255,255,0.025); border:1px solid var(--border-subtle); border-radius:8px; padding:0.45rem 0.65rem;">
                   <summary style="cursor:pointer; display:flex; justify-content:space-between; align-items:center; gap:0.5rem; list-style:none;">
-                    <span style="font-size:0.8rem; font-weight:600; color:var(--text-primary);">💾 ${this.escapeHtml(g.label || `Save ${idx + 1}`)}</span>
+                    <span style="font-size:0.8rem; font-weight:600; color:var(--text-primary); display:inline-flex; align-items:center; gap:0.35rem;">${azIcon('save', 13)} ${this.escapeHtml(g.label || `Save ${idx + 1}`)}</span>
                     <span style="font-size:0.72rem; color:var(--text-muted);">${dt ? `${this.currentLang === 'en-US' ? 'Updated' : 'Atualizado'} ${dt} • ` : ''}${g.items.length} ${this.currentLang === 'en-US' ? 'file(s)' : 'ficheiro(s)'} • <strong style="color:var(--accent-cyan);">${sz}</strong></span>
                   </summary>
                   <div style="margin-top:0.5rem; padding-top:0.45rem; border-top:1px solid rgba(255,255,255,0.06); display:flex; flex-direction:column; gap:0.3rem;">
                     ${g.items.map(f => {
                       const fsz = f.size > 1024 * 1024 ? `${(f.size / (1024 * 1024)).toFixed(2)} MB` : `${Math.max(1, Math.round((f.size || 0) / 1024))} KB`;
                       const fdt = f.modifiedTime ? fmtDateTime(f.modifiedTime) : '';
-                      return `<div style="display:flex; justify-content:space-between; font-size:0.74rem; color:var(--text-secondary);"><span>📄 ${this.escapeHtml(f.name || f.relPath)}${fdt ? ` • ${fdt}` : ''}</span><span style="font-family:var(--font-mono); color:var(--accent-cyan);">${fsz}</span></div>`;
+                      return `<div style="display:flex; justify-content:space-between; font-size:0.74rem; color:var(--text-secondary);"><span>${this.escapeHtml(f.name || f.relPath)}${fdt ? ` • ${fdt}` : ''}</span><span style="font-family:var(--font-mono); color:var(--accent-cyan);">${fsz}</span></div>`;
                     }).join('')}
                   </div>
                 </details>
@@ -1500,7 +1647,7 @@ GameLinkerApp.prototype.refreshSavesList = async function(gameId) {
         if (progBox) progBox.classList.remove('hidden');
         if (progText) progText.textContent = `A sincronizar "${this.activeModalGame?.title || gameId}" com o Google Drive...`;
         syncCloudBtn.disabled = true;
-        syncCloudBtn.innerHTML = '⏳ A sincronizar...';
+        syncCloudBtn.innerHTML = `${azIcon('refresh', 13)} A sincronizar...`;
         try {
           const chosenAcc = document.getElementById('select-game-cloud-account')?.value;
           const payload = {
@@ -1523,13 +1670,13 @@ GameLinkerApp.prototype.refreshSavesList = async function(gameId) {
               message: `O save local (${this.formatDate(data.localSnapshot?.updatedAt)}) e o do Google Drive (${this.formatDate(data.remoteSnapshot?.updatedAt)}) foram modificados em separado. Deseja manter ambos os snapshots ou usar o local?`,
               confirmText: 'Manter Ambos (Seguro)',
               cancelText: 'Enviar Local (Substituir Nuvem)',
-              icon: '⚠️'
+              iconName: 'alert'
             });
             await performSync(useCloud ? 'keep_both' : 'use_local');
             return;
           }
           if (data.success) {
-            this.showToast(data.message || `☁️ ${data.syncedFiles || 0} snapshot(s) sincronizado(s)!`, 'success');
+            this.showToast(data.message || `${data.syncedFiles || 0} snapshot(s) sincronizado(s)!`, 'success');
             if (Array.isArray(data.warnings) && data.warnings.length > 0) this.showToast(data.warnings[0], 'warning');
             this.refreshSavesList(gameId);
           } else {
@@ -1565,7 +1712,7 @@ GameLinkerApp.prototype.refreshSavesList = async function(gameId) {
           message: 'Deseja restaurar o snapshot mais recente? Um backup de segurança do estado atual (pre_restore) será criado automaticamente antes.',
           confirmText: 'Sim, restaurar',
           cancelText: 'Não',
-          icon: '⏮️'
+          iconName: 'refresh'
         });
         if (!okRestore) return;
         try {

@@ -28,11 +28,36 @@ GameLinkerApp.prototype.openSettingsModal = function(defaultTab = 'tab-cfg-gener
     if (dlLimitEl) dlLimitEl.value = this.settings.maxDownloadKBps || 0;
     const ulLimitEl = document.getElementById('cfg-max-ul-kbps');
     if (ulLimitEl) ulLimitEl.value = this.settings.maxUploadKBps || 0;
+    const romDirEl = document.getElementById('cfg-recomp-rom-dir');
+    if (romDirEl) romDirEl.value = this.settings.recompRomDir || 'D:\\Games\\ROMs';
+    const concEl = document.getElementById('cfg-max-concurrent');
+    if (concEl) concEl.value = String(this.settings.maxConcurrentDownloads || 3);
+    const seedEl = document.getElementById('cfg-seed-ratio');
+    if (seedEl) seedEl.value = String(this.settings.torrentSeedRatio || '1.50');
+    const postEl = document.getElementById('cfg-post-dl-action');
+    if (postEl) postEl.value = this.settings.postDownloadAction || 'verify_extract';
+    const chimeEl = document.getElementById('cfg-ach-chime');
+    if (chimeEl) chimeEl.checked = this.settings.achievementChime !== false;
+    const hwEl = document.getElementById('cfg-hw-accel');
+    if (hwEl) hwEl.checked = this.settings.hardwareAccel !== false;
+
+    const bindBrowseRom = document.getElementById('btn-browse-recomp-rom-dir');
+    if (bindBrowseRom && !bindBrowseRom.dataset.bound) {
+      bindBrowseRom.dataset.bound = 'true';
+      bindBrowseRom.onclick = async () => {
+        const picked = await this.pickFolder?.('Recomp ROMs Directory');
+        if (picked && romDirEl) romDirEl.value = picked;
+      };
+    }
     if (this.dom.cfgLanguage) {
       const lang = this.settings.language || this.currentLang || 'en-US';
       this.dom.cfgLanguage.value = (lang === 'en-US' || lang === 'en') ? 'en' : 'pt-BR';
     }
-    if (this.dom.cfgTheme) this.dom.cfgTheme.value = this.settings.theme || 'oled';
+    if (this.dom.cfgTheme) {
+      const t = this.settings.theme === 'oled' ? 'azmeus-v2' : (this.settings.theme || 'azmeus-v2');
+      this.dom.cfgTheme.value = t;
+      this.syncSettingsQuickPills?.();
+    }
 
     if (this.dom.cfgEmuPs1) this.dom.cfgEmuPs1.value = this.settings.emulators?.ps1 || '';
     if (this.dom.cfgEmuPs2) this.dom.cfgEmuPs2.value = this.settings.emulators?.ps2 || '';
@@ -79,6 +104,54 @@ GameLinkerApp.prototype.openSettingsModal = function(defaultTab = 'tab-cfg-gener
 
     this.dom.settingsModal.classList.remove('hidden');
     document.body.style.overflow = 'hidden';
+  }
+
+GameLinkerApp.prototype.syncSettingsQuickPills = function() {
+    const curTheme = this.dom.cfgTheme ? this.dom.cfgTheme.value : (this.settings?.theme || 'azmeus-v2');
+    const curLang = this.dom.cfgLanguage ? this.dom.cfgLanguage.value : 'en';
+    const themeWrap = document.getElementById('cfg-theme-pills');
+    const langWrap = document.getElementById('cfg-lang-pills');
+    if (themeWrap) {
+      themeWrap.querySelectorAll('.settings-pill-btn').forEach(b => {
+        b.classList.toggle('active', b.dataset.themeVal === curTheme);
+      });
+      if (!themeWrap.dataset.bound) {
+        themeWrap.dataset.bound = 'true';
+        themeWrap.addEventListener('click', (e) => {
+          const btn = e.target.closest('.settings-pill-btn');
+          if (!btn || !btn.dataset.themeVal) return;
+          if (this.dom.cfgTheme) this.dom.cfgTheme.value = btn.dataset.themeVal;
+          this.settings.theme = btn.dataset.themeVal;
+          this.saveSettings?.(this.settings);
+          this.applyTheme?.(btn.dataset.themeVal);
+          this.syncSettingsQuickPills();
+        });
+      }
+    }
+    if (langWrap) {
+      langWrap.querySelectorAll('.settings-pill-btn').forEach(b => {
+        b.classList.toggle('active', b.dataset.langVal === curLang);
+      });
+      if (!langWrap.dataset.bound) {
+        langWrap.dataset.bound = 'true';
+        langWrap.addEventListener('click', (e) => {
+          const btn = e.target.closest('.settings-pill-btn');
+          if (!btn || !btn.dataset.langVal) return;
+          if (this.dom.cfgLanguage) this.dom.cfgLanguage.value = btn.dataset.langVal;
+          const normLang = btn.dataset.langVal === 'en' ? 'en-US' : 'pt-BR';
+          this.setLanguage?.(normLang);
+          this.syncSettingsQuickPills();
+        });
+      }
+    }
+    if (this.dom.cfgTheme && !this.dom.cfgTheme.dataset.pillSyncBound) {
+      this.dom.cfgTheme.dataset.pillSyncBound = 'true';
+      this.dom.cfgTheme.addEventListener('change', () => {
+        this.settings.theme = this.dom.cfgTheme.value;
+        this.applyTheme?.(this.dom.cfgTheme.value);
+        this.syncSettingsQuickPills();
+      });
+    }
   }
 
 GameLinkerApp.prototype.closeSettingsModal = function() {
@@ -154,10 +227,22 @@ GameLinkerApp.prototype.saveSettingsFromForm = function() {
     const ulLimitEl = document.getElementById('cfg-max-ul-kbps');
     this.settings.maxDownloadKBps = Math.max(0, parseInt(dlLimitEl?.value || '0', 10) || 0);
     this.settings.maxUploadKBps = Math.max(0, parseInt(ulLimitEl?.value || '0', 10) || 0);
+    const romDirEl = document.getElementById('cfg-recomp-rom-dir');
+    if (romDirEl) this.settings.recompRomDir = romDirEl.value.trim();
+    const concEl = document.getElementById('cfg-max-concurrent');
+    if (concEl) this.settings.maxConcurrentDownloads = parseInt(concEl.value, 10) || 3;
+    const seedEl = document.getElementById('cfg-seed-ratio');
+    if (seedEl) this.settings.torrentSeedRatio = seedEl.value;
+    const postEl = document.getElementById('cfg-post-dl-action');
+    if (postEl) this.settings.postDownloadAction = postEl.value;
+    const chimeEl = document.getElementById('cfg-ach-chime');
+    if (chimeEl) this.settings.achievementChime = !!chimeEl.checked;
+    const hwEl = document.getElementById('cfg-hw-accel');
+    if (hwEl) this.settings.hardwareAccel = !!hwEl.checked;
     const selectedLangVal = this.dom.cfgLanguage ? this.dom.cfgLanguage.value : 'en';
     const normalizedLang = (selectedLangVal === 'en' || selectedLangVal === 'en-US') ? 'en-US' : 'pt-BR';
     this.settings.language = normalizedLang;
-    this.settings.theme = this.dom.cfgTheme ? this.dom.cfgTheme.value : 'oled';
+    this.settings.theme = this.dom.cfgTheme ? this.dom.cfgTheme.value : 'azmeus-v2';
 
     this.settings.emulators = {
       ps1: this.dom.cfgEmuPs1 ? this.dom.cfgEmuPs1.value.trim() : '',
@@ -191,7 +276,7 @@ GameLinkerApp.prototype.saveSettingsFromForm = function() {
       this.setLanguage(normalizedLang);
     }
     this.syncGoogleAccountWithDrive?.('push').catch(() => {});
-    const msg = this.currentLang === 'en-US' ? 'Preferences saved successfully! ⚙️' : 'Configurações salvas com sucesso! ⚙️';
+    const msg = this.currentLang === 'en-US' ? 'Preferences saved successfully!' : 'Configurações salvas com sucesso!';
     this.showToast(msg, 'success');
   }
 
@@ -202,7 +287,7 @@ GameLinkerApp.prototype.saveSettingsFromForm = function() {
       detectBtn.onclick = async () => {
         const orig = detectBtn.innerHTML;
         detectBtn.disabled = true;
-        detectBtn.innerHTML = '⏳ A procurar...';
+        detectBtn.innerHTML = `${azIcon('search', 13)} A procurar...`;
         try {
           const res = await apiFetch('/api/emulators/detect');
           const data = await res.json();
@@ -215,7 +300,7 @@ GameLinkerApp.prototype.saveSettingsFromForm = function() {
                 count++;
               }
             });
-            this.showToast(count > 0 ? `✅ ${count} emulador(es) detetado(s) automaticamente!` : 'Nenhum emulador encontrado nas pastas padrão.', count > 0 ? 'success' : 'info');
+            this.showToast(count > 0 ? `${count} emulador(es) detetado(s) automaticamente!` : 'Nenhum emulador encontrado nas pastas padrão.', count > 0 ? 'success' : 'info');
           }
         } catch (e) {
           this.showToast('Erro ao detetar emuladores: ' + e.message, 'error');
@@ -235,7 +320,7 @@ GameLinkerApp.prototype.saveSettingsFromForm = function() {
           const el = document.getElementById(`cfg-emu-args-${k}`);
           if (el) el.value = val;
         });
-        this.showToast('⚡ Presets padrão aplicados! Clique em Salvar Preferências.', 'success');
+        this.showToast('Presets padrão aplicados! Clique em Salvar Preferências.', 'success');
       };
     }
   }
@@ -316,11 +401,11 @@ GameLinkerApp.prototype.renderSourcesListInModal = function() {
           <div class="source-actions">
             ${!isLocal ? `
               <button class="btn btn-secondary btn-sm" data-action="sync-source" data-id="${src.id}" title="Sincronizar esta fonte">
-                <span>🔄</span> Atualizar
+                ${azIcon('refresh', 13)} Atualizar
               </button>
             ` : ''}
             <button class="btn btn-danger btn-sm" data-action="delete-source" data-id="${src.id}" title="Excluir esta fonte">
-              <span>🗑️</span> Excluir
+              ${azIcon('trash', 13)} Excluir
             </button>
           </div>
         </div>
@@ -356,7 +441,7 @@ GameLinkerApp.prototype.renderSourcesInSettings = function() {
             <div style="display: flex; align-items: center; gap: 0.6rem; flex-wrap: wrap;">
               <span style="font-weight: 700; color: ${isEnabled ? 'var(--text-main)' : 'var(--text-muted)'}; font-size: 0.95rem;">${this.escapeHtml(src.name)}</span>
               <span style="font-size: 0.72rem; padding: 0.15rem 0.5rem; border-radius: 4px; background: rgba(56, 189, 248, 0.12); color: var(--accent-cyan); font-weight: 700;">${count} ${isEn ? 'games' : 'jogos'}</span>
-              ${isEnabled ? '<span class="status-pill status-pill-active">🟢 ' + (isEn ? 'Active' : 'Ativa') + '</span>' : '<span class="status-pill status-pill-disabled">⚪ ' + (isEn ? 'Disabled' : 'Desativada') + '</span>'}
+              ${isEnabled ? `<span class="status-pill status-pill-active">${isEn ? 'ACTIVE' : 'ATIVA'}</span>` : `<span class="status-pill status-pill-disabled">${isEn ? 'DISABLED' : 'DESATIVADA'}</span>`}
             </div>
             <div style="font-size: 0.76rem; font-family: var(--font-mono); color: var(--text-muted); text-overflow: ellipsis; overflow: hidden; white-space: nowrap; margin-top: 0.25rem;" title="${this.escapeHtml(src.url)}">
               ${this.escapeHtml(src.url)}
@@ -367,8 +452,8 @@ GameLinkerApp.prototype.renderSourcesInSettings = function() {
               <span class="toggle-switch-slider"></span>
               <span class="toggle-switch-label">${isEnabled ? (isEn ? 'Enabled' : 'Ativa') : (isEn ? 'Disabled' : 'Desativada')}</span>
             </button>
-            <button class="btn btn-secondary btn-sm" data-action="sync-source" data-id="${this.escapeHtml(src.id)}" title="${isEn ? 'Sync Source' : 'Sincronizar Fonte'}">🔄</button>
-            <button class="btn btn-danger btn-sm" data-action="delete-source" data-id="${this.escapeHtml(src.id)}" title="${isEn ? 'Remove Source' : 'Remover Fonte'}">🗑️</button>
+            <button class="btn btn-secondary btn-sm" data-action="sync-source" data-id="${this.escapeHtml(src.id)}" title="${isEn ? 'Sync Source' : 'Sincronizar Fonte'}">${azIcon('refresh', 13)}</button>
+            <button class="btn btn-danger btn-sm" data-action="delete-source" data-id="${this.escapeHtml(src.id)}" title="${isEn ? 'Remove Source' : 'Remover Fonte'}">${azIcon('trash', 13)}</button>
           </div>
         </div>
       `;
@@ -522,13 +607,13 @@ GameLinkerApp.prototype.handleAddSourceByUrl = async function(url, name, suggest
 
           if (statusEl) {
             statusEl.style.color = '#34d399';
-            statusEl.textContent = isEn ? '✓ Source detected and imported!' : '✓ Fonte detetada e importada!';
+            statusEl.textContent = isEn ? 'Source detected and imported!' : 'Fonte detetada e importada!';
           }
 
           this.showToast(
             isEn
-              ? `🎉 Cloudflare challenge passed! Source "${challenge.name}" added (${data.totalGames || ''} games).`
-              : `🎉 Desafio superado! Fonte "${challenge.name}" adicionada (${data.totalGames || ''} jogos).`,
+              ? `Cloudflare challenge passed! Source "${challenge.name}" added (${data.totalGames || ''} games).`
+              : `Desafio superado! Fonte "${challenge.name}" adicionada (${data.totalGames || ''} jogos).`,
             'success'
           );
 
@@ -629,8 +714,8 @@ GameLinkerApp.prototype.handleDetectFromDownloads = async function() {
       if (statusBox) {
         statusBox.className = 'cf-helper-status success';
         statusBox.textContent = isEn
-          ? `✓ Detected "${data.detectedFile}"! Imported ${data.source ? data.source.gameCount : ''} games.`
-          : `✓ Ficheiro "${data.detectedFile}" detetado! Importados ${data.source ? data.source.gameCount : ''} jogos.`;
+          ? `Detected "${data.detectedFile}"! Imported ${data.source ? data.source.gameCount : ''} games.`
+          : `Ficheiro "${data.detectedFile}" detetado! Importados ${data.source ? data.source.gameCount : ''} jogos.`;
         statusBox.classList.remove('hidden');
       }
 
@@ -761,7 +846,7 @@ GameLinkerApp.prototype.handleDeleteSource = async function(sourceId) {
       confirmText: isEn ? 'Yes, remove' : 'Sim, excluir',
       cancelText: isEn ? 'No' : 'Não',
       danger: true,
-      icon: '🗑️'
+      iconName: 'trash'
     });
     if (!ok) return;
 
@@ -797,7 +882,7 @@ GameLinkerApp.prototype.handleDeleteAllSources = async function() {
       confirmText: isEn ? 'Yes, delete all' : 'Sim, apagar todas',
       cancelText: isEn ? 'No' : 'Não',
       danger: true,
-      icon: '🗑️'
+      iconName: 'trash'
     });
     if (!ok) return;
 

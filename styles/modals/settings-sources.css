@@ -1,6 +1,18 @@
 /* ==========================================================================
    Fontes Modal & Tabs
    ========================================================================== */
+/* Penpot v2 Fullpage Settings: Hide redundant modal close X and bottom footer since Topbar has Back & Save */
+#settings-modal.fullpage-view .modal-header .modal-close,
+#settings-modal.fullpage-view .modal-footer {
+  display: none !important;
+}
+
+body[data-theme="first-design"] #settings-modal.fullpage-view .modal-footer,
+body[data-theme="obsidian"] #settings-modal.fullpage-view .modal-footer,
+body[data-theme="neon-violet"] #settings-modal.fullpage-view .modal-footer {
+  display: flex !important;
+}
+
 .sources-header {
   padding: 1.5rem 1.75rem 1.25rem;
   border-bottom: 1px solid var(--border-subtle);
@@ -38,18 +50,18 @@
 .sources-tabs-nav {
   display: flex;
   align-items: center;
-  gap: 0.35rem;
-  padding: 0 2rem;
-  background-color: rgba(5, 6, 10, 0.92);
+  gap: 0.5rem;
+  padding: 0.75rem 2rem;
+  background-color: var(--bg-app);
   border-bottom: 1px solid var(--border-subtle);
   overflow-x: auto;
   overflow-y: hidden;
   flex-shrink: 0;
   width: 100%;
-  min-height: 46px;
+  min-height: 48px;
   height: auto;
   scrollbar-width: thin;
-  scrollbar-color: #1b1e28 transparent;
+  scrollbar-color: var(--border-medium) transparent;
   box-sizing: border-box;
   position: relative;
   z-index: 5;
@@ -62,7 +74,7 @@
   background: transparent;
 }
 .sources-tabs-nav::-webkit-scrollbar-thumb {
-  background: #1b1e28;
+  background: var(--border-medium);
   border-radius: var(--radius-full);
 }
 
@@ -70,18 +82,17 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 0.5rem;
-  height: 44px;
-  min-height: 44px;
-  padding: 0 1rem;
-  border-radius: 0;
-  background: transparent;
-  border: none;
-  border-bottom: 2px solid transparent;
-  font-size: 0.85rem;
+  gap: 0.45rem;
+  height: 32px;
+  min-height: 32px;
+  padding: 0 0.95rem;
+  border-radius: 999px;
+  background: var(--bg-card);
+  border: 1px solid var(--border-subtle);
+  font-size: 0.74rem;
   font-weight: 600;
   color: var(--text-secondary);
-  transition: color 0.16s ease, border-color 0.16s ease;
+  transition: all 0.16s ease;
   white-space: nowrap;
   flex-shrink: 0;
   cursor: pointer;
@@ -90,15 +101,45 @@
 }
 
 .tab-btn:hover {
-  background: transparent;
+  background: var(--bg-card-hover);
+  border-color: var(--border-medium);
   color: var(--text-white);
 }
 
 .tab-btn.active {
+  background: var(--bg-cyan-tint, rgba(0, 240, 255, 0.12));
+  color: var(--accent-cyan);
+  border-color: var(--accent-cyan);
+  box-shadow: none;
+}
+
+body[data-theme="first-design"] .sources-tabs-nav,
+body[data-theme="obsidian"] .sources-tabs-nav,
+body[data-theme="neon-violet"] .sources-tabs-nav {
+  padding: 0 2rem;
+  gap: 0.35rem;
+  background-color: rgba(5, 6, 10, 0.92);
+}
+
+body[data-theme="first-design"] .tab-btn,
+body[data-theme="obsidian"] .tab-btn,
+body[data-theme="neon-violet"] .tab-btn {
+  height: 44px;
+  min-height: 44px;
+  padding: 0 1rem;
+  border-radius: 0;
+  background: transparent;
+  border: none;
+  border-bottom: 2px solid transparent;
+  font-size: 0.85rem;
+}
+
+body[data-theme="first-design"] .tab-btn.active,
+body[data-theme="obsidian"] .tab-btn.active,
+body[data-theme="neon-violet"] .tab-btn.active {
   background: transparent;
   color: #ffffff;
   border-bottom-color: var(--accent-cyan);
-  box-shadow: none;
 }
 
 .tab-icon {
@@ -158,6 +199,76 @@
   border-radius: 99px;
   background: linear-gradient(90deg, #00f0ff, #a855f7);
   transition: width 0.25s ease;
+}
+
+.settings-appearance-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border-subtle);
+  border-radius: 12px;
+  padding: 1.15rem 1.35rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+}
+
+.settings-appearance-title {
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: var(--text-white);
+  margin: 0;
+}
+
+.settings-appearance-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 1.25rem;
+}
+
+.settings-appearance-col {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.settings-mono-lbl {
+  font-family: var(--font-mono);
+  font-size: 0.63rem;
+  font-weight: 600;
+  color: var(--text-muted);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.settings-pill-group {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  flex-wrap: wrap;
+}
+
+.settings-pill-btn {
+  height: 28px;
+  padding: 0 0.85rem;
+  border-radius: 999px;
+  background: var(--bg-surface-1);
+  border: 1px solid var(--border-subtle);
+  color: var(--text-secondary);
+  font-size: 0.72rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.16s ease;
+}
+
+.settings-pill-btn:hover {
+  background: var(--bg-card-hover);
+  color: var(--text-white);
+  border-color: var(--border-medium);
+}
+
+.settings-pill-btn.active {
+  background: var(--bg-cyan-tint, rgba(0, 240, 255, 0.14));
+  border-color: var(--accent-cyan);
+  color: var(--accent-cyan);
 }
 
 .settings-info-card {
@@ -1072,4 +1183,153 @@
   justify-content: center;
   gap: 0.65rem;
   flex-wrap: wrap;
+}
+
+/* Penpot 07B · Settings (General & Paths 2-Col Grid & About Safe Harbor Card) */
+.settings-v2-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.1rem;
+  margin-bottom: 1.1rem;
+}
+
+@media (max-width: 920px) {
+  .settings-v2-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.settings-v2-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border-subtle);
+  border-radius: 12px;
+  padding: 1.25rem 1.35rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.settings-v2-card-title {
+  margin: 0 0 0.25rem 0;
+  font-size: 0.96rem;
+  font-weight: 600;
+  color: var(--text-white);
+}
+
+.settings-switch-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.55rem 0;
+  border-bottom: 1px solid var(--border-subtle);
+  cursor: pointer;
+}
+
+.settings-switch-row:last-of-type {
+  border-bottom: none;
+}
+
+.settings-switch-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  min-width: 0;
+}
+
+.settings-switch-title {
+  font-size: 0.84rem;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.settings-switch-sub {
+  font-size: 0.72rem;
+  color: var(--text-muted);
+}
+
+.settings-2col-fields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.75rem;
+}
+
+@media (max-width: 640px) {
+  .settings-2col-fields {
+    grid-template-columns: 1fr;
+  }
+}
+
+.settings-mono-label {
+  display: block;
+  font-family: var(--font-mono);
+  font-size: 0.65rem;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  margin-bottom: 0.35rem;
+}
+
+.settings-about-banner {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1.25rem;
+  flex-wrap: wrap;
+  background: var(--bg-card);
+  border: 1px solid var(--border-subtle);
+  border-radius: 12px;
+  padding: 1.35rem 1.5rem;
+  margin-bottom: 1rem;
+}
+
+.settings-about-left {
+  display: flex;
+  align-items: flex-start;
+  gap: 1rem;
+  flex: 1;
+  min-width: 280px;
+}
+
+.settings-about-shield {
+  width: 48px;
+  height: 48px;
+  flex-shrink: 0;
+  border-radius: 12px;
+  background: var(--bg-cyan-tint, #083344);
+  border: 1px solid rgba(0, 240, 255, 0.35);
+  color: var(--accent-cyan);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.settings-about-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 0.85rem;
+}
+
+.settings-tech-pill {
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: var(--bg-surface-1, #0a0c12);
+  border: 1px solid var(--border-subtle);
+  font-size: 0.64rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  color: var(--text-secondary);
+}
+
+.settings-tech-pill.accent {
+  color: var(--accent-cyan);
+}
+
+.settings-about-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+  min-width: 176px;
 }

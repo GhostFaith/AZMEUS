@@ -17,9 +17,9 @@ GameLinkerApp.prototype.initGamepadNavigation = function() {
       if (indicator) indicator.classList.remove('hidden');
       if (nameEl) nameEl.textContent = (e.gamepad.id || 'Gamepad').slice(0, 16);
       if (bpIndicator) bpIndicator.classList.remove('hidden');
-      if (bpStatusText) bpStatusText.textContent = `🎮 ${(e.gamepad.id || 'Comando').slice(0, 18)}`;
+      if (bpStatusText) bpStatusText.textContent = (e.gamepad.id || 'Controller').slice(0, 18);
 
-      this.showToast(`🎮 Comando conectado: ${e.gamepad.id.slice(0, 20)}...`, 'success');
+      this.showToast(`Controller connected: ${e.gamepad.id.slice(0, 20)}...`, 'success');
       this.startGamepadLoop();
     });
 
