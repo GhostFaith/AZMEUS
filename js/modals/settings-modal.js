@@ -190,6 +190,7 @@ GameLinkerApp.prototype.saveSettingsFromForm = function() {
     if (normalizedLang !== this.currentLang) {
       this.setLanguage(normalizedLang);
     }
+    this.syncGoogleAccountWithDrive?.('push').catch(() => {});
     const msg = this.currentLang === 'en-US' ? 'Preferences saved successfully! ⚙️' : 'Configurações salvas com sucesso! ⚙️';
     this.showToast(msg, 'success');
   }
@@ -422,6 +423,7 @@ GameLinkerApp.prototype.handleAddSourceByUrl = async function(url, name, suggest
       await this.loadData();
       this.renderSourcesListInModal();
       this.renderSourcesInSettings();
+      this.scheduleGoogleAccountPush?.();
     } catch (err) {
       console.error(err);
       this.showToast(err.message || (isEn ? 'Failed to add source.' : 'Falha ao adicionar fonte.'), 'error');
@@ -643,6 +645,7 @@ GameLinkerApp.prototype.handleDetectFromDownloads = async function() {
       await this.loadData();
       this.renderSourcesListInModal();
       this.renderSourcesInSettings();
+      this.scheduleGoogleAccountPush?.();
     } catch (err) {
       console.error(err);
       if (statusBox) {
@@ -722,6 +725,7 @@ GameLinkerApp.prototype.handleToggleSource = async function(sourceId) {
 
       await this.loadSourcesList();
       this.renderSourcesInSettings();
+      this.scheduleGoogleAccountPush?.();
     } catch (err) {
       console.error(err);
       this.showToast(isEn ? 'Error toggling source state.' : 'Erro ao alternar status da fonte.', 'error');
@@ -739,6 +743,7 @@ GameLinkerApp.prototype.handleSyncSingleSource = async function(sourceId) {
       await this.loadData();
       this.renderSourcesListInModal();
       this.renderSourcesInSettings();
+      this.scheduleGoogleAccountPush?.();
       this.showToast(data.message || 'Fonte sincronizada com sucesso!', 'success');
     } catch (err) {
       console.error(err);
@@ -769,6 +774,7 @@ GameLinkerApp.prototype.handleDeleteSource = async function(sourceId) {
       await this.loadData();
       this.renderSourcesListInModal();
       this.renderSourcesInSettings();
+      this.scheduleGoogleAccountPush?.();
       this.showToast(isEn ? `Source "${name}" removed.` : `Fonte "${name}" excluída.`, 'success');
     } catch (err) {
       console.error(err);
@@ -804,6 +810,7 @@ GameLinkerApp.prototype.handleDeleteAllSources = async function() {
       await this.loadData();
       this.renderSourcesListInModal();
       this.renderSourcesInSettings();
+      this.scheduleGoogleAccountPush?.();
       this.showToast(isEn ? 'All sources deleted successfully.' : 'Todas as fontes foram apagadas com sucesso.', 'success');
     } catch (err) {
       console.error(err);

@@ -32,6 +32,7 @@ GameLinkerApp.prototype.toggleFavorite = function(id) {
     }
     this.saveFavorites();
     this.updateFavoritesBadge();
+    this.scheduleGoogleAccountPush?.();
     if (this.currentView === 'library') {
       this.renderLibraryView();
     } else if (this.currentView === 'home') {
@@ -186,7 +187,7 @@ GameLinkerApp.prototype.updateSourcesUI = function() {
     this.sources.forEach(src => {
       if (src.enabled) {
         const count = src.gameCount || src.itemCount || 0;
-        optionsHtml += `<option value="${src.id}">${src.name} (${count.toLocaleString(isEn ? 'en-US' : 'pt-BR')})</option>`;
+        optionsHtml += `<option value="${this.escapeHtml(src.id)}">${this.escapeHtml(src.name)} (${count.toLocaleString(isEn ? 'en-US' : 'pt-BR')})</option>`;
       }
     });
     this.dom.sourceSelect.innerHTML = optionsHtml;
@@ -366,6 +367,7 @@ GameLinkerApp.prototype.handleDeleteInstalled = async function(id) {
 
     this.updateLibraryBadge();
     this.rebuildLibraryIndex();
+    this.scheduleGoogleAccountPush?.();
     if (this.currentView === 'library') this.renderLibraryView();
     this.showToast(isEn ? `"${item.title}" removed from library.` : `"${item.title}" removido da biblioteca.`);
   }

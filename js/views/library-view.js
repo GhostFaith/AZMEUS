@@ -187,13 +187,17 @@ GameLinkerApp.prototype.renderLibraryView = function() {
       `;
 
       filteredItems.forEach(item => {
-        const isUninstalled = !item.executable_path || item.executable_path.trim() === '' || item.status === 'not_installed';
-        const isRunning = !isUninstalled && this.runningSessions.has(item.id);
-        const isMissing = !isUninstalled && item.status === 'missing_executable';
+        const isCloudOnly = item.status === 'cloud_only';
+        const isUninstalled = !isCloudOnly && (!item.executable_path || item.executable_path.trim() === '' || item.status === 'not_installed');
+        const isRunning = !isCloudOnly && !isUninstalled && this.runningSessions.has(item.id);
+        const isMissing = !isCloudOnly && !isUninstalled && item.status === 'missing_executable';
 
         let statusClass = 'ready';
         let statusLabel = isEn ? 'Ready' : 'Pronto';
-        if (isUninstalled) {
+        if (isCloudOnly) {
+          statusClass = 'not_installed';
+          statusLabel = isEn ? '☁️ Cloud Library' : '☁️ Na Nuvem';
+        } else if (isUninstalled) {
           statusClass = 'not_installed';
           statusLabel = isEn ? 'In Library' : 'Na Biblioteca';
         } else if (isRunning) {
@@ -302,13 +306,17 @@ GameLinkerApp.prototype.renderLibraryView = function() {
     } else {
       html += '<div class="games-grid" style="padding: 1.5rem 2rem;">';
       filteredItems.forEach(item => {
-        const isUninstalled = !item.executable_path || item.executable_path.trim() === '' || item.status === 'not_installed';
-        const isRunning = !isUninstalled && this.runningSessions.has(item.id);
-        const isMissing = !isUninstalled && item.status === 'missing_executable';
+        const isCloudOnly = item.status === 'cloud_only';
+        const isUninstalled = !isCloudOnly && (!item.executable_path || item.executable_path.trim() === '' || item.status === 'not_installed');
+        const isRunning = !isCloudOnly && !isUninstalled && this.runningSessions.has(item.id);
+        const isMissing = !isCloudOnly && !isUninstalled && item.status === 'missing_executable';
 
         let statusClass = 'ready';
         let statusLabel = isEn ? 'Ready' : 'Pronto';
-        if (isUninstalled) {
+        if (isCloudOnly) {
+          statusClass = 'not_installed';
+          statusLabel = isEn ? '☁️ Cloud Library' : '☁️ Na Nuvem';
+        } else if (isUninstalled) {
           statusClass = 'not_installed';
           statusLabel = isEn ? 'In Library' : 'Na Biblioteca';
         } else if (isRunning) {

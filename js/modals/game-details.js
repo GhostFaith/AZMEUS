@@ -1281,7 +1281,7 @@ GameLinkerApp.prototype.loadModalGameAchievements = async function(game) {
               <span class="game-achievement-rarity ${rarityClass}">${rarityLabel}</span>
             </div>
             <div class="game-achievement-desc">${displayDesc}</div>
-            ${isSecret ? `<span class="game-achievement-secret-hint" data-secret-desc="${this.escapeHtml(a.description || 'Sem descrição')}" onclick="const p = this.previousElementSibling; p.textContent = this.dataset.secretDesc; this.remove();">👁️ Revelar Segredo</span>` : ''}
+            ${isSecret ? `<span class="game-achievement-secret-hint" data-secret-title="${this.escapeHtml(a.displayName || a.title || (isEn ? 'Secret Achievement' : 'Conquista Secreta'))}" data-secret-desc="${this.escapeHtml(a.description || (isEn ? '(Description hidden by Steam until unlocked)' : '(Descrição oculta pela Steam até ser desbloqueada)'))}" onclick="app.revealSecretAchievement(this)">👁️ ${isEn ? 'Reveal Secret' : 'Revelar Segredo'}</span>` : ''}
             <div class="game-achievement-bottom">
               <span class="game-achievement-xp">+${a.xp || a.points || 50} XP</span>
               <div style="display: flex; align-items: center; gap: 0.4rem;">
@@ -1295,6 +1295,23 @@ GameLinkerApp.prototype.loadModalGameAchievements = async function(game) {
     });
 
     grid.innerHTML = html;
+  };
+
+  GameLinkerApp.prototype.revealSecretAchievement = function(hintEl) {
+    if (!hintEl) return;
+    const card = hintEl.closest('.game-achievement-card');
+    if (card) {
+      card.classList.remove('is-secret');
+      const nameEl = card.querySelector('.game-achievement-name');
+      if (nameEl && hintEl.dataset.secretTitle) {
+        nameEl.textContent = hintEl.dataset.secretTitle;
+      }
+      const descEl = card.querySelector('.game-achievement-desc');
+      if (descEl) {
+        descEl.textContent = hintEl.dataset.secretDesc || '';
+      }
+    }
+    hintEl.remove();
   };
 
 /* ==========================================================================

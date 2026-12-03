@@ -1,11 +1,12 @@
 # AZMEUS — Task & Session Continuity Context (TASK_CONTEXT.md)
 
-*Last Updated: 2026-11-29*
+*Last Updated: 2026-11-30*
 
 ---
 
 ## 1. Current Project State
 - **Status**: Production-ready, optimized (RAM, startup, rendering & HTTP gzip), compiled (`AZMEUS.exe`), backed up at `d:\Code Antigravity\AZMEUS_Backup_2026-11-26`, and verified with 38/38 API tests + headless Edge CDP suite.
+- **Official Website Repository**: Cloned and isolated at `d:\Code Antigravity\AZMEUS-website` (GitHub: `GhostFaith/AZMEUS-website`). Fully decoupled from desktop launcher codebase to prevent any platform risk or cross-contamination. Configured with Vercel Web Analytics (`@vercel/analytics`).
 - **Desktop Wrapper**: Tauri v2 (`AZMEUS.exe`) compiles cleanly via `build-tauri.bat`.
 - **Catalog Architecture**: Neutral client model (Stremio / Hydra model). 0 bundled piracy sources. Clean by default, with support for official legal recompilations (RecompLauncher Hub) and user-added external JSON repositories.
 - **Architecture**: Modular CSS (`styles/`), modular JavaScript (`js/`), automated zero-dependency bundler (`scripts/build-js.js`), and permanent AI documentation (`AGENTS.md` + `docs/ai-context/`).
@@ -462,3 +463,47 @@
 1. **Rebuild Release Binary (`AZMEUS.exe`)**: Run `.\build-tauri.bat` when ready to package the updated frontend, `tauri.conf.json`, and `lib.rs` into the desktop `.exe`.
 2. **Full Node.js Sidecar Retirement (`ADR-002` Final Phase)**: Progressively migrate remaining WebTorrent/source scraping routes if moving to pure Rust P2P (`librqbit` or standalone sidecar).
 3. **Interactive UI & Gamepad Regression Smoke Check**: Manual playthrough testing across Big Picture + Tray + Google Drive OAuth save sync + Emulator ROMs.
+
+---
+
+## 7. Auditoria Funcional & Blindagem de Segurança (2026-12-02)
+- **Correções de Bugs**:
+  - `server.js` (`/api/library/save`): Geração automática de `id` quando ausente na criação de uma instalação e retorno do registo `savedItem` real.
+  - `js/utils/dom.js`: Proteção contra `null`/`undefined` em `normalizeText` e `extractTags`; `highlightText` reescrito para aplicar `escapeHtml` por segmento sem corromper entidades HTML (`&amp;`, `&lt;`, etc.).
+  - `js/storage/storage.js`: Escape HTML de `src.id` e `src.name` no seletor de fontes (`#source-filter`).
+- **Blindagem de Segurança**:
+  - `server.js`: Bind estrito a `127.0.0.1`, remoção de CORS wildcard (`*`) substituído por allowlist de origens locais/Tauri e bloqueio (403) de pedidos cross-origin mutantes; limite de 32MB em `readBodyJson()`.
+  - `server.js`: Normalização de caminhos estáticos via `path.resolve`/`path.relative` antes da blocklist (bloqueando bypass `/./server.js`, dotfiles e `oauth_config.json`, `backups/`, `downloads/`, `sources_data/`, `src-tauri/`).
+  - `server.js`: Eliminação de injeção de comandos em `extractArchiveAsync`, `mountIsoAsync`, `dismountIsoAsync` e `--open` usando `execFile` + variáveis de ambiente (`$env:AZ_SRC`, `$env:AZ_DEST`, `$env:AZ_ISO`) sem shell `cmd.exe`.
+  - `server.js`: Correção de Reflected XSS no callback OAuth do Google Drive, remoção da chave `steamgridApiKey` em texto limpo do `GET /api/config` + allowlist em `POST /api/config`, `crypto.timingSafeEqual` no login, validação de extensão `.json`/caminhos em `/api/backup/export-to-path` e bloqueio de UNC/System32 em `/api/post-download/run-installer`.
+- **2ª Volta de Auditoria & Blindagem**:
+  - `js/modals/profiles-modal.js` & `server.js` (`/api/auth/accounts`, `/api/auth/switch`): Corrigido bug onde `switchAuthAccount` enviava `{ userId }` mas o servidor lia apenas `accountId || id`; enriquecido `/api/auth/accounts` com `name`, `level` e `xp` do perfil; escapado `acc.avatar` e `acc.id` via `data-acc-id`.
+  - `js/views/downloads-view.js`: Escapados `task.path` e `task.error` com `escapeHtml()`.
+  - `server.js`: Eliminados os restantes `exec()` vulneráveis a injeção (`getChildProcessesWindows`, `isProcessRunningInWorkingDir`, `killProcessTreeWindows` com validação estrita de PID inteiro, `createLocalSaveZip`, `/api/saves/restore`, `runCompanionTick` e extração Recomp via `execFile` + `$env:...`).
+  - `server.js`: Proteção anti-SSRF (`isSafeExternalHttpUrl`) em `POST /api/sources`, `POST /api/sources/:id/sync` e `POST /api/download/start` (bloqueio de esquemas não-HTTP/S, loopback e IPs privados/link-local, além de bloqueio de `destDir` UNC).
+- **Cloud Saves Cross-Device & Ciclo Completo (App + Companion)** (`2026-12-02`):
+  - `server.js` (`syncGameWithAccount`): Normalização canónica do nome da pasta no Google Drive + pesquisa de pasta existente por título canónico/case-insensitive para unir dispositivos com `installationId` diferentes; recuperação automática de `portableSavePath` a partir de `_azmeus_manifest.json` remoto quando o novo PC ainda não tem pasta de save local.
+  - `server.js` (`runCompanionTick` / `companionSyncGameSave`): Intervalo reduzido de `15s` para `4s`; pull automático de saves ao detetar início do jogo fora do launcher e push automático ao fechar (mesmo com `autoSyncOnExit` por omissão `true`).
+  - `js/core/app-core.js`: Adicionado `autoSyncGameSaveBeforeLaunch(inst)` antes de iniciar qualquer jogo em `launchGame` (Tauri e Node); corrigido `autoSyncGameSaveOnExit` para respeitar o default `true` e adicionada deteção de encerramento de jogo no monitor Node (`checkStatus`) para disparar o upload automático ao fechar.
+- **Conta Google Exclusiva & Sync de Estado no Drive** (`2026-12-02`):
+  - `index.html` & `js/modals/profiles-modal.js`: Menu de conta convertido para login exclusivo via Google OAuth2 (`#btn-google-account-login`), com explicação de arquitetura sem servidor externo e checkbox `#chk-google-auth-use-saves` para usar a mesma conta nos Cloud Saves.
+  - `server.js` (`syncAccountStateWithDrive`, `POST /api/auth/google/sync`) & `js/core/app-core.js` (`syncGoogleAccountWithDrive`): Sincroniza `Azmeus/azmeus_account_state.json` no Google Drive ao abrir a app e ao guardar preferências (merge inteligente de perfil/XP/conquistas, preferências, biblioteca e fontes).
+- **Refinamentos de Conta Google, `appDataFolder`, Personalização & Toast DDL 404** (`2026-12-03`):
+  - `server.js`, `index.html`, `js/modals/profiles-modal.js`: Estado da conta movido para a pasta oculta `appDataFolder` do Google Drive (com fallback para `Azmeus/` em tokens antigos) + aviso transparente na UI; botão `Apagar Dados do Drive` com modal de confirmação dupla exigindo `<username>_delete_data` (`DELETE /api/auth/google/account-data`).
+  - `js/modals/profiles-modal.js` & `server.js` (`PUT /api/profiles/:id`): Suporte completo para personalizar nickname e avatar mesmo em contas Google (usando Google por omissão e preservando/sincronizando personalizações no Drive).
+  - `js/core/app-core.js`, `js/storage/storage.js`, `js/views/library-view.js`: Debounce `scheduleGoogleAccountPush()` em alterações de favoritos/biblioteca, flag offline `azmeus_account_dirty`, auto-sync de fontes recém-importadas (`newSourceIds`) e badge `☁️ Na Nuvem` para jogos `cloud_only`.
+  - `server.js` & `js/services/downloads.js`: Mensagem explícita para HTTP 404/410 em downloads diretos (DDL) e toast automático imediato quando o ficheiro não existe na fonte.
+- **Deduplicação `&`/`and`, Match de Capas & Card Imediato de Torrent** (`2026-12-03`):
+  - `js/utils/titles.js`: `canonicalGameKey` normaliza `&` → `and`, acentos e apóstrofos (`'s`), unificando variantes como `Ratchet & Clank` e `Ratchet and Clank` num único card.
+  - `server.js` (`buildArtSearchQueries`, `scoreArtCandidateName`): Gera variantes `&` e `and` na busca SteamGridDB/Steam Store e exige >= 60% de sobreposição de tokens principais com maior penalização de diferença de tamanho para evitar capas erradas.
+  - `js/services/downloads.js` & `js/views/downloads-view.js`: Ao iniciar um torrent (`startTorrentDownload`), injeta imediatamente um card otimista com estado `connecting` (`🔍 A procurar torrent...` + barra indeterminada + mensagem de DHT/Trackers), evitando a lista de downloads vazia enquanto o WebTorrent procura peers.
+- **Sincronização Exata e Bidirecional de Fontes no Google Drive** (`2026-12-03`):
+  - `server.js` (`syncAccountStateWithDrive`, endpoints `/api/sources*`): Rastreia `sourcesUpdatedAt` em `config.json` e `azmeus_account_state.json`. Em `mode === 'startup'`, quando o estado remoto for mais recente, espelha exatamente a lista de fontes externas (removendo ficheiros locais de fontes apagadas noutro PC, atualizando `enabled`/`name` e enfileirando `newSourceIds` para download automático).
+  - `js/modals/settings-modal.js`: Dispara `scheduleGoogleAccountPush()` após adicionar, alternar ou apagar fontes para manter a Drive sincronizada em tempo real.
+- **Correção do Erro 400 `Missing response_type` no Login Google** (`2026-12-03`):
+  - `server.js` (`/api/open-external-url`) & `src-tauri/src/lib.rs` (`app_open_url`): Substituído `rundll32.exe url.dll,FileProtocolHandler` (que truncava URLs longos / parâmetros `&` do OAuth2 no Windows) por `powershell -NoProfile -NonInteractive -Command "Start-Process -FilePath $env:AZ_URL"`.
+- **Upload de Avatar por Ficheiro, Atualização Direta da Conta & Conquistas Secretas** (`2026-12-03`):
+  - `index.html` & `js/modals/profiles-modal.js`: Adicionado seletor de ficheiro de imagem (`#btn-pick-profile-avatar-file`) com redimensionamento em `<canvas>` 256x256 WebP Data URL; `refreshProfilesData` e `renderProfileOverviewUI` agora atualizam imediatamente `this.activeProfile`, nome, avatar (incluindo `data:image/`) e UI da página de conta.
+  - `js/modals/game-details.js`: `revealSecretAchievement(this)` agora revela tanto o título real (`data-secret-title`) quanto a descrição (`data-secret-desc`) e remove `is-secret`.
+  - `server.js` (`resolveSteamAppId`): Passou a usar `cleanTitleForSearch` + `searchSteamStoreAppId` para resolver conquistas mesmo em títulos com tags de repack/versão/edição.
+  - `server.js` (`DELETE /api/auth/accounts/:id`) & `js/modals/profiles-modal.js`: Adicionado botão `🗑️` por conta em `#profiles-grid-list` para remover contas associadas no dispositivo uma a uma (`removeAuthAccount`), e corrigido toast de `switchAuthAccount`.

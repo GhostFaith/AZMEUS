@@ -13,17 +13,33 @@ GameLinkerApp.prototype.escapeHtml = function(str) {
   }
 
 GameLinkerApp.prototype.highlightText = function(text, query) {
+    if (!text) return '';
     if (!query) return this.escapeHtml(text);
-    const escapedText = this.escapeHtml(text);
     const terms = query.trim().split(/\s+/).filter(Boolean);
-    if (terms.length === 0) return escapedText;
+    if (terms.length === 0) return this.escapeHtml(text);
 
     const regex = new RegExp(`(${terms.map(t => t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|')})`, 'gi');
-    return escapedText.replace(regex, '<span class="highlight-match">$1</span>');
+    const raw = String(text);
+    let out = '';
+    let lastIdx = 0;
+    let match;
+    while ((match = regex.exec(raw)) !== null) {
+      if (match.index > lastIdx) {
+        out += this.escapeHtml(raw.slice(lastIdx, match.index));
+      }
+      out += `<span class="highlight-match">${this.escapeHtml(match[0])}</span>`;
+      lastIdx = regex.lastIndex;
+      if (match[0].length === 0) regex.lastIndex++;
+    }
+    if (lastIdx < raw.length) {
+      out += this.escapeHtml(raw.slice(lastIdx));
+    }
+    return out;
   }
 
 GameLinkerApp.prototype.normalizeText = function(str) {
-    return str
+    if (!str) return '';
+    return String(str)
       .toLowerCase()
       .normalize('NFD')
       .replace(/[\u0300-\u036f]/g, '');
@@ -70,7 +86,8 @@ GameLinkerApp.prototype.extractForumUrl = function(html) {
 
 GameLinkerApp.prototype.extractTags = function(title) {
     const tags = [];
-    const bracketMatches = title.match(/\[(.*?)\]/g);
+    if (!title) return tags;
+    const bracketMatches = String(title).match(/\[(.*?)\]/g);
     if (bracketMatches) {
       bracketMatches.forEach(b => {
         const clean = b.replace(/[\[\]]/g, '').trim();

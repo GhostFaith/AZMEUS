@@ -603,8 +603,9 @@ fn app_open_url(url: String) -> Result<bool, String> {
     #[cfg(target_os = "windows")]
     {
         const CREATE_NO_WINDOW: u32 = 0x08000000;
-        let _ = Command::new("rundll32")
-            .args(["url.dll,FileProtocolHandler", &url])
+        let _ = Command::new("powershell")
+            .args(["-NoProfile", "-NonInteractive", "-Command", "Start-Process -FilePath $env:AZ_URL"])
+            .env("AZ_URL", &url)
             .creation_flags(CREATE_NO_WINDOW)
             .spawn();
         Ok(true)
