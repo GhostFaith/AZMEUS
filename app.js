@@ -1,7 +1,7 @@
 /**
  * AZMEUS - Multi-Source Desktop Launcher
  * Compiled Modular Bundle (Built from js/ architecture)
- * Generated at: 2026-11-30T01:45:20.838Z
+ * Generated at: 2026-12-03T00:22:33.738Z
  */
 
 // ==========================================================================
@@ -810,6 +810,7 @@ GameLinkerApp.prototype.init = async function() {
         setTimeout(() => { this.preloadCoversCache().catch(() => {}); }, 1200);
       }
       await this.initProfilesEngine().catch(err => console.warn('[Boot] initProfilesEngine warning:', err));
+      this.syncGoogleAccountWithDrive('startup').catch(() => {});
       this.startRunningSessionsMonitor();
       this.initGamepadNavigation();
       this.initBigPicture();
@@ -2806,6 +2807,7 @@ GameLinkerApp.prototype.launchGame = async function(installationId) {
     if (window.__TAURI__ && window.__TAURI__.core) {
       try {
         this.showToast(`Iniciando ${inst.title}... 🚀`, 'info');
+        await this.autoSyncGameSaveBeforeLaunch(inst);
         const session = await window.__TAURI__.core.invoke('launch_game', {
           id: installationId,
           emulatorPath: emuInfo ? emuInfo.emuPath : null,
@@ -2819,6 +2821,7 @@ GameLinkerApp.prototype.launchGame = async function(installationId) {
     } else {
       try {
         this.showToast(`Iniciando ${inst.title}... 🚀`, 'info');
+        await this.autoSyncGameSaveBeforeLaunch(inst);
         const res = await apiFetch('/api/library/launch', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
@@ -2913,26 +2916,123 @@ GameLinkerApp.prototype.killGame = async function(installationId) {
     setTimeout(poll, 2500);
   };
 
+  GameLinkerApp.prototype.scheduleGoogleAccountPush = function() {
+    try { localStorage.setItem('azmeus_account_dirty', '1'); } catch {}
+    if (this._googleAccountPushTimer) clearTimeout(this._googleAccountPushTimer);
+    this._googleAccountPushTimer = setTimeout(() => {
+      this.syncGoogleAccountWithDrive('push').catch(() => {});
+    }, 3000);
+  };
+
+  GameLinkerApp.prototype.syncGoogleAccountWithDrive = async function(mode = 'startup') {
+    try {
+      const isDirty = (() => { try { return localStorage.getItem('azmeus_account_dirty') === '1'; } catch { return false; } })();
+      const effectiveMode = (mode === 'startup' && isDirty) ? 'push' : mode;
+      const prefs = {
+        language: this.settings?.language || this.currentLang || 'pt-BR',
+        theme: this.settings?.theme || 'oled',
+        closeOnLaunch: !!this.settings?.closeOnLaunch,
+        autoExtract: this.settings?.autoExtract !== false,
+        neverSeed: !!this.settings?.neverSeed,
+        maxDownloadKBps: Number(this.settings?.maxDownloadKBps) || 0,
+        maxUploadKBps: Number(this.settings?.maxUploadKBps) || 0,
+        companionEnabled: !!this.settings?.companionEnabled,
+        favorites: Array.isArray(this.favorites) ? this.favorites : (this.favorites instanceof Set ? Array.from(this.favorites) : [])
+      };
+      const res = await apiFetch('/api/auth/google/sync', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ mode: effectiveMode, preferences: prefs }),
+        timeoutMs: 15000
+      });
+      if (!res.ok) return null;
+      const data = await res.json();
+      if (data.success && data.synced) {
+        try { localStorage.removeItem('azmeus_account_dirty'); } catch {}
+        if (data.appliedRemotePreferences && data.preferences) {
+          const rp = data.preferences;
+          this.settings = { ...this.settings, ...rp };
+          this.saveSettings?.(this.settings);
+          if (rp.theme && this.applyTheme) this.applyTheme(rp.theme);
+          if (rp.language && rp.language !== this.currentLang && this.setLanguage) this.setLanguage(rp.language);
+          if (Array.isArray(rp.favorites)) {
+            this.favorites = new Set(rp.favorites);
+            localStorage.setItem('gamelinker_favorites', JSON.stringify(rp.favorites));
+          }
+        }
+        if (Array.isArray(data.newSourceIds) && data.newSourceIds.length > 0) {
+          Promise.all(
+            data.newSourceIds.map(sid => apiFetch(`/api/sources/${encodeURIComponent(sid)}/sync`, { method: 'POST', timeoutMs: 30000 }).catch(() => {}))
+          ).then(() => {
+            this.loadSourcesList?.();
+            this.loadData?.();
+          }).catch(() => {});
+        }
+        if (mode === 'startup') {
+          await this.loadLibrary?.();
+          await this.refreshProfilesData?.();
+        }
+      }
+      return data;
+    } catch {
+      return null;
+    }
+  };
+
+  GameLinkerApp.prototype.autoSyncGameSaveBeforeLaunch = async function(inst) {
+    if (!inst || !inst.id) return;
+    try {
+      const accRes = await apiFetch('/api/cloud/accounts', { timeoutMs: 3000 });
+      if (!accRes.ok) return;
+      const accData = await accRes.json();
+      if (accData.settings?.autoSyncOnExit === false || !Array.isArray(accData.accounts) || accData.accounts.length === 0) return;
+
+      let savePath = '';
+      try {
+        const detRes = await apiFetch(`/api/saves/detect?title=${encodeURIComponent(inst.title || '')}&gameId=${encodeURIComponent(inst.id)}&workingDir=${encodeURIComponent(inst.working_dir || '')}&exePath=${encodeURIComponent(inst.executable_path || '')}`, { timeoutMs: 3000 });
+        if (detRes.ok) {
+          const detData = await detRes.json();
+          savePath = (typeof detData.primarySavePath === 'string' ? detData.primarySavePath : detData.primarySavePath?.path) || '';
+        }
+      } catch {}
+
+      const syncRes = await apiFetch('/api/saves/cloud/sync', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ id: inst.id, title: inst.title || inst.id, savePath, resolution: 'auto' }),
+        timeoutMs: 12000
+      });
+      const syncData = await syncRes.json().catch(() => ({}));
+      if (syncData.success && syncData.pulled > 0) {
+        this.showToast(`☁️ Save de "${inst.title}" transferido da nuvem antes de iniciar!`, 'success');
+      }
+    } catch {}
+  };
+
   GameLinkerApp.prototype.autoSyncGameSaveOnExit = async function(inst) {
     if (!inst || !inst.id) return;
     try {
       const accRes = await apiFetch('/api/cloud/accounts');
       if (!accRes.ok) return;
       const accData = await accRes.json();
-      if (!accData.settings?.autoSyncOnExit || !Array.isArray(accData.accounts) || accData.accounts.length === 0) return;
+      if (accData.settings?.autoSyncOnExit === false || !Array.isArray(accData.accounts) || accData.accounts.length === 0) return;
 
-      const detRes = await apiFetch(`/api/saves/detect?title=${encodeURIComponent(inst.title || '')}&gameId=${encodeURIComponent(inst.id)}&workingDir=${encodeURIComponent(inst.working_dir || '')}&exePath=${encodeURIComponent(inst.executable_path || '')}`);
-      if (!detRes.ok) return;
-      const detData = await detRes.json();
-      const savePath = typeof detData.primarySavePath === 'string' ? detData.primarySavePath : detData.primarySavePath?.path;
-      if (!savePath) return;
+      let savePath = '';
+      try {
+        const detRes = await apiFetch(`/api/saves/detect?title=${encodeURIComponent(inst.title || '')}&gameId=${encodeURIComponent(inst.id)}&workingDir=${encodeURIComponent(inst.working_dir || '')}&exePath=${encodeURIComponent(inst.executable_path || '')}`);
+        if (detRes.ok) {
+          const detData = await detRes.json();
+          savePath = (typeof detData.primarySavePath === 'string' ? detData.primarySavePath : detData.primarySavePath?.path) || '';
+        }
+      } catch {}
 
-      const bkRes = await apiFetch('/api/saves/backup', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ id: inst.id, title: inst.title || inst.id, savePath })
-      });
-      if (!bkRes.ok) return;
+      if (savePath) {
+        await apiFetch('/api/saves/backup', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ id: inst.id, title: inst.title || inst.id, savePath })
+        }).catch(() => {});
+      }
 
       const syncRes = await apiFetch('/api/saves/cloud/sync', {
         method: 'POST',
@@ -2990,10 +3090,17 @@ GameLinkerApp.prototype.startRunningSessionsMonitor = function() {
         const data = await res.json();
         const activeList = data.running || [];
         
+        const prevIds = Array.from(this.runningSessions.keys());
         const currentActiveIds = new Set(activeList.map(r => r.id));
         this.runningSessions.clear();
         for (const item of activeList) {
           this.runningSessions.set(item.id, item);
+        }
+        for (const oldId of prevIds) {
+          if (!currentActiveIds.has(oldId)) {
+            const exitedInst = this.library.find(i => i.id === oldId);
+            if (exitedInst) this.autoSyncGameSaveOnExit?.(exitedInst);
+          }
         }
 
         // Se o modal de detalhes estiver aberto, atualizar botões dinamicamente
@@ -3413,17 +3520,33 @@ GameLinkerApp.prototype.escapeHtml = function(str) {
   }
 
 GameLinkerApp.prototype.highlightText = function(text, query) {
+    if (!text) return '';
     if (!query) return this.escapeHtml(text);
-    const escapedText = this.escapeHtml(text);
     const terms = query.trim().split(/\s+/).filter(Boolean);
-    if (terms.length === 0) return escapedText;
+    if (terms.length === 0) return this.escapeHtml(text);
 
     const regex = new RegExp(`(${terms.map(t => t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|')})`, 'gi');
-    return escapedText.replace(regex, '<span class="highlight-match">$1</span>');
+    const raw = String(text);
+    let out = '';
+    let lastIdx = 0;
+    let match;
+    while ((match = regex.exec(raw)) !== null) {
+      if (match.index > lastIdx) {
+        out += this.escapeHtml(raw.slice(lastIdx, match.index));
+      }
+      out += `<span class="highlight-match">${this.escapeHtml(match[0])}</span>`;
+      lastIdx = regex.lastIndex;
+      if (match[0].length === 0) regex.lastIndex++;
+    }
+    if (lastIdx < raw.length) {
+      out += this.escapeHtml(raw.slice(lastIdx));
+    }
+    return out;
   }
 
 GameLinkerApp.prototype.normalizeText = function(str) {
-    return str
+    if (!str) return '';
+    return String(str)
       .toLowerCase()
       .normalize('NFD')
       .replace(/[\u0300-\u036f]/g, '');
@@ -3470,7 +3593,8 @@ GameLinkerApp.prototype.extractForumUrl = function(html) {
 
 GameLinkerApp.prototype.extractTags = function(title) {
     const tags = [];
-    const bracketMatches = title.match(/\[(.*?)\]/g);
+    if (!title) return tags;
+    const bracketMatches = String(title).match(/\[(.*?)\]/g);
     if (bracketMatches) {
       bracketMatches.forEach(b => {
         const clean = b.replace(/[\[\]]/g, '').trim();
@@ -3663,7 +3787,11 @@ GameLinkerApp.prototype.canonicalGameTitle = function(title) {
 GameLinkerApp.prototype.canonicalGameKey = function(title) {
   const clean = this.cleanGameTitle(title);
   return clean.toLowerCase()
-    .replace(/\bmarvels\b/g, "marvel s")
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .replace(/&/g, ' and ')
+    .replace(/['’]s\b/g, 's')
+    .replace(/\bmarvels\b/g, 'marvels')
     .replace(/[^a-z0-9]/g, ' ')
     .replace(/\s+/g, ' ')
     .trim();
@@ -3996,10 +4124,18 @@ GameLinkerApp.prototype.pollDirectDownloads = async function() {
               needsFullRender = true;
               if (local.status === 'completed' && prevStatus !== 'completed') {
                 this.handlePostDownloadCompleted(local);
+              } else if (local.status === 'error' && prevStatus !== 'error') {
+                const errMsg = local.error_message || 'Ficheiro não encontrado na fonte.';
+                this.showToast(`❌ ${local.title || local.file_name || 'Download'}: ${errMsg}`, 'error');
               }
             }
           } else {
             this.downloads.unshift(st);
+            if (st.status === 'error' && !st._errorToasted) {
+              st._errorToasted = true;
+              const errMsg = st.error_message || 'Ficheiro não encontrado na fonte.';
+              this.showToast(`❌ ${st.title || st.file_name || 'Download'}: ${errMsg}`, 'error');
+            }
             needsFullRender = true;
           }
         });
@@ -4207,13 +4343,41 @@ GameLinkerApp.prototype.pollTorrents = async function() {
 
 GameLinkerApp.prototype.startTorrentDownload = async function(game, magnetUri, customDir = null) {
     if (!magnetUri) return;
+    const isEn = this.currentLang === 'en-US';
+    const tempId = `tor_${game.id}_${Date.now()}`;
+    const cleanTitle = this.cleanGameTitle(game.title || '').toLowerCase().trim();
+    const coverUrl = game.coverUrl || this.clientCoverCache.get(cleanTitle) || (this.library.find(i => this.cleanGameTitle(i.title || '').toLowerCase().trim() === cleanTitle)?.cover_url) || '';
+    const bannerUrl = game.bannerUrl || (this.clientHeroCache && this.clientHeroCache.get(cleanTitle)) || '';
+
+    // Mostrar imediatamente na lista de downloads enquanto procura peers e metadados
+    if (!Array.isArray(this.torrentTasks)) this.torrentTasks = [];
+    const optimisticTask = {
+      id: tempId,
+      title: game.title || 'Torrent',
+      platform: game.platform || 'pc',
+      cover_url: coverUrl,
+      banner_url: bannerUrl,
+      uri: magnetUri,
+      infoHash: this.extractInfoHash(magnetUri) || '',
+      status: 'connecting',
+      progress: 0,
+      downloadSpeed: 0,
+      uploadSpeed: 0,
+      downloaded: 0,
+      total: 0,
+      numPeers: 0,
+      timeRemaining: 0
+    };
+    this.torrentTasks.unshift(optimisticTask);
+    this.updateDownloadsBadge();
+    this.closeModal();
+    this.switchView('downloads');
+    this.renderDownloadsView();
+
     try {
       await this.autoAddToLibrary(game, magnetUri);
       this.showToast(this.t('toastTorrentStarted'), 'info');
       const destDir = customDir || this.settings.downloadDir || '';
-      const cleanTitle = this.cleanGameTitle(game.title || '').toLowerCase().trim();
-      const coverUrl = game.coverUrl || this.clientCoverCache.get(cleanTitle) || (this.library.find(i => this.cleanGameTitle(i.title || '').toLowerCase().trim() === cleanTitle)?.cover_url) || '';
-      const bannerUrl = game.bannerUrl || (this.clientHeroCache && this.clientHeroCache.get(cleanTitle)) || '';
       const resp = await apiFetch('/api/torrent/start', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -4225,15 +4389,14 @@ GameLinkerApp.prototype.startTorrentDownload = async function(game, magnetUri, c
           downloadDir: destDir,
           cover_url: coverUrl,
           banner_url: bannerUrl,
-          id: `tor_${game.id}_${Date.now()}`
+          id: tempId
         })
       });
       const data = await resp.json();
       if (!resp.ok || !data.success) {
-        throw new Error(data.error || 'Falha ao iniciar torrent');
+        throw new Error(data.error || (isEn ? 'Failed to start torrent' : 'Falha ao iniciar torrent'));
       }
-      this.closeModal();
-      this.switchView('downloads');
+      if (data.infoHash) optimisticTask.infoHash = data.infoHash;
       await this.pollTorrents();
     } catch (e) {
       this.showToast(`Erro ao iniciar download torrent: ${e.message}`, 'error');
@@ -4538,6 +4701,7 @@ GameLinkerApp.prototype.toggleFavorite = function(id) {
     }
     this.saveFavorites();
     this.updateFavoritesBadge();
+    this.scheduleGoogleAccountPush?.();
     if (this.currentView === 'library') {
       this.renderLibraryView();
     } else if (this.currentView === 'home') {
@@ -4692,7 +4856,7 @@ GameLinkerApp.prototype.updateSourcesUI = function() {
     this.sources.forEach(src => {
       if (src.enabled) {
         const count = src.gameCount || src.itemCount || 0;
-        optionsHtml += `<option value="${src.id}">${src.name} (${count.toLocaleString(isEn ? 'en-US' : 'pt-BR')})</option>`;
+        optionsHtml += `<option value="${this.escapeHtml(src.id)}">${this.escapeHtml(src.name)} (${count.toLocaleString(isEn ? 'en-US' : 'pt-BR')})</option>`;
       }
     });
     this.dom.sourceSelect.innerHTML = optionsHtml;
@@ -4872,6 +5036,7 @@ GameLinkerApp.prototype.handleDeleteInstalled = async function(id) {
 
     this.updateLibraryBadge();
     this.rebuildLibraryIndex();
+    this.scheduleGoogleAccountPush?.();
     if (this.currentView === 'library') this.renderLibraryView();
     this.showToast(isEn ? `"${item.title}" removed from library.` : `"${item.title}" removido da biblioteca.`);
   }
@@ -6640,13 +6805,17 @@ GameLinkerApp.prototype.renderLibraryView = function() {
       `;
 
       filteredItems.forEach(item => {
-        const isUninstalled = !item.executable_path || item.executable_path.trim() === '' || item.status === 'not_installed';
-        const isRunning = !isUninstalled && this.runningSessions.has(item.id);
-        const isMissing = !isUninstalled && item.status === 'missing_executable';
+        const isCloudOnly = item.status === 'cloud_only';
+        const isUninstalled = !isCloudOnly && (!item.executable_path || item.executable_path.trim() === '' || item.status === 'not_installed');
+        const isRunning = !isCloudOnly && !isUninstalled && this.runningSessions.has(item.id);
+        const isMissing = !isCloudOnly && !isUninstalled && item.status === 'missing_executable';
 
         let statusClass = 'ready';
         let statusLabel = isEn ? 'Ready' : 'Pronto';
-        if (isUninstalled) {
+        if (isCloudOnly) {
+          statusClass = 'not_installed';
+          statusLabel = isEn ? '☁️ Cloud Library' : '☁️ Na Nuvem';
+        } else if (isUninstalled) {
           statusClass = 'not_installed';
           statusLabel = isEn ? 'In Library' : 'Na Biblioteca';
         } else if (isRunning) {
@@ -6755,13 +6924,17 @@ GameLinkerApp.prototype.renderLibraryView = function() {
     } else {
       html += '<div class="games-grid" style="padding: 1.5rem 2rem;">';
       filteredItems.forEach(item => {
-        const isUninstalled = !item.executable_path || item.executable_path.trim() === '' || item.status === 'not_installed';
-        const isRunning = !isUninstalled && this.runningSessions.has(item.id);
-        const isMissing = !isUninstalled && item.status === 'missing_executable';
+        const isCloudOnly = item.status === 'cloud_only';
+        const isUninstalled = !isCloudOnly && (!item.executable_path || item.executable_path.trim() === '' || item.status === 'not_installed');
+        const isRunning = !isCloudOnly && !isUninstalled && this.runningSessions.has(item.id);
+        const isMissing = !isCloudOnly && !isUninstalled && item.status === 'missing_executable';
 
         let statusClass = 'ready';
         let statusLabel = isEn ? 'Ready' : 'Pronto';
-        if (isUninstalled) {
+        if (isCloudOnly) {
+          statusClass = 'not_installed';
+          statusLabel = isEn ? '☁️ Cloud Library' : '☁️ Na Nuvem';
+        } else if (isUninstalled) {
           statusClass = 'not_installed';
           statusLabel = isEn ? 'In Library' : 'Na Biblioteca';
         } else if (isRunning) {
@@ -7136,7 +7309,8 @@ GameLinkerApp.prototype.renderDownloadsView = function(targetContainer) {
 
     // 1. Torrents ativos / concluídos
     torrentList.forEach(task => {
-      const isDownloading = task.status === 'downloading';
+      const isConnecting = task.status === 'connecting';
+      const isDownloading = task.status === 'downloading' || isConnecting;
       const isPaused = task.status === 'paused';
       const isSeeding = task.status === 'seeding';
       const isCompleted = task.status === 'completed' || isSeeding;
@@ -7152,14 +7326,18 @@ GameLinkerApp.prototype.renderDownloadsView = function(targetContainer) {
       const eta = this.formatEta(task.timeRemaining);
 
       let statusPillClass = 'downloading';
-      let statusLabel = isEn ? `Downloading (${progress}%)` : `Baixando (${progress}%)`;
+      let statusLabel = isConnecting
+        ? (isEn ? '🔍 Searching torrent...' : '🔍 A procurar torrent...')
+        : (isEn ? `Downloading (${progress}%)` : `Baixando (${progress}%)`);
       if (isPaused) { statusPillClass = 'paused'; statusLabel = isEn ? 'Paused' : 'Pausado'; }
       else if (isSeeding) { statusPillClass = 'completed'; statusLabel = isEn ? `🌱 Seeding (↑ ${upSpeedMB} MB/s)` : `🌱 Semeando (↑ ${upSpeedMB} MB/s)`; }
       else if (isCompleted) { statusPillClass = 'completed'; statusLabel = isEn ? 'Completed' : 'Concluído'; }
       else if (isError) { statusPillClass = 'error'; statusLabel = isEn ? 'Error' : 'Erro'; }
 
       let speedPeersText = `${speedMB} MB/s • ${peers} peers • ${eta}`;
-      if (isDownloading && speedMB === '0.00' && peers === 0) {
+      if (isConnecting) {
+        speedPeersText = isEn ? 'Searching peers and torrent metadata (DHT / Trackers)...' : 'A procurar peers e metadados do torrent (DHT / Trackers)...';
+      } else if (isDownloading && speedMB === '0.00' && peers === 0) {
         speedPeersText = isEn ? 'Connecting to peers / Initializing...' : 'Conectando aos pares / Iniciando...';
       }
 
@@ -7211,7 +7389,7 @@ GameLinkerApp.prototype.renderDownloadsView = function(targetContainer) {
               </div>
 
               <div class="download-progress-track">
-                <div class="download-progress-fill ${isCompleted ? 'completed' : ''}" style="width: ${progress}%;"></div>
+                <div class="download-progress-fill ${isCompleted ? 'completed' : ''} ${(isConnecting || (isDownloading && task.total <= 0)) ? 'indeterminate' : ''}" style="width: ${(isConnecting || (isDownloading && task.total <= 0)) ? 100 : progress}%;"></div>
               </div>
 
               <div class="download-task-meta-row">
@@ -7219,10 +7397,10 @@ GameLinkerApp.prototype.renderDownloadsView = function(targetContainer) {
                   ${isSeeding
                     ? `${isEn ? 'Seeding' : 'A semear'} • ↑ ${upSpeedMB} MB/s (${uploadedStr} ${isEn ? 'uploaded' : 'enviados'}) • 👥 ${peers} peers`
                     : (isCompleted 
-                        ? `${isEn ? 'Finished size' : 'Tamanho final'}: ${downloadedStr} • ${task.path || 'Downloads'}` 
+                        ? `${isEn ? 'Finished size' : 'Tamanho final'}: ${downloadedStr} • ${this.escapeHtml(task.path || 'Downloads')}` 
                         : (isError
-                            ? `<span style="color: var(--accent-danger);">${task.error || (isEn ? 'Download failed' : 'Falha no download')}</span>`
-                            : `${downloadedStr} ${isEn ? 'of' : 'de'} ${totalStr} • ${speedPeersText}`))}
+                            ? `<span style="color: var(--accent-danger);">${this.escapeHtml(task.error || (isEn ? 'Download failed' : 'Falha no download'))}</span>`
+                            : (isConnecting ? speedPeersText : `${downloadedStr} ${isEn ? 'of' : 'de'} ${totalStr} • ${speedPeersText}`)))}
                 </div>
                 <div class="download-task-actions">
                   ${isDownloading ? `
@@ -10146,7 +10324,7 @@ GameLinkerApp.prototype.loadModalGameAchievements = async function(game) {
               <span class="game-achievement-rarity ${rarityClass}">${rarityLabel}</span>
             </div>
             <div class="game-achievement-desc">${displayDesc}</div>
-            ${isSecret ? `<span class="game-achievement-secret-hint" data-secret-desc="${this.escapeHtml(a.description || 'Sem descrição')}" onclick="const p = this.previousElementSibling; p.textContent = this.dataset.secretDesc; this.remove();">👁️ Revelar Segredo</span>` : ''}
+            ${isSecret ? `<span class="game-achievement-secret-hint" data-secret-title="${this.escapeHtml(a.displayName || a.title || (isEn ? 'Secret Achievement' : 'Conquista Secreta'))}" data-secret-desc="${this.escapeHtml(a.description || (isEn ? '(Description hidden by Steam until unlocked)' : '(Descrição oculta pela Steam até ser desbloqueada)'))}" onclick="app.revealSecretAchievement(this)">👁️ ${isEn ? 'Reveal Secret' : 'Revelar Segredo'}</span>` : ''}
             <div class="game-achievement-bottom">
               <span class="game-achievement-xp">+${a.xp || a.points || 50} XP</span>
               <div style="display: flex; align-items: center; gap: 0.4rem;">
@@ -10160,6 +10338,23 @@ GameLinkerApp.prototype.loadModalGameAchievements = async function(game) {
     });
 
     grid.innerHTML = html;
+  };
+
+  GameLinkerApp.prototype.revealSecretAchievement = function(hintEl) {
+    if (!hintEl) return;
+    const card = hintEl.closest('.game-achievement-card');
+    if (card) {
+      card.classList.remove('is-secret');
+      const nameEl = card.querySelector('.game-achievement-name');
+      if (nameEl && hintEl.dataset.secretTitle) {
+        nameEl.textContent = hintEl.dataset.secretTitle;
+      }
+      const descEl = card.querySelector('.game-achievement-desc');
+      if (descEl) {
+        descEl.textContent = hintEl.dataset.secretDesc || '';
+      }
+    }
+    hintEl.remove();
   };
 
 /* ==========================================================================
@@ -10767,6 +10962,7 @@ GameLinkerApp.prototype.saveSettingsFromForm = function() {
     if (normalizedLang !== this.currentLang) {
       this.setLanguage(normalizedLang);
     }
+    this.syncGoogleAccountWithDrive?.('push').catch(() => {});
     const msg = this.currentLang === 'en-US' ? 'Preferences saved successfully! ⚙️' : 'Configurações salvas com sucesso! ⚙️';
     this.showToast(msg, 'success');
   }
@@ -10999,6 +11195,7 @@ GameLinkerApp.prototype.handleAddSourceByUrl = async function(url, name, suggest
       await this.loadData();
       this.renderSourcesListInModal();
       this.renderSourcesInSettings();
+      this.scheduleGoogleAccountPush?.();
     } catch (err) {
       console.error(err);
       this.showToast(err.message || (isEn ? 'Failed to add source.' : 'Falha ao adicionar fonte.'), 'error');
@@ -11220,6 +11417,7 @@ GameLinkerApp.prototype.handleDetectFromDownloads = async function() {
       await this.loadData();
       this.renderSourcesListInModal();
       this.renderSourcesInSettings();
+      this.scheduleGoogleAccountPush?.();
     } catch (err) {
       console.error(err);
       if (statusBox) {
@@ -11299,6 +11497,7 @@ GameLinkerApp.prototype.handleToggleSource = async function(sourceId) {
 
       await this.loadSourcesList();
       this.renderSourcesInSettings();
+      this.scheduleGoogleAccountPush?.();
     } catch (err) {
       console.error(err);
       this.showToast(isEn ? 'Error toggling source state.' : 'Erro ao alternar status da fonte.', 'error');
@@ -11316,6 +11515,7 @@ GameLinkerApp.prototype.handleSyncSingleSource = async function(sourceId) {
       await this.loadData();
       this.renderSourcesListInModal();
       this.renderSourcesInSettings();
+      this.scheduleGoogleAccountPush?.();
       this.showToast(data.message || 'Fonte sincronizada com sucesso!', 'success');
     } catch (err) {
       console.error(err);
@@ -11346,6 +11546,7 @@ GameLinkerApp.prototype.handleDeleteSource = async function(sourceId) {
       await this.loadData();
       this.renderSourcesListInModal();
       this.renderSourcesInSettings();
+      this.scheduleGoogleAccountPush?.();
       this.showToast(isEn ? `Source "${name}" removed.` : `Fonte "${name}" excluída.`, 'success');
     } catch (err) {
       console.error(err);
@@ -11381,6 +11582,7 @@ GameLinkerApp.prototype.handleDeleteAllSources = async function() {
       await this.loadData();
       this.renderSourcesListInModal();
       this.renderSourcesInSettings();
+      this.scheduleGoogleAccountPush?.();
       this.showToast(isEn ? 'All sources deleted successfully.' : 'Todas as fontes foram apagadas com sucesso.', 'success');
     } catch (err) {
       console.error(err);
@@ -11438,7 +11640,15 @@ GameLinkerApp.prototype.refreshProfilesData = async function() {
       const res = await apiFetch('/api/profiles');
       if (res.ok) {
         this.profilesData = await res.json();
+        const found = this.profilesData?.profiles?.find(p => p.id === this.profilesData.activeProfileId) || this.profilesData?.profiles?.[0];
+        if (found) {
+          this.activeProfile = {
+            ...found,
+            email: this.activeProfile?.email || this.activeAccount?.email || 'jogador@azmeus.local'
+          };
+        }
         this.updateProfileTopbarUI();
+        this.renderProfileOverviewUI?.();
       }
     } catch (e) {}
   };
@@ -11484,85 +11694,228 @@ GameLinkerApp.prototype.bindProfilesListeners = function() {
       };
     });
 
-    // Alternar Sub-abas de Login vs Registo
-    const subLoginBtn = document.getElementById('btn-auth-subtab-login');
-    const subRegBtn = document.getElementById('btn-auth-subtab-register');
-    const paneLogin = document.getElementById('auth-pane-login');
-    const paneReg = document.getElementById('auth-pane-register');
-
-    if (subLoginBtn && subRegBtn && paneLogin && paneReg) {
-      subLoginBtn.onclick = () => {
-        subLoginBtn.classList.add('active');
-        subRegBtn.classList.remove('active');
-        paneLogin.classList.remove('hidden');
-        paneReg.classList.add('hidden');
-      };
-      subRegBtn.onclick = () => {
-        subRegBtn.classList.add('active');
-        subLoginBtn.classList.remove('active');
-        paneReg.classList.remove('hidden');
-        paneLogin.classList.add('hidden');
-      };
-    }
-
-    // Submissão de Login Real (Email + Senha)
-    const btnSubmitLogin = document.getElementById('btn-submit-login');
-    if (btnSubmitLogin) {
-      btnSubmitLogin.onclick = async () => {
-        const email = document.getElementById('input-login-email')?.value?.trim();
-        const password = document.getElementById('input-login-password')?.value;
-        if (!email || !password) {
-          this.showToast('Introduza o seu email e palavra-passe!', 'error');
-          return;
-        }
+    // Login Exclusivo com Conta Google (OAuth2 + Google Drive Sync)
+    const btnGoogleLogin = document.getElementById('btn-google-account-login');
+    if (btnGoogleLogin) {
+      btnGoogleLogin.onclick = async () => {
+        const useForSaves = !!document.getElementById('chk-google-auth-use-saves')?.checked;
+        const msgEl = document.getElementById('google-auth-progress-msg');
         try {
-          const res = await apiFetch('/api/auth/login', {
+          btnGoogleLogin.disabled = true;
+          if (msgEl) {
+            msgEl.textContent = '⏳ A abrir autorização segura da Google no navegador...';
+            msgEl.classList.remove('hidden');
+          }
+          const res = await apiFetch('/api/cloud/gdrive/oauth/start', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ email, password })
+            body: JSON.stringify({ purpose: 'account_login', useForSaves })
           });
           const data = await res.json();
-          if (data.success) {
-            this.showToast(`Sessão iniciada! Bem-vindo(a), ${data.user.name}`, 'success');
-            await this.initProfilesEngine();
-            await this.refreshAuthUI();
-          } else {
-            this.showToast(data.error || 'Credenciais inválidas.', 'error');
+          if (!res.ok || !data.success) {
+            if (data.needsOAuthConfig) {
+              this.showToast('Configure o Google OAuth Client ID na aba "Cloud Saves" (Opções Avançadas) primeiro.', 'warning');
+            } else {
+              this.showToast(data.error || 'Erro ao iniciar login com Google.', 'error');
+            }
+            if (msgEl) msgEl.classList.add('hidden');
+            btnGoogleLogin.disabled = false;
+            return;
           }
+
+          if (window.__TAURI__?.core?.invoke) {
+            window.__TAURI__.core.invoke('app_open_url', { url: data.authUrl }).catch(() => {
+              apiFetch('/api/open-external-url', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ url: data.authUrl }) }).catch(() => {});
+            });
+          } else {
+            apiFetch('/api/open-external-url', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ url: data.authUrl }) }).catch(() => {});
+          }
+
+          const startedAt = Date.now();
+          const pollTimer = setInterval(async () => {
+            if (Date.now() - startedAt > 5 * 60 * 1000) {
+              clearInterval(pollTimer);
+              btnGoogleLogin.disabled = false;
+              if (msgEl) msgEl.classList.add('hidden');
+              this.showToast('Tempo limite de login Google expirado.', 'warning');
+              return;
+            }
+            try {
+              const pRes = await apiFetch(`/api/cloud/gdrive/oauth/poll?state=${encodeURIComponent(data.state)}`);
+              const pData = await pRes.json();
+              if (pData.status === 'completed') {
+                clearInterval(pollTimer);
+                btnGoogleLogin.disabled = false;
+                if (msgEl) msgEl.classList.add('hidden');
+                this.showToast('Sessão iniciada com Google e dados sincronizados do Drive!', 'success');
+                await this.initProfilesEngine();
+                await this.refreshAuthUI();
+                await this.refreshCloudUI();
+                await this.loadLibrary?.();
+                await this.syncGoogleAccountWithDrive?.('startup');
+              } else if (pData.status === 'error') {
+                clearInterval(pollTimer);
+                btnGoogleLogin.disabled = false;
+                if (msgEl) msgEl.classList.add('hidden');
+                this.showToast(pData.error || 'Autorização Google falhou.', 'error');
+              }
+            } catch {}
+          }, 1500);
         } catch (e) {
+          btnGoogleLogin.disabled = false;
+          if (msgEl) msgEl.classList.add('hidden');
           this.showToast('Erro de ligação: ' + e.message, 'error');
         }
       };
     }
 
-    // Submissão de Registo Real (Username + Email + Senha + Avatar)
-    const btnSubmitReg = document.getElementById('btn-submit-register');
-    if (btnSubmitReg) {
-      btnSubmitReg.onclick = async () => {
-        const username = document.getElementById('input-register-username')?.value?.trim();
-        const email = document.getElementById('input-register-email')?.value?.trim();
-        const password = document.getElementById('input-register-password')?.value;
-        const avatar = document.getElementById('select-register-avatar')?.value || 'icons/icon.png';
-        if (!username || !email || !password) {
-          this.showToast('Preencha o nome, email e palavra-passe!', 'error');
+    const btnGoogleSyncNow = document.getElementById('btn-google-account-sync-now');
+    if (btnGoogleSyncNow) {
+      btnGoogleSyncNow.onclick = async () => {
+        btnGoogleSyncNow.disabled = true;
+        try {
+          const out = await this.syncGoogleAccountWithDrive?.('push');
+          if (out?.synced) {
+            this.showToast('Conta, preferências e biblioteca sincronizadas com o Google Drive!', 'success');
+            await this.refreshProfilesData();
+            await this.refreshAuthUI();
+          } else {
+            this.showToast('Inicie sessão com uma conta Google primeiro.', 'info');
+          }
+        } catch (e) {
+          this.showToast('Erro ao sincronizar conta: ' + e.message, 'error');
+        } finally {
+          btnGoogleSyncNow.disabled = false;
+        }
+      };
+    }
+
+    // Escolher ficheiro local para avatar (redimensionado para 256x256 para sync rápido no Drive)
+    const btnPickAvatarFile = document.getElementById('btn-pick-profile-avatar-file');
+    const inputAvatarFile = document.getElementById('input-edit-profile-avatar-file');
+    if (btnPickAvatarFile && inputAvatarFile) {
+      btnPickAvatarFile.onclick = () => inputAvatarFile.click();
+      inputAvatarFile.onchange = () => {
+        const file = inputAvatarFile.files?.[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          const img = new Image();
+          img.onload = () => {
+            const size = 256;
+            const canvas = document.createElement('canvas');
+            canvas.width = size;
+            canvas.height = size;
+            const ctx = canvas.getContext('2d');
+            const minSide = Math.min(img.width, img.height);
+            const sx = (img.width - minSide) / 2;
+            const sy = (img.height - minSide) / 2;
+            ctx.drawImage(img, sx, sy, minSide, minSide, 0, 0, size, size);
+            const dataUrl = canvas.toDataURL('image/webp', 0.85);
+            const avInput = document.getElementById('input-edit-profile-avatar');
+            if (avInput) avInput.value = dataUrl;
+            const oAvatar = document.getElementById('overview-avatar');
+            if (oAvatar) oAvatar.src = dataUrl;
+          };
+          img.src = reader.result;
+        };
+        reader.readAsDataURL(file);
+      };
+    }
+
+    // Personalizar Nickname e Avatar (mesmo em contas Google)
+    const btnSaveProfileCustom = document.getElementById('btn-save-profile-customization');
+    if (btnSaveProfileCustom) {
+      btnSaveProfileCustom.onclick = async () => {
+        const activeProfId = this.profilesData?.activeProfileId || this.activeProfile?.id;
+        if (!activeProfId) return;
+        const name = document.getElementById('input-edit-profile-name')?.value?.trim();
+        const avatar = document.getElementById('input-edit-profile-avatar')?.value?.trim();
+        if (!name) {
+          this.showToast('O nickname não pode estar vazio.', 'warning');
           return;
         }
+        btnSaveProfileCustom.disabled = true;
         try {
-          const res = await apiFetch('/api/auth/register', {
-            method: 'POST',
+          const res = await apiFetch(`/api/profiles/${encodeURIComponent(activeProfId)}`, {
+            method: 'PUT',
             headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ name: username, email, password, avatar })
+            body: JSON.stringify({
+              name,
+              avatar: avatar || 'icons/icon.png',
+              avatarUrl: avatar || null,
+              customProfile: true
+            })
           });
           const data = await res.json();
           if (data.success) {
-            this.showToast(`Conta criada com sucesso! Bem-vindo(a), ${data.user.name}`, 'success');
-            await this.initProfilesEngine();
+            if (this.activeProfile) {
+              this.activeProfile.name = data.profile.name;
+              this.activeProfile.avatar = data.profile.avatar;
+              this.activeProfile.avatarUrl = data.profile.avatarUrl;
+            }
+            await this.refreshProfilesData();
             await this.refreshAuthUI();
+            this.renderProfileOverviewUI();
+            this.updateProfileTopbarUI();
+            await this.syncGoogleAccountWithDrive?.('push');
+            this.showToast('Perfil atualizado e sincronizado com o Google Drive!', 'success');
           } else {
-            this.showToast(data.error || 'Erro ao criar conta.', 'error');
+            this.showToast(data.error || 'Erro ao guardar perfil.', 'error');
           }
         } catch (e) {
-          this.showToast('Erro de ligação: ' + e.message, 'error');
+          this.showToast('Erro ao atualizar perfil: ' + e.message, 'error');
+        } finally {
+          btnSaveProfileCustom.disabled = false;
+        }
+      };
+    }
+
+    // Modal de Apagar Dados Ocultos do Google Drive (<username>_delete_data)
+    const btnOpenDeleteDriveModal = document.getElementById('btn-google-delete-drive-data');
+    const deleteDriveModal = document.getElementById('google-delete-data-modal');
+    const inputConfirmDelete = document.getElementById('input-confirm-delete-drive-data');
+    const btnConfirmDelete = document.getElementById('btn-confirm-delete-drive-data');
+    const btnCancelDelete = document.getElementById('btn-cancel-delete-drive-data');
+    const requiredPhraseEl = document.getElementById('delete-data-required-phrase');
+
+    if (btnOpenDeleteDriveModal && deleteDriveModal) {
+      btnOpenDeleteDriveModal.onclick = () => {
+        const prof = this.profilesData?.profiles?.find(p => p.id === this.profilesData.activeProfileId) || this.profilesData?.profiles?.[0];
+        const rawUser = (prof?.name || 'utilizador').trim().replace(/\s+/g, '_');
+        const requiredPhrase = `${rawUser}_delete_data`;
+        deleteDriveModal.dataset.requiredPhrase = requiredPhrase;
+        if (requiredPhraseEl) requiredPhraseEl.textContent = requiredPhrase;
+        if (inputConfirmDelete) inputConfirmDelete.value = '';
+        if (btnConfirmDelete) btnConfirmDelete.disabled = true;
+        deleteDriveModal.classList.remove('hidden');
+      };
+    }
+    if (btnCancelDelete && deleteDriveModal) {
+      btnCancelDelete.onclick = () => deleteDriveModal.classList.add('hidden');
+    }
+    if (inputConfirmDelete && btnConfirmDelete && deleteDriveModal) {
+      inputConfirmDelete.oninput = () => {
+        const expected = deleteDriveModal.dataset.requiredPhrase || '';
+        btnConfirmDelete.disabled = inputConfirmDelete.value.trim() !== expected;
+      };
+    }
+    if (btnConfirmDelete && deleteDriveModal) {
+      btnConfirmDelete.onclick = async () => {
+        btnConfirmDelete.disabled = true;
+        try {
+          const res = await apiFetch('/api/auth/google/account-data', { method: 'DELETE' });
+          const data = await res.json();
+          if (data.success) {
+            deleteDriveModal.classList.add('hidden');
+            this.showToast(`Dados ocultos apagados do Google Drive (${data.deletedCount || 0} ficheiro(s)).`, 'info');
+          } else {
+            this.showToast(data.error || 'Erro ao apagar dados do Drive.', 'error');
+          }
+        } catch (e) {
+          this.showToast('Erro ao apagar dados do Drive: ' + e.message, 'error');
+        } finally {
+          btnConfirmDelete.disabled = false;
         }
       };
     }
@@ -11814,8 +12167,9 @@ GameLinkerApp.prototype.bindProfilesListeners = function() {
   }
 
 GameLinkerApp.prototype.renderProfileOverviewUI = function() {
-    const active = this.activeProfile;
-    const avSrc = (active?.avatar && (active.avatar.startsWith('http') || active.avatar.includes('/'))) ? active.avatar : 'icons/icon.png';
+    const active = this.activeProfile || this.profilesData?.profiles?.find(p => p.id === this.profilesData?.activeProfileId) || this.profilesData?.profiles?.[0];
+    const rawAv = active?.avatarUrl || active?.avatar || '';
+    const avSrc = (rawAv && (rawAv.startsWith('http') || rawAv.startsWith('data:image/') || rawAv.includes('/'))) ? rawAv : 'icons/icon.png';
 
     const oName = document.getElementById('overview-name');
     const oAvatar = document.getElementById('overview-avatar');
@@ -11827,6 +12181,11 @@ GameLinkerApp.prototype.renderProfileOverviewUI = function() {
     if (oAvatar) oAvatar.src = avSrc;
     if (oLevel) oLevel.textContent = `Nível ${active?.level || 1}`;
     if (oEmail) oEmail.textContent = active?.email || 'jogador@azmeus.local';
+
+    const editNameEl = document.getElementById('input-edit-profile-name');
+    const editAvatarEl = document.getElementById('input-edit-profile-avatar');
+    if (editNameEl && document.activeElement !== editNameEl) editNameEl.value = active?.name || '';
+    if (editAvatarEl && document.activeElement !== editAvatarEl) editAvatarEl.value = active?.avatarUrl || active?.avatar || '';
 
     const xp = active?.xp || 0;
     const percent = Math.min(100, Math.floor((xp % 1000) / 10));
@@ -11915,7 +12274,8 @@ GameLinkerApp.prototype.updateProfileTopbarUI = function() {
     if (!active) return;
 
     this.activeProfile = active;
-    const avSrc = (active.avatar && (active.avatar.startsWith('http') || active.avatar.includes('/'))) ? active.avatar : 'icons/icon.png';
+    const rawAv = active.avatarUrl || active.avatar || '';
+    const avSrc = (rawAv && (rawAv.startsWith('http') || rawAv.startsWith('data:image/') || rawAv.includes('/'))) ? rawAv : 'icons/icon.png';
 
     // 1. Topbar Profile Pill
     const nameEl = document.getElementById('topbar-profile-name');
@@ -11961,18 +12321,25 @@ GameLinkerApp.prototype.refreshAuthUI = async function() {
         if (listEl && accData.accounts) {
           let html = '';
           const activeUserId = user ? user.id : null;
-          accData.accounts.forEach(acc => {
+          const googleAccounts = accData.accounts.filter(acc => acc.provider === 'google' || (acc.email && !acc.email.endsWith('@azmeus.local')));
+          if (googleAccounts.length === 0) {
+            html = '<div style="font-size: 0.85rem; color: var(--text-muted); padding: 0.75rem; background: rgba(255,255,255,0.02); border: 1px dashed rgba(255,255,255,0.1); border-radius: var(--radius-sm);">Nenhuma conta Google associada neste dispositivo. Clique em <strong>Entrar com Google</strong> acima para começar.</div>';
+          }
+          googleAccounts.forEach(acc => {
             const isActive = acc.id === activeUserId;
             html += `
               <div class="profile-select-card ${isActive ? 'active' : ''}" style="display: flex; align-items: center; justify-content: space-between; padding: 0.75rem 1rem; background: rgba(255,255,255,0.03); border: 1px solid ${isActive ? 'var(--accent-cyan)' : 'rgba(255,255,255,0.08)'}; border-radius: var(--radius-sm); margin-bottom: 0.5rem;">
                 <div style="display: flex; align-items: center; gap: 0.75rem;">
-                  <img src="${acc.avatar || 'icons/icon.png'}" style="width: 38px; height: 38px; border-radius: 50%; object-fit: cover;" alt="">
+                  <img src="${this.escapeHtml(acc.avatar || 'icons/icon.png')}" style="width: 38px; height: 38px; border-radius: 50%; object-fit: cover;" alt="" onerror="this.src='icons/icon.png'">
                   <div>
-                    <div style="font-weight: 700; color: #ffffff; font-size: 0.95rem;">${this.escapeHtml(acc.name)} ${isActive ? '⭐ (Sessão Ativa)' : ''}</div>
+                    <div style="font-weight: 700; color: #ffffff; font-size: 0.95rem;">${this.escapeHtml(acc.name || acc.username)} ${isActive ? '⭐ (Sessão Ativa)' : ''}</div>
                     <div style="font-size: 0.75rem; color: var(--text-muted);">${this.escapeHtml(acc.email)} • Nível ${acc.level || 1} • ${acc.xp || 0} XP</div>
                   </div>
                 </div>
-                ${!isActive ? `<button type="button" class="btn btn-sm btn-secondary" onclick="app.switchAuthAccount('${acc.id}')">Entrar</button>` : '<span style="color: var(--accent-cyan); font-size: 0.8rem; font-weight: 700;">Ativa</span>'}
+                <div style="display: flex; align-items: center; gap: 0.5rem;">
+                  ${!isActive ? `<button type="button" class="btn btn-sm btn-secondary" data-acc-id="${this.escapeHtml(acc.id)}" onclick="app.switchAuthAccount(this.dataset.accId)">Entrar</button>` : '<span style="color: var(--accent-cyan); font-size: 0.8rem; font-weight: 700;">Ativa</span>'}
+                  <button type="button" class="btn btn-sm btn-ghost" style="color: var(--accent-danger); border-color: rgba(239,68,68,0.35);" data-acc-id="${this.escapeHtml(acc.id)}" data-acc-name="${this.escapeHtml(acc.name || acc.username || acc.email)}" onclick="app.removeAuthAccount(this.dataset.accId, this.dataset.accName)" title="Remover conta deste dispositivo">🗑️</button>
+                </div>
               </div>
             `;
           });
@@ -11991,14 +12358,45 @@ GameLinkerApp.prototype.switchAuthAccount = async function(userId) {
       });
       const data = await res.json();
       if (data.success) {
-        this.showToast(`Conta alternada para "${data.user.name}"!`, 'success');
+        const displayName = data.account?.username || data.user?.name || data.profile?.name || '';
+        this.showToast(`Conta alternada para "${displayName}"!`, 'success');
         await this.initProfilesEngine();
         await this.refreshAuthUI();
+        await this.refreshCloudUI();
       } else {
         this.showToast(data.error || 'Erro ao alternar de conta', 'error');
       }
     } catch (e) {
       this.showToast('Erro ao alternar conta: ' + e.message, 'error');
+    }
+  }
+
+GameLinkerApp.prototype.removeAuthAccount = async function(accId, accName) {
+    if (!accId) return;
+    const ok = await this.showConfirmModal?.({
+      title: 'Remover Conta do Dispositivo',
+      message: `Remover a conta "${accName || accId}" deste dispositivo? Os ficheiros na sua Google Drive não serão apagados.`,
+      confirmText: 'Sim, remover',
+      cancelText: 'Cancelar',
+      danger: true,
+      icon: '🗑️'
+    });
+    if (ok === false) return;
+    try {
+      const res = await apiFetch(`/api/auth/accounts/${encodeURIComponent(accId)}`, { method: 'DELETE' });
+      const rawText = await res.text();
+      let data = {};
+      try { data = JSON.parse(rawText); } catch {}
+      if (res.ok && data.success) {
+        this.showToast(`Conta "${accName || accId}" removida deste dispositivo.`, 'info');
+        await this.initProfilesEngine();
+        await this.refreshAuthUI();
+        await this.refreshCloudUI();
+      } else {
+        this.showToast(data.error || (res.status === 404 ? 'Reinicie o servidor AZMEUS para aplicar a rota de remoção.' : `Erro ao remover conta (HTTP ${res.status}).`), 'error');
+      }
+    } catch (e) {
+      this.showToast('Erro ao remover conta: ' + e.message, 'error');
     }
   }
 

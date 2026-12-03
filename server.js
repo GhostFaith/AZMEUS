@@ -266,7 +266,11 @@ function startDirectDownloadServer(task, options = {}) {
 
         if (res.statusCode < 200 || res.statusCode >= 300) {
           res.resume();
-          failTask(`Falha HTTP ${res.statusCode}: ${res.statusMessage || ''}`);
+          if (res.statusCode === 404 || res.statusCode === 410) {
+            failTask(`Ficheiro não encontrado na fonte (HTTP ${res.statusCode})`);
+          } else {
+            failTask(`Falha HTTP ${res.statusCode}: ${res.statusMessage || ''}`);
+          }
           return;
         }
 
@@ -821,35 +825,24 @@ async function resolveSteamAppId(title, executablePath, workingDir) {
   }
 
   // 2. Verificar cache de AppIDs por título limpo
-  const cleanTitle = (title || '')
+  const cleanTitle = cleanTitleForSearch(title || '') || (title || '')
     .toLowerCase()
     .replace(/[:\-_—–\.\,\'\"\\\/\|]+/g, ' ')
     .replace(/\s+/g, ' ')
     .trim();
-  if (!cleanTitle) return null;
+  const cacheKey = cleanTitle.toLowerCase();
+  if (!cacheKey) return null;
 
   const cache = getSteamAppIdsCache();
-  if (cache[cleanTitle]) return cache[cleanTitle];
+  if (cache[cacheKey]) return cache[cacheKey];
 
-  // 3. Pesquisa na Store da Steam
+  // 3. Pesquisa inteligente na Store da Steam (com score e variantes & / and)
   try {
-    const searchUrl = `https://store.steampowered.com/api/storesearch/?term=${encodeURIComponent(cleanTitle)}&l=english&cc=US`;
-    const res = await new Promise((resolve) => {
-      https.get(searchUrl, { headers: { 'User-Agent': 'Mozilla/5.0' }, timeout: 6000 }, (resp) => {
-        let data = '';
-        resp.on('data', chunk => data += chunk);
-        resp.on('end', () => {
-          try { resolve(JSON.parse(data)); } catch (e) { resolve(null); }
-        });
-      }).on('error', () => resolve(null)).on('timeout', () => resolve(null));
-    });
-
-    if (res && Array.isArray(res.items) && res.items.length > 0) {
-      const best = res.items[0];
-      const appId = String(best.id);
-      cache[cleanTitle] = appId;
+    const appId = await searchSteamStoreAppId(cleanTitle);
+    if (appId) {
+      cache[cacheKey] = String(appId);
       saveSteamAppIdsCache(cache);
-      return appId;
+      return String(appId);
     }
   } catch (err) {}
 
@@ -1416,14 +1409,29 @@ function checkWindowsProcessAlive(pid) {
   }
 }
 
+function isSafeExternalHttpUrl(rawUrl) {
+  let parsed;
+  try { parsed = new URL(String(rawUrl || '').trim()); } catch { return false; }
+  if (parsed.protocol !== 'http:' && parsed.protocol !== 'https:') return false;
+  const host = (parsed.hostname || '').toLowerCase().replace(/^\[|\]$/g, '');
+  if (!host || host === 'localhost' || host.endsWith('.local') || host === '0.0.0.0' || host === '::1') return false;
+  if (/^127\./.test(host) || /^10\./.test(host) || /^192\.168\./.test(host) || /^169\.254\./.test(host)) return false;
+  if (/^172\.(1[6-9]|2\d|3[01])\./.test(host)) return false;
+  if (/^(fc|fd)[0-9a-f]{2}:/i.test(host) || /^fe80:/i.test(host)) return false;
+  return true;
+}
+
 function getChildProcessesWindows(parentPid) {
   return new Promise((resolve) => {
-    if (!parentPid) return resolve([]);
-    exec(`powershell -NoProfile -Command "Get-CimInstance Win32_Process -Filter 'ParentProcessId = ${parentPid}' | Select-Object -ExpandProperty ProcessId"`, 
-      { timeout: 3500 }, (err, stdout) => {
-        if (err || !stdout) return resolve([]);
-        const pids = stdout.split(/\r?\n/).map(s => parseInt(s.trim(), 10)).filter(n => !isNaN(n) && n > 0);
-        resolve(pids);
+    const pidNum = parseInt(parentPid, 10);
+    if (!Number.isInteger(pidNum) || pidNum <= 0) return resolve([]);
+    execFile('powershell.exe', [
+      '-NoProfile', '-NonInteractive', '-Command',
+      `Get-CimInstance Win32_Process -Filter 'ParentProcessId = ${pidNum}' | Select-Object -ExpandProperty ProcessId`
+    ], { timeout: 3500, windowsHide: true }, (err, stdout) => {
+      if (err || !stdout) return resolve([]);
+      const pids = stdout.split(/\r?\n/).map(s => parseInt(s.trim(), 10)).filter(n => !isNaN(n) && n > 0);
+      resolve(pids);
     });
   });
 }
@@ -1431,31 +1439,35 @@ function getChildProcessesWindows(parentPid) {
 function isProcessRunningInWorkingDir(workingDir, exeBasename) {
   return new Promise((resolve) => {
     if (!workingDir && !exeBasename) return resolve(false);
-    const safeExe = (exeBasename || '').replace(/'/g, '');
-    const filter = safeExe ? `-Filter "Name = '${safeExe}'"` : '';
-    exec(`powershell -NoProfile -Command "Get-CimInstance Win32_Process ${filter} | Select-Object -Property ProcessId, ExecutablePath"`,
-      { timeout: 3500 }, (err, stdout) => {
-        if (err || !stdout) return resolve(false);
-        if (workingDir) {
-          const normWd = workingDir.toLowerCase().replace(/\\/g, '/');
-          const isMatch = stdout.split(/\r?\n/).some(line => {
-            const normLine = line.toLowerCase().replace(/\\/g, '/');
-            return normLine.includes(normWd);
-          });
-          if (isMatch) return resolve(true);
-        }
-        if (safeExe && stdout.toLowerCase().includes(safeExe.toLowerCase())) {
-          return resolve(true);
-        }
-        resolve(false);
+    const safeExe = String(exeBasename || '').replace(/[^a-zA-Z0-9._\- ]/g, '');
+    const psCmd = safeExe
+      ? 'Get-CimInstance Win32_Process -Filter ("Name = \'" + $env:AZ_EXE + "\'") | Select-Object -Property ProcessId, ExecutablePath'
+      : 'Get-CimInstance Win32_Process | Select-Object -Property ProcessId, ExecutablePath';
+    execFile('powershell.exe', [
+      '-NoProfile', '-NonInteractive', '-Command', psCmd
+    ], { timeout: 3500, windowsHide: true, env: { ...process.env, AZ_EXE: safeExe } }, (err, stdout) => {
+      if (err || !stdout) return resolve(false);
+      if (workingDir) {
+        const normWd = workingDir.toLowerCase().replace(/\\/g, '/');
+        const isMatch = stdout.split(/\r?\n/).some(line => {
+          const normLine = line.toLowerCase().replace(/\\/g, '/');
+          return normLine.includes(normWd);
+        });
+        if (isMatch) return resolve(true);
+      }
+      if (safeExe && stdout.toLowerCase().includes(safeExe.toLowerCase())) {
+        return resolve(true);
+      }
+      resolve(false);
     });
   });
 }
 
 function killProcessTreeWindows(rootPid) {
   return new Promise((resolve) => {
-    if (!rootPid) return resolve(false);
-    exec(`taskkill /PID ${rootPid} /T /F`, (err) => {
+    const pidNum = parseInt(rootPid, 10);
+    if (!Number.isInteger(pidNum) || pidNum <= 0) return resolve(false);
+    execFile('taskkill.exe', ['/PID', String(pidNum), '/T', '/F'], { windowsHide: true }, (err) => {
       resolve(!err);
     });
   });
@@ -1935,6 +1947,7 @@ function rotateSnapshots(gameId, maxSnapshots = 5) {
 const GDRIVE_REDIRECT_URI = `http://127.0.0.1:${PORT}/api/cloud/gdrive/oauth/callback`;
 const GDRIVE_OAUTH_SCOPES = [
   'https://www.googleapis.com/auth/drive.file',
+  'https://www.googleapis.com/auth/drive.appdata',
   'https://www.googleapis.com/auth/userinfo.email',
   'https://www.googleapis.com/auth/userinfo.profile'
 ].join(' ');
@@ -2509,14 +2522,15 @@ function extractArchiveAsync(archivePath, targetDir) {
     if (!fs.existsSync(targetDir)) fs.mkdirSync(targetDir, { recursive: true });
 
     const ext = path.extname(archivePath).toLowerCase();
-    const escPs = (s) => String(s).replace(/'/g, "''");
     if (ext === '.zip') {
-      exec(`powershell -NoProfile -Command "Expand-Archive -LiteralPath '${escPs(archivePath)}' -DestinationPath '${escPs(targetDir)}' -Force"`, (err) => {
+      execFile('powershell.exe', [
+        '-NoProfile', '-NonInteractive', '-Command',
+        'Expand-Archive -LiteralPath $env:AZ_SRC -DestinationPath $env:AZ_DEST -Force'
+      ], { windowsHide: true, env: { ...process.env, AZ_SRC: archivePath, AZ_DEST: targetDir } }, (err) => {
         if (err) return reject(err);
         resolve({ success: true, targetDir, artifacts: inspectGameFolderArtifacts(targetDir) });
       });
     } else {
-      const { execFile } = require('child_process');
       execFile('tar', ['-xf', archivePath, '-C', targetDir], (err) => {
         if (!err) return resolve({ success: true, targetDir, artifacts: inspectGameFolderArtifacts(targetDir) });
         // Fallback para 7-Zip / WinRAR se instalados no Windows
@@ -2537,8 +2551,10 @@ function extractArchiveAsync(archivePath, targetDir) {
 function mountIsoAsync(isoPath) {
   return new Promise((resolve, reject) => {
     if (!fs.existsSync(isoPath)) return reject(new Error('Imagem ISO não encontrada'));
-    const escPs = (s) => String(s).replace(/'/g, "''");
-    exec(`powershell -NoProfile -Command "Mount-DiskImage -ImagePath '${escPs(isoPath)}' -PassThru | Get-Volume | Select-Object -ExpandProperty DriveLetter"`, (err, stdout) => {
+    execFile('powershell.exe', [
+      '-NoProfile', '-NonInteractive', '-Command',
+      'Mount-DiskImage -ImagePath $env:AZ_ISO -PassThru | Get-Volume | Select-Object -ExpandProperty DriveLetter'
+    ], { windowsHide: true, env: { ...process.env, AZ_ISO: isoPath } }, (err, stdout) => {
       if (err) return reject(err);
       const letter = (stdout || '').trim().replace(/[:\r\n]/g, '');
       const driveRoot = letter ? letter + ':\\' : 'D:\\';
@@ -2549,8 +2565,11 @@ function mountIsoAsync(isoPath) {
 
 function dismountIsoAsync(isoPath) {
   return new Promise((resolve, reject) => {
-    const escPs = (s) => String(s).replace(/'/g, "''");
-    exec(`powershell -NoProfile -Command "Dismount-DiskImage -ImagePath '${escPs(isoPath)}'"`, (err) => {
+    if (!isoPath || !fs.existsSync(isoPath)) return reject(new Error('Imagem ISO não encontrada'));
+    execFile('powershell.exe', [
+      '-NoProfile', '-NonInteractive', '-Command',
+      'Dismount-DiskImage -ImagePath $env:AZ_ISO'
+    ], { windowsHide: true, env: { ...process.env, AZ_ISO: isoPath } }, (err) => {
       if (err) return reject(err);
       resolve({ success: true });
     });
@@ -2880,12 +2899,12 @@ async function downloadAndExtractRecompArchive(downloadUrl, finalDir, taskState)
   addLog(taskState, 'A descompactar arquivos para a pasta de instalação...');
 
   await new Promise((resolve, reject) => {
-    const { exec } = require('child_process');
-    exec(`tar -xf "${zipPath}" -C "${finalDir}"`, (err) => {
+    execFile('tar', ['-xf', zipPath, '-C', finalDir], { windowsHide: true }, (err) => {
       if (err) {
-        const psZip = zipPath.replace(/'/g, "''");
-        const psDest = finalDir.replace(/'/g, "''");
-        exec(`powershell -NoProfile -Command "Expand-Archive -LiteralPath '${psZip}' -DestinationPath '${psDest}' -Force"`, (err2) => {
+        execFile('powershell.exe', [
+          '-NoProfile', '-NonInteractive', '-Command',
+          'Expand-Archive -LiteralPath $env:AZ_ZIP -DestinationPath $env:AZ_DEST -Force'
+        ], { windowsHide: true, env: { ...process.env, AZ_ZIP: zipPath, AZ_DEST: finalDir } }, (err2) => {
           if (err2) return reject(new Error('Falha ao extrair arquivo zip: ' + (err2.message || err.message)));
           resolve();
         });
@@ -3515,15 +3534,23 @@ function getCoreTitleTokens(text) {
 
 function buildArtSearchQueries(cleanTitle) {
   const queries = [];
+  const pushUnique = (q) => {
+    const t = String(q || '').trim();
+    if (t && !queries.includes(t)) queries.push(t);
+  };
   const stripped = stripStudioPrefixForArt(cleanTitle);
   if (stripped && stripped.toLowerCase() !== cleanTitle.toLowerCase()) {
-    queries.push(stripped);
+    pushUnique(stripped);
   }
-  if (cleanTitle) queries.push(cleanTitle);
+  pushUnique(cleanTitle);
+  if (/\s&\s/.test(stripped || cleanTitle)) {
+    pushUnique((stripped || cleanTitle).replace(/\s&\s/g, ' and '));
+  } else if (/\sand\s/i.test(stripped || cleanTitle)) {
+    pushUnique((stripped || cleanTitle).replace(/\sand\s/gi, ' & '));
+  }
   const words = (stripped || cleanTitle).split(/\s+/).filter(Boolean);
   if (words.length > 3) {
-    const shortQ = words.slice(0, 3).join(' ');
-    if (!queries.includes(shortQ)) queries.push(shortQ);
+    pushUnique(words.slice(0, 3).join(' '));
   }
   return queries;
 }
@@ -3539,10 +3566,11 @@ function scoreArtCandidateName(candidateName, referenceTitle) {
     }
   }
   if (overlap === 0) return -1;
+  if (refTokens.length >= 2 && overlap < Math.ceil(refTokens.length * 0.6)) return -1;
   const candNorm = candTokens.join(' ');
   const refNorm = refTokens.join(' ');
-  const exactBonus = candNorm === refNorm ? 10 : 0;
-  return exactBonus + (overlap * 3) - Math.abs(candTokens.length - refTokens.length) * 0.25;
+  const exactBonus = candNorm === refNorm ? 12 : 0;
+  return exactBonus + (overlap * 3) - Math.abs(candTokens.length - refTokens.length) * 0.8;
 }
 
 async function searchSteamGridDB(gameName, apiKey) {
@@ -3873,11 +3901,33 @@ async function fetchSteamGridAssetsForGame(rawTitle) {
 // ----------------------------------------------------------------------------
 // Servidor HTTP Principal
 // ----------------------------------------------------------------------------
+const ALLOWED_ORIGINS = new Set([
+  `http://localhost:${PORT}`,
+  `http://127.0.0.1:${PORT}`,
+  'http://localhost:3000',
+  'http://127.0.0.1:3000',
+  'tauri://localhost',
+  'http://tauri.localhost',
+  'https://tauri.localhost'
+]);
+
 const server = http.createServer(async (req, res) => {
   const parsedUrl = new URL(req.url, `http://${req.headers.host || 'localhost:3000'}`);
   const pathname = parsedUrl.pathname;
 
-  res.setHeader('Access-Control-Allow-Origin', '*');
+  const reqOrigin = req.headers.origin;
+  if (reqOrigin) {
+    if (ALLOWED_ORIGINS.has(reqOrigin)) {
+      res.setHeader('Access-Control-Allow-Origin', reqOrigin);
+      res.setHeader('Vary', 'Origin');
+    } else {
+      if (req.method === 'OPTIONS' || !['GET', 'HEAD'].includes(req.method)) {
+        res.writeHead(403, { 'Content-Type': 'application/json; charset=utf-8' });
+        res.end(JSON.stringify({ success: false, error: 'Origin não autorizada' }));
+        return;
+      }
+    }
+  }
   res.setHeader('Access-Control-Allow-Methods', 'GET, POST, PUT, PATCH, DELETE, OPTIONS');
   res.setHeader('Access-Control-Allow-Headers', 'Content-Type, Authorization');
 
@@ -3892,11 +3942,27 @@ const server = http.createServer(async (req, res) => {
     res.end(JSON.stringify(data));
   };
 
+  const MAX_BODY_BYTES = 32 * 1024 * 1024;
   const readBodyJson = () => {
     return new Promise((resolve, reject) => {
       let body = '';
-      req.on('data', chunk => body += chunk);
+      let size = 0;
+      let aborted = false;
+      req.on('data', chunk => {
+        if (aborted) return;
+        size += chunk.length;
+        if (size > MAX_BODY_BYTES) {
+          aborted = true;
+          const tooBig = new Error('Payload excede o limite máximo permitido (32MB)');
+          tooBig.status = 413;
+          req.destroy();
+          reject(tooBig);
+          return;
+        }
+        body += chunk;
+      });
       req.on('end', () => {
+        if (aborted) return;
         try { resolve(body ? JSON.parse(body) : {}); }
         catch (err) {
           const badReq = new Error('JSON malformado no corpo da requisição');
@@ -3904,7 +3970,7 @@ const server = http.createServer(async (req, res) => {
           reject(badReq);
         }
       });
-      req.on('error', reject);
+      req.on('error', (err) => { if (!aborted) reject(err); });
     });
   };
 
@@ -3990,11 +4056,18 @@ if ($res -eq [System.Windows.Forms.DialogResult]::OK -and $dialog.FileName) {
       const content = typeof body.content === 'string' ? body.content : JSON.stringify(body.data || {}, null, 2);
       if (!filePath) return sendJson(400, { success: false, error: 'Caminho de destino não especificado.' });
       const resolved = path.resolve(filePath);
+      if (path.extname(resolved).toLowerCase() !== '.json') {
+        return sendJson(400, { success: false, error: 'Apenas ficheiros .json são permitidos para exportação de backup.' });
+      }
+      const lowerResolved = resolved.toLowerCase();
+      if (lowerResolved.startsWith('\\\\') || /\\windows\\|\\program files|\\startup\\/i.test(lowerResolved)) {
+        return sendJson(403, { success: false, error: 'Caminho de destino não permitido por segurança.' });
+      }
       fs.mkdirSync(path.dirname(resolved), { recursive: true });
       fs.writeFileSync(resolved, content, 'utf8');
       sendJson(200, { success: true, path: resolved });
     } catch (err) {
-      sendJson(500, { success: false, error: err.message });
+      sendJson(err.status || 500, { success: false, error: err.message });
     }
     return;
   }
@@ -5005,14 +5078,18 @@ if ($res -eq [System.Windows.Forms.DialogResult]::OK -and $dialog.SelectedPath) 
       try {
         if (fs.existsSync(libFile)) libItems = JSON.parse(fs.readFileSync(libFile, 'utf8'));
       } catch {}
-      const existingIdx = libItems.findIndex(i => i.id === installation.id || (installation.game_id && i.game_id === installation.game_id) || (i.title && installation.title && i.title.toLowerCase() === installation.title.toLowerCase()));
+      const existingIdx = libItems.findIndex(i => (installation.id && i.id === installation.id) || (installation.game_id && i.game_id === installation.game_id) || (i.title && installation.title && i.title.toLowerCase() === installation.title.toLowerCase()));
+      let savedItem;
       if (existingIdx >= 0) {
-        libItems[existingIdx] = { ...libItems[existingIdx], ...installation, id: libItems[existingIdx].id };
+        savedItem = { ...libItems[existingIdx], ...installation, id: libItems[existingIdx].id };
+        libItems[existingIdx] = savedItem;
       } else {
-        libItems.unshift(installation);
+        const newId = installation.id || `inst_${Date.now()}_${crypto.randomBytes(3).toString('hex')}`;
+        savedItem = { ...installation, id: newId };
+        libItems.unshift(savedItem);
       }
       fs.writeFileSync(libFile, JSON.stringify(libItems, null, 2), 'utf8');
-      return sendJson(200, { success: true, installation });
+      return sendJson(200, { success: true, installation: savedItem });
     } catch (err) {
       return sendJson(err.status || 500, { success: false, error: err.message });
     }
@@ -5331,13 +5408,64 @@ if ($res -eq [System.Windows.Forms.DialogResult]::OK -and $dialog.SelectedPath) 
       const activeProf = profData.profiles.find(p => p.id === (activeAcc?.profileId || profData.activeProfileId)) || profData.profiles[0];
       const safeAcc = activeAcc ? {
         id: activeAcc.id,
+        provider: activeAcc.provider || 'local',
+        isGoogle: activeAcc.provider === 'google',
+        cloudAccountId: activeAcc.cloudAccountId || null,
+        useForSaves: activeAcc.useForSaves !== false,
         username: activeAcc.username,
+        name: activeAcc.username,
         email: activeAcc.email,
         avatar: activeAcc.avatar || 'icons/icon.png',
         profileId: activeAcc.profileId,
         createdAt: activeAcc.createdAt
       } : null;
       return sendJson(200, { success: true, account: safeAcc, profile: activeProf });
+    } catch (e) {
+      return sendJson(500, { success: false, error: e.message });
+    }
+  }
+
+  if (pathname === '/api/auth/google/account-data' && req.method === 'DELETE') {
+    try {
+      const accData = getAccountsData();
+      const activeAcc = accData.accounts.find(a => a.id === accData.activeAccountId) || accData.accounts[0];
+      const state = loadCloudAccountsState();
+      const cloudAcc = (activeAcc?.cloudAccountId && state.accounts.find(a => a.id === activeAcc.cloudAccountId))
+        || state.accounts.find(a => a.provider === 'gdrive_oauth' && (a.email || '').toLowerCase() === (activeAcc?.email || '').toLowerCase())
+        || (activeAcc?.provider === 'google' ? state.accounts.find(a => a.provider === 'gdrive_oauth') : null);
+      if (!cloudAcc) {
+        return sendJson(404, { success: false, error: 'Nenhuma conta Google associada.' });
+      }
+      const deletedCount = await deleteAccountStateFromDrive({ state, cloudAccount: cloudAcc });
+      const cfg = loadConfig();
+      delete cfg.accountSyncAt;
+      saveConfig(cfg);
+      return sendJson(200, { success: true, deletedCount });
+    } catch (e) {
+      return sendJson(500, { success: false, error: e.message });
+    }
+  }
+
+  if (pathname === '/api/auth/google/sync' && req.method === 'POST') {
+    try {
+      const body = await readBodyJson().catch(() => ({}));
+      const mode = body.mode === 'push' ? 'push' : 'startup';
+      const accData = getAccountsData();
+      const activeAcc = accData.accounts.find(a => a.id === accData.activeAccountId) || accData.accounts[0];
+      const state = loadCloudAccountsState();
+      const cloudAcc = (activeAcc?.cloudAccountId && state.accounts.find(a => a.id === activeAcc.cloudAccountId))
+        || state.accounts.find(a => a.provider === 'gdrive_oauth' && (a.email || '').toLowerCase() === (activeAcc?.email || '').toLowerCase())
+        || (activeAcc?.provider === 'google' ? state.accounts.find(a => a.provider === 'gdrive_oauth') : null);
+      if (!cloudAcc) {
+        return sendJson(200, { success: false, skipped: true, reason: 'Nenhuma conta Google associada para sincronizar.' });
+      }
+      const result = await syncAccountStateWithDrive({
+        state,
+        cloudAccount: cloudAcc,
+        mode,
+        clientPreferences: body.preferences || null
+      });
+      return sendJson(200, { success: true, ...result });
     } catch (e) {
       return sendJson(500, { success: false, error: e.message });
     }
@@ -5437,7 +5565,9 @@ if ($res -eq [System.Windows.Forms.DialogResult]::OK -and $dialog.SelectedPath) 
       }
 
       const computedHash = hashPassword(password, account.passwordSalt);
-      if (computedHash !== account.passwordHash) {
+      const bufA = Buffer.from(String(computedHash), 'hex');
+      const bufB = Buffer.from(String(account.passwordHash || ''), 'hex');
+      if (bufA.length !== bufB.length || !crypto.timingSafeEqual(bufA, bufB)) {
         return sendJson(401, { success: false, error: 'Palavra-passe incorreta.' });
       }
 
@@ -5469,15 +5599,71 @@ if ($res -eq [System.Windows.Forms.DialogResult]::OK -and $dialog.SelectedPath) 
   if (pathname === '/api/auth/accounts' && req.method === 'GET') {
     try {
       const accData = getAccountsData();
-      const safeAccounts = accData.accounts.map(a => ({
-        id: a.id,
-        username: a.username,
-        email: a.email,
-        avatar: a.avatar || 'icons/icon.png',
-        profileId: a.profileId,
-        createdAt: a.createdAt
-      }));
+      const profData = getProfilesData();
+      const safeAccounts = accData.accounts.map(a => {
+        const prof = profData.profiles.find(p => p.id === a.profileId);
+        return {
+          id: a.id,
+          username: a.username,
+          name: a.username,
+          email: a.email,
+          avatar: a.avatar || 'icons/icon.png',
+          profileId: a.profileId,
+          level: prof?.level || 1,
+          xp: prof?.xp || 0,
+          createdAt: a.createdAt
+        };
+      });
       return sendJson(200, { success: true, activeAccountId: accData.activeAccountId, accounts: safeAccounts });
+    } catch (e) {
+      return sendJson(500, { success: false, error: e.message });
+    }
+  }
+
+  if (pathname.startsWith('/api/auth/accounts/') && req.method === 'DELETE') {
+    try {
+      const targetId = decodeURIComponent(pathname.replace('/api/auth/accounts/', '')).trim();
+      if (!targetId) return sendJson(400, { success: false, error: 'ID da conta obrigatório' });
+      const accData = getAccountsData();
+      const targetAcc = accData.accounts.find(a => a.id === targetId);
+      if (!targetAcc) return sendJson(404, { success: false, error: 'Conta não encontrada' });
+      if (targetAcc.id === 'acc_default' || accData.accounts.length <= 1) {
+        return sendJson(400, { success: false, error: 'Não é possível remover a conta principal predefinida.' });
+      }
+
+      accData.accounts = accData.accounts.filter(a => a.id !== targetId);
+      if (accData.activeAccountId === targetId) {
+        accData.activeAccountId = accData.accounts[0]?.id || 'acc_default';
+      }
+      saveAccountsData(accData);
+
+      const profData = getProfilesData();
+      if (targetAcc.profileId && targetAcc.profileId !== 'prof_default') {
+        profData.profiles = profData.profiles.filter(p => p.id !== targetAcc.profileId);
+      }
+      const nextActiveAcc = accData.accounts.find(a => a.id === accData.activeAccountId) || accData.accounts[0];
+      if (profData.activeProfileId === targetAcc.profileId || !profData.profiles.some(p => p.id === profData.activeProfileId)) {
+        profData.activeProfileId = nextActiveAcc?.profileId || profData.profiles[0]?.id || 'prof_default';
+      }
+      saveProfilesData(profData);
+
+      // Remover também a ligação local em cloud_accounts.json se associada
+      try {
+        const cState = loadCloudAccountsState();
+        const prevLen = cState.accounts.length;
+        cState.accounts = cState.accounts.filter(ca =>
+          ca.id !== targetAcc.cloudAccountId &&
+          (ca.email || '').toLowerCase() !== (targetAcc.email || '').toLowerCase()
+        );
+        if (cState.accounts.length !== prevLen) {
+          if (!cState.accounts.some(ca => ca.id === cState.defaultAccountId)) {
+            cState.defaultAccountId = cState.accounts[0]?.id || null;
+          }
+          saveCloudAccountsState(cState);
+        }
+      } catch {}
+
+      return sendJson(200, { success: true, activeAccountId: accData.activeAccountId });
     } catch (e) {
       return sendJson(500, { success: false, error: e.message });
     }
@@ -5486,7 +5672,7 @@ if ($res -eq [System.Windows.Forms.DialogResult]::OK -and $dialog.SelectedPath) 
   if (pathname === '/api/auth/switch' && req.method === 'POST') {
     try {
       const body = await readBodyJson();
-      const accountId = body.accountId || body.id;
+      const accountId = body.accountId || body.userId || body.id;
       const accData = getAccountsData();
       const found = accData.accounts.find(a => a.id === accountId);
       if (!found) return sendJson(404, { success: false, error: 'Conta não encontrada' });
@@ -5587,7 +5773,23 @@ if ($res -eq [System.Windows.Forms.DialogResult]::OK -and $dialog.SelectedPath) 
       if (body.name) target.name = body.name.trim();
       if (body.avatar) target.avatar = body.avatar;
       if (body.avatarUrl !== undefined) target.avatarUrl = body.avatarUrl;
+      if (body.customProfile !== undefined) target.customProfile = !!body.customProfile;
+      else if (body.name || body.avatar || body.avatarUrl !== undefined) target.customProfile = true;
+      target.profileUpdatedAt = new Date().toISOString();
       saveProfilesData(data);
+
+      // Sync customization to linked account in accounts.json
+      try {
+        const accData = getAccountsData();
+        const linked = accData.accounts.find(a => a.profileId === profId);
+        if (linked) {
+          if (body.name) linked.username = target.name;
+          if (body.avatarUrl || body.avatar) linked.avatar = target.avatarUrl || target.avatar;
+          linked.customProfile = true;
+          saveAccountsData(accData);
+        }
+      } catch {}
+
       return sendJson(200, { success: true, profile: target });
     } catch (e) {
       return sendJson(500, { success: false, error: e.message });
@@ -5966,20 +6168,21 @@ if ($res -eq [System.Windows.Forms.DialogResult]::OK -and $dialog.SelectedPath) 
   // API: Game Saves & Multi-Account Cloud Backup (Google Drive OAuth2 + Local)
   // ------------------------------------------------------------------------
   const createLocalSaveZip = async (savePath, zipPath, excludeTemp = true) => {
-    const escPs = (s) => String(s).replace(/'/g, "''");
+    const runCompress = (src, dest, wildcard) => new Promise((resolve, reject) => {
+      const cmd = wildcard
+        ? 'Compress-Archive -Path (Join-Path $env:AZ_SRC "*") -DestinationPath $env:AZ_DEST -Force'
+        : 'Compress-Archive -LiteralPath $env:AZ_SRC -DestinationPath $env:AZ_DEST -Force';
+      execFile('powershell.exe', ['-NoProfile', '-NonInteractive', '-Command', cmd], {
+        windowsHide: true,
+        env: { ...process.env, AZ_SRC: src, AZ_DEST: dest }
+      }, (err) => err ? reject(err) : resolve());
+    });
     if (!excludeTemp || (fs.existsSync(savePath) && !fs.statSync(savePath).isDirectory())) {
-      await new Promise((resolve, reject) => {
-        exec(`powershell -NoProfile -Command "Compress-Archive -LiteralPath '${escPs(savePath)}' -DestinationPath '${escPs(zipPath)}' -Force"`, (err) => {
-          if (err) {
-            exec(`powershell -NoProfile -Command "Compress-Archive -Path '${escPs(savePath)}\\*' -DestinationPath '${escPs(zipPath)}' -Force"`, (err2) => {
-              if (err2) return reject(err2);
-              resolve();
-            });
-          } else {
-            resolve();
-          }
-        });
-      });
+      try {
+        await runCompress(savePath, zipPath, false);
+      } catch {
+        await runCompress(savePath, zipPath, true);
+      }
       return;
     }
 
@@ -6001,12 +6204,7 @@ if ($res -eq [System.Windows.Forms.DialogResult]::OK -and $dialog.SelectedPath) 
     };
     try {
       copyFiltered(savePath, stageDir);
-      await new Promise((resolve, reject) => {
-        exec(`powershell -NoProfile -Command "Compress-Archive -Path '${escPs(stageDir)}\\*' -DestinationPath '${escPs(zipPath)}' -Force"`, (err) => {
-          if (err) return reject(err);
-          resolve();
-        });
-      });
+      await runCompress(stageDir, zipPath, true);
     } finally {
       try { fs.rmSync(stageDir, { recursive: true, force: true }); } catch {}
     }
@@ -6178,9 +6376,11 @@ if ($res -eq [System.Windows.Forms.DialogResult]::OK -and $dialog.SelectedPath) 
         fs.mkdirSync(targetPath, { recursive: true });
       }
 
-      const escPs = (s) => String(s).replace(/'/g, "''");
       await new Promise((resolve, reject) => {
-        exec(`powershell -NoProfile -Command "Expand-Archive -LiteralPath '${escPs(zipPath)}' -DestinationPath '${escPs(targetPath)}' -Force"`, (err) => {
+        execFile('powershell.exe', [
+          '-NoProfile', '-NonInteractive', '-Command',
+          'Expand-Archive -LiteralPath $env:AZ_ZIP -DestinationPath $env:AZ_DEST -Force'
+        ], { windowsHide: true, env: { ...process.env, AZ_ZIP: zipPath, AZ_DEST: targetPath } }, (err) => {
           if (err) return reject(err);
           resolve();
         });
@@ -6309,6 +6509,8 @@ if ($res -eq [System.Windows.Forms.DialogResult]::OK -and $dialog.SelectedPath) 
       pendingOAuthSessions.set(oauthState, {
         verifier: codeVerifier,
         label: String(body.label || '').trim(),
+        purpose: body.purpose === 'account_login' ? 'account_login' : 'cloud_saves',
+        useForSaves: body.useForSaves !== false,
         createdAt: Date.now(),
         status: 'pending',
         accountId: null,
@@ -6347,13 +6549,14 @@ if ($res -eq [System.Windows.Forms.DialogResult]::OK -and $dialog.SelectedPath) 
     const oauthError = parsedUrl.searchParams.get('error') || '';
     const session = pendingOAuthSessions.get(oauthState);
 
-    const renderHtml = (ok, title, detail) => {
+    const escHtmlServer = (s) => String(s || '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    const renderHtml = (ok, title, detail, rawDetailHtml = false) => {
       res.writeHead(ok ? 200 : 400, { 'Content-Type': 'text/html; charset=utf-8' });
       res.end(`<!DOCTYPE html><html><head><meta charset="utf-8"><title>AZMEUS Google Drive</title>
         <style>body{margin:0;background:#050608;color:#f3f4f6;font-family:Inter,system-ui,sans-serif;display:flex;align-items:center;justify-content:center;height:100vh;}
         .card{background:#0b0e16;border:1px solid ${ok ? 'rgba(0,240,255,0.45)' : 'rgba(239,68,68,0.45)'};border-radius:14px;padding:28px 34px;max-width:440px;text-align:center;box-shadow:0 20px 60px rgba(0,0,0,.8);}
         h2{margin:0 0 10px;color:${ok ? '#00f0ff' : '#f87171'};}p{color:#9ca3af;line-height:1.5;font-size:14px;}</style></head>
-        <body><div class="card"><h2>${title}</h2><p>${detail}</p></div></body></html>`);
+        <body><div class="card"><h2>${escHtmlServer(title)}</h2><p>${rawDetailHtml ? detail : escHtmlServer(detail)}</p></div></body></html>`);
     };
 
     if (!session) {
@@ -6417,12 +6620,68 @@ if ($res -eq [System.Windows.Forms.DialogResult]::OK -and $dialog.SelectedPath) 
 
       if (existingIdx >= 0) state.accounts[existingIdx] = accountObj;
       else state.accounts.push(accountObj);
-      if (!state.defaultAccountId) state.defaultAccountId = accId;
+      if (session.purpose !== 'account_login' || session.useForSaves !== false) {
+        if (session.purpose === 'account_login' && session.useForSaves) {
+          state.defaultAccountId = accId;
+        } else if (!state.defaultAccountId) {
+          state.defaultAccountId = accId;
+        }
+      }
       saveCloudAccountsState(state);
+
+      if (session.purpose === 'account_login') {
+        const accData = getAccountsData();
+        const profData = getProfilesData();
+        let authAcc = accData.accounts.find(a => (a.email || '').toLowerCase() === email.toLowerCase());
+        if (!authAcc) {
+          const profId = 'prof_google_' + crypto.createHash('md5').update(email.toLowerCase()).digest('hex').slice(0, 8);
+          let prof = profData.profiles.find(p => p.id === profId);
+          if (!prof) {
+            prof = {
+              id: profId,
+              name: userRes.name || email,
+              avatar: userRes.picture || 'icons/icon.png',
+              avatarUrl: userRes.picture || null,
+              createdAt: new Date().toISOString(),
+              level: 1,
+              xp: 0,
+              totalPlaytimeSeconds: 0,
+              gamesPlayedCount: 0,
+              favorites: [],
+              achievements: [],
+              gameAchievements: {}
+            };
+            profData.profiles.push(prof);
+          }
+          authAcc = {
+            id: 'acc_google_' + crypto.createHash('md5').update(email.toLowerCase()).digest('hex').slice(0, 8),
+            provider: 'google',
+            username: userRes.name || email,
+            email,
+            avatar: userRes.picture || 'icons/icon.png',
+            profileId: profId,
+            cloudAccountId: accId,
+            useForSaves: session.useForSaves !== false,
+            createdAt: new Date().toISOString()
+          };
+          accData.accounts.push(authAcc);
+        } else {
+          authAcc.provider = 'google';
+          if (!authAcc.customProfile && userRes.name) authAcc.username = userRes.name;
+          if (!authAcc.customProfile && userRes.picture) authAcc.avatar = userRes.picture;
+          authAcc.cloudAccountId = accId;
+          authAcc.useForSaves = session.useForSaves !== false;
+        }
+        accData.activeAccountId = authAcc.id;
+        profData.activeProfileId = authAcc.profileId || profData.activeProfileId;
+        saveAccountsData(accData);
+        saveProfilesData(profData);
+        await syncAccountStateWithDrive({ state, cloudAccount: accountObj, mode: 'startup' }).catch(() => {});
+      }
 
       session.status = 'completed';
       session.accountId = accId;
-      return renderHtml(true, 'Google Drive Conectado!', `A conta <strong>${email}</strong> foi vinculada ao AZMEUS com sucesso. Pode fechar esta janela e voltar ao launcher.`);
+      return renderHtml(true, 'Google Drive Conectado!', `A conta <strong>${escHtmlServer(email)}</strong> foi vinculada ao AZMEUS com sucesso. Pode fechar esta janela e voltar ao launcher.`, true);
     } catch (e) {
       session.status = 'error';
       session.error = e.message;
@@ -6667,6 +6926,319 @@ if ($res -eq [System.Windows.Forms.DialogResult]::OK -and $dialog.SelectedPath) 
     return h.digest('hex');
   };
 
+  async function deleteAccountStateFromDrive({ state, cloudAccount }) {
+    const accessToken = await ensureValidGDriveAccessToken(state, cloudAccount);
+    let deletedCount = 0;
+    const tryDeleteInSpace = async (space, qExtra = '') => {
+      try {
+        const q = encodeURIComponent(`name='azmeus_account_state.json' and trashed=false${qExtra}`);
+        const res = await gdriveFetchJson(accessToken, `https://www.googleapis.com/drive/v3/files?spaces=${space}&q=${q}&fields=files(id,name)`);
+        for (const f of (res.files || [])) {
+          await gdriveFetchJson(accessToken, `https://www.googleapis.com/drive/v3/files/${encodeURIComponent(f.id)}`, { method: 'DELETE' });
+          deletedCount++;
+        }
+      } catch {}
+    };
+    await tryDeleteInSpace('appDataFolder');
+    if (cloudAccount.azmeusFolderId) {
+      await tryDeleteInSpace('drive', ` and '${cloudAccount.azmeusFolderId}' in parents`);
+    }
+    return deletedCount;
+  };
+
+  async function syncAccountStateWithDrive({ state, cloudAccount, mode = 'startup', clientPreferences = null }) {
+    const accessToken = await ensureValidGDriveAccessToken(state, cloudAccount);
+    let storageLocation = 'appDataFolder';
+    let remoteFile = null;
+    let parentId = 'appDataFolder';
+
+    try {
+      const qApp = encodeURIComponent(`name='azmeus_account_state.json' and trashed=false`);
+      const appSearch = await gdriveFetchJson(accessToken, `https://www.googleapis.com/drive/v3/files?spaces=appDataFolder&q=${qApp}&fields=files(id,name,modifiedTime)`);
+      remoteFile = (appSearch.files || [])[0] || null;
+    } catch {
+      storageLocation = 'driveFolder';
+    }
+
+    if (!remoteFile || storageLocation !== 'appDataFolder') {
+      await ensureAzmeusSavesRoot(accessToken, cloudAccount);
+      const filesInAzmeus = await gdriveListFilesInFolder(accessToken, cloudAccount.azmeusFolderId);
+      const legacyFile = filesInAzmeus.find(f => f.name === 'azmeus_account_state.json' && f.mimeType !== 'application/vnd.google-apps.folder');
+      if (!remoteFile && legacyFile) remoteFile = legacyFile;
+      if (storageLocation !== 'appDataFolder') parentId = cloudAccount.azmeusFolderId;
+    }
+
+    let remoteState = null;
+    if (remoteFile) {
+      try {
+        const buf = await gdriveDownloadFileBuffer(accessToken, remoteFile.id);
+        remoteState = JSON.parse(buf.toString('utf8'));
+      } catch {}
+    }
+
+    const profData = getProfilesData();
+    const activeProf = profData.profiles.find(p => p.id === profData.activeProfileId) || profData.profiles[0];
+    const cfg = loadConfig();
+    const lib = getLibraryInstallations();
+    const sources = loadSources();
+    const mappings = loadSaveMappings();
+
+    const localPrefs = {
+      language: cfg.language || 'pt-BR',
+      theme: cfg.theme || 'oled',
+      closeOnLaunch: !!cfg.closeOnLaunch,
+      autoExtract: cfg.autoExtract !== false,
+      neverSeed: !!cfg.neverSeed,
+      maxDownloadKBps: Number(cfg.maxDownloadKBps) || 0,
+      maxUploadKBps: Number(cfg.maxUploadKBps) || 0,
+      companionEnabled: !!cfg.companionEnabled,
+      favorites: Array.isArray(activeProf?.favorites) ? activeProf.favorites : [],
+      ...(clientPreferences && typeof clientPreferences === 'object' ? clientPreferences : {})
+    };
+
+    const remoteUpdatedAt = remoteState?.updatedAt ? new Date(remoteState.updatedAt).getTime() : 0;
+    const localUpdatedAt = cfg.accountSyncAt ? new Date(cfg.accountSyncAt).getTime() : 0;
+    const useRemotePrefs = mode === 'startup' && remoteState?.preferences && (!localUpdatedAt || remoteUpdatedAt > localUpdatedAt);
+
+    const mergedPrefs = useRemotePrefs ? { ...localPrefs, ...remoteState.preferences } : localPrefs;
+    const favUnion = Array.from(new Set([
+      ...(Array.isArray(localPrefs.favorites) ? localPrefs.favorites : []),
+      ...(Array.isArray(remoteState?.preferences?.favorites) ? remoteState.preferences.favorites : [])
+    ]));
+    mergedPrefs.favorites = favUnion;
+
+    if (activeProf && remoteState?.profile) {
+      const rProf = remoteState.profile;
+      const rProfAt = rProf.profileUpdatedAt ? new Date(rProf.profileUpdatedAt).getTime() : 0;
+      const lProfAt = activeProf.profileUpdatedAt ? new Date(activeProf.profileUpdatedAt).getTime() : 0;
+      if (mode !== 'push' && (rProf.customProfile || rProfAt > lProfAt)) {
+        if (rProf.name && (!activeProf.customProfile || rProfAt > lProfAt)) activeProf.name = rProf.name;
+        if (rProf.avatar && (!activeProf.customProfile || rProfAt > lProfAt)) activeProf.avatar = rProf.avatar;
+        if (rProf.avatarUrl !== undefined && (!activeProf.customProfile || rProfAt > lProfAt)) activeProf.avatarUrl = rProf.avatarUrl;
+        if (rProf.customProfile) activeProf.customProfile = true;
+        if (rProf.profileUpdatedAt) activeProf.profileUpdatedAt = rProf.profileUpdatedAt;
+      }
+      activeProf.xp = Math.max(Number(activeProf.xp) || 0, Number(rProf.xp) || 0);
+      activeProf.level = Math.floor((activeProf.xp || 0) / 250) + 1;
+      activeProf.totalPlaytimeSeconds = Math.max(Number(activeProf.totalPlaytimeSeconds) || 0, Number(rProf.totalPlaytimeSeconds) || 0);
+      activeProf.achievements = Array.from(new Set([...(activeProf.achievements || []), ...(rProf.achievements || [])]));
+      if (rProf.gameAchievements && typeof rProf.gameAchievements === 'object') {
+        activeProf.gameAchievements = activeProf.gameAchievements || {};
+        for (const [gKey, arr] of Object.entries(rProf.gameAchievements)) {
+          const cur = Array.isArray(activeProf.gameAchievements[gKey]) ? activeProf.gameAchievements[gKey] : [];
+          const byId = new Map(cur.map(x => [x.id || x.name, x]));
+          for (const item of (Array.isArray(arr) ? arr : [])) {
+            const k = item.id || item.name;
+            if (k && !byId.has(k)) byId.set(k, item);
+          }
+          activeProf.gameAchievements[gKey] = Array.from(byId.values());
+        }
+      }
+    }
+    if (activeProf) {
+      activeProf.favorites = favUnion;
+      saveProfilesData(profData);
+    }
+
+    // Merge Library by game_id or normalized title
+    const normTitleKey = (t) => String(t || '').toLowerCase().replace(/[^a-z0-9]+/g, '');
+    const mergedLib = [...lib];
+    const libIndex = new Map();
+    mergedLib.forEach((item, idx) => {
+      if (item.game_id) libIndex.set('gid:' + item.game_id, idx);
+      if (item.title) libIndex.set('t:' + normTitleKey(item.title), idx);
+    });
+
+    let libChanged = false;
+    if (Array.isArray(remoteState?.library)) {
+      for (const rItem of remoteState.library) {
+        if (!rItem || !rItem.title) continue;
+        const idx = (rItem.game_id && libIndex.get('gid:' + rItem.game_id)) ?? libIndex.get('t:' + normTitleKey(rItem.title));
+        if (idx !== undefined) {
+          const lItem = mergedLib[idx];
+          const maxPlay = Math.max(Number(lItem.total_play_time_seconds) || 0, Number(rItem.total_play_time_seconds) || 0);
+          if (maxPlay !== lItem.total_play_time_seconds) {
+            lItem.total_play_time_seconds = maxPlay;
+            libChanged = true;
+          }
+          if (!lItem.cover_url && rItem.cover_url) { lItem.cover_url = rItem.cover_url; libChanged = true; }
+          if (!lItem.banner_url && rItem.banner_url) { lItem.banner_url = rItem.banner_url; libChanged = true; }
+          if (!lItem.logo_url && rItem.logo_url) { lItem.logo_url = rItem.logo_url; libChanged = true; }
+        } else {
+          const hasLocalExe = rItem.executable_path && fs.existsSync(rItem.executable_path);
+          mergedLib.push({
+            ...rItem,
+            id: `inst_${Date.now()}_${crypto.randomBytes(3).toString('hex')}`,
+            status: hasLocalExe ? 'ready' : 'cloud_only'
+          });
+          libChanged = true;
+        }
+      }
+    }
+    if (libChanged) {
+      try {
+        fs.writeFileSync(path.join(__dirname, 'library_installations.json'), JSON.stringify(mergedLib, null, 2), 'utf8');
+      } catch {}
+    }
+
+    // Sync external source URLs (exact mirror when remote is newer on startup, preserving local:// sources)
+    let sourcesChanged = false;
+    const newSourceIds = [];
+    const remoteSourcesAt = remoteState?.sourcesUpdatedAt ? new Date(remoteState.sourcesUpdatedAt).getTime() : 0;
+    const localSourcesAt = cfg.sourcesUpdatedAt ? new Date(cfg.sourcesUpdatedAt).getTime() : 0;
+    let finalSources = [...sources];
+
+    if (mode === 'startup' && Array.isArray(remoteState?.sources) && (!localSourcesAt || remoteSourcesAt > localSourcesAt)) {
+      const localOnly = sources.filter(s => s && s.url && s.url.startsWith('local://'));
+      const existingByUrl = new Map(
+        sources.filter(s => s && s.url && !s.url.startsWith('local://')).map(s => [s.url.toLowerCase(), s])
+      );
+      const remoteUrlSet = new Set(
+        remoteState.sources.filter(rs => rs && rs.url && !rs.url.startsWith('local://')).map(rs => rs.url.toLowerCase())
+      );
+
+      // Remove local cache files for sources that were deleted on the other device
+      for (const [u, oldSrc] of existingByUrl.entries()) {
+        if (!remoteUrlSet.has(u)) {
+          if (oldSrc.fileName) {
+            try {
+              const fp = path.join(SOURCES_DIR, oldSrc.fileName);
+              if (fs.existsSync(fp)) fs.unlinkSync(fp);
+            } catch {}
+          }
+          sourcesChanged = true;
+        }
+      }
+
+      const nextExternal = [];
+      for (const rs of remoteState.sources) {
+        if (!rs || !rs.url || rs.url.startsWith('local://')) continue;
+        const existing = existingByUrl.get(rs.url.toLowerCase());
+        if (existing) {
+          if (existing.enabled !== (rs.enabled !== false) || existing.name !== (rs.name || existing.name)) {
+            existing.enabled = rs.enabled !== false;
+            if (rs.name) existing.name = rs.name;
+            sourcesChanged = true;
+          }
+          nextExternal.push(existing);
+          if (!existing.fileName || !fs.existsSync(path.join(SOURCES_DIR, existing.fileName))) {
+            newSourceIds.push(existing.id);
+          }
+        } else {
+          const sid = rs.id || ('src_' + Date.now() + '_' + crypto.randomBytes(2).toString('hex'));
+          nextExternal.push({
+            id: sid,
+            name: rs.name || 'Fonte Sincronizada',
+            url: rs.url,
+            fileName: rs.fileName || '',
+            enabled: rs.enabled !== false,
+            addedAt: rs.addedAt || new Date().toISOString(),
+            itemCount: rs.itemCount || 0,
+            gameCount: rs.gameCount || 0,
+            lastSync: null
+          });
+          newSourceIds.push(sid);
+          sourcesChanged = true;
+        }
+      }
+      finalSources = [...localOnly, ...nextExternal];
+      if (sourcesChanged) {
+        saveSources(finalSources);
+        try { regenerateCombinedData(); } catch {}
+      }
+    }
+
+    const nowIso = new Date().toISOString();
+    const resolvedSourcesUpdatedAt = (mode === 'startup' && remoteState?.sourcesUpdatedAt && (!localSourcesAt || remoteSourcesAt > localSourcesAt))
+      ? remoteState.sourcesUpdatedAt
+      : (cfg.sourcesUpdatedAt || nowIso);
+    const updatedCfg = {
+      ...cfg,
+      language: mergedPrefs.language,
+      theme: mergedPrefs.theme,
+      closeOnLaunch: mergedPrefs.closeOnLaunch,
+      autoExtract: mergedPrefs.autoExtract,
+      neverSeed: mergedPrefs.neverSeed,
+      maxDownloadKBps: mergedPrefs.maxDownloadKBps,
+      maxUploadKBps: mergedPrefs.maxUploadKBps,
+      companionEnabled: mergedPrefs.companionEnabled,
+      accountSyncAt: nowIso,
+      sourcesUpdatedAt: resolvedSourcesUpdatedAt
+    };
+    saveConfig(updatedCfg);
+
+    const nextPayload = {
+      schemaVersion: 1,
+      updatedAt: nowIso,
+      sourcesUpdatedAt: resolvedSourcesUpdatedAt,
+      deviceName: os.hostname(),
+      accountEmail: cloudAccount.email,
+      profile: activeProf ? {
+        name: activeProf.name,
+        avatar: activeProf.avatar,
+        avatarUrl: activeProf.avatarUrl || null,
+        customProfile: !!activeProf.customProfile,
+        profileUpdatedAt: activeProf.profileUpdatedAt || null,
+        xp: activeProf.xp || 0,
+        level: activeProf.level || 1,
+        totalPlaytimeSeconds: activeProf.totalPlaytimeSeconds || 0,
+        achievements: activeProf.achievements || [],
+        gameAchievements: activeProf.gameAchievements || {}
+      } : null,
+      preferences: mergedPrefs,
+      library: mergedLib.map(it => ({
+        game_id: it.game_id || '',
+        title: it.title,
+        platform: it.platform || 'pc',
+        cover_url: it.cover_url || null,
+        banner_url: it.banner_url || null,
+        logo_url: it.logo_url || null,
+        total_play_time_seconds: Number(it.total_play_time_seconds) || 0,
+        last_played_at: it.last_played_at || null,
+        executable_path: it.executable_path || ''
+      })),
+      sources: finalSources.filter(s => s.url && !s.url.startsWith('local://')).map(s => ({
+        id: s.id, name: s.name, url: s.url, enabled: s.enabled !== false, addedAt: s.addedAt
+      })),
+      saveMappings: { ...(remoteState?.saveMappings || {}), ...mappings }
+    };
+
+    try {
+      await gdriveUploadBuffer(accessToken, {
+        name: 'azmeus_account_state.json',
+        parentId,
+        mimeType: 'application/json',
+        buffer: Buffer.from(JSON.stringify(nextPayload, null, 2), 'utf8'),
+        existingFileId: (remoteFile && parentId === 'appDataFolder' && storageLocation === 'appDataFolder') || parentId !== 'appDataFolder' ? (remoteFile?.id || null) : null
+      });
+    } catch (uploadErr) {
+      if (parentId === 'appDataFolder') {
+        await ensureAzmeusSavesRoot(accessToken, cloudAccount);
+        storageLocation = 'driveFolder';
+        await gdriveUploadBuffer(accessToken, {
+          name: 'azmeus_account_state.json',
+          parentId: cloudAccount.azmeusFolderId,
+          mimeType: 'application/json',
+          buffer: Buffer.from(JSON.stringify(nextPayload, null, 2), 'utf8'),
+          existingFileId: null
+        });
+      } else {
+        throw uploadErr;
+      }
+    }
+
+    return {
+      synced: true,
+      storageLocation,
+      updatedAt: nowIso,
+      appliedRemotePreferences: useRemotePrefs,
+      preferences: mergedPrefs,
+      profile: activeProf,
+      libraryCount: mergedLib.length,
+      newSourceIds
+    };
+  };
+
   const syncGameWithAccount = async ({ state, account, safeId, rawGameId = null, title = null, savePath = null, resolution = 'auto' }) => {
     const localDir = path.join(SAVES_DIR, safeId);
     if (!fs.existsSync(localDir)) fs.mkdirSync(localDir, { recursive: true });
@@ -6683,18 +7255,32 @@ if ($res -eq [System.Windows.Forms.DialogResult]::OK -and $dialog.SelectedPath) 
     }
 
     const resolvedTitle = (title && String(title).trim()) || meta.title || mappedEntry?.title || safeId;
-    const gameFolderName = sanitizeGameFolderName(resolvedTitle, safeId);
-    const resolvedSavePath = (savePath && String(savePath).trim() ? expandPortablePath(String(savePath).trim()) : null) ||
+    const cleanCanonicalTitle = (t) => String(t || '')
+      .replace(/\[[^\]]*\]/g, ' ')
+      .replace(/\([^\)]*\)/g, ' ')
+      .replace(/\b(v|ver|version|build|update)\s*\.?\s*\d+([._]\d+)*/gi, ' ')
+      .replace(/\b(repack|fitgirl|dodi|steamrip|online[-_ ]fix|gog|empress|skidrow|codex|rune|tenoke|goldberg|deluxe|complete|goty|edition)\b/gi, ' ')
+      .replace(/\s+/g, ' ')
+      .trim();
+    const canonicalTitle = cleanCanonicalTitle(resolvedTitle) || resolvedTitle;
+    let gameFolderName = sanitizeGameFolderName(canonicalTitle, safeId);
+    let resolvedSavePath = (savePath && String(savePath).trim() ? expandPortablePath(String(savePath).trim()) : null) ||
       (mappedEntry?.savePath ? expandPortablePath(mappedEntry.savePath) : null) ||
       (meta.portableSavePath ? expandPortablePath(meta.portableSavePath) : null);
+    if (!resolvedSavePath && resolvedTitle) {
+      try {
+        const autoDet = detectSavePathsForGame(resolvedTitle, '', '');
+        if (autoDet && autoDet[0]?.path) resolvedSavePath = autoDet[0].path;
+      } catch {}
+    }
 
     if (resolvedTitle && meta.title !== resolvedTitle) meta.title = resolvedTitle;
     if (resolvedSavePath && !meta.portableSavePath) meta.portableSavePath = tokenizeWindowsPath(resolvedSavePath);
     saveGameSaveMeta(safeId, meta);
 
     const excludeTemp = state.settings?.excludeTempFiles !== false;
-    const liveFiles = resolvedSavePath ? collectLiveSaveFiles(resolvedSavePath, excludeTemp) : [];
-    const liveTreeSha = computeFilesTreeHash(liveFiles);
+    let liveFiles = resolvedSavePath ? collectLiveSaveFiles(resolvedSavePath, excludeTemp) : [];
+    let liveTreeSha = computeFilesTreeHash(liveFiles);
 
     const localZips = fs.readdirSync(localDir)
       .filter(f => f.endsWith('.zip'))
@@ -6775,7 +7361,30 @@ if ($res -eq [System.Windows.Forms.DialogResult]::OK -and $dialog.SelectedPath) 
     // Real Google Drive REST API v3 sync -> Azmeus/Saves/<Game Name>/<Save Files>
     const accessToken = await ensureValidGDriveAccessToken(state, account);
     await ensureAzmeusSavesRoot(accessToken, account);
-    const gameFolderId = await gdriveFindOrCreateFolder(accessToken, gameFolderName, account.rootFolderId);
+
+    // Cross-device folder matching: match existing folder by exact, case-insensitive, or canonical title
+    let gameFolderId = null;
+    try {
+      const existingFolders = await gdriveListFilesInFolder(accessToken, account.rootFolderId);
+      const normKey = (s) => sanitizeGameFolderName(cleanCanonicalTitle(s), '').toLowerCase();
+      const targetKey = normKey(resolvedTitle);
+      const exactKey = sanitizeGameFolderName(resolvedTitle, safeId).toLowerCase();
+      const matched = existingFolders.find(f =>
+        f.mimeType === 'application/vnd.google-apps.folder' && (
+          f.name.toLowerCase() === gameFolderName.toLowerCase() ||
+          f.name.toLowerCase() === exactKey ||
+          (targetKey && normKey(f.name) === targetKey)
+        )
+      );
+      if (matched) {
+        gameFolderId = matched.id;
+        gameFolderName = matched.name;
+      }
+    } catch {}
+    if (!gameFolderId) {
+      gameFolderId = await gdriveFindOrCreateFolder(accessToken, gameFolderName, account.rootFolderId);
+    }
+
     const remoteAllFiles = await gdriveCollectFolderFiles(accessToken, gameFolderId);
     const manifestFile = remoteAllFiles.find(f => f.relPath === '_manifest.json' || f.relPath === '_azmeus_manifest.json');
     let remoteManifest = null;
@@ -6784,6 +7393,18 @@ if ($res -eq [System.Windows.Forms.DialogResult]::OK -and $dialog.SelectedPath) 
         const mBuf = await gdriveDownloadFileBuffer(accessToken, manifestFile.id);
         remoteManifest = JSON.parse(mBuf.toString('utf8'));
       } catch {}
+    }
+
+    // Cross-device save path recovery: if new PC has no local save path yet, expand portableSavePath from remote manifest
+    if (!resolvedSavePath && remoteManifest?.portableSavePath) {
+      const expandedRemote = expandPortablePath(remoteManifest.portableSavePath);
+      if (expandedRemote) {
+        resolvedSavePath = expandedRemote;
+        meta.portableSavePath = remoteManifest.portableSavePath;
+        saveGameSaveMeta(safeId, meta);
+        liveFiles = collectLiveSaveFiles(resolvedSavePath, excludeTemp);
+        liveTreeSha = computeFilesTreeHash(liveFiles);
+      }
     }
 
     const remoteSaveFiles = remoteAllFiles.filter(f => f.relPath !== '_manifest.json' && f.relPath !== '_azmeus_manifest.json' && !f.relPath.endsWith('.zip'));
@@ -7431,14 +8052,25 @@ if ($res -eq [System.Windows.Forms.DialogResult]::OK -and $dialog.SelectedPath) 
     try {
       const body = await readBodyJson();
       const { installerPath, silent } = body;
-      if (!fs.existsSync(installerPath)) return sendJson(404, { success: false, error: 'Instalador não encontrado' });
+      if (!installerPath || typeof installerPath !== 'string') {
+        return sendJson(400, { success: false, error: 'Caminho do instalador inválido' });
+      }
+      const resolvedInstaller = path.resolve(installerPath);
+      const ext = path.extname(resolvedInstaller).toLowerCase();
+      if (!['.exe', '.msi', '.bat', '.cmd'].includes(ext) || resolvedInstaller.startsWith('\\\\')) {
+        return sendJson(403, { success: false, error: 'Tipo ou origem do instalador não permitido por segurança' });
+      }
+      if (/\\windows\\(system32|syswow64|winsxs)\\/i.test(resolvedInstaller)) {
+        return sendJson(403, { success: false, error: 'Execução de binários do sistema não permitida' });
+      }
+      if (!fs.existsSync(resolvedInstaller)) return sendJson(404, { success: false, error: 'Instalador não encontrado' });
       const args = silent ? ['/SILENT', '/VERYSILENT', '/NORESTART'] : [];
       const { spawn } = require('child_process');
-      const child = spawn(installerPath, args, { detached: true, stdio: 'ignore' });
+      const child = spawn(resolvedInstaller, args, { detached: true, stdio: 'ignore' });
       child.unref();
       return sendJson(200, { success: true, pid: child.pid });
     } catch (e) {
-      return sendJson(500, { success: false, error: e.message });
+      return sendJson(e.status || 500, { success: false, error: e.message });
     }
   }
 
@@ -7481,6 +8113,12 @@ if ($res -eq [System.Windows.Forms.DialogResult]::OK -and $dialog.SelectedPath) 
       const body = await readBodyJson();
       const { url, fileName, destDir, taskId, title, platform, cover_url, banner_url, game_id } = body;
       if (!url) return sendJson(400, { success: false, error: 'URL de download obrigatória' });
+      if (!isSafeExternalHttpUrl(url)) {
+        return sendJson(400, { success: false, error: 'URL de download inválida ou bloqueada por segurança (apenas HTTP/HTTPS público).' });
+      }
+      if (destDir && String(destDir).trim().startsWith('\\\\')) {
+        return sendJson(403, { success: false, error: 'Caminho de destino UNC não permitido por segurança.' });
+      }
 
       const effectiveDir = (destDir && fs.existsSync(destDir)) ? destDir : getEffectiveDownloadsDir();
       let resolvedFileName = fileName;
@@ -8106,8 +8744,9 @@ if ($res -eq [System.Windows.Forms.DialogResult]::OK -and $dialog.SelectedPath) 
       const maskedKey = activeKey
         ? (activeKey.length > 8 ? `${activeKey.slice(0, 4)}${'•'.repeat(Math.max(4, activeKey.length - 8))}${activeKey.slice(-4)}` : '••••••••')
         : 'Not configured (Steam Store fallback)';
+      const { steamgridApiKey: _omitKey, ...safeCfg } = cfg;
       sendJson(200, {
-        ...cfg,
+        ...safeCfg,
         hasSteamgridKey: Boolean(activeKey),
         isCustom: Boolean(String(cfg.steamgridApiKey || '').trim()),
         maskedKey
@@ -8118,7 +8757,12 @@ if ($res -eq [System.Windows.Forms.DialogResult]::OK -and $dialog.SelectedPath) 
       try {
         const body = await readBodyJson();
         const current = loadConfig();
-        const updated = { ...current, ...body };
+        const allowedKeys = ['steamgridApiKey', 'downloadDir', 'maxDownloadKBps', 'maxUploadKBps', 'neverSeed', 'autoExtract', 'companionEnabled', 'language', 'theme', 'closeOnLaunch'];
+        const safePatch = {};
+        for (const k of allowedKeys) {
+          if (Object.prototype.hasOwnProperty.call(body, k)) safePatch[k] = body[k];
+        }
+        const updated = { ...current, ...safePatch };
         saveConfig(updated);
         applyTorrentThrottle(updated);
         if (updated.neverSeed) {
@@ -8196,7 +8840,10 @@ if ($res -eq [System.Windows.Forms.DialogResult]::OK -and $dialog.SelectedPath) 
 
       console.log(`[Open Browser] A abrir navegador padrão para: ${targetUrl}`);
       if (process.platform === 'win32') {
-        execFile('rundll32.exe', ['url.dll,FileProtocolHandler', targetUrl], (err) => {
+        execFile('powershell.exe', [
+          '-NoProfile', '-NonInteractive', '-Command',
+          'Start-Process -FilePath $env:AZ_URL'
+        ], { windowsHide: true, env: { ...process.env, AZ_URL: targetUrl } }, (err) => {
           if (err) console.error('[open-external-url error]', err.message);
         });
       } else if (process.platform === 'darwin') {
@@ -8350,6 +8997,9 @@ if ($res -eq [System.Windows.Forms.DialogResult]::OK -and $dialog.SelectedPath) 
       const name = (body.name || '').trim();
 
       if (!url) return sendJson(400, { success: false, error: 'URL é obrigatória' });
+      if (!isSafeExternalHttpUrl(url)) {
+        return sendJson(400, { success: false, error: 'URL inválida ou bloqueada por segurança (apenas HTTP/HTTPS público).' });
+      }
 
       const sources = loadSources();
       if (sources.some(s => s.url && s.url.trim().toLowerCase() === url.toLowerCase())) {
@@ -8429,6 +9079,7 @@ if ($res -eq [System.Windows.Forms.DialogResult]::OK -and $dialog.SelectedPath) 
 
       sources.push(newSource);
       saveSources(sources);
+      saveConfig({ ...loadConfig(), sourcesUpdatedAt: new Date().toISOString() });
       const combined = regenerateCombinedData();
 
       sendJson(200, {
@@ -8488,6 +9139,7 @@ if ($res -eq [System.Windows.Forms.DialogResult]::OK -and $dialog.SelectedPath) 
 
       sources.push(newSource);
       saveSources(sources);
+      saveConfig({ ...loadConfig(), sourcesUpdatedAt: new Date().toISOString() });
       const combined = regenerateCombinedData();
 
       sendJson(200, {
@@ -8511,6 +9163,7 @@ if ($res -eq [System.Windows.Forms.DialogResult]::OK -and $dialog.SelectedPath) 
 
     source.enabled = source.enabled === false ? true : false;
     saveSources(sources);
+    saveConfig({ ...loadConfig(), sourcesUpdatedAt: new Date().toISOString() });
 
     sendJson(200, {
       success: true,
@@ -8537,6 +9190,9 @@ if ($res -eq [System.Windows.Forms.DialogResult]::OK -and $dialog.SelectedPath) 
 
     if (source.url.startsWith('local://')) {
       return sendJson(200, { success: true, message: 'Fonte local já está atualizada.' });
+    }
+    if (!isSafeExternalHttpUrl(source.url)) {
+      return sendJson(400, { success: false, error: 'URL da fonte bloqueada por segurança.' });
     }
 
     try {
@@ -8578,6 +9234,7 @@ if ($res -eq [System.Windows.Forms.DialogResult]::OK -and $dialog.SelectedPath) 
       }
     }
     saveSources([]);
+    saveConfig({ ...loadConfig(), sourcesUpdatedAt: new Date().toISOString() });
     const combined = regenerateCombinedData();
     sendJson(200, {
       success: true,
@@ -8602,6 +9259,7 @@ if ($res -eq [System.Windows.Forms.DialogResult]::OK -and $dialog.SelectedPath) 
     }
 
     saveSources(sources);
+    saveConfig({ ...loadConfig(), sourcesUpdatedAt: new Date().toISOString() });
     const combined = regenerateCombinedData();
 
     sendJson(200, {
@@ -8799,40 +9457,52 @@ if ($res -eq [System.Windows.Forms.DialogResult]::OK -and $dialog.SelectedPath) 
   // Servir Arquivos Estáticos
   // ------------------------------------------------------------------------
   let staticPath = pathname;
+  try { staticPath = decodeURIComponent(staticPath); } catch {}
   if (staticPath === '/') staticPath = '/index.html';
-  const filePath = path.join(__dirname, staticPath.replace(/^\/+/, ''));
+  const filePath = path.resolve(__dirname, staticPath.replace(/^\/+/, ''));
+  const relPath = path.relative(__dirname, filePath).replace(/\\/g, '/').toLowerCase();
 
-  if (!filePath.startsWith(__dirname)) {
-    res.writeHead(403, { 'Content-Type': 'text/plain' });
+  if (!relPath || relPath.startsWith('..') || path.isAbsolute(relPath)) {
+    res.writeHead(403, { 'Content-Type': 'text/plain; charset=utf-8' });
     res.end('Acesso Negado');
     return;
   }
 
-  const lowerPath = staticPath.toLowerCase();
   const blockedPrefixesOrFiles = [
-    '/config.json',
-    '/.git',
-    '/.env',
-    '/server.js',
-    '/package.json',
-    '/package-lock.json',
-    '/sources.json',
-    '/pkg_keys.json',
-    '/accounts.json',
-    '/profiles.json',
-    '/cloud_config.json',
-    '/cloud_accounts.json',
-    '/save_mappings.json',
-    '/pending_cloud_sync.json',
-    '/covers_cache.json',
-    '/heroes_cache.json',
-    '/logos_cache.json',
-    '/hltb_cache.json',
-    '/steam_appids_cache.json',
-    '/achievements_cache',
-    '/library_installations.json'
+    'config.json',
+    '.git',
+    '.env',
+    '.gitignore',
+    'server.js',
+    'package.json',
+    'package-lock.json',
+    'sources.json',
+    'pkg_keys.json',
+    'accounts.json',
+    'profiles.json',
+    'cloud_config.json',
+    'cloud_accounts.json',
+    'oauth_config.json',
+    'save_mappings.json',
+    'pending_cloud_sync.json',
+    'covers_cache.json',
+    'heroes_cache.json',
+    'logos_cache.json',
+    'hltb_cache.json',
+    'icons_cache.json',
+    'steam_appids_cache.json',
+    'game_achievements.json',
+    'achievements_cache',
+    'library_installations.json',
+    'backups',
+    'downloads',
+    'sources_data',
+    'src-tauri',
+    'scripts',
+    'node_modules'
   ];
-  if (blockedPrefixesOrFiles.some(b => lowerPath === b || lowerPath.startsWith(b + '/') || lowerPath.startsWith(b + '?'))) {
+  const isDotSegment = relPath.split('/').some(seg => seg.startsWith('.'));
+  if (isDotSegment || blockedPrefixesOrFiles.some(b => relPath === b || relPath.startsWith(b + '/'))) {
     res.writeHead(403, { 'Content-Type': 'text/plain; charset=utf-8' });
     res.end('Acesso Negado');
     return;
@@ -8903,6 +9573,44 @@ function getRunningProcessNamesWin() {
   });
 }
 
+async function companionSyncGameSave(item, mode = 'pull') {
+  try {
+    const cloudState = loadCloudAccountsState();
+    if (cloudState.settings?.autoSyncOnExit === false || !Array.isArray(cloudState.accounts) || cloudState.accounts.length === 0) return null;
+    const instId = String(item.id || item.game_id || item.title || 'unknown');
+    const safeId = instId.replace(/[^a-zA-Z0-9_\-]/g, '_');
+    const title = item.title || item.exeName || safeId;
+    const detected = detectSavePathsForGame(title, item.working_dir || item.workingDir || '', item.executable_path || item.exePath || '');
+    const savePath = detected[0]?.path || null;
+    const mappedAccId = cloudState.gameAccountMap?.[instId] || cloudState.defaultAccountId;
+    const acc = cloudState.accounts.find(a => a.id === mappedAccId) || cloudState.accounts[0];
+    if (!acc) return null;
+
+    if (mode === 'push' && savePath) {
+      const targetDir = path.join(SAVES_DIR, safeId);
+      if (!fs.existsSync(targetDir)) fs.mkdirSync(targetDir, { recursive: true });
+      const cloudZip = path.join(targetDir, `${safeId}_${Date.now()}.zip`);
+      await new Promise((res) => execFile('powershell.exe', [
+        '-NoProfile', '-NonInteractive', '-Command',
+        'Compress-Archive -LiteralPath $env:AZ_SRC -DestinationPath $env:AZ_DEST -Force'
+      ], { windowsHide: true, env: { ...process.env, AZ_SRC: savePath, AZ_DEST: cloudZip } }, () => res()));
+    }
+
+    return await syncGameWithAccount({
+      state: cloudState,
+      account: acc,
+      safeId,
+      rawGameId: instId,
+      title,
+      savePath,
+      resolution: 'auto'
+    });
+  } catch (e) {
+    console.warn(`[Companion Cloud Sync (${mode}) Warning]`, e.message);
+    return null;
+  }
+}
+
 async function runCompanionTick() {
   const cfg = loadConfig();
   if (!cfg.companionEnabled) return;
@@ -8912,7 +9620,7 @@ async function runCompanionTick() {
   const lib = getLibraryInstallations();
   const libById = new Map(lib.map(i => [String(i.id), i]));
 
-  // Detect newly launched library games (even launched outside AZMEUS)
+  // Detect newly launched library games (even launched outside AZMEUS) -> pull cloud saves immediately
   for (const item of lib) {
     if (!item.executable_path) continue;
     const exeName = path.basename(item.executable_path).toLowerCase();
@@ -8925,6 +9633,9 @@ async function runCompanionTick() {
         exePath: item.executable_path,
         workingDir: item.working_dir || ''
       });
+      if (!activeGameSessions.has(String(item.id))) {
+        companionSyncGameSave(item, 'pull').catch(() => {});
+      }
     }
   }
 
@@ -8944,35 +9655,8 @@ async function runCompanionTick() {
     // Refresh local achievements cache
     buildAchievementsSummaryPayload({ fast: false }).catch(() => {});
 
-    // Auto-sync saves to connected cloud account
-    try {
-      const cloudState = loadCloudAccountsState();
-      if (cloudState.settings?.autoSyncOnExit && Array.isArray(cloudState.accounts) && cloudState.accounts.length > 0) {
-        const detected = detectSavePathsForGame(sess.title, sess.workingDir, sess.exePath);
-        const savePath = detected[0]?.path || null;
-        if (savePath) {
-          const safeId = instId.replace(/[^a-zA-Z0-9_\-]/g, '_');
-          const mappedAccId = cloudState.gameAccountMap?.[instId] || cloudState.defaultAccountId;
-          const acc = cloudState.accounts.find(a => a.id === mappedAccId) || cloudState.accounts[0];
-          if (acc) {
-            const targetDir = path.join(SAVES_DIR, safeId);
-            if (!fs.existsSync(targetDir)) fs.mkdirSync(targetDir, { recursive: true });
-            const cloudZip = path.join(targetDir, `${safeId}_${Date.now()}.zip`);
-            const escPs = (s) => String(s).replace(/'/g, "''");
-            await new Promise((res) => exec(`powershell -NoProfile -Command "Compress-Archive -LiteralPath '${escPs(savePath)}' -DestinationPath '${escPs(cloudZip)}' -Force"`, { windowsHide: true }, () => res()));
-            await syncGameWithAccount({
-              state: cloudState,
-              account: acc,
-              safeId,
-              rawGameId: instId,
-              title: sess.title,
-              savePath,
-              resolution: 'auto'
-            }).catch(() => {});
-          }
-        }
-      }
-    } catch {}
+    // Auto-sync saves to connected cloud account on exit
+    await companionSyncGameSave(item || { id: instId, ...sess }, 'push');
   }
 
   if (libDirty) {
@@ -8984,7 +9668,7 @@ function startCompanionWatcher() {
   if (companionTimer) return;
   companionTimer = setInterval(() => {
     runCompanionTick().catch(() => {});
-  }, 15000);
+  }, 4000);
 }
 
 function stopCompanionWatcher() {
@@ -8994,7 +9678,7 @@ function stopCompanionWatcher() {
   }
 }
 
-server.listen(PORT, () => {
+server.listen(PORT, '127.0.0.1', () => {
   const url = `http://localhost:${PORT}`;
   console.log(`=================================================`);
   console.log(`  🎮 AZMEUS Multi-Fontes - Servidor Ativo!`);
@@ -9016,7 +9700,7 @@ server.listen(PORT, () => {
   });
 
   if (process.platform === 'win32' && process.argv.includes('--open')) {
-    exec(`start ${url}`);
+    execFile('cmd.exe', ['/c', 'start', '', url], { windowsHide: true }, () => {});
   }
   if (loadConfig().companionEnabled) {
     startCompanionWatcher();

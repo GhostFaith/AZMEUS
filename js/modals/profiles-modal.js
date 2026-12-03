@@ -7,7 +7,15 @@ GameLinkerApp.prototype.refreshProfilesData = async function() {
       const res = await apiFetch('/api/profiles');
       if (res.ok) {
         this.profilesData = await res.json();
+        const found = this.profilesData?.profiles?.find(p => p.id === this.profilesData.activeProfileId) || this.profilesData?.profiles?.[0];
+        if (found) {
+          this.activeProfile = {
+            ...found,
+            email: this.activeProfile?.email || this.activeAccount?.email || 'jogador@azmeus.local'
+          };
+        }
         this.updateProfileTopbarUI();
+        this.renderProfileOverviewUI?.();
       }
     } catch (e) {}
   };
@@ -53,85 +61,228 @@ GameLinkerApp.prototype.bindProfilesListeners = function() {
       };
     });
 
-    // Alternar Sub-abas de Login vs Registo
-    const subLoginBtn = document.getElementById('btn-auth-subtab-login');
-    const subRegBtn = document.getElementById('btn-auth-subtab-register');
-    const paneLogin = document.getElementById('auth-pane-login');
-    const paneReg = document.getElementById('auth-pane-register');
-
-    if (subLoginBtn && subRegBtn && paneLogin && paneReg) {
-      subLoginBtn.onclick = () => {
-        subLoginBtn.classList.add('active');
-        subRegBtn.classList.remove('active');
-        paneLogin.classList.remove('hidden');
-        paneReg.classList.add('hidden');
-      };
-      subRegBtn.onclick = () => {
-        subRegBtn.classList.add('active');
-        subLoginBtn.classList.remove('active');
-        paneReg.classList.remove('hidden');
-        paneLogin.classList.add('hidden');
-      };
-    }
-
-    // Submissão de Login Real (Email + Senha)
-    const btnSubmitLogin = document.getElementById('btn-submit-login');
-    if (btnSubmitLogin) {
-      btnSubmitLogin.onclick = async () => {
-        const email = document.getElementById('input-login-email')?.value?.trim();
-        const password = document.getElementById('input-login-password')?.value;
-        if (!email || !password) {
-          this.showToast('Introduza o seu email e palavra-passe!', 'error');
-          return;
-        }
+    // Login Exclusivo com Conta Google (OAuth2 + Google Drive Sync)
+    const btnGoogleLogin = document.getElementById('btn-google-account-login');
+    if (btnGoogleLogin) {
+      btnGoogleLogin.onclick = async () => {
+        const useForSaves = !!document.getElementById('chk-google-auth-use-saves')?.checked;
+        const msgEl = document.getElementById('google-auth-progress-msg');
         try {
-          const res = await apiFetch('/api/auth/login', {
+          btnGoogleLogin.disabled = true;
+          if (msgEl) {
+            msgEl.textContent = '⏳ A abrir autorização segura da Google no navegador...';
+            msgEl.classList.remove('hidden');
+          }
+          const res = await apiFetch('/api/cloud/gdrive/oauth/start', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ email, password })
+            body: JSON.stringify({ purpose: 'account_login', useForSaves })
           });
           const data = await res.json();
-          if (data.success) {
-            this.showToast(`Sessão iniciada! Bem-vindo(a), ${data.user.name}`, 'success');
-            await this.initProfilesEngine();
-            await this.refreshAuthUI();
-          } else {
-            this.showToast(data.error || 'Credenciais inválidas.', 'error');
+          if (!res.ok || !data.success) {
+            if (data.needsOAuthConfig) {
+              this.showToast('Configure o Google OAuth Client ID na aba "Cloud Saves" (Opções Avançadas) primeiro.', 'warning');
+            } else {
+              this.showToast(data.error || 'Erro ao iniciar login com Google.', 'error');
+            }
+            if (msgEl) msgEl.classList.add('hidden');
+            btnGoogleLogin.disabled = false;
+            return;
           }
+
+          if (window.__TAURI__?.core?.invoke) {
+            window.__TAURI__.core.invoke('app_open_url', { url: data.authUrl }).catch(() => {
+              apiFetch('/api/open-external-url', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ url: data.authUrl }) }).catch(() => {});
+            });
+          } else {
+            apiFetch('/api/open-external-url', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ url: data.authUrl }) }).catch(() => {});
+          }
+
+          const startedAt = Date.now();
+          const pollTimer = setInterval(async () => {
+            if (Date.now() - startedAt > 5 * 60 * 1000) {
+              clearInterval(pollTimer);
+              btnGoogleLogin.disabled = false;
+              if (msgEl) msgEl.classList.add('hidden');
+              this.showToast('Tempo limite de login Google expirado.', 'warning');
+              return;
+            }
+            try {
+              const pRes = await apiFetch(`/api/cloud/gdrive/oauth/poll?state=${encodeURIComponent(data.state)}`);
+              const pData = await pRes.json();
+              if (pData.status === 'completed') {
+                clearInterval(pollTimer);
+                btnGoogleLogin.disabled = false;
+                if (msgEl) msgEl.classList.add('hidden');
+                this.showToast('Sessão iniciada com Google e dados sincronizados do Drive!', 'success');
+                await this.initProfilesEngine();
+                await this.refreshAuthUI();
+                await this.refreshCloudUI();
+                await this.loadLibrary?.();
+                await this.syncGoogleAccountWithDrive?.('startup');
+              } else if (pData.status === 'error') {
+                clearInterval(pollTimer);
+                btnGoogleLogin.disabled = false;
+                if (msgEl) msgEl.classList.add('hidden');
+                this.showToast(pData.error || 'Autorização Google falhou.', 'error');
+              }
+            } catch {}
+          }, 1500);
         } catch (e) {
+          btnGoogleLogin.disabled = false;
+          if (msgEl) msgEl.classList.add('hidden');
           this.showToast('Erro de ligação: ' + e.message, 'error');
         }
       };
     }
 
-    // Submissão de Registo Real (Username + Email + Senha + Avatar)
-    const btnSubmitReg = document.getElementById('btn-submit-register');
-    if (btnSubmitReg) {
-      btnSubmitReg.onclick = async () => {
-        const username = document.getElementById('input-register-username')?.value?.trim();
-        const email = document.getElementById('input-register-email')?.value?.trim();
-        const password = document.getElementById('input-register-password')?.value;
-        const avatar = document.getElementById('select-register-avatar')?.value || 'icons/icon.png';
-        if (!username || !email || !password) {
-          this.showToast('Preencha o nome, email e palavra-passe!', 'error');
+    const btnGoogleSyncNow = document.getElementById('btn-google-account-sync-now');
+    if (btnGoogleSyncNow) {
+      btnGoogleSyncNow.onclick = async () => {
+        btnGoogleSyncNow.disabled = true;
+        try {
+          const out = await this.syncGoogleAccountWithDrive?.('push');
+          if (out?.synced) {
+            this.showToast('Conta, preferências e biblioteca sincronizadas com o Google Drive!', 'success');
+            await this.refreshProfilesData();
+            await this.refreshAuthUI();
+          } else {
+            this.showToast('Inicie sessão com uma conta Google primeiro.', 'info');
+          }
+        } catch (e) {
+          this.showToast('Erro ao sincronizar conta: ' + e.message, 'error');
+        } finally {
+          btnGoogleSyncNow.disabled = false;
+        }
+      };
+    }
+
+    // Escolher ficheiro local para avatar (redimensionado para 256x256 para sync rápido no Drive)
+    const btnPickAvatarFile = document.getElementById('btn-pick-profile-avatar-file');
+    const inputAvatarFile = document.getElementById('input-edit-profile-avatar-file');
+    if (btnPickAvatarFile && inputAvatarFile) {
+      btnPickAvatarFile.onclick = () => inputAvatarFile.click();
+      inputAvatarFile.onchange = () => {
+        const file = inputAvatarFile.files?.[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          const img = new Image();
+          img.onload = () => {
+            const size = 256;
+            const canvas = document.createElement('canvas');
+            canvas.width = size;
+            canvas.height = size;
+            const ctx = canvas.getContext('2d');
+            const minSide = Math.min(img.width, img.height);
+            const sx = (img.width - minSide) / 2;
+            const sy = (img.height - minSide) / 2;
+            ctx.drawImage(img, sx, sy, minSide, minSide, 0, 0, size, size);
+            const dataUrl = canvas.toDataURL('image/webp', 0.85);
+            const avInput = document.getElementById('input-edit-profile-avatar');
+            if (avInput) avInput.value = dataUrl;
+            const oAvatar = document.getElementById('overview-avatar');
+            if (oAvatar) oAvatar.src = dataUrl;
+          };
+          img.src = reader.result;
+        };
+        reader.readAsDataURL(file);
+      };
+    }
+
+    // Personalizar Nickname e Avatar (mesmo em contas Google)
+    const btnSaveProfileCustom = document.getElementById('btn-save-profile-customization');
+    if (btnSaveProfileCustom) {
+      btnSaveProfileCustom.onclick = async () => {
+        const activeProfId = this.profilesData?.activeProfileId || this.activeProfile?.id;
+        if (!activeProfId) return;
+        const name = document.getElementById('input-edit-profile-name')?.value?.trim();
+        const avatar = document.getElementById('input-edit-profile-avatar')?.value?.trim();
+        if (!name) {
+          this.showToast('O nickname não pode estar vazio.', 'warning');
           return;
         }
+        btnSaveProfileCustom.disabled = true;
         try {
-          const res = await apiFetch('/api/auth/register', {
-            method: 'POST',
+          const res = await apiFetch(`/api/profiles/${encodeURIComponent(activeProfId)}`, {
+            method: 'PUT',
             headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ name: username, email, password, avatar })
+            body: JSON.stringify({
+              name,
+              avatar: avatar || 'icons/icon.png',
+              avatarUrl: avatar || null,
+              customProfile: true
+            })
           });
           const data = await res.json();
           if (data.success) {
-            this.showToast(`Conta criada com sucesso! Bem-vindo(a), ${data.user.name}`, 'success');
-            await this.initProfilesEngine();
+            if (this.activeProfile) {
+              this.activeProfile.name = data.profile.name;
+              this.activeProfile.avatar = data.profile.avatar;
+              this.activeProfile.avatarUrl = data.profile.avatarUrl;
+            }
+            await this.refreshProfilesData();
             await this.refreshAuthUI();
+            this.renderProfileOverviewUI();
+            this.updateProfileTopbarUI();
+            await this.syncGoogleAccountWithDrive?.('push');
+            this.showToast('Perfil atualizado e sincronizado com o Google Drive!', 'success');
           } else {
-            this.showToast(data.error || 'Erro ao criar conta.', 'error');
+            this.showToast(data.error || 'Erro ao guardar perfil.', 'error');
           }
         } catch (e) {
-          this.showToast('Erro de ligação: ' + e.message, 'error');
+          this.showToast('Erro ao atualizar perfil: ' + e.message, 'error');
+        } finally {
+          btnSaveProfileCustom.disabled = false;
+        }
+      };
+    }
+
+    // Modal de Apagar Dados Ocultos do Google Drive (<username>_delete_data)
+    const btnOpenDeleteDriveModal = document.getElementById('btn-google-delete-drive-data');
+    const deleteDriveModal = document.getElementById('google-delete-data-modal');
+    const inputConfirmDelete = document.getElementById('input-confirm-delete-drive-data');
+    const btnConfirmDelete = document.getElementById('btn-confirm-delete-drive-data');
+    const btnCancelDelete = document.getElementById('btn-cancel-delete-drive-data');
+    const requiredPhraseEl = document.getElementById('delete-data-required-phrase');
+
+    if (btnOpenDeleteDriveModal && deleteDriveModal) {
+      btnOpenDeleteDriveModal.onclick = () => {
+        const prof = this.profilesData?.profiles?.find(p => p.id === this.profilesData.activeProfileId) || this.profilesData?.profiles?.[0];
+        const rawUser = (prof?.name || 'utilizador').trim().replace(/\s+/g, '_');
+        const requiredPhrase = `${rawUser}_delete_data`;
+        deleteDriveModal.dataset.requiredPhrase = requiredPhrase;
+        if (requiredPhraseEl) requiredPhraseEl.textContent = requiredPhrase;
+        if (inputConfirmDelete) inputConfirmDelete.value = '';
+        if (btnConfirmDelete) btnConfirmDelete.disabled = true;
+        deleteDriveModal.classList.remove('hidden');
+      };
+    }
+    if (btnCancelDelete && deleteDriveModal) {
+      btnCancelDelete.onclick = () => deleteDriveModal.classList.add('hidden');
+    }
+    if (inputConfirmDelete && btnConfirmDelete && deleteDriveModal) {
+      inputConfirmDelete.oninput = () => {
+        const expected = deleteDriveModal.dataset.requiredPhrase || '';
+        btnConfirmDelete.disabled = inputConfirmDelete.value.trim() !== expected;
+      };
+    }
+    if (btnConfirmDelete && deleteDriveModal) {
+      btnConfirmDelete.onclick = async () => {
+        btnConfirmDelete.disabled = true;
+        try {
+          const res = await apiFetch('/api/auth/google/account-data', { method: 'DELETE' });
+          const data = await res.json();
+          if (data.success) {
+            deleteDriveModal.classList.add('hidden');
+            this.showToast(`Dados ocultos apagados do Google Drive (${data.deletedCount || 0} ficheiro(s)).`, 'info');
+          } else {
+            this.showToast(data.error || 'Erro ao apagar dados do Drive.', 'error');
+          }
+        } catch (e) {
+          this.showToast('Erro ao apagar dados do Drive: ' + e.message, 'error');
+        } finally {
+          btnConfirmDelete.disabled = false;
         }
       };
     }
@@ -383,8 +534,9 @@ GameLinkerApp.prototype.bindProfilesListeners = function() {
   }
 
 GameLinkerApp.prototype.renderProfileOverviewUI = function() {
-    const active = this.activeProfile;
-    const avSrc = (active?.avatar && (active.avatar.startsWith('http') || active.avatar.includes('/'))) ? active.avatar : 'icons/icon.png';
+    const active = this.activeProfile || this.profilesData?.profiles?.find(p => p.id === this.profilesData?.activeProfileId) || this.profilesData?.profiles?.[0];
+    const rawAv = active?.avatarUrl || active?.avatar || '';
+    const avSrc = (rawAv && (rawAv.startsWith('http') || rawAv.startsWith('data:image/') || rawAv.includes('/'))) ? rawAv : 'icons/icon.png';
 
     const oName = document.getElementById('overview-name');
     const oAvatar = document.getElementById('overview-avatar');
@@ -396,6 +548,11 @@ GameLinkerApp.prototype.renderProfileOverviewUI = function() {
     if (oAvatar) oAvatar.src = avSrc;
     if (oLevel) oLevel.textContent = `Nível ${active?.level || 1}`;
     if (oEmail) oEmail.textContent = active?.email || 'jogador@azmeus.local';
+
+    const editNameEl = document.getElementById('input-edit-profile-name');
+    const editAvatarEl = document.getElementById('input-edit-profile-avatar');
+    if (editNameEl && document.activeElement !== editNameEl) editNameEl.value = active?.name || '';
+    if (editAvatarEl && document.activeElement !== editAvatarEl) editAvatarEl.value = active?.avatarUrl || active?.avatar || '';
 
     const xp = active?.xp || 0;
     const percent = Math.min(100, Math.floor((xp % 1000) / 10));
@@ -484,7 +641,8 @@ GameLinkerApp.prototype.updateProfileTopbarUI = function() {
     if (!active) return;
 
     this.activeProfile = active;
-    const avSrc = (active.avatar && (active.avatar.startsWith('http') || active.avatar.includes('/'))) ? active.avatar : 'icons/icon.png';
+    const rawAv = active.avatarUrl || active.avatar || '';
+    const avSrc = (rawAv && (rawAv.startsWith('http') || rawAv.startsWith('data:image/') || rawAv.includes('/'))) ? rawAv : 'icons/icon.png';
 
     // 1. Topbar Profile Pill
     const nameEl = document.getElementById('topbar-profile-name');
@@ -530,18 +688,25 @@ GameLinkerApp.prototype.refreshAuthUI = async function() {
         if (listEl && accData.accounts) {
           let html = '';
           const activeUserId = user ? user.id : null;
-          accData.accounts.forEach(acc => {
+          const googleAccounts = accData.accounts.filter(acc => acc.provider === 'google' || (acc.email && !acc.email.endsWith('@azmeus.local')));
+          if (googleAccounts.length === 0) {
+            html = '<div style="font-size: 0.85rem; color: var(--text-muted); padding: 0.75rem; background: rgba(255,255,255,0.02); border: 1px dashed rgba(255,255,255,0.1); border-radius: var(--radius-sm);">Nenhuma conta Google associada neste dispositivo. Clique em <strong>Entrar com Google</strong> acima para começar.</div>';
+          }
+          googleAccounts.forEach(acc => {
             const isActive = acc.id === activeUserId;
             html += `
               <div class="profile-select-card ${isActive ? 'active' : ''}" style="display: flex; align-items: center; justify-content: space-between; padding: 0.75rem 1rem; background: rgba(255,255,255,0.03); border: 1px solid ${isActive ? 'var(--accent-cyan)' : 'rgba(255,255,255,0.08)'}; border-radius: var(--radius-sm); margin-bottom: 0.5rem;">
                 <div style="display: flex; align-items: center; gap: 0.75rem;">
-                  <img src="${acc.avatar || 'icons/icon.png'}" style="width: 38px; height: 38px; border-radius: 50%; object-fit: cover;" alt="">
+                  <img src="${this.escapeHtml(acc.avatar || 'icons/icon.png')}" style="width: 38px; height: 38px; border-radius: 50%; object-fit: cover;" alt="" onerror="this.src='icons/icon.png'">
                   <div>
-                    <div style="font-weight: 700; color: #ffffff; font-size: 0.95rem;">${this.escapeHtml(acc.name)} ${isActive ? '⭐ (Sessão Ativa)' : ''}</div>
+                    <div style="font-weight: 700; color: #ffffff; font-size: 0.95rem;">${this.escapeHtml(acc.name || acc.username)} ${isActive ? '⭐ (Sessão Ativa)' : ''}</div>
                     <div style="font-size: 0.75rem; color: var(--text-muted);">${this.escapeHtml(acc.email)} • Nível ${acc.level || 1} • ${acc.xp || 0} XP</div>
                   </div>
                 </div>
-                ${!isActive ? `<button type="button" class="btn btn-sm btn-secondary" onclick="app.switchAuthAccount('${acc.id}')">Entrar</button>` : '<span style="color: var(--accent-cyan); font-size: 0.8rem; font-weight: 700;">Ativa</span>'}
+                <div style="display: flex; align-items: center; gap: 0.5rem;">
+                  ${!isActive ? `<button type="button" class="btn btn-sm btn-secondary" data-acc-id="${this.escapeHtml(acc.id)}" onclick="app.switchAuthAccount(this.dataset.accId)">Entrar</button>` : '<span style="color: var(--accent-cyan); font-size: 0.8rem; font-weight: 700;">Ativa</span>'}
+                  <button type="button" class="btn btn-sm btn-ghost" style="color: var(--accent-danger); border-color: rgba(239,68,68,0.35);" data-acc-id="${this.escapeHtml(acc.id)}" data-acc-name="${this.escapeHtml(acc.name || acc.username || acc.email)}" onclick="app.removeAuthAccount(this.dataset.accId, this.dataset.accName)" title="Remover conta deste dispositivo">🗑️</button>
+                </div>
               </div>
             `;
           });
@@ -560,14 +725,45 @@ GameLinkerApp.prototype.switchAuthAccount = async function(userId) {
       });
       const data = await res.json();
       if (data.success) {
-        this.showToast(`Conta alternada para "${data.user.name}"!`, 'success');
+        const displayName = data.account?.username || data.user?.name || data.profile?.name || '';
+        this.showToast(`Conta alternada para "${displayName}"!`, 'success');
         await this.initProfilesEngine();
         await this.refreshAuthUI();
+        await this.refreshCloudUI();
       } else {
         this.showToast(data.error || 'Erro ao alternar de conta', 'error');
       }
     } catch (e) {
       this.showToast('Erro ao alternar conta: ' + e.message, 'error');
+    }
+  }
+
+GameLinkerApp.prototype.removeAuthAccount = async function(accId, accName) {
+    if (!accId) return;
+    const ok = await this.showConfirmModal?.({
+      title: 'Remover Conta do Dispositivo',
+      message: `Remover a conta "${accName || accId}" deste dispositivo? Os ficheiros na sua Google Drive não serão apagados.`,
+      confirmText: 'Sim, remover',
+      cancelText: 'Cancelar',
+      danger: true,
+      icon: '🗑️'
+    });
+    if (ok === false) return;
+    try {
+      const res = await apiFetch(`/api/auth/accounts/${encodeURIComponent(accId)}`, { method: 'DELETE' });
+      const rawText = await res.text();
+      let data = {};
+      try { data = JSON.parse(rawText); } catch {}
+      if (res.ok && data.success) {
+        this.showToast(`Conta "${accName || accId}" removida deste dispositivo.`, 'info');
+        await this.initProfilesEngine();
+        await this.refreshAuthUI();
+        await this.refreshCloudUI();
+      } else {
+        this.showToast(data.error || (res.status === 404 ? 'Reinicie o servidor AZMEUS para aplicar a rota de remoção.' : `Erro ao remover conta (HTTP ${res.status}).`), 'error');
+      }
+    } catch (e) {
+      this.showToast('Erro ao remover conta: ' + e.message, 'error');
     }
   }
 

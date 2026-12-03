@@ -106,7 +106,8 @@ GameLinkerApp.prototype.renderDownloadsView = function(targetContainer) {
 
     // 1. Torrents ativos / concluídos
     torrentList.forEach(task => {
-      const isDownloading = task.status === 'downloading';
+      const isConnecting = task.status === 'connecting';
+      const isDownloading = task.status === 'downloading' || isConnecting;
       const isPaused = task.status === 'paused';
       const isSeeding = task.status === 'seeding';
       const isCompleted = task.status === 'completed' || isSeeding;
@@ -122,14 +123,18 @@ GameLinkerApp.prototype.renderDownloadsView = function(targetContainer) {
       const eta = this.formatEta(task.timeRemaining);
 
       let statusPillClass = 'downloading';
-      let statusLabel = isEn ? `Downloading (${progress}%)` : `Baixando (${progress}%)`;
+      let statusLabel = isConnecting
+        ? (isEn ? '🔍 Searching torrent...' : '🔍 A procurar torrent...')
+        : (isEn ? `Downloading (${progress}%)` : `Baixando (${progress}%)`);
       if (isPaused) { statusPillClass = 'paused'; statusLabel = isEn ? 'Paused' : 'Pausado'; }
       else if (isSeeding) { statusPillClass = 'completed'; statusLabel = isEn ? `🌱 Seeding (↑ ${upSpeedMB} MB/s)` : `🌱 Semeando (↑ ${upSpeedMB} MB/s)`; }
       else if (isCompleted) { statusPillClass = 'completed'; statusLabel = isEn ? 'Completed' : 'Concluído'; }
       else if (isError) { statusPillClass = 'error'; statusLabel = isEn ? 'Error' : 'Erro'; }
 
       let speedPeersText = `${speedMB} MB/s • ${peers} peers • ${eta}`;
-      if (isDownloading && speedMB === '0.00' && peers === 0) {
+      if (isConnecting) {
+        speedPeersText = isEn ? 'Searching peers and torrent metadata (DHT / Trackers)...' : 'A procurar peers e metadados do torrent (DHT / Trackers)...';
+      } else if (isDownloading && speedMB === '0.00' && peers === 0) {
         speedPeersText = isEn ? 'Connecting to peers / Initializing...' : 'Conectando aos pares / Iniciando...';
       }
 
@@ -181,7 +186,7 @@ GameLinkerApp.prototype.renderDownloadsView = function(targetContainer) {
               </div>
 
               <div class="download-progress-track">
-                <div class="download-progress-fill ${isCompleted ? 'completed' : ''}" style="width: ${progress}%;"></div>
+                <div class="download-progress-fill ${isCompleted ? 'completed' : ''} ${(isConnecting || (isDownloading && task.total <= 0)) ? 'indeterminate' : ''}" style="width: ${(isConnecting || (isDownloading && task.total <= 0)) ? 100 : progress}%;"></div>
               </div>
 
               <div class="download-task-meta-row">
@@ -189,10 +194,10 @@ GameLinkerApp.prototype.renderDownloadsView = function(targetContainer) {
                   ${isSeeding
                     ? `${isEn ? 'Seeding' : 'A semear'} • ↑ ${upSpeedMB} MB/s (${uploadedStr} ${isEn ? 'uploaded' : 'enviados'}) • 👥 ${peers} peers`
                     : (isCompleted 
-                        ? `${isEn ? 'Finished size' : 'Tamanho final'}: ${downloadedStr} • ${task.path || 'Downloads'}` 
+                        ? `${isEn ? 'Finished size' : 'Tamanho final'}: ${downloadedStr} • ${this.escapeHtml(task.path || 'Downloads')}` 
                         : (isError
-                            ? `<span style="color: var(--accent-danger);">${task.error || (isEn ? 'Download failed' : 'Falha no download')}</span>`
-                            : `${downloadedStr} ${isEn ? 'of' : 'de'} ${totalStr} • ${speedPeersText}`))}
+                            ? `<span style="color: var(--accent-danger);">${this.escapeHtml(task.error || (isEn ? 'Download failed' : 'Falha no download'))}</span>`
+                            : (isConnecting ? speedPeersText : `${downloadedStr} ${isEn ? 'of' : 'de'} ${totalStr} • ${speedPeersText}`)))}
                 </div>
                 <div class="download-task-actions">
                   ${isDownloading ? `

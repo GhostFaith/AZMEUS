@@ -121,10 +121,18 @@ GameLinkerApp.prototype.pollDirectDownloads = async function() {
               needsFullRender = true;
               if (local.status === 'completed' && prevStatus !== 'completed') {
                 this.handlePostDownloadCompleted(local);
+              } else if (local.status === 'error' && prevStatus !== 'error') {
+                const errMsg = local.error_message || 'Ficheiro não encontrado na fonte.';
+                this.showToast(`❌ ${local.title || local.file_name || 'Download'}: ${errMsg}`, 'error');
               }
             }
           } else {
             this.downloads.unshift(st);
+            if (st.status === 'error' && !st._errorToasted) {
+              st._errorToasted = true;
+              const errMsg = st.error_message || 'Ficheiro não encontrado na fonte.';
+              this.showToast(`❌ ${st.title || st.file_name || 'Download'}: ${errMsg}`, 'error');
+            }
             needsFullRender = true;
           }
         });
@@ -332,13 +340,41 @@ GameLinkerApp.prototype.pollTorrents = async function() {
 
 GameLinkerApp.prototype.startTorrentDownload = async function(game, magnetUri, customDir = null) {
     if (!magnetUri) return;
+    const isEn = this.currentLang === 'en-US';
+    const tempId = `tor_${game.id}_${Date.now()}`;
+    const cleanTitle = this.cleanGameTitle(game.title || '').toLowerCase().trim();
+    const coverUrl = game.coverUrl || this.clientCoverCache.get(cleanTitle) || (this.library.find(i => this.cleanGameTitle(i.title || '').toLowerCase().trim() === cleanTitle)?.cover_url) || '';
+    const bannerUrl = game.bannerUrl || (this.clientHeroCache && this.clientHeroCache.get(cleanTitle)) || '';
+
+    // Mostrar imediatamente na lista de downloads enquanto procura peers e metadados
+    if (!Array.isArray(this.torrentTasks)) this.torrentTasks = [];
+    const optimisticTask = {
+      id: tempId,
+      title: game.title || 'Torrent',
+      platform: game.platform || 'pc',
+      cover_url: coverUrl,
+      banner_url: bannerUrl,
+      uri: magnetUri,
+      infoHash: this.extractInfoHash(magnetUri) || '',
+      status: 'connecting',
+      progress: 0,
+      downloadSpeed: 0,
+      uploadSpeed: 0,
+      downloaded: 0,
+      total: 0,
+      numPeers: 0,
+      timeRemaining: 0
+    };
+    this.torrentTasks.unshift(optimisticTask);
+    this.updateDownloadsBadge();
+    this.closeModal();
+    this.switchView('downloads');
+    this.renderDownloadsView();
+
     try {
       await this.autoAddToLibrary(game, magnetUri);
       this.showToast(this.t('toastTorrentStarted'), 'info');
       const destDir = customDir || this.settings.downloadDir || '';
-      const cleanTitle = this.cleanGameTitle(game.title || '').toLowerCase().trim();
-      const coverUrl = game.coverUrl || this.clientCoverCache.get(cleanTitle) || (this.library.find(i => this.cleanGameTitle(i.title || '').toLowerCase().trim() === cleanTitle)?.cover_url) || '';
-      const bannerUrl = game.bannerUrl || (this.clientHeroCache && this.clientHeroCache.get(cleanTitle)) || '';
       const resp = await apiFetch('/api/torrent/start', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -350,15 +386,14 @@ GameLinkerApp.prototype.startTorrentDownload = async function(game, magnetUri, c
           downloadDir: destDir,
           cover_url: coverUrl,
           banner_url: bannerUrl,
-          id: `tor_${game.id}_${Date.now()}`
+          id: tempId
         })
       });
       const data = await resp.json();
       if (!resp.ok || !data.success) {
-        throw new Error(data.error || 'Falha ao iniciar torrent');
+        throw new Error(data.error || (isEn ? 'Failed to start torrent' : 'Falha ao iniciar torrent'));
       }
-      this.closeModal();
-      this.switchView('downloads');
+      if (data.infoHash) optimisticTask.infoHash = data.infoHash;
       await this.pollTorrents();
     } catch (e) {
       this.showToast(`Erro ao iniciar download torrent: ${e.message}`, 'error');

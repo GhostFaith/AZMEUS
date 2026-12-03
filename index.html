@@ -1643,82 +1643,91 @@
             </div>
           </div>
 
-          <div style="margin-top: 1.5rem; display: flex; justify-content: flex-end; gap: 0.75rem;">
+          <div style="margin-top: 1.25rem; background: rgba(255,255,255,0.03); border: 1px solid var(--border-subtle); border-radius: var(--radius-md); padding: 1.1rem;">
+            <h4 style="margin: 0 0 0.75rem 0; font-size: 0.95rem; color: #fff;">✏️ Personalizar Nickname e Imagem de Perfil</h4>
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem;">
+              <div style="display: flex; flex-direction: column; gap: 0.3rem;">
+                <label style="font-size: 0.72rem; color: var(--text-muted); font-weight: 600;">NICKNAME</label>
+                <input type="text" id="input-edit-profile-name" class="form-input" placeholder="O seu nickname...">
+              </div>
+              <div style="display: flex; flex-direction: column; gap: 0.3rem;">
+                <label style="font-size: 0.72rem; color: var(--text-muted); font-weight: 600;">IMAGEM / AVATAR (URL OU FICHEIRO)</label>
+                <div style="display: flex; gap: 0.45rem; align-items: center;">
+                  <input type="text" id="input-edit-profile-avatar" class="form-input" placeholder="https://... ou escolha um ficheiro" style="flex: 1;">
+                  <input type="file" id="input-edit-profile-avatar-file" accept="image/*" class="hidden">
+                  <button type="button" class="btn btn-secondary btn-sm" id="btn-pick-profile-avatar-file" style="white-space: nowrap;">📁 Ficheiro</button>
+                </div>
+              </div>
+            </div>
+            <div style="margin-top: 0.75rem; display: flex; justify-content: space-between; align-items: center; gap: 0.75rem; flex-wrap: wrap;">
+              <span style="font-size: 0.75rem; color: var(--text-muted);">Por omissão usa o nome e foto da conta Google; alterações são sincronizadas no Drive.</span>
+              <button type="button" class="btn btn-primary btn-sm" id="btn-save-profile-customization">💾 Guardar & Sincronizar</button>
+            </div>
+          </div>
+
+          <div style="margin-top: 1.25rem; display: flex; justify-content: flex-end; gap: 0.75rem;">
             <button type="button" class="btn btn-secondary" id="btn-account-logout">
               🚪 Terminar Sessão / Logout
             </button>
           </div>
         </div>
 
-        <!-- Tab 2: Entrar / Criar Conta (Email & Password) -->
+        <!-- Tab 2: Entrar / Conta Google (Sem Servidor Externo) -->
         <div class="profile-tab-content" id="tab-profile-auth">
-          <div class="auth-toggle-bar" style="display: flex; gap: 0.5rem; margin-bottom: 1.25rem;">
-            <button type="button" class="btn btn-sm btn-secondary active auth-subtab-btn" data-auth-target="auth-pane-login" id="btn-auth-subtab-login">🔑 Iniciar Sessão</button>
-            <button type="button" class="btn btn-sm btn-secondary auth-subtab-btn" data-auth-target="auth-pane-register" id="btn-auth-subtab-register">📝 Criar Nova Conta</button>
+          <div class="auth-form-card" style="background: rgba(255,255,255,0.03); border: 1px solid var(--border-subtle); border-radius: var(--radius-md); padding: 1.35rem; display: flex; flex-direction: column; gap: 1rem;">
+            <div style="display: flex; align-items: center; justify-content: space-between; gap: 1rem; flex-wrap: wrap;">
+              <div>
+                <h4 style="margin: 0 0 0.35rem 0; font-size: 1.05rem; color: #fff;">🔐 Iniciar Sessão com Conta Google</h4>
+                <p style="margin: 0; font-size: 0.82rem; color: var(--text-muted);">Aceda ao seu perfil, biblioteca, preferências e conquistas em qualquer dispositivo.</p>
+              </div>
+              <span id="google-auth-status-pill" style="font-size: 0.75rem; padding: 0.3rem 0.7rem; border-radius: 999px; background: rgba(0, 240, 255, 0.1); color: var(--accent-cyan); border: 1px solid rgba(0, 240, 255, 0.25);">Google Drive Sync</span>
+            </div>
+
+            <div style="background: rgba(0, 240, 255, 0.06); border: 1px solid rgba(0, 240, 255, 0.2); border-radius: var(--radius-sm); padding: 0.85rem 1rem; font-size: 0.8rem; color: #cbd5e1; line-height: 1.5;">
+              <strong style="color: var(--accent-cyan);">ℹ️ Por que apenas com Google?</strong><br>
+              O AZMEUS funciona 100% localmente e <strong>não possui servidor externo</strong> para guardar dados dos utilizadores. Ao iniciar sessão com a sua conta Google, as suas preferências, biblioteca e perfil ficam guardados na <strong>pasta oculta de dados da aplicação (appDataFolder)</strong> do seu Google Drive (invisível na lista normal do Drive para evitar alterações acidentais) e são lidos automaticamente sempre que abre o launcher. Os seus saves de jogos ficam visíveis em <code>Azmeus/Saves/</code>.
+            </div>
+
+            <label style="display: flex; align-items: center; gap: 0.6rem; cursor: pointer; font-size: 0.85rem; color: #e2e8f0; background: rgba(255,255,255,0.02); padding: 0.65rem 0.85rem; border-radius: var(--radius-sm); border: 1px solid rgba(255,255,255,0.08);">
+              <input type="checkbox" id="chk-google-auth-use-saves" checked style="width: 16px; height: 16px; accent-color: var(--accent-cyan); cursor: pointer;">
+              <span>Usar esta mesma conta Google também para os <strong>Cloud Saves</strong> dos jogos</span>
+            </label>
+
+            <div style="display: flex; gap: 0.75rem; flex-wrap: wrap;">
+              <button type="button" class="btn btn-primary" id="btn-google-account-login" style="flex: 1; min-width: 220px;">
+                🔵 Entrar com Google
+              </button>
+              <button type="button" class="btn btn-secondary" id="btn-google-account-sync-now">
+                🔄 Sincronizar Conta Agora
+              </button>
+              <button type="button" class="btn btn-ghost" id="btn-google-delete-drive-data" style="color: var(--accent-danger); border-color: rgba(239, 68, 68, 0.35);">
+                🗑️ Apagar Dados do Drive
+              </button>
+            </div>
+            <div id="google-auth-progress-msg" class="hidden" style="font-size: 0.8rem; color: var(--accent-cyan);"></div>
           </div>
 
-          <!-- Sub-aba Login -->
-          <div class="auth-pane" id="auth-pane-login">
-            <div class="auth-form-card" style="background: rgba(255,255,255,0.03); border: 1px solid var(--border-subtle); border-radius: var(--radius-md); padding: 1.25rem; display: flex; flex-direction: column; gap: 0.85rem;">
-              <h4 style="margin: 0; font-size: 1rem; color: #fff;">Iniciar Sessão com Conta AZMEUS</h4>
-              <p style="margin: 0; font-size: 0.8rem; color: var(--text-muted);">Introduza o seu email e palavra-passe para aceder ao seu perfil, conquistas e saves na nuvem.</p>
-              
-              <div class="form-group" style="display: flex; flex-direction: column; gap: 0.35rem;">
-                <label style="font-size: 0.75rem; color: var(--text-muted); font-weight: 600;">EMAIL OU UTILIZADOR</label>
-                <input type="text" id="input-login-email" class="form-input" placeholder="seu-email@exemplo.com">
+          <!-- Modal de Confirmação para Apagar Dados Ocultos do Drive -->
+          <div id="google-delete-data-modal" class="modal-backdrop hidden" style="z-index: 100005;">
+            <div class="modal-dialog" style="max-width: 480px; background: #0b0e16; border: 1px solid rgba(239,68,68,0.45); border-radius: var(--radius-md); padding: 1.5rem;">
+              <h3 style="margin: 0 0 0.6rem 0; color: #f87171;">⚠️ Tem mesmo a certeza?</h3>
+              <p style="margin: 0 0 0.85rem 0; font-size: 0.85rem; color: #cbd5e1; line-height: 1.5;">
+                Esta ação vai apagar permanentemente o ficheiro oculto da sua conta no Google Drive (preferências, biblioteca na nuvem e perfil sincronizado). Os seus ficheiros locais e Cloud Saves em <code>Azmeus/Saves/</code> não serão apagados.
+              </p>
+              <p style="margin: 0 0 0.5rem 0; font-size: 0.8rem; color: var(--text-muted);">
+                Para confirmar, escreva exatamente: <code id="delete-data-required-phrase" style="color: #fff; background: rgba(255,255,255,0.08); padding: 2px 6px; border-radius: 4px;">utilizador_delete_data</code>
+              </p>
+              <input type="text" id="input-confirm-delete-drive-data" class="form-input" placeholder="Escreva a frase de confirmação..." style="width: 100%; margin-bottom: 1rem;">
+              <div style="display: flex; justify-content: flex-end; gap: 0.6rem;">
+                <button type="button" class="btn btn-secondary" id="btn-cancel-delete-drive-data">Cancelar</button>
+                <button type="button" class="btn btn-primary" id="btn-confirm-delete-drive-data" disabled style="background: #dc2626; border-color: #dc2626;">Apagar Permanentemente</button>
               </div>
-
-              <div class="form-group" style="display: flex; flex-direction: column; gap: 0.35rem;">
-                <label style="font-size: 0.75rem; color: var(--text-muted); font-weight: 600;">PALAVRA-PASSE</label>
-                <input type="password" id="input-login-password" class="form-input" placeholder="••••••••">
-              </div>
-
-              <button type="button" class="btn btn-primary" id="btn-submit-login" style="margin-top: 0.5rem;">
-                🚀 Iniciar Sessão
-              </button>
             </div>
           </div>
 
-          <!-- Sub-aba Registar -->
-          <div class="auth-pane hidden" id="auth-pane-register">
-            <div class="auth-form-card" style="background: rgba(255,255,255,0.03); border: 1px solid var(--border-subtle); border-radius: var(--radius-md); padding: 1.25rem; display: flex; flex-direction: column; gap: 0.85rem;">
-              <h4 style="margin: 0; font-size: 1rem; color: #fff;">Criar Nova Conta no AZMEUS</h4>
-              <p style="margin: 0; font-size: 0.8rem; color: var(--text-muted);">Crie uma conta para sincronizar o seu progresso, biblioteca e conquistas.</p>
-
-              <div class="form-group" style="display: flex; flex-direction: column; gap: 0.35rem;">
-                <label style="font-size: 0.75rem; color: var(--text-muted); font-weight: 600;">NOME DE UTILIZADOR</label>
-                <input type="text" id="input-register-username" class="form-input" placeholder="Ex: Ghost-Faith">
-              </div>
-
-              <div class="form-group" style="display: flex; flex-direction: column; gap: 0.35rem;">
-                <label style="font-size: 0.75rem; color: var(--text-muted); font-weight: 600;">ENDEREÇO DE EMAIL</label>
-                <input type="email" id="input-register-email" class="form-input" placeholder="seu-email@exemplo.com">
-              </div>
-
-              <div class="form-group" style="display: flex; flex-direction: column; gap: 0.35rem;">
-                <label style="font-size: 0.75rem; color: var(--text-muted); font-weight: 600;">PALAVRA-PASSE</label>
-                <input type="password" id="input-register-password" class="form-input" placeholder="Pelo menos 4 caracteres">
-              </div>
-
-              <div class="form-group" style="display: flex; flex-direction: column; gap: 0.35rem;">
-                <label style="font-size: 0.75rem; color: var(--text-muted); font-weight: 600;">ESCOLHER AVATAR</label>
-                <select id="select-register-avatar" class="custom-select">
-                  <option value="icons/icon.png">Ícone Oficial AZMEUS</option>
-                  <option value="https://cdn2.steamgriddb.com/icon/32x32.png">Gamer Retro</option>
-                  <option value="https://cdn2.steamgriddb.com/icon/64x64.png">Cyberpunk Neon</option>
-                  <option value="https://cdn2.steamgriddb.com/icon/48x48.png">Mestre Ninja</option>
-                </select>
-              </div>
-
-              <button type="button" class="btn btn-primary" id="btn-submit-register" style="margin-top: 0.5rem;">
-                ✨ Criar Conta
-              </button>
-            </div>
-          </div>
-
-          <!-- Contas Registadas no Dispositivo -->
+          <!-- Contas Google Associadas Neste Dispositivo -->
           <div class="profiles-list-section" style="margin-top: 1.5rem;">
-            <h4 class="profiles-section-sub">Contas Neste Dispositivo</h4>
+            <h4 class="profiles-section-sub">Contas Google Associadas Neste Dispositivo</h4>
             <div class="profiles-grid-list" id="profiles-grid-list">
               <!-- Gerado dinamicamente -->
             </div>

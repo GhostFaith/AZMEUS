@@ -75,7 +75,11 @@ GameLinkerApp.prototype.canonicalGameTitle = function(title) {
 GameLinkerApp.prototype.canonicalGameKey = function(title) {
   const clean = this.cleanGameTitle(title);
   return clean.toLowerCase()
-    .replace(/\bmarvels\b/g, "marvel s")
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .replace(/&/g, ' and ')
+    .replace(/['’]s\b/g, 's')
+    .replace(/\bmarvels\b/g, 'marvels')
     .replace(/[^a-z0-9]/g, ' ')
     .replace(/\s+/g, ' ')
     .trim();

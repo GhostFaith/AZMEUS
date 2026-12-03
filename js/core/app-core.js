@@ -240,6 +240,7 @@ GameLinkerApp.prototype.init = async function() {
         setTimeout(() => { this.preloadCoversCache().catch(() => {}); }, 1200);
       }
       await this.initProfilesEngine().catch(err => console.warn('[Boot] initProfilesEngine warning:', err));
+      this.syncGoogleAccountWithDrive('startup').catch(() => {});
       this.startRunningSessionsMonitor();
       this.initGamepadNavigation();
       this.initBigPicture();
@@ -2236,6 +2237,7 @@ GameLinkerApp.prototype.launchGame = async function(installationId) {
     if (window.__TAURI__ && window.__TAURI__.core) {
       try {
         this.showToast(`Iniciando ${inst.title}... 🚀`, 'info');
+        await this.autoSyncGameSaveBeforeLaunch(inst);
         const session = await window.__TAURI__.core.invoke('launch_game', {
           id: installationId,
           emulatorPath: emuInfo ? emuInfo.emuPath : null,
@@ -2249,6 +2251,7 @@ GameLinkerApp.prototype.launchGame = async function(installationId) {
     } else {
       try {
         this.showToast(`Iniciando ${inst.title}... 🚀`, 'info');
+        await this.autoSyncGameSaveBeforeLaunch(inst);
         const res = await apiFetch('/api/library/launch', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
@@ -2343,26 +2346,123 @@ GameLinkerApp.prototype.killGame = async function(installationId) {
     setTimeout(poll, 2500);
   };
 
+  GameLinkerApp.prototype.scheduleGoogleAccountPush = function() {
+    try { localStorage.setItem('azmeus_account_dirty', '1'); } catch {}
+    if (this._googleAccountPushTimer) clearTimeout(this._googleAccountPushTimer);
+    this._googleAccountPushTimer = setTimeout(() => {
+      this.syncGoogleAccountWithDrive('push').catch(() => {});
+    }, 3000);
+  };
+
+  GameLinkerApp.prototype.syncGoogleAccountWithDrive = async function(mode = 'startup') {
+    try {
+      const isDirty = (() => { try { return localStorage.getItem('azmeus_account_dirty') === '1'; } catch { return false; } })();
+      const effectiveMode = (mode === 'startup' && isDirty) ? 'push' : mode;
+      const prefs = {
+        language: this.settings?.language || this.currentLang || 'pt-BR',
+        theme: this.settings?.theme || 'oled',
+        closeOnLaunch: !!this.settings?.closeOnLaunch,
+        autoExtract: this.settings?.autoExtract !== false,
+        neverSeed: !!this.settings?.neverSeed,
+        maxDownloadKBps: Number(this.settings?.maxDownloadKBps) || 0,
+        maxUploadKBps: Number(this.settings?.maxUploadKBps) || 0,
+        companionEnabled: !!this.settings?.companionEnabled,
+        favorites: Array.isArray(this.favorites) ? this.favorites : (this.favorites instanceof Set ? Array.from(this.favorites) : [])
+      };
+      const res = await apiFetch('/api/auth/google/sync', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ mode: effectiveMode, preferences: prefs }),
+        timeoutMs: 15000
+      });
+      if (!res.ok) return null;
+      const data = await res.json();
+      if (data.success && data.synced) {
+        try { localStorage.removeItem('azmeus_account_dirty'); } catch {}
+        if (data.appliedRemotePreferences && data.preferences) {
+          const rp = data.preferences;
+          this.settings = { ...this.settings, ...rp };
+          this.saveSettings?.(this.settings);
+          if (rp.theme && this.applyTheme) this.applyTheme(rp.theme);
+          if (rp.language && rp.language !== this.currentLang && this.setLanguage) this.setLanguage(rp.language);
+          if (Array.isArray(rp.favorites)) {
+            this.favorites = new Set(rp.favorites);
+            localStorage.setItem('gamelinker_favorites', JSON.stringify(rp.favorites));
+          }
+        }
+        if (Array.isArray(data.newSourceIds) && data.newSourceIds.length > 0) {
+          Promise.all(
+            data.newSourceIds.map(sid => apiFetch(`/api/sources/${encodeURIComponent(sid)}/sync`, { method: 'POST', timeoutMs: 30000 }).catch(() => {}))
+          ).then(() => {
+            this.loadSourcesList?.();
+            this.loadData?.();
+          }).catch(() => {});
+        }
+        if (mode === 'startup') {
+          await this.loadLibrary?.();
+          await this.refreshProfilesData?.();
+        }
+      }
+      return data;
+    } catch {
+      return null;
+    }
+  };
+
+  GameLinkerApp.prototype.autoSyncGameSaveBeforeLaunch = async function(inst) {
+    if (!inst || !inst.id) return;
+    try {
+      const accRes = await apiFetch('/api/cloud/accounts', { timeoutMs: 3000 });
+      if (!accRes.ok) return;
+      const accData = await accRes.json();
+      if (accData.settings?.autoSyncOnExit === false || !Array.isArray(accData.accounts) || accData.accounts.length === 0) return;
+
+      let savePath = '';
+      try {
+        const detRes = await apiFetch(`/api/saves/detect?title=${encodeURIComponent(inst.title || '')}&gameId=${encodeURIComponent(inst.id)}&workingDir=${encodeURIComponent(inst.working_dir || '')}&exePath=${encodeURIComponent(inst.executable_path || '')}`, { timeoutMs: 3000 });
+        if (detRes.ok) {
+          const detData = await detRes.json();
+          savePath = (typeof detData.primarySavePath === 'string' ? detData.primarySavePath : detData.primarySavePath?.path) || '';
+        }
+      } catch {}
+
+      const syncRes = await apiFetch('/api/saves/cloud/sync', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ id: inst.id, title: inst.title || inst.id, savePath, resolution: 'auto' }),
+        timeoutMs: 12000
+      });
+      const syncData = await syncRes.json().catch(() => ({}));
+      if (syncData.success && syncData.pulled > 0) {
+        this.showToast(`☁️ Save de "${inst.title}" transferido da nuvem antes de iniciar!`, 'success');
+      }
+    } catch {}
+  };
+
   GameLinkerApp.prototype.autoSyncGameSaveOnExit = async function(inst) {
     if (!inst || !inst.id) return;
     try {
       const accRes = await apiFetch('/api/cloud/accounts');
       if (!accRes.ok) return;
       const accData = await accRes.json();
-      if (!accData.settings?.autoSyncOnExit || !Array.isArray(accData.accounts) || accData.accounts.length === 0) return;
+      if (accData.settings?.autoSyncOnExit === false || !Array.isArray(accData.accounts) || accData.accounts.length === 0) return;
 
-      const detRes = await apiFetch(`/api/saves/detect?title=${encodeURIComponent(inst.title || '')}&gameId=${encodeURIComponent(inst.id)}&workingDir=${encodeURIComponent(inst.working_dir || '')}&exePath=${encodeURIComponent(inst.executable_path || '')}`);
-      if (!detRes.ok) return;
-      const detData = await detRes.json();
-      const savePath = typeof detData.primarySavePath === 'string' ? detData.primarySavePath : detData.primarySavePath?.path;
-      if (!savePath) return;
+      let savePath = '';
+      try {
+        const detRes = await apiFetch(`/api/saves/detect?title=${encodeURIComponent(inst.title || '')}&gameId=${encodeURIComponent(inst.id)}&workingDir=${encodeURIComponent(inst.working_dir || '')}&exePath=${encodeURIComponent(inst.executable_path || '')}`);
+        if (detRes.ok) {
+          const detData = await detRes.json();
+          savePath = (typeof detData.primarySavePath === 'string' ? detData.primarySavePath : detData.primarySavePath?.path) || '';
+        }
+      } catch {}
 
-      const bkRes = await apiFetch('/api/saves/backup', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ id: inst.id, title: inst.title || inst.id, savePath })
-      });
-      if (!bkRes.ok) return;
+      if (savePath) {
+        await apiFetch('/api/saves/backup', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ id: inst.id, title: inst.title || inst.id, savePath })
+        }).catch(() => {});
+      }
 
       const syncRes = await apiFetch('/api/saves/cloud/sync', {
         method: 'POST',
@@ -2420,10 +2520,17 @@ GameLinkerApp.prototype.startRunningSessionsMonitor = function() {
         const data = await res.json();
         const activeList = data.running || [];
         
+        const prevIds = Array.from(this.runningSessions.keys());
         const currentActiveIds = new Set(activeList.map(r => r.id));
         this.runningSessions.clear();
         for (const item of activeList) {
           this.runningSessions.set(item.id, item);
+        }
+        for (const oldId of prevIds) {
+          if (!currentActiveIds.has(oldId)) {
+            const exitedInst = this.library.find(i => i.id === oldId);
+            if (exitedInst) this.autoSyncGameSaveOnExit?.(exitedInst);
+          }
         }
 
         // Se o modal de detalhes estiver aberto, atualizar botões dinamicamente
