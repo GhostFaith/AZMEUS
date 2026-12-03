@@ -5,7 +5,8 @@
 GameLinkerApp.prototype.showToast = function(message, type = 'default') {
     const toast = document.createElement('div');
     toast.className = `toast ${type}`;
-    toast.innerHTML = `<span>${type === 'success' ? '✓' : 'ℹ️'}</span> <span>${this.escapeHtml(message)}</span>`;
+    const iconName = type === 'success' ? 'check' : (type === 'error' || type === 'warning' ? 'alert' : 'zap');
+    toast.innerHTML = `<span style="display:inline-flex; align-items:center;">${azIcon(iconName, 14)}</span> <span>${this.escapeHtml(message)}</span>`;
     this.dom.toastContainer.appendChild(toast);
 
     setTimeout(() => {
@@ -39,7 +40,7 @@ GameLinkerApp.prototype.showConfirmModal = function(options = {}) {
     const closeBtn = document.getElementById('azmeus-confirm-close');
 
     if (dialog) dialog.classList.toggle('is-danger', !!opts.danger);
-    if (iconEl) iconEl.textContent = opts.icon || (opts.danger ? '⚠️' : '💬');
+    if (iconEl) iconEl.innerHTML = opts.danger ? azIcon('alert', 22) : azIcon(opts.iconName || 'shield', 22);
     if (titleEl) titleEl.textContent = opts.title || (isEn ? 'Confirm Action' : 'Confirmar Ação');
     if (msgEl) msgEl.textContent = opts.message || '';
     if (okBtn) {

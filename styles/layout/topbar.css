@@ -267,6 +267,51 @@
 
 
 
+.topbar-net-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  height: 30px;
+  padding: 0 0.75rem;
+  background: var(--bg-card);
+  border: 1px solid var(--border-subtle);
+  border-radius: 999px;
+  transition: border-color 0.16s ease, background-color 0.16s ease;
+}
+
+.topbar-net-pill:hover {
+  border-color: var(--border-cyan);
+  background: var(--bg-card-hover);
+}
+
+.topbar-net-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--accent-green);
+  box-shadow: 0 0 6px var(--accent-green);
+  flex-shrink: 0;
+}
+
+.topbar-net-pill.is-idle .topbar-net-dot {
+  background: var(--text-muted);
+  box-shadow: none;
+}
+
+.topbar-net-speed {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: var(--text-primary);
+  white-space: nowrap;
+}
+
+body[data-theme="first-design"] .topbar-net-pill,
+body[data-theme="obsidian"] .topbar-net-pill,
+body[data-theme="neon-violet"] .topbar-net-pill {
+  display: none;
+}
+
 /* ==========================================================================
    Big Picture Toggle in Topbar
    ========================================================================== */
@@ -275,20 +320,29 @@
   align-items: center;
   gap: 0.5rem;
   padding: 0.45rem 0.85rem;
-  background: linear-gradient(135deg, rgba(0, 240, 255, 0.15) 0%, rgba(168, 85, 247, 0.2) 100%);
-  border: 1px solid rgba(0, 240, 255, 0.35);
-  border-radius: var(--radius-sm);
-  color: #ffffff;
+  background: var(--bg-card-hover);
+  border: 1px solid var(--border-medium);
+  border-radius: var(--radius-md);
+  color: var(--text-primary);
   font-size: 0.78rem;
-  font-weight: 700;
+  font-weight: 600;
   cursor: pointer;
   transition: all 0.2s ease;
-  box-shadow: 0 0 14px rgba(0, 240, 255, 0.15);
 }
 
 .btn-bigpicture-toggle:hover {
-  background: linear-gradient(135deg, rgba(0, 240, 255, 0.3) 0%, rgba(168, 85, 247, 0.35) 100%);
+  background: var(--bg-elevated);
   border-color: var(--accent-cyan);
-  box-shadow: 0 0 20px rgba(0, 240, 255, 0.35);
+  color: #ffffff;
+  box-shadow: 0 0 18px rgba(var(--accent-cyan-rgb), 0.25);
   transform: translateY(-1px);
+}
+
+body[data-theme="first-design"] .btn-bigpicture-toggle,
+body[data-theme="obsidian"] .btn-bigpicture-toggle,
+body[data-theme="neon-violet"] .btn-bigpicture-toggle {
+  background: linear-gradient(135deg, rgba(0, 240, 255, 0.15) 0%, rgba(168, 85, 247, 0.2) 100%);
+  border: 1px solid rgba(0, 240, 255, 0.35);
+  border-radius: var(--radius-sm);
+  box-shadow: 0 0 14px rgba(0, 240, 255, 0.15);
 }

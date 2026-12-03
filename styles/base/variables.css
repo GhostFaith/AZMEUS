@@ -1,35 +1,47 @@
 /* ==========================================================================
-   GameLinker - Dark Gaming Vault & Desktop Launcher Stylesheet
-   Design Inspiration: Hydra Launcher, Recomp Launcher & Epic Games Store
-   Palette: Pitch Black (#000000), Deep Obsidian, Cyber HUD & Electric Cyan
+   AZMEUS — Design System v2 (Penpot Minimalist OLED Obsidian) + First Design
+   Palette: OLED Obsidian (#050608), Electric Cyan (#00F0FF), Hairline (#1A1F2B)
    ========================================================================== */
 
 :root {
-  /* Paleta Base Estritamente Escura / Tons de Preto */
-  --bg-app: #000000;
-  --bg-sidebar: #06070a;
-  --bg-sidebar-hover: #0c0e14;
-  --bg-topbar: rgba(0, 0, 0, 0.85);
-  --bg-card: #0a0b0f;
-  --bg-card-hover: #11131a;
-  --bg-elevated: #0f1118;
-  --bg-modal: #07080c;
-  --bg-input: #090a0e;
-  --bg-input-focus: #0e1017;
+  color-scheme: dark;
+
+  /* AZMEUS Minimalist v2 (Principal / Default) */
+  --bg-app: #050608;
+  --bg-titlebar: #040507;
+  --bg-sidebar: #080a0e;
+  --bg-sidebar-hover: #10141e;
+  --bg-topbar: rgba(5, 6, 8, 0.92);
+  --bg-card: #0d1017;
+  --bg-card-hover: #131722;
+  --bg-elevated: #141a26;
+  --bg-modal: #080a0e;
+  --bg-input: #0a0d14;
+  --bg-input-focus: #10141e;
+
+  /* Superfícies & Tints Semânticos */
+  --bg-surface-1: #0a0c12;
+  --bg-surface-2: #131722;
+  --bg-cyan-tint: #083344;
+  --bg-green-tint: #064e3b;
+  --bg-purple-tint: #1e1633;
+  --bg-red-tint: #2a1215;
 
   /* Bordas e Divisores */
-  --border-subtle: rgba(255, 255, 255, 0.06);
-  --border-medium: rgba(255, 255, 255, 0.12);
-  --border-hover: rgba(255, 255, 255, 0.22);
-  --border-cyan: rgba(0, 240, 255, 0.4);
-  --border-glow: 0 0 15px rgba(0, 240, 255, 0.2);
+  --border-subtle: #1a1f2b;
+  --border-medium: #262d3d;
+  --border-hover: #2e374b;
+  --border-hairline: #1a1f2b;
+  --border-cyan: rgba(0, 240, 255, 0.45);
+  --border-red: #5c1d24;
+  --border-glow: 0 0 15px rgba(0, 240, 255, 0.22);
 
   /* Tipografia e Cores de Texto */
   --text-white: #ffffff;
   --text-primary: #f3f4f6;
   --text-secondary: #9ca3af;
   --text-muted: #6b7280;
-  --text-dark: #111827;
+  --text-dark: #050608;
 
   /* Cores de Destaque / Gaming Accents */
   --accent-cyan: #00f0ff;
@@ -42,39 +54,91 @@
   --accent-red: #ef4444;
 
   /* Fontes */
-  --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+  --font-sans: 'Inter Tight', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+  --font-heading: 'Inter Tight', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --font-body: var(--font-sans);
   --font-mono: 'JetBrains Mono', 'Fira Code', Consolas, monospace;
 
   /* Raios e Sombras */
   --radius-xs: 4px;
   --radius-sm: 6px;
-  --radius-md: 10px;
-  --radius-lg: 14px;
-  --radius-xl: 18px;
-  --radius-full: 9999px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+  --radius-xl: 14px;
+  --radius-full: 999px;
 
-  --shadow-card: 0 8px 24px rgba(0, 0, 0, 0.65);
-  --shadow-card-hover: 0 14px 36px rgba(0, 0, 0, 0.85), 0 0 20px rgba(0, 240, 255, 0.16);
-  --shadow-modal: 0 25px 60px rgba(0, 0, 0, 0.95), 0 0 35px rgba(0, 240, 255, 0.12);
+  --shadow-card: 0 6px 20px rgba(0, 0, 0, 0.55);
+  --shadow-card-hover: 0 12px 32px rgba(0, 0, 0, 0.8), 0 0 20px rgba(0, 240, 255, 0.16);
+  --shadow-modal: 0 24px 60px rgba(0, 0, 0, 0.92), 0 0 32px rgba(0, 240, 255, 0.1);
 
-  /* Superfícies & Divisores Refinados */
-  --bg-surface-1: #0b0d13;
-  --bg-surface-2: #12151f;
-  --border-hairline: rgba(255, 255, 255, 0.07);
+  /* Dimensões do Layout do Launcher (v2) */
+  --titlebar-height: 32px;
+  --topbar-height: 60px;
+  --sidebar-width: 240px;
+  --filters-sidebar-width: 260px;
 
-  /* Dimensões do Layout do Launcher */
-  --titlebar-height: 34px;
-  --topbar-height: 62px;
-  --sidebar-width: 268px;
-  --filters-sidebar-width: 270px;
+  /* Big Picture v2 Tokens */
+  --bp-bg: #030407;
+  --bp-glow: #0a1b26;
+  --bp-card-bg: #0d1017;
+  --bp-card-focus-bg: #101924;
+  --bp-hints-bg: #06080c;
 }
 
 .hidden {
   display: none !important;
 }
 
+/* ==========================================================================
+   AZMEUS First Design (Legacy OLED Pure #000000) & Suas Variantes
+   ========================================================================== */
+body[data-theme="first-design"] {
+  --bg-app: #000000;
+  --bg-titlebar: #06070a;
+  --bg-sidebar: #06070a;
+  --bg-sidebar-hover: #0c0e14;
+  --bg-topbar: rgba(0, 0, 0, 0.85);
+  --bg-card: #0a0b0f;
+  --bg-card-hover: #11131a;
+  --bg-elevated: #0f1118;
+  --bg-modal: #07080c;
+  --bg-input: #090a0e;
+  --bg-input-focus: #0e1017;
+  --bg-surface-1: #0b0d13;
+  --bg-surface-2: #12151f;
+
+  --border-subtle: rgba(255, 255, 255, 0.06);
+  --border-medium: rgba(255, 255, 255, 0.12);
+  --border-hover: rgba(255, 255, 255, 0.22);
+  --border-hairline: rgba(255, 255, 255, 0.07);
+  --border-cyan: rgba(0, 240, 255, 0.4);
+
+  --accent-cyan: #00f0ff;
+  --accent-cyan-rgb: 0, 240, 255;
+
+  --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+  --font-heading: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+
+  --radius-md: 10px;
+  --radius-lg: 14px;
+  --radius-xl: 18px;
+  --radius-full: 9999px;
+
+  --titlebar-height: 34px;
+  --topbar-height: 62px;
+  --sidebar-width: 268px;
+  --filters-sidebar-width: 270px;
+
+  --bp-bg: #030408;
+  --bp-glow: #071824;
+  --bp-card-bg: #0a0b0f;
+  --bp-card-focus-bg: #0f1520;
+  --bp-hints-bg: #030408;
+}
+
 body[data-theme="obsidian"] {
   --bg-app: #070a12;
+  --bg-titlebar: #06080f;
   --bg-sidebar: #0b101b;
   --bg-sidebar-hover: #131b2c;
   --bg-topbar: rgba(11, 16, 27, 0.88);
@@ -84,13 +148,35 @@ body[data-theme="obsidian"] {
   --bg-modal: #0c1220;
   --bg-input: #0e1524;
   --bg-input-focus: #151f33;
+  --bg-surface-1: #0d1322;
+  --bg-surface-2: #151e33;
+
+  --border-subtle: rgba(255, 255, 255, 0.07);
+  --border-medium: rgba(255, 255, 255, 0.13);
+  --border-hover: rgba(56, 189, 248, 0.35);
+  --border-hairline: rgba(255, 255, 255, 0.08);
+  --border-cyan: rgba(56, 189, 248, 0.45);
+
   --accent-cyan: #38bdf8;
   --accent-cyan-rgb: 56, 189, 248;
-  --border-cyan: rgba(56, 189, 248, 0.45);
+
+  --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+  --font-heading: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --titlebar-height: 34px;
+  --topbar-height: 62px;
+  --sidebar-width: 268px;
+  --filters-sidebar-width: 270px;
+
+  --bp-bg: #050811;
+  --bp-glow: #0d1d33;
+  --bp-card-bg: #101726;
+  --bp-card-focus-bg: #172136;
+  --bp-hints-bg: #070a12;
 }
 
 body[data-theme="neon-violet"] {
   --bg-app: #07040d;
+  --bg-titlebar: #06030b;
   --bg-sidebar: #0d0817;
   --bg-sidebar-hover: #170f26;
   --bg-topbar: rgba(13, 8, 23, 0.88);
@@ -100,7 +186,28 @@ body[data-theme="neon-violet"] {
   --bg-modal: #0b0714;
   --bg-input: #100a1c;
   --bg-input-focus: #18102a;
+  --bg-surface-1: #0e0918;
+  --bg-surface-2: #171029;
+
+  --border-subtle: rgba(255, 255, 255, 0.07);
+  --border-medium: rgba(255, 255, 255, 0.13);
+  --border-hover: rgba(192, 132, 252, 0.38);
+  --border-hairline: rgba(255, 255, 255, 0.08);
+  --border-cyan: rgba(192, 132, 252, 0.48);
+
   --accent-cyan: #c084fc;
   --accent-cyan-rgb: 192, 132, 252;
-  --border-cyan: rgba(192, 132, 252, 0.48);
+
+  --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+  --font-heading: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --titlebar-height: 34px;
+  --topbar-height: 62px;
+  --sidebar-width: 268px;
+  --filters-sidebar-width: 270px;
+
+  --bp-bg: #05030a;
+  --bp-glow: #1a0c33;
+  --bp-card-bg: #110b1e;
+  --bp-card-focus-bg: #1b122e;
+  --bp-hints-bg: #07040d;
 }

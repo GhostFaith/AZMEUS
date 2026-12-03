@@ -3,14 +3,14 @@
    ========================================================================== */
 .modal-backdrop {
   position: fixed;
-  top: 34px;
+  top: var(--titlebar-height);
   left: 0;
   right: 0;
   bottom: 0;
-  height: calc(100vh - 34px);
-  max-height: calc(100vh - 34px);
+  height: calc(100vh - var(--titlebar-height));
+  max-height: calc(100vh - var(--titlebar-height));
   z-index: 9000;
-  background-color: rgba(0, 0, 0, 0.88);
+  background-color: rgba(5, 6, 8, 0.88);
   backdrop-filter: blur(24px);
   -webkit-backdrop-filter: blur(24px);
   display: flex;
@@ -60,15 +60,23 @@
 }
 
 .confirm-dialog {
-  max-width: 440px !important;
-  background: linear-gradient(160deg, #0b0e18 0%, #06080f 100%) !important;
-  border: 1px solid rgba(0, 240, 255, 0.35) !important;
-  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.92), 0 0 36px rgba(0, 240, 255, 0.16) !important;
+  max-width: 520px !important;
+  background: var(--bg-card, #0d1017) !important;
+  border: 1px solid var(--border-medium, #262d3d) !important;
+  border-radius: 14px !important;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.92) !important;
 }
 
 .confirm-dialog.is-danger {
-  border-color: rgba(239, 68, 68, 0.45) !important;
-  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.92), 0 0 36px rgba(239, 68, 68, 0.16) !important;
+  border-color: #5c1d24 !important;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.92) !important;
+}
+
+.confirm-dialog.is-danger #azmeus-confirm-ok {
+  background: #2a1215 !important;
+  border: 1px solid #5c1d24 !important;
+  color: #ef4444 !important;
+  box-shadow: none !important;
 }
 
 .confirm-header {
@@ -116,18 +124,58 @@
 
 .modal-dialog {
   width: 100%;
-  max-width: 680px;
+  max-width: 660px;
   max-height: calc(100vh - 34px - 2.5rem);
   margin: auto;
   display: flex;
   flex-direction: column;
-  background-color: var(--bg-modal);
-  border: 1px solid var(--border-cyan);
-  border-radius: var(--radius-lg);
+  background-color: var(--bg-card, #0d1017);
+  border: 1px solid var(--border-medium, #262d3d);
+  border-radius: 14px;
   box-shadow: var(--shadow-modal);
   overflow: hidden;
   position: relative;
   animation: modal-pop 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.recomp-step-pills {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin: 0.95rem 0 1rem;
+  flex-wrap: wrap;
+}
+
+.recomp-step-pill {
+  display: inline-flex;
+  align-items: center;
+  height: 26px;
+  padding: 0 0.75rem;
+  border-radius: 999px;
+  background: #0a0c12;
+  border: 1px solid #1a1f2b;
+  color: #6b7280;
+  font-family: var(--font-sans);
+  font-size: 0.68rem;
+  font-weight: 600;
+}
+
+.recomp-step-pill.active {
+  background: #1e1633;
+  border-color: #8b5cf6;
+  color: #8b5cf6;
+}
+
+#recomp-setup-modal .btn-primary {
+  background: #8b5cf6;
+  border-color: #8b5cf6;
+  color: #ffffff;
+  box-shadow: none;
+}
+
+#recomp-setup-modal .btn-primary:hover {
+  background: #7c3aed;
+  border-color: #7c3aed;
 }
 
 .modal-dialog-lg {
@@ -139,13 +187,13 @@
    ========================================================================== */
 .modal-backdrop.fullpage-view {
   position: fixed;
-  top: 34px;
+  top: var(--titlebar-height);
   left: var(--sidebar-width);
   right: 0;
   bottom: 0;
   width: calc(100vw - var(--sidebar-width));
-  height: calc(100vh - 34px);
-  max-height: calc(100vh - 34px);
+  height: calc(100vh - var(--titlebar-height));
+  max-height: calc(100vh - var(--titlebar-height));
   z-index: 500;
   background-color: var(--bg-app);
   backdrop-filter: none;

@@ -11,6 +11,13 @@ GameLinkerApp.prototype.render = function() {
 
 GameLinkerApp.prototype.renderGamesList = function() {
     const total = this.filteredGames.length;
+    const quickCountEl = document.getElementById('catalog-quick-count');
+    if (quickCountEl) {
+      const isEn = this.currentLang === 'en-US';
+      quickCountEl.textContent = isEn
+        ? `${total.toLocaleString('en-US')} titles • Deduplicated`
+        : `${total.toLocaleString('pt-BR')} títulos • Deduplicados`;
+    }
 
     // Se o catálogo estiver completamente vazio
     if (this.allGames.length === 0) {
@@ -18,7 +25,7 @@ GameLinkerApp.prototype.renderGamesList = function() {
       this.dom.container.innerHTML = `
         <div class="empty-state empty-catalog">
           <div class="empty-glow"></div>
-          <div class="empty-icon-wrap">🎮</div>
+          <div class="empty-icon-wrap">${azIcon('gamepad', 42)}</div>
           <h2 class="empty-title">${isEn ? 'Your Catalog is Clean' : 'O Teu Catálogo Está Limpo'}</h2>
           <p class="empty-desc">
             ${isEn
@@ -29,25 +36,25 @@ GameLinkerApp.prototype.renderGamesList = function() {
           <div class="empty-quick-add-grid">
             <div class="empty-quick-card">
               <div class="quick-card-badge">JSON LOCAL</div>
-              <h4 class="quick-card-title">📁 ${isEn ? 'Import .JSON Files' : 'Importar Ficheiros .JSON'}</h4>
+              <h4 class="quick-card-title">${azIcon('folder', 15)} ${isEn ? 'Import .JSON Files' : 'Importar Ficheiros .JSON'}</h4>
               <p class="quick-card-desc">${isEn ? 'Import one or multiple JSON catalog files directly from your computer.' : 'Importa um ou vários ficheiros JSON de catálogo diretamente do teu computador.'}</p>
               <button class="btn btn-primary btn-sm" onclick="app.openSourcesModal('tab-upload')">
-                ${isEn ? '📁 Import JSON' : '📁 Importar JSON'}
+                ${azIcon('folder', 13)} ${isEn ? 'Import JSON' : 'Importar JSON'}
               </button>
             </div>
 
             <div class="empty-quick-card">
               <div class="quick-card-badge">CUSTOM URL</div>
-              <h4 class="quick-card-title">🌐 ${isEn ? 'Add Source by URL' : 'Adicionar por URL'}</h4>
+              <h4 class="quick-card-title">${azIcon('globe', 15)} ${isEn ? 'Add Source by URL' : 'Adicionar por URL'}</h4>
               <p class="quick-card-desc">${isEn ? 'Connect custom JSON repository URLs or paste raw JSON in Sources.' : 'Associa os teus próprios links JSON ou cola JSON diretamente nas Fontes.'}</p>
               <button class="btn btn-secondary btn-sm" onclick="app.openSourcesModal('tab-url')">
-                ${isEn ? '🔗 Add URL' : '🔗 Adicionar URL'}
+                ${azIcon('link', 13)} ${isEn ? 'Add URL' : 'Adicionar URL'}
               </button>
             </div>
           </div>
 
           <button id="btn-empty-open-sources" class="btn btn-secondary btn-lg" style="margin-top: 1.5rem;" onclick="app.openSourcesModal('tab-upload')">
-            <span>⚙️ ${isEn ? 'Manage Sources & Settings' : 'Gerir Fontes & Definições'}</span>
+            <span>${azIcon('settings', 15)} ${isEn ? 'Manage Sources & Settings' : 'Gerir Fontes & Definições'}</span>
           </button>
         </div>
       `;
@@ -58,7 +65,7 @@ GameLinkerApp.prototype.renderGamesList = function() {
     if (total === 0) {
       this.dom.container.innerHTML = `
         <div class="empty-state">
-          <div class="empty-icon">🔍🎮</div>
+          <div class="empty-icon">${azIcon('search', 36)}</div>
           <div class="empty-title">${isEn ? 'No games found with current filters' : 'Nenhum jogo encontrado com os filtros atuais'}</div>
           <p>${isEn ? 'Try changing your search term or resetting platform and download type filters.' : 'Tente alterar o termo de busca ou redefinir os filtros de plataforma e tipo de download.'}</p>
           <button id="btn-empty-reset-filters" class="btn btn-secondary">${isEn ? 'Reset Filters & Search' : 'Limpar Filtros e Busca'}</button>
@@ -110,7 +117,7 @@ GameLinkerApp.prototype.renderGridView = function(items) {
         badge: (game.platform || 'OUTROS').toUpperCase(),
         color: '#64748b',
         bg: 'rgba(100, 116, 139, 0.15)',
-        icon: '🎮'
+        icon: (game.platform || 'PC').toUpperCase()
       };
 
       const allPlatforms = (game.platforms && game.platforms.length > 0) ? game.platforms : [game.platform || 'pc'];
@@ -133,8 +140,8 @@ GameLinkerApp.prototype.renderGridView = function(items) {
       const highlightedTitle = this.highlightText(game.title, this.searchQuery);
 
       const libraryBadgeHtml = isInstalled
-        ? `<div class="card-installed-badge">✔ ${isEn ? 'Installed' : 'Instalado'}</div>`
-        : (inLibrary ? `<div class="card-installed-badge in-library" style="background: rgba(192, 132, 252, 0.9); box-shadow: 0 0 10px rgba(192, 132, 252, 0.4);">📥 ${isEn ? 'In Library' : 'Na Biblioteca'}</div>` : '');
+        ? `<div class="card-installed-badge">${azIcon('check', 11)} ${isEn ? 'Installed' : 'Instalado'}</div>`
+        : (inLibrary ? `<div class="card-installed-badge in-library" style="background: rgba(192, 132, 252, 0.9); box-shadow: 0 0 10px rgba(192, 132, 252, 0.4);">${azIcon('library', 11)} ${isEn ? 'In Library' : 'Na Biblioteca'}</div>` : '');
 
       const tagsHtml = game.tags.map(t => {
         let tagClass = 'format';
@@ -146,14 +153,63 @@ GameLinkerApp.prototype.renderGridView = function(items) {
 
       const isDirect = game.isDirect;
       const downloadBtnClass = isDirect ? 'btn-direct' : 'btn-magnet';
-      const downloadBtnText = isDirect ? (isEn ? '📥 Download' : '📥 Baixar') : (isEn ? '⚡ Magnet' : '⚡ Magnet');
+      const downloadBtnText = isDirect ? `${azIcon('download', 13)} ${isEn ? 'Download' : 'Baixar'}` : `${azIcon('zap', 13)} Magnet`;
       const targetAttr = isDirect ? 'target="_blank" rel="noopener noreferrer"' : '';
       const mirrorsCount = game.uris.length;
 
       const cleanTitle = game._cleanLower || this.cleanGameTitle(game.title || '').toLowerCase().trim();
       const rawTitle = (game.title || '').toLowerCase().trim();
-      const cachedCover = game.coverUrl || this.clientCoverCache.get(cleanTitle) || this.clientCoverCache.get(rawTitle);
+      const heroCached = game.bannerUrl || this.clientHeroCache.get(cleanTitle) || this.clientHeroCache.get(rawTitle);
+      const portraitCached = game.coverUrl || this.clientCoverCache.get(cleanTitle) || this.clientCoverCache.get(rawTitle);
+      const isV2 = !document.body.getAttribute('data-theme') || document.body.getAttribute('data-theme') === 'azmeus-v2';
+      // Penpot 02 · Catalogue (Grid 2:3) prefers portrait SteamGridDB 2:3 poster
+      const cachedCover = portraitCached || heroCached;
       const hasPreloadedCover = !!cachedCover;
+
+      const hltbEntry = this.hltbCache ? this.hltbCache.get(cleanTitle) : null;
+      const hltbHours = game.hltbMain || (hltbEntry && hltbEntry.main) || null;
+      const hltbBadge = hltbHours ? `<span class="card-hltb-pill">${azIcon('clock', 10)} ${this.escapeHtml(String(hltbHours))}</span>` : '';
+
+      if (isV2) {
+        const platLabel = (game.platform || 'PC').toUpperCase();
+        const sizeLabel = game.fileSize ? ` • ${game.fileSize}` : '';
+        const metaLine = `${platLabel}${sizeLabel} • ${game.year || 2024}`;
+        const v2ActionBtn = isInstalled
+          ? `<button type="button" class="card-v2-action-btn" data-action="view-details" data-id="${this.escapeHtml(String(game.id))}" title="${isEn ? 'Play / Details' : 'Jogar / Detalhes'}">${azIcon('play', 13)}</button>`
+          : (isRecomp
+              ? `<button type="button" class="card-v2-action-btn btn-recomp-setup" data-action="setup-recomp" data-id="${this.escapeHtml(String(game.id))}" title="Setup Recomp">${azIcon('cpu', 13)}</button>`
+              : (game.hasMagnet
+                  ? `<button type="button" class="card-v2-action-btn" data-action="download-torrent" data-id="${this.escapeHtml(String(game.id))}" title="${isEn ? 'Download Torrent' : 'Baixar Torrent'}">${azIcon('download', 13)}</button>`
+                  : `<button type="button" class="card-v2-action-btn" data-action="download-direct" data-id="${this.escapeHtml(String(game.id))}" title="${isEn ? 'Download DDL' : 'Baixar Direto'}">${azIcon('download', 13)}</button>`));
+
+        html += `
+          <article class="game-card card-v2-catalog ${isSelected ? 'selected' : ''}" style="--card-platform-color: ${cfg.color}; cursor: pointer;" data-action="view-details" data-id="${this.escapeHtml(String(game.id))}">
+            <div class="card-cover-wrap ${hasPreloadedCover ? 'has-cover' : ''}" data-title="${this.escapeHtml(game.title)}" data-action="view-details" data-id="${this.escapeHtml(String(game.id))}">
+              <div class="card-cover-placeholder">
+                <span class="placeholder-mono-label">${this.escapeHtml((game.title || '').toUpperCase().slice(0, 22))}</span>
+              </div>
+              <img class="card-cover-img ${hasPreloadedCover ? 'loaded' : ''}" ${hasPreloadedCover ? `src="${this.escapeHtml(cachedCover)}" data-loaded="true"` : ''} alt="${this.escapeHtml(game.title)}" loading="lazy" onload="this.classList.add('loaded'); this.dataset.loaded='true';" onerror="this.classList.remove('loaded'); delete this.dataset.loaded;">
+              <div class="card-badges-overlay">
+                <span class="card-platform-badge ${this.escapeHtml(game.platform || 'pc')}">${this.escapeHtml(platLabel)}</span>
+                ${isInstalled ? `<span class="card-installed-pill">${isEn ? 'READY' : 'PRONTO'}</span>` : (hltbBadge || (inLibrary ? `<span class="card-installed-pill" style="background: var(--bg-purple-tint); color: var(--accent-purple);">${isEn ? 'IN LIBRARY' : 'NA BIBLIOTECA'}</span>` : ''))}
+              </div>
+            </div>
+            <div class="card-content-body">
+              <div class="card-v2-row">
+                <div class="card-info-main">
+                  <h3 class="game-title" data-action="view-details" data-id="${this.escapeHtml(String(game.id))}" title="${this.escapeHtml(game.title)}">${highlightedTitle}</h3>
+                  <div class="card-meta card-v2-meta">${this.escapeHtml(metaLine)}</div>
+                </div>
+                ${v2ActionBtn}
+              </div>
+              ${isInstalled ? `<div class="card-v2-ach-track"><div class="card-v2-ach-fill" style="width: 100%;"></div></div>` : ''}
+            </div>
+          </article>
+        `;
+        return;
+      }
+
+      const favSvg = `<svg width="13" height="13" viewBox="0 0 24 24" fill="${isFav ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>`;
 
       html += `
         <article class="game-card ${isSelected ? 'selected' : ''}" style="--card-platform-color: ${cfg.color}">
@@ -161,7 +217,7 @@ GameLinkerApp.prototype.renderGridView = function(items) {
           <!-- Capa do Jogo (Cover) -->
           <div class="card-cover-wrap ${hasPreloadedCover ? 'has-cover' : ''}" data-title="${this.escapeHtml(game.title)}" data-action="view-details" data-id="${this.escapeHtml(String(game.id))}">
             <div class="card-cover-placeholder">
-              <span>${cfg.icon || '🎮'}</span>
+              <span>${azIcon('gamepad', 24)}</span>
             </div>
             <img class="card-cover-img ${hasPreloadedCover ? 'loaded' : ''}" ${hasPreloadedCover ? `src="${this.escapeHtml(cachedCover)}" data-loaded="true"` : ''} alt="${this.escapeHtml(game.title)}" loading="lazy" onload="this.classList.add('loaded'); this.dataset.loaded='true';" onerror="this.classList.remove('loaded'); delete this.dataset.loaded;">
           </div>
@@ -170,15 +226,15 @@ GameLinkerApp.prototype.renderGridView = function(items) {
             <div class="card-top">
               <div class="card-badges">
                 ${platformBadgesHtml}
-                <span class="rating-badge" title="Avaliação">★ ${(game.rating || 4.5).toFixed(1)}</span>
+                <span class="rating-badge" title="Avaliação">${azIcon('star', 11)} ${(game.rating || 4.5).toFixed(1)}</span>
                 <span class="genre-badge">${this.escapeHtml(game.genre || 'Ação')}</span>
                 <span class="tag-badge" title="Ano">${game.year || 2020}</span>
                 ${showSourceBadge ? `<span class="source-badge" title="Fonte: ${this.escapeHtml(game.sourceName)}">${this.escapeHtml(game.sourceName)}</span>` : ''}
                 <span class="link-type-badge ${isDirect ? 'direct' : 'magnet'}">
                   ${isDirect ? 'DDL' : 'MAGNET'}
                 </span>
-                ${game.sources && game.sources.length > 1 ? `<span class="tag-badge sources-count-badge" title="${game.sources.length} ${isEn ? 'sources & versions available' : 'fontes e versões disponíveis'}">📦 ${game.sources.length} ${isEn ? 'sources' : 'fontes'}</span>` : ''}
-                ${mirrorsCount > 1 ? `<span class="tag-badge" title="${mirrorsCount} opções de download">🔗 ${mirrorsCount}</span>` : ''}
+                ${game.sources && game.sources.length > 1 ? `<span class="tag-badge sources-count-badge" title="${game.sources.length} ${isEn ? 'sources & versions available' : 'fontes e versões disponíveis'}">${azIcon('package', 11)} ${game.sources.length} ${isEn ? 'sources' : 'fontes'}</span>` : ''}
+                ${mirrorsCount > 1 ? `<span class="tag-badge" title="${mirrorsCount} opções de download">${azIcon('link', 11)} ${mirrorsCount}</span>` : ''}
               </div>
             </div>
 
@@ -191,11 +247,11 @@ GameLinkerApp.prototype.renderGridView = function(items) {
 
             <div class="card-meta">
               <div class="meta-item">
-                <span>💾</span>
+                <span>${azIcon('hardDrive', 12)}</span>
                 <span class="meta-size">${game.fileSize}</span>
               </div>
               <div class="meta-item" title="Data de Upload">
-                <span>📅</span>
+                <span>${azIcon('clock', 12)}</span>
                 <span>${dateFormatted}</span>
               </div>
             </div>
@@ -203,25 +259,25 @@ GameLinkerApp.prototype.renderGridView = function(items) {
             <div class="card-actions">
               ${isRecomp && !isInstalled ? `
                 <button class="btn btn-primary btn-sm btn-recomp-setup" data-action="setup-recomp" data-id="${this.escapeHtml(String(game.id))}" title="${isEn ? 'Install Recomp with original game ROM' : 'Instalar Recomp com ROM original'}">
-                  <span>⚡ ${isEn ? 'Setup Recomp' : 'Instalar Recomp'}</span>
+                  <span>${azIcon('cpu', 13)} ${isEn ? 'Setup Recomp' : 'Instalar Recomp'}</span>
                 </button>
               ` : (game.hasMagnet ? `
                 <button class="btn btn-magnet btn-sm" data-action="download-torrent" data-id="${this.escapeHtml(String(game.id))}" title="${isEn ? 'Download torrent in launcher' : 'Baixar torrent direto na aplicação'}">
-                  <span>⚡ ${isEn ? 'Download' : 'Baixar'}</span>
+                  <span>${azIcon('zap', 13)} ${isEn ? 'Download' : 'Baixar'}</span>
                 </button>
               ` : `
                 <button class="btn btn-direct btn-sm" data-action="download-direct" data-id="${this.escapeHtml(String(game.id))}" title="${isEn ? 'Download in launcher' : 'Baixar no launcher'}">
-                  <span>📥 ${isEn ? 'Download' : 'Baixar'}</span>
+                  <span>${azIcon('download', 13)} ${isEn ? 'Download' : 'Baixar'}</span>
                 </button>
               `)}
               <button class="btn btn-secondary btn-sm" data-action="copy-link" data-link="${this.escapeHtml(game.primaryUri)}" title="Copiar link principal">
-                <span>📋</span>
+                <span>${azIcon('copy', 13)}</span>
               </button>
               <button class="btn btn-secondary btn-sm ${isFav ? 'active' : ''}" data-action="toggle-fav" data-id="${this.escapeHtml(String(game.id))}" title="${isFav ? 'Remover dos favoritos' : 'Salvar nos favoritos'}">
-                <span>${isFav ? '⭐' : '☆'}</span>
+                <span>${favSvg}</span>
               </button>
               <button class="btn btn-ghost btn-sm" data-action="view-details" data-id="${this.escapeHtml(String(game.id))}" title="Mais detalhes e links">
-                <span>ℹ️</span>
+                <span>${azIcon('sliders', 13)}</span>
               </button>
             </div>
           </div>
@@ -291,7 +347,7 @@ GameLinkerApp.prototype.renderListView = function(items) {
       const highlightedTitle = this.highlightText(game.title, this.searchQuery);
       const isDirect = game.isDirect;
       const downloadBtnClass = isDirect ? 'btn-direct' : 'btn-magnet';
-      const downloadBtnText = isDirect ? '📥 Baixar' : '⚡ Magnet';
+      const downloadBtnText = isDirect ? `${azIcon('download', 13)} ${isEn ? 'Download' : 'Baixar'}` : `${azIcon('zap', 13)} Magnet`;
       const targetAttr = isDirect ? 'target="_blank" rel="noopener noreferrer"' : '';
 
       const cleanTitle = game._cleanLower || this.cleanGameTitle(game.title || '').toLowerCase().trim();
@@ -299,14 +355,15 @@ GameLinkerApp.prototype.renderListView = function(items) {
       const heroCached = game.bannerUrl || this.clientHeroCache.get(cleanTitle) || this.clientHeroCache.get(rawTitle);
       const cachedCover = heroCached || game.coverUrl || this.clientCoverCache.get(cleanTitle) || this.clientCoverCache.get(rawTitle);
       const hasPreloadedCover = !!cachedCover;
-      const cfg = PLATFORM_CONFIG[game.platform] || { color: '#00f0ff', icon: '🎮' };
+      const cfg = PLATFORM_CONFIG[game.platform] || { color: '#00f0ff', icon: (game.platform || 'PC').toUpperCase() };
+      const favSvg = `<svg width="13" height="13" viewBox="0 0 24 24" fill="${isFav ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>`;
 
       html += `
         <tr class="${isSelected ? 'selected' : ''}">
           <td class="col-cover" style="vertical-align: middle;">
             <div class="card-cover-wrap table-cover-wrap ${hasPreloadedCover ? 'has-cover' : ''}" data-title="${this.escapeHtml(game.title)}" data-action="view-details" data-id="${this.escapeHtml(String(game.id))}">
               <div class="card-cover-placeholder">
-                <span>${cfg.icon || '🎮'}</span>
+                <span>${azIcon('gamepad', 20)}</span>
               </div>
               <img class="card-cover-img ${hasPreloadedCover ? 'loaded' : ''}" ${hasPreloadedCover ? `src="${this.escapeHtml(cachedCover)}" data-loaded="true"` : ''} alt="${this.escapeHtml(game.title)}" loading="lazy" onload="this.classList.add('loaded'); this.dataset.loaded='true';" onerror="this.classList.remove('loaded'); delete this.dataset.loaded;">
             </div>
@@ -316,12 +373,12 @@ GameLinkerApp.prototype.renderListView = function(items) {
               <span class="table-title" data-action="view-details" data-id="${this.escapeHtml(String(game.id))}">
                 ${highlightedTitle}
               </span>
-              ${game.sources && game.sources.length > 1 ? `<span class="tag-badge sources-count-badge" style="margin-left: 0.4rem;">📦 ${game.sources.length}</span>` : ''}
-              ${isInstalled ? `<span class="card-installed-badge" style="position: static; margin-left: 0.5rem; padding: 2px 7px; font-size: 0.65rem;">✔ ${isEn ? 'Installed' : 'Instalado'}</span>` : ''}
+              ${game.sources && game.sources.length > 1 ? `<span class="tag-badge sources-count-badge" style="margin-left: 0.4rem;">${azIcon('package', 11)} ${game.sources.length}</span>` : ''}
+              ${isInstalled ? `<span class="card-installed-badge" style="position: static; margin-left: 0.5rem; padding: 2px 7px; font-size: 0.65rem;">${azIcon('check', 10)} ${isEn ? 'Installed' : 'Instalado'}</span>` : ''}
             </div>
             <div class="table-title-meta catalog-title-meta">
               <span class="table-meta-platforms">${platformBadgesHtml}</span>
-              <span class="rating-badge">★ ${(game.rating || 4.5).toFixed(1)}</span>
+              <span class="rating-badge">${azIcon('star', 10)} ${(game.rating || 4.5).toFixed(1)}</span>
               <span class="link-type-badge ${isDirect ? 'direct' : 'magnet'}">${isDirect ? 'DDL' : 'MAGNET'}</span>
               <span class="meta-size-badge">${game.fileSize}</span>
               ${game.year ? `<span class="meta-year-badge">• ${game.year}</span>` : ''}
@@ -334,7 +391,7 @@ GameLinkerApp.prototype.renderListView = function(items) {
           </td>
           <td class="col-size" style="vertical-align: middle;"><strong>${game.fileSize}</strong></td>
           <td class="col-rating" style="vertical-align: middle;">
-            <span class="rating-badge">★ ${(game.rating || 4.5).toFixed(1)}</span>
+            <span class="rating-badge">${azIcon('star', 11)} ${(game.rating || 4.5).toFixed(1)}</span>
           </td>
           ${showSourceBadge ? `<td class="col-source" style="vertical-align: middle;"><span class="source-badge">${this.escapeHtml(game.sourceName)}</span></td>` : ''}
           <td class="col-type" style="vertical-align: middle;">
@@ -347,11 +404,11 @@ GameLinkerApp.prototype.renderListView = function(items) {
             <div class="table-actions" style="justify-content: flex-end;">
               ${isRecomp && !isInstalled ? `
                 <button class="btn btn-primary btn-sm btn-recomp-setup" data-action="setup-recomp" data-id="${this.escapeHtml(String(game.id))}" title="${isEn ? 'Install Recomp with original game ROM' : 'Instalar Recomp com ROM original'}">
-                  <span>⚡ ${isEn ? 'Setup Recomp' : 'Instalar Recomp'}</span>
+                  <span>${azIcon('cpu', 13)} ${isEn ? 'Setup Recomp' : 'Instalar Recomp'}</span>
                 </button>
               ` : (game.hasMagnet ? `
                 <button class="btn btn-magnet btn-sm" data-action="download-torrent" data-id="${this.escapeHtml(String(game.id))}" title="${isEn ? 'Download torrent in launcher' : 'Baixar torrent direto no GameLinker'}">
-                  <span>⚡ Torrent</span>
+                  <span>${azIcon('zap', 13)} Torrent</span>
                 </button>
               ` : `
                 <button class="btn ${downloadBtnClass} btn-sm" data-action="download-direct" data-id="${this.escapeHtml(String(game.id))}" title="${isEn ? 'Download in launcher' : 'Baixar no launcher'}">
@@ -359,10 +416,10 @@ GameLinkerApp.prototype.renderListView = function(items) {
                 </button>
               `)}
               <button class="btn btn-secondary btn-sm" data-action="copy-link" data-link="${this.escapeHtml(game.primaryUri)}" title="Copiar Link">
-                <span>📋</span>
+                <span>${azIcon('copy', 13)}</span>
               </button>
               <button class="btn btn-secondary btn-sm ${isFav ? 'active' : ''}" data-action="toggle-fav" data-id="${this.escapeHtml(String(game.id))}">
-                <span>${isFav ? '⭐' : '☆'}</span>
+                <span>${favSvg}</span>
               </button>
             </div>
           </td>
@@ -457,11 +514,13 @@ GameLinkerApp.prototype.renderPagination = function() {
       return;
     }
 
-    let html = '';
+    const isEn = this.currentLang === 'en-US';
+    let html = `<span class="pagination-info">${isEn ? `Page ${this.currentPage} of ${totalPages}` : `Página ${this.currentPage} de ${totalPages}`}</span>`;
 
     html += `
+      <div class="pagination-buttons">
       <button class="page-btn" data-page="${this.currentPage - 1}" ${this.currentPage === 1 ? 'disabled' : ''} title="Página Anterior">
-        ‹
+        ${isEn ? 'Prev' : 'Ant'}
       </button>
     `;
 
@@ -495,8 +554,9 @@ GameLinkerApp.prototype.renderPagination = function() {
 
     html += `
       <button class="page-btn" data-page="${this.currentPage + 1}" ${this.currentPage === totalPages ? 'disabled' : ''} title="Próxima Página">
-        ›
+        ${isEn ? 'Next' : 'Próx'}
       </button>
+      </div>
     `;
 
     this.dom.paginationContainer.innerHTML = html;
@@ -566,6 +626,16 @@ GameLinkerApp.prototype.applyFiltersAndSort = function(resetPage = true) {
 
     if (this.showOnlyFavorites) {
       list = list.filter(g => this.favorites.has(g.id));
+    }
+
+    if (this.catalogQuickChip === 'installed') {
+      list = list.filter(g => this.getGameInLibrary && this.getGameInLibrary(g));
+    } else if (this.catalogQuickChip === 'controller') {
+      list = list.filter(g => {
+        if (g.controllerSupport || ['recomp', 'ps4', 'ps3', 'ps2', 'ps1', 'ns', 'x360', 'xbox', 'pc'].includes(g.platform)) return true;
+        const txt = `${g.title || ''} ${g.tags ? g.tags.join(' ') : ''} ${g.genre || ''}`.toLowerCase();
+        return txt.includes('controller') || txt.includes('gamepad');
+      });
     }
 
     if (this.currentSource !== 'all') {

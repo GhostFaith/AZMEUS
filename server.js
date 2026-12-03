@@ -1156,6 +1156,48 @@ async function buildAchievementsSummaryPayload({ fast = false } = {}) {
 
   allAchievementsList.sort((a, b) => (b.unlockTime || 0) - (a.unlockTime || 0));
 
+  const appData = process.env.APPDATA || '';
+  const publicDocs = 'C:\\Users\\Public\\Documents';
+  const emuProviders = [
+    {
+      id: 'RUNE',
+      name: 'RUNE',
+      candidates: [path.join(publicDocs, 'Steam', 'RUNE'), path.join(appData, 'Steam', 'RUNE')],
+      match: /^rune$/i
+    },
+    {
+      id: 'OnlineFix',
+      name: 'OnlineFix',
+      candidates: [path.join(publicDocs, 'OnlineFix')],
+      match: /^onlinefix$/i
+    },
+    {
+      id: 'GSE',
+      name: 'Goldberg / GSE Saves',
+      candidates: [path.join(appData, 'GSE Saves'), path.join(appData, 'Goldberg SteamEmu Saves')],
+      match: /^(gse|goldberg)$/i
+    },
+    {
+      id: 'CODEX',
+      name: 'CODEX / FLT',
+      candidates: [path.join(publicDocs, 'Steam', 'CODEX'), path.join(appData, 'Steam', 'CODEX'), path.join(appData, 'FLT')],
+      match: /^(codex|flt)$/i
+    }
+  ];
+
+  const detectedEmulators = emuProviders.map(p => {
+    const existingPath = p.candidates.find(c => { try { return fs.existsSync(c); } catch { return false; } });
+    const achievementsCount = allAchievementsList.filter(a => p.match.test(String(a.source || ''))).length;
+    return {
+      id: p.id,
+      name: p.name,
+      path: existingPath || p.candidates[0],
+      exists: !!existingPath,
+      achievementsCount,
+      detected: !!existingPath || achievementsCount > 0
+    };
+  });
+
   return {
     success: true,
     totalUnlocked: grandTotalUnlocked,
@@ -1163,7 +1205,8 @@ async function buildAchievementsSummaryPayload({ fast = false } = {}) {
     totalPoints: grandTotalPoints,
     gamesCount: gamesResult.length,
     games: gamesResult,
-    achievements: allAchievementsList
+    achievements: allAchievementsList,
+    detectedEmulators
   };
 }
 
@@ -8834,6 +8877,74 @@ if ($res -eq [System.Windows.Forms.DialogResult]::OK -and $dialog.SelectedPath) 
       sendJson(200, { success: true, title: rawTitle, logoUrl: logoUrl, url: logoUrl });
     } catch (err) {
       sendJson(500, { success: false, error: err.message });
+    }
+    return;
+  }
+
+  // ------------------------------------------------------------------------
+  // API: Capturas de Ecrã / Screenshots do Jogo (Steam Store appdetails)
+  // ------------------------------------------------------------------------
+  if (pathname === '/api/screenshots' && req.method === 'GET') {
+    const rawTitle = parsedUrl.searchParams.get('title');
+    if (!rawTitle) return sendJson(400, { success: false, error: 'Título obrigatório' });
+    try {
+      global.__azScreenshotsCache = global.__azScreenshotsCache || new Map();
+      const cacheKey = rawTitle.toLowerCase().trim();
+      if (global.__azScreenshotsCache.has(cacheKey)) {
+        return sendJson(200, global.__azScreenshotsCache.get(cacheKey));
+      }
+      const appId = await resolveSteamAppId(rawTitle);
+      if (!appId) {
+        const emptyRes = { success: true, appId: null, screenshots: [] };
+        global.__azScreenshotsCache.set(cacheKey, emptyRes);
+        return sendJson(200, emptyRes);
+      }
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), 7000);
+      let screenshots = [];
+      try {
+        const resp = await fetch(`https://store.steampowered.com/api/appdetails?appids=${encodeURIComponent(appId)}&filters=screenshots`, { signal: controller.signal });
+        if (resp.ok) {
+          const json = await resp.json();
+          const list = json?.[String(appId)]?.data?.screenshots;
+          if (Array.isArray(list)) {
+            screenshots = list.slice(0, 4).map(s => ({
+              id: s.id,
+              thumb: s.path_thumbnail || s.path_full,
+              full: s.path_full || s.path_thumbnail
+            }));
+          }
+        }
+      } finally {
+        clearTimeout(timer);
+      }
+      const result = { success: true, appId: String(appId), screenshots };
+      global.__azScreenshotsCache.set(cacheKey, result);
+      sendJson(200, result);
+    } catch (err) {
+      sendJson(200, { success: false, appId: null, screenshots: [], error: err.message });
+    }
+    return;
+  }
+
+  // ------------------------------------------------------------------------
+  // API: Espaço em Disco (Sidebar Disk Widget)
+  // ------------------------------------------------------------------------
+  if (pathname === '/api/disk-space' && req.method === 'GET') {
+    try {
+      const cfg = loadConfig();
+      let targetDir = String(cfg.downloadDir || '').trim() || process.cwd();
+      if (!fs.existsSync(targetDir)) targetDir = process.cwd();
+      const stats = fs.statfsSync(targetDir);
+      const bsize = Number(stats.bsize) || 4096;
+      const totalBytes = (Number(stats.blocks) || 0) * bsize;
+      const freeBytes = (Number(stats.bavail ?? stats.bfree) || 0) * bsize;
+      const usedPct = totalBytes > 0 ? Math.min(100, Math.max(0, Math.round(((totalBytes - freeBytes) / totalBytes) * 100))) : 0;
+      const rootMatch = /^[A-Za-z]:/.exec(path.resolve(targetDir));
+      const drive = rootMatch ? `NVMe ${rootMatch[0]}` : 'NVMe Vault';
+      sendJson(200, { success: true, drive, path: targetDir, freeBytes, totalBytes, usedPct });
+    } catch (err) {
+      sendJson(200, { success: false, drive: 'Local Vault', freeBytes: 0, totalBytes: 0, usedPct: 0 });
     }
     return;
   }

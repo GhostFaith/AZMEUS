@@ -34,7 +34,7 @@ GameLinkerApp.prototype.startDownload = async function(game, downloadUrl, custom
 
     this.downloads.unshift(task);
     this.updateDownloadsBadge();
-    this.showToast(`Download de "${game.title}" iniciado! 📥`, 'info');
+    this.showToast(`Download de "${game.title}" iniciado!`, 'info');
 
     if (window.__TAURI__ && window.__TAURI__.core) {
       try {
@@ -82,9 +82,9 @@ GameLinkerApp.prototype.startDownload = async function(game, downloadUrl, custom
 GameLinkerApp.prototype.startDirectDownloadPolling = function() {
     if (this.directDownloadPollTimer) clearTimeout(this.directDownloadPollTimer);
     const scheduleNext = () => {
-      const hasActive = (this.downloads || []).some(d => d.status === 'downloading' || d.status === 'queued' || d.status === 'paused');
+      const hasActive = (this.downloads || []).some(d => d.status === 'downloading' || d.status === 'queued' || d.status === 'connecting' || d.status === 'paused');
       const isViewVisible = this.currentView === 'downloads' || !document.getElementById('downloads-modal')?.classList.contains('hidden');
-      const delay = (hasActive || isViewVisible) ? 1200 : (document.hidden ? 15000 : 8000);
+      const delay = (hasActive || isViewVisible) ? 1000 : (document.hidden ? 15000 : 3000);
       this.directDownloadPollTimer = setTimeout(async () => {
         if (!document.hidden || hasActive || isViewVisible) {
           await this.pollDirectDownloads();
@@ -124,7 +124,7 @@ GameLinkerApp.prototype.pollDirectDownloads = async function() {
               } else if (local.status === 'error' && prevStatus !== 'error') {
                 const isEn = this.currentLang === 'en-US';
                 const errMsg = local.error_message || (isEn ? 'File not found on source.' : 'Ficheiro não encontrado na fonte.');
-                this.showToast(`❌ ${local.title || local.file_name || 'Download'}: ${errMsg}`, 'error');
+                this.showToast(`${local.title || local.file_name || 'Download'}: ${errMsg}`, 'error');
               }
             }
           } else {
@@ -133,14 +133,16 @@ GameLinkerApp.prototype.pollDirectDownloads = async function() {
               st._errorToasted = true;
               const isEn = this.currentLang === 'en-US';
               const errMsg = st.error_message || (isEn ? 'File not found on source.' : 'Ficheiro não encontrado na fonte.');
-              this.showToast(`❌ ${st.title || st.file_name || 'Download'}: ${errMsg}`, 'error');
+              this.showToast(`${st.title || st.file_name || 'Download'}: ${errMsg}`, 'error');
             }
             needsFullRender = true;
           }
         });
 
         this.updateDownloadsBadge();
-        if (this.currentView === 'downloads') {
+        this.updateLiveNetworkMetrics?.(false);
+        const isModalOpen = !document.getElementById('downloads-modal')?.classList.contains('hidden');
+        if (this.currentView === 'downloads' || isModalOpen) {
           if (needsFullRender) this.renderDownloadsView();
           else this.updateDirectDownloadsViewLive();
         }
@@ -193,7 +195,7 @@ GameLinkerApp.prototype.updateDirectDownloadsViewLive = function() {
         if (totalKnown) {
           const totalStr = this.formatBytes(task.total_bytes);
           const eta = this.formatEta(task.time_remaining);
-          meta.textContent = `${downloadedStr} ${isEn ? 'of' : 'de'} ${totalStr} • ${speedMB} MB/s • ⏱️ ${eta}`;
+          meta.textContent = `${downloadedStr} ${isEn ? 'of' : 'de'} ${totalStr} • ${speedMB} MB/s • ${eta}`;
         } else {
           meta.textContent = `${downloadedStr} • ${speedMB} MB/s • ${isEn ? 'unknown size' : 'tamanho desconhecido'}`;
         }
@@ -290,9 +292,9 @@ GameLinkerApp.prototype.cancelDownload = async function(id, skipConfirm = true) 
 GameLinkerApp.prototype.startTorrentPolling = function() {
     if (this.torrentPollTimer) clearTimeout(this.torrentPollTimer);
     const scheduleNext = () => {
-      const hasActive = (this.torrentTasks || []).some(t => t.status === 'downloading' || t.status === 'seeding' || t.status === 'paused' || t.status === 'connecting');
+      const hasActive = (this.torrentTasks || []).some(t => t.status === 'downloading' || t.status === 'seeding' || t.status === 'queued' || t.status === 'paused' || t.status === 'connecting');
       const isViewVisible = this.currentView === 'downloads' || !document.getElementById('downloads-modal')?.classList.contains('hidden');
-      const delay = (hasActive || isViewVisible) ? 1500 : (document.hidden ? 15000 : 8000);
+      const delay = (hasActive || isViewVisible) ? 1000 : (document.hidden ? 15000 : 3000);
       this.torrentPollTimer = setTimeout(async () => {
         if (!document.hidden || hasActive || isViewVisible) {
           await this.pollTorrents();
@@ -329,6 +331,7 @@ GameLinkerApp.prototype.pollTorrents = async function() {
 
         this.torrentTasks = incoming;
         this.updateDownloadsBadge();
+        this.updateLiveNetworkMetrics?.(false);
         const isModalOpen = !document.getElementById('downloads-modal')?.classList.contains('hidden');
         if (this.currentView === 'downloads' || isModalOpen) {
           if (stateChanged) this.renderDownloadsView();
@@ -534,7 +537,7 @@ GameLinkerApp.prototype.handlePostDownloadCompleted = async function(task) {
     const lower = filePath.toLowerCase();
     const isArchive = /\.(zip|rar|7z|tar|gz|tgz)$/i.test(lower);
     if (isArchive && task.auto_extract !== false) {
-      this.showToast(isEn ? `Extracting "${task.title}"... 📦` : `Extraindo "${task.title}"... 📦`, 'info');
+      this.showToast(isEn ? `Extracting "${task.title}"...` : `Extraindo "${task.title}"...`, 'info');
       await this.extractDownloadTask(task.id, filePath);
     } else {
       await this.inspectAndLinkDownload(task, filePath);
@@ -559,7 +562,7 @@ GameLinkerApp.prototype.extractDownloadTask = async function(taskId, explicitPat
       const data = await resp.json();
       if (data.success) {
         if (task) task.extracted_dir = data.targetDir;
-        this.showToast(isEn ? `Extracted to "${data.targetDir}"! ✅` : `Extraído em "${data.targetDir}"! ✅`, 'success');
+        this.showToast(isEn ? `Extracted to "${data.targetDir}"!` : `Extraído em "${data.targetDir}"!`, 'success');
         if (task) await this.inspectAndLinkDownload(task, data.targetDir, data.artifacts);
       } else {
         this.showToast(data.error || (isEn ? 'Extraction failed.' : 'Falha na extração.'), 'error');
@@ -583,7 +586,7 @@ GameLinkerApp.prototype.mountDownloadIso = async function(taskId, explicitPath =
       });
       const data = await resp.json();
       if (data.success) {
-        this.showToast(isEn ? `ISO mounted on ${data.driveLetter}! 💿` : `ISO montada em ${data.driveLetter}! 💿`, 'success');
+        this.showToast(isEn ? `ISO mounted on ${data.driveLetter}!` : `ISO montada em ${data.driveLetter}!`, 'success');
         const installer = data.artifacts?.installers?.[0];
         if (installer) {
           const runSetup = await this.showConfirmModal({
@@ -591,7 +594,7 @@ GameLinkerApp.prototype.mountDownloadIso = async function(taskId, explicitPath =
             message: isEn ? `Installer found (${installer}). Run setup now?` : `Instalador encontrado (${installer}). Executar agora?`,
             confirmText: isEn ? 'Yes, run setup' : 'Sim, executar',
             cancelText: isEn ? 'No' : 'Não',
-            icon: '💿'
+            iconName: 'hardDrive'
           });
           if (runSetup) {
             await apiFetch('/api/post-download/run-installer', {
@@ -643,7 +646,7 @@ GameLinkerApp.prototype.inspectAndLinkDownload = async function(task, targetPath
         existing.status = 'ready';
         await this.saveInstallation(existing, true);
         this.updateLibraryBadge();
-        this.showToast(isEn ? `"${task.title}" linked in Library and ready to play! 🎮` : `"${task.title}" vinculado na Biblioteca e pronto a jogar! 🎮`, 'success');
+        this.showToast(isEn ? `"${task.title}" linked in Library and ready to play!` : `"${task.title}" vinculado na Biblioteca e pronto a jogar!`, 'success');
       }
     } else if (artifacts.installers?.length > 0) {
       const runInst = await this.showConfirmModal({
@@ -651,7 +654,7 @@ GameLinkerApp.prototype.inspectAndLinkDownload = async function(task, targetPath
         message: isEn ? `Installer detected for "${task.title}". Run installer?` : `Instalador detetado para "${task.title}". Executar instalador?`,
         confirmText: isEn ? 'Yes, run' : 'Sim, executar',
         cancelText: isEn ? 'No' : 'Não',
-        icon: '📦'
+        iconName: 'package'
       });
       if (runInst) {
         await apiFetch('/api/post-download/run-installer', {

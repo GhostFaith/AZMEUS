@@ -24,12 +24,12 @@ GameLinkerApp.prototype.testApiKey = async function(overrideKey = null, targetRe
       const data = await resp.json();
       if (resultBox) {
         if (resp.ok && data.success) {
-          resultBox.innerHTML = `<span style="color: #10b981; font-weight: 600;">✓ ${this.escapeHtml(data.message)}</span>`;
+          resultBox.innerHTML = `<span style="color: #10b981; font-weight: 600; display:inline-flex; align-items:center; gap:0.35rem;">${azIcon('check', 13)} ${this.escapeHtml(data.message)}</span>`;
           this.showToast(data.usedDefault
             ? (isEn ? 'SteamGridDB: Connected using AZMEUS default key!' : 'SteamGridDB: Ligação OK com a chave padrão do AZMEUS!')
             : (isEn ? 'SteamGridDB: Connection successful!' : 'SteamGridDB: Conexão bem-sucedida!'), 'success');
         } else {
-          resultBox.innerHTML = `<span style="color: #ef4444; font-weight: 600;">✗ ${this.escapeHtml(data.message || 'Falha ao conectar.')}</span>`;
+          resultBox.innerHTML = `<span style="color: #ef4444; font-weight: 600; display:inline-flex; align-items:center; gap:0.35rem;">${azIcon('close', 13)} ${this.escapeHtml(data.message || 'Falha ao conectar.')}</span>`;
           this.showToast(isEn ? 'Error testing SteamGridDB connection.' : 'Erro ao testar chave no SteamGridDB.', 'error');
         }
       }

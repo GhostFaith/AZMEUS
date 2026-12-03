@@ -1,7 +1,7 @@
 /**
  * AZMEUS - Multi-Source Desktop Launcher
  * Compiled Modular Bundle (Built from js/ architecture)
- * Generated at: 2026-12-03T00:51:26.736Z
+ * Generated at: 2026-12-03T03:47:41.656Z
  */
 
 // ==========================================================================
@@ -29,34 +29,34 @@ function apiFetch(endpoint, options = {}) {
 }
 
 const PLATFORM_CONFIG = {
-  ns: { name: 'Nintendo Switch', badge: 'Nintendo Switch (NS)', color: '#ff2d55', bg: 'rgba(255, 45, 85, 0.15)', icon: '🔴' },
-  ns2: { name: 'Nintendo Switch 2', badge: 'Nintendo Switch 2 (NS2)', color: '#e11d48', bg: 'rgba(225, 29, 72, 0.15)', icon: '🔴' },
-  ps5: { name: 'PlayStation 5', badge: 'PlayStation 5 (PS5)', color: '#38bdf8', bg: 'rgba(56, 189, 248, 0.15)', icon: '⚡' },
-  ps4: { name: 'PlayStation 4', badge: 'PlayStation 4 (PS4)', color: '#0072ce', bg: 'rgba(0, 114, 206, 0.15)', icon: '🟦' },
-  ps3: { name: 'PlayStation 3', badge: 'PlayStation 3 (PS3)', color: '#003791', bg: 'rgba(0, 55, 145, 0.15)', icon: '🎮' },
-  ps2: { name: 'PlayStation 2', badge: 'PlayStation 2 (PS2)', color: '#002060', bg: 'rgba(0, 32, 96, 0.2)', icon: '💿' },
-  ps1: { name: 'PlayStation 1', badge: 'PlayStation 1 (PS1)', color: '#64748b', bg: 'rgba(100, 116, 139, 0.15)', icon: '🕹️' },
-  psp: { name: 'PlayStation Portable', badge: 'PlayStation Portable (PSP)', color: '#3b82f6', bg: 'rgba(59, 130, 246, 0.15)', icon: '📱' },
-  psv: { name: 'PlayStation Vita', badge: 'PlayStation Vita (PSV)', color: '#6366f1', bg: 'rgba(99, 102, 241, 0.15)', icon: '✨' },
-  psx_psp: { name: 'PSX para PSP', badge: 'PSX para PSP (PSX-PSP)', color: '#475569', bg: 'rgba(71, 85, 105, 0.15)', icon: '📼' },
-  x360: { name: 'Xbox 360', badge: 'Xbox 360 (X360)', color: '#107c10', bg: 'rgba(16, 124, 16, 0.15)', icon: '🟢' },
-  xbox: { name: 'Xbox Original', badge: 'Xbox Original (Xbox)', color: '#15803d', bg: 'rgba(21, 128, 61, 0.15)', icon: '🟩' },
-  dc: { name: 'Sega Dreamcast', badge: 'Sega Dreamcast (DC)', color: '#f97316', bg: 'rgba(249, 115, 22, 0.15)', icon: '🌀' },
-  wii: { name: 'Nintendo Wii', badge: 'Nintendo Wii (Wii)', color: '#06b6d4', bg: 'rgba(6, 182, 212, 0.15)', icon: '🎯' },
-  wiiu: { name: 'Nintendo Wii U', badge: 'Nintendo Wii U (Wii U)', color: '#0284c7', bg: 'rgba(2, 132, 199, 0.15)', icon: '📺' },
-  gc: { name: 'Nintendo GameCube', badge: 'Nintendo GameCube (GC)', color: '#8b5cf6', bg: 'rgba(139, 92, 246, 0.15)', icon: '🟣' },
-  '3ds': { name: 'Nintendo 3DS', badge: 'Nintendo 3DS (3DS)', color: '#ef4444', bg: 'rgba(239, 68, 68, 0.15)', icon: '🔴' },
-  nds: { name: 'Nintendo DS', badge: 'Nintendo DS (NDS)', color: '#94a3b8', bg: 'rgba(148, 163, 184, 0.15)', icon: '📱' },
-  GBA: { name: 'Game Boy Advance', badge: 'Game Boy Advance (GBA)', color: '#7c3aed', bg: 'rgba(124, 58, 237, 0.15)', icon: '👾' },
-  N64: { name: 'Nintendo 64', badge: 'Nintendo 64 (N64)', color: '#dc2626', bg: 'rgba(220, 38, 38, 0.15)', icon: '🕹️' },
-  SNES: { name: 'Super Nintendo', badge: 'Super Nintendo (SNES)', color: '#a855f7', bg: 'rgba(168, 85, 247, 0.15)', icon: '🎮' },
-  NES: { name: 'Nintendo NES', badge: 'Nintendo NES (NES)', color: '#b91c1c', bg: 'rgba(185, 28, 28, 0.15)', icon: '🔴' },
-  MAME: { name: 'MAME Arcade', badge: 'MAME Arcade (MAME)', color: '#d97706', bg: 'rgba(217, 119, 6, 0.15)', icon: '🎰' },
-  'Sega Saturn': { name: 'Sega Saturn', badge: 'Sega Saturn (Saturn)', color: '#2563eb', bg: 'rgba(37, 99, 235, 0.15)', icon: '🪐' },
-  'Sega Mega Drive/Genesis': { name: 'Sega Mega Drive / Genesis', badge: 'Sega Mega Drive (MD)', color: '#0d9488', bg: 'rgba(13, 148, 136, 0.15)', icon: '🎮' },
-  pc: { name: 'PC / Windows', badge: 'PC / Windows (PC)', color: '#00a4ef', bg: 'rgba(0, 164, 239, 0.15)', icon: '💻' },
-  windows: { name: 'PC / Windows', badge: 'PC / Windows (PC)', color: '#00a4ef', bg: 'rgba(0, 164, 239, 0.15)', icon: '💻' },
-  recomp: { name: 'Recomp PC Hub', badge: 'Recomp PC Hub (RECOMP)', color: '#a855f7', bg: 'rgba(168, 85, 247, 0.15)', icon: '⚙️' }
+  ns: { name: 'Nintendo Switch', badge: 'Nintendo Switch (NS)', color: '#ff2d55', bg: 'rgba(255, 45, 85, 0.15)', icon: 'NS' },
+  ns2: { name: 'Nintendo Switch 2', badge: 'Nintendo Switch 2 (NS2)', color: '#e11d48', bg: 'rgba(225, 29, 72, 0.15)', icon: 'NS2' },
+  ps5: { name: 'PlayStation 5', badge: 'PlayStation 5 (PS5)', color: '#38bdf8', bg: 'rgba(56, 189, 248, 0.15)', icon: 'PS5' },
+  ps4: { name: 'PlayStation 4', badge: 'PlayStation 4 (PS4)', color: '#0072ce', bg: 'rgba(0, 114, 206, 0.15)', icon: 'PS4' },
+  ps3: { name: 'PlayStation 3', badge: 'PlayStation 3 (PS3)', color: '#003791', bg: 'rgba(0, 55, 145, 0.15)', icon: 'PS3' },
+  ps2: { name: 'PlayStation 2', badge: 'PlayStation 2 (PS2)', color: '#002060', bg: 'rgba(0, 32, 96, 0.2)', icon: 'PS2' },
+  ps1: { name: 'PlayStation 1', badge: 'PlayStation 1 (PS1)', color: '#64748b', bg: 'rgba(100, 116, 139, 0.15)', icon: 'PS1' },
+  psp: { name: 'PlayStation Portable', badge: 'PlayStation Portable (PSP)', color: '#3b82f6', bg: 'rgba(59, 130, 246, 0.15)', icon: 'PSP' },
+  psv: { name: 'PlayStation Vita', badge: 'PlayStation Vita (PSV)', color: '#6366f1', bg: 'rgba(99, 102, 241, 0.15)', icon: 'PSV' },
+  psx_psp: { name: 'PSX para PSP', badge: 'PSX para PSP (PSX-PSP)', color: '#475569', bg: 'rgba(71, 85, 105, 0.15)', icon: 'PSX' },
+  x360: { name: 'Xbox 360', badge: 'Xbox 360 (X360)', color: '#107c10', bg: 'rgba(16, 124, 16, 0.15)', icon: 'X360' },
+  xbox: { name: 'Xbox Original', badge: 'Xbox Original (Xbox)', color: '#15803d', bg: 'rgba(21, 128, 61, 0.15)', icon: 'XBOX' },
+  dc: { name: 'Sega Dreamcast', badge: 'Sega Dreamcast (DC)', color: '#f97316', bg: 'rgba(249, 115, 22, 0.15)', icon: 'DC' },
+  wii: { name: 'Nintendo Wii', badge: 'Nintendo Wii (Wii)', color: '#06b6d4', bg: 'rgba(6, 182, 212, 0.15)', icon: 'WII' },
+  wiiu: { name: 'Nintendo Wii U', badge: 'Nintendo Wii U (Wii U)', color: '#0284c7', bg: 'rgba(2, 132, 199, 0.15)', icon: 'WIIU' },
+  gc: { name: 'Nintendo GameCube', badge: 'Nintendo GameCube (GC)', color: '#8b5cf6', bg: 'rgba(139, 92, 246, 0.15)', icon: 'GC' },
+  '3ds': { name: 'Nintendo 3DS', badge: 'Nintendo 3DS (3DS)', color: '#ef4444', bg: 'rgba(239, 68, 68, 0.15)', icon: '3DS' },
+  nds: { name: 'Nintendo DS', badge: 'Nintendo DS (NDS)', color: '#94a3b8', bg: 'rgba(148, 163, 184, 0.15)', icon: 'NDS' },
+  GBA: { name: 'Game Boy Advance', badge: 'Game Boy Advance (GBA)', color: '#7c3aed', bg: 'rgba(124, 58, 237, 0.15)', icon: 'GBA' },
+  N64: { name: 'Nintendo 64', badge: 'Nintendo 64 (N64)', color: '#dc2626', bg: 'rgba(220, 38, 38, 0.15)', icon: 'N64' },
+  SNES: { name: 'Super Nintendo', badge: 'Super Nintendo (SNES)', color: '#a855f7', bg: 'rgba(168, 85, 247, 0.15)', icon: 'SNES' },
+  NES: { name: 'Nintendo NES', badge: 'Nintendo NES (NES)', color: '#b91c1c', bg: 'rgba(185, 28, 28, 0.15)', icon: 'NES' },
+  MAME: { name: 'MAME Arcade', badge: 'MAME Arcade (MAME)', color: '#d97706', bg: 'rgba(217, 119, 6, 0.15)', icon: 'ARC' },
+  'Sega Saturn': { name: 'Sega Saturn', badge: 'Sega Saturn (Saturn)', color: '#2563eb', bg: 'rgba(37, 99, 235, 0.15)', icon: 'SAT' },
+  'Sega Mega Drive/Genesis': { name: 'Sega Mega Drive / Genesis', badge: 'Sega Mega Drive (MD)', color: '#0d9488', bg: 'rgba(13, 148, 136, 0.15)', icon: 'MD' },
+  pc: { name: 'PC / Windows', badge: 'PC / Windows (PC)', color: '#00a4ef', bg: 'rgba(0, 164, 239, 0.15)', icon: 'PC' },
+  windows: { name: 'PC / Windows', badge: 'PC / Windows (PC)', color: '#00a4ef', bg: 'rgba(0, 164, 239, 0.15)', icon: 'PC' },
+  recomp: { name: 'Recomp PC Hub', badge: 'Recomp PC Hub (RECOMP)', color: '#a855f7', bg: 'rgba(168, 85, 247, 0.15)', icon: 'RECOMP' }
 };
 
 const TOP_PILL_PLATFORMS = ['all', 'pc', 'recomp', 'ns', 'ps4', 'ps2', 'ps1', 'ps3', 'x360', 'ps5', 'psp', 'psv', 'dc', 'wii', 'other'];
@@ -87,12 +87,12 @@ const I18N_DICT = {
     btnSyncAllSources: 'Sincronizar Todas as Fontes',
     homeHeroTitle: 'Descubra Sua Próxima Aventura',
     homeHeroSubtitle: 'Obras-primas recomendadas, recompilações nativas da comunidade e clássicos lendários.',
-    homeSurpriseMe: '🎲 Me Surpreenda!',
-    homeHotNow: '🔥 Em Alta Agora',
+    homeSurpriseMe: 'Me Surpreenda!',
+    homeHotNow: 'Em Alta Agora',
     homeHotNowSubtitle: 'Títulos mais populares e ativos da comunidade',
-    homeTopWeek: '🏆 Melhores da Semana',
-    homeTopWeekSubtitle: 'Obras-primas com avaliações máximas (★ 4.8 - 5.0)',
-    homeGamesToBeat: '🎯 Desafios Imperdíveis',
+    homeTopWeek: 'Melhores da Semana',
+    homeTopWeekSubtitle: 'Obras-primas com avaliações máximas (4.8 - 5.0)',
+    homeGamesToBeat: 'Desafios Imperdíveis',
     homeGamesToBeatSubtitle: 'Campanhas lendárias e recompilações nativas para PC',
     homeViewAll: 'Ver no Catálogo →',
     searchPlaceholder: 'Pesquisar títulos, consoles, tags ou formatos (ex: Zelda, GTA, Mario, Switch, PC, ISO)...',
@@ -122,38 +122,38 @@ const I18N_DICT = {
     sortNameDesc: 'Nome: Z → A',
     sortSizeDesc: 'Tamanho: Maior → Menor',
     sortSizeAsc: 'Tamanho: Menor → Maior',
-    btnDownload: '📥 Baixar',
-    btnMagnet: '⚡ Magnet',
+    btnDownload: 'Baixar',
+    btnMagnet: 'Magnet',
     btnDetails: 'Detalhes',
     btnCopyLink: 'Copiar Link',
-    btnInstalled: '✔ Instalado',
+    btnInstalled: 'Instalado',
     modalFileSize: 'TAMANHO DO ARQUIVO',
     modalUploadDate: 'DATA DE UPLOAD',
     modalPlatform: 'PLATAFORMA',
     modalForumLink: 'FÓRUM / INFO OFICIAL',
     modalLinksLabel: 'LINKS DE DOWNLOAD DISPONÍVEIS',
-    modalCopyPrimary: '📋 Copiar Link Principal',
+    modalCopyPrimary: 'Copiar Link Principal',
     modalInfoHash: 'INFO HASH (BTIH)',
-    modalFavBtn: '⭐ Favoritar',
-    modalUnfavBtn: '★ Desfavoritar',
-    modalAddLibrary: '📁 Adicionar à Biblioteca',
-    modalDownloadTorrent: '📥 Baixar Torrent no Launcher',
-    modalDownloadInLauncher: '📥 Baixar no Launcher',
-    modalPlayNow: '▶ Jogar Agora',
-    modalPrimaryDownload: '⚡ Download Principal',
-    installRecompBtn: '⚡ Instalar Recomp com ROM',
+    modalFavBtn: 'Favoritar',
+    modalUnfavBtn: 'Desfavoritar',
+    modalAddLibrary: 'Adicionar à Biblioteca',
+    modalDownloadTorrent: 'Baixar Torrent no Launcher',
+    modalDownloadInLauncher: 'Baixar no Launcher',
+    modalPlayNow: 'Jogar Agora',
+    modalPrimaryDownload: 'Download Principal',
+    installRecompBtn: 'Instalar Recomp com ROM',
     recompStepRom: 'Selecione a ROM / Ficheiro Original do Jogo',
     recompStepDest: 'Pasta de Destino da Instalação',
     recompStartBtn: 'Iniciar Instalação Automatizada do Recomp',
     batchSelected: '{count} jogos selecionados',
-    batchCopyLinks: '📋 Copiar Links Selecionados',
-    batchExportTxt: '💾 Exportar para .txt',
-    batchClear: '✕ Desmarcar',
+    batchCopyLinks: 'Copiar Links Selecionados',
+    batchExportTxt: 'Exportar para .txt',
+    batchClear: 'Desmarcar',
     emptyTitle: 'O Teu Catálogo Está Limpo',
     emptyDesc: 'O AZMEUS opera como um organizador e navegador neutro. Não inclui conteúdos protegidos por direitos de autor por padrão. Podes adicionar repositórios externos em Definições ou ativar o Recomp Hub oficial.',
-    emptyAddNow: '➕ Ativar Recomp Hub',
-    emptyViewAllSources: '⚙️ Gerir Fontes Externas & Definições',
-    browseBtn: '📁 Procurar...',
+    emptyAddNow: 'Ativar Recomp Hub',
+    emptyViewAllSources: 'Gerir Fontes Externas & Definições',
+    browseBtn: 'Procurar...',
     toastTorrentStarted: 'Download do torrent iniciado no AZMEUS!',
     toastLinkCopied: 'Link copiado para a área de transferência!',
     toastFavAdded: 'Jogo adicionado aos favoritos!',
@@ -178,7 +178,7 @@ const I18N_DICT = {
     tabPaste: 'Colar JSON',
     tabSteamGridDB: 'Capas (SteamGridDB)',
     sourcesDescCommunity: 'Fontes oficiais de código aberto e 100% legais disponíveis por padrão:',
-    cfNoticeTitle: 'ℹ️ Como Adicionar Fontes Externas da Comunidade',
+    cfNoticeTitle: 'Como Adicionar Fontes Externas da Comunidade',
     cfNoticeDesc: 'O AZMEUS é um leitor neutro. Podes ligar qualquer repositório JSON fornecido por terceiros ou pela comunidade colando o link público (ex: GitHub raw) na aba "Adicionar por URL" ou arrastando um ficheiro .json para a aba "Importar Arquivo .json".',
     lblSourceUrl: 'URL do Arquivo JSON:',
     lblSourceName: 'Nome da Fonte (opcional):',
@@ -191,11 +191,11 @@ const I18N_DICT = {
     lblPasteName: 'Nome da Fonte:',
     lblPasteContent: 'Conteúdo JSON:',
     btnImportPasted: 'Importar JSON Colado',
-    steamGridTitle: '🖼️ Configuração de Capas dos Jogos (SteamGridDB)',
+    steamGridTitle: 'Configuração de Capas dos Jogos (SteamGridDB)',
     steamGridDesc: 'O AZMEUS utiliza a API do SteamGridDB para obter pôsteres oficiais em alta resolução para jogos de todas as plataformas e consoles.',
-    apiKeyActive: '🟢 Chave Global Ativa & Protegida',
-    btnTestConnection: '🧪 Testar Conexão',
-    keySecurityNotice: '🔒 Proteção de Chave: A chave de API padrão está protegida no servidor backend e nunca é exposta na internet.',
+    apiKeyActive: 'Chave Global Ativa & Protegida',
+    btnTestConnection: 'Testar Conexão',
+    keySecurityNotice: 'Proteção de Chave: A chave de API padrão está protegida no servidor backend e nunca é exposta na internet.',
     lblReplaceKey: 'Substituir Chave de API (Opcional):',
     btnSaveKey: 'Salvar Nova Chave',
     btnResetDefault: 'Restaurar Padrão',
@@ -206,7 +206,7 @@ const I18N_DICT = {
     lblGameTitle: 'Título do Jogo:',
     lblGamePlatform: 'Plataforma:',
     lblGameExe: 'Caminho do Executável (.exe / .bat):',
-    btnBrowse: '📁 Procurar...',
+    btnBrowse: 'Procurar...',
     hintGameExe: 'Informe o caminho completo do executável ou arquivo principal do jogo no seu Windows.',
     lblGameWorkdir: 'Diretório de Trabalho (Working Directory):',
     lblGameArgs: 'Argumentos de Inicialização:',
@@ -229,8 +229,8 @@ const I18N_DICT = {
     lblSteamGridKey: 'Chave de API SteamGridDB:',
     hintSteamGridKey: 'Insira a sua chave gratuita do SteamGridDB ou deixe em branco para usar o fallback automático da Steam Store.',
     hintBackup: 'Exporte ou restaure todos os seus dados da biblioteca, favoritos e fontes cadastradas:',
-    btnExportBackup: '💾 Exportar Backup Completo (.json)',
-    btnImportBackup: '📂 Importar / Restaurar Backup',
+    btnExportBackup: 'Exportar Backup Completo (.json)',
+    btnImportBackup: 'Importar / Restaurar Backup',
     btnSavePreferences: 'Salvar Preferências',
     filtersTitle: 'Filtros',
     back: 'Voltar',
@@ -261,33 +261,33 @@ const I18N_DICT = {
     lblTabCloudSaves: 'Cloud Saves',
     lblTabAchievements: 'Conquistas',
     lblTabSettingsFolder: 'Definições & Pasta',
-    lblRecompAvailBadge: '⚡ PC RECOMP DISPONÍVEL',
+    lblRecompAvailBadge: 'PC RECOMP DISPONÍVEL',
     lblRecompAvailTitle: 'Versão Recompilada Nativa para PC',
     lblRecompAvailDesc: 'Execute nativamente no Windows a 60+ FPS com suporte a ecrã panorâmico Ultrawide, texturas HD e sem necessitar de emulador!',
-    lblRecompAvailBtn: '⚡ Executar PC Recomp',
+    lblRecompAvailBtn: 'Executar PC Recomp',
     lblSourcesVersions: 'FONTES & VERSÕES DISPONÍVEIS',
     lblSourcesPickHint: 'Selecione a versão/repack desejada para download',
     lblHltbMain: 'HISTÓRIA PRINCIPAL',
     lblHltbExtra: 'HISTÓRIA + EXTRAS',
     lblHltbComp: '100% COMPLETIONIST',
-    lblSavesHeader: '💾 GESTÃO DE SAVES & BACKUP LOCAL / GOOGLE DRIVE',
+    lblSavesHeader: 'GESTÃO DE SAVES & BACKUP LOCAL / GOOGLE DRIVE',
     lblSaveFolder: 'Pasta de Saves:',
     lblCloudAccount: 'Conta Google Drive / Cloud:',
-    lblCreateSnapshot: '💾 Criar Snapshot Local',
-    lblSyncGoogleDrive: '☁️ Sincronizar Google Drive',
-    lblRestoreSnapshot: '⏮️ Restaurar Último Save',
+    lblCreateSnapshot: 'Criar Snapshot Local',
+    lblSyncGoogleDrive: 'Sincronizar Google Drive',
+    lblRestoreSnapshot: 'Restaurar Último Save',
     lblRecompSetupTitle: 'Assistente de Recomp',
     lblRecompInstallTitle: 'Instalar Jogo Recomp',
-    lblBrowseRom: '📁 Procurar ROM...',
-    lblChange: '📁 Alterar...',
-    lblPKGHaveFile: '📦 Tem um ficheiro .PKG? Descompactar PKG',
+    lblBrowseRom: 'Procurar ROM...',
+    lblChange: 'Alterar...',
+    lblPKGHaveFile: 'Tem um ficheiro .PKG? Descompactar PKG',
     lblPKGHint: 'Descompacte ficheiros .PKG de PS4 diretamente aqui sem sair da app',
-    lblPKGPanelTitle: '📦 Descompactador Nativo PS4 (.PKG)',
-    lblPKGSelectBtn: '📄 Selecionar .PKG',
-    lblPKGDestBtn: '📁 Destino',
-    lblPKGStartBtn: '⚡ Descompactar .PKG Agora',
-    lblPKGUseBtn: '✅ Usar Pasta no Recomp',
-    lblPKGOpenBtn: '📂 Abrir Pasta',
+    lblPKGPanelTitle: 'Descompactador Nativo PS4 (.PKG)',
+    lblPKGSelectBtn: 'Selecionar .PKG',
+    lblPKGDestBtn: 'Destino',
+    lblPKGStartBtn: 'Descompactar .PKG Agora',
+    lblPKGUseBtn: 'Usar Pasta no Recomp',
+    lblPKGOpenBtn: 'Abrir Pasta',
     lblProfSubtitle: 'Estatísticas de gameplay, login de utilizador, conquistas desbloqueadas e sincronização de saves na nuvem.',
     lblTabMyProfile: 'Meu Perfil',
     lblTabAuth: 'Entrar / Criar Conta',
@@ -295,20 +295,20 @@ const I18N_DICT = {
     lblTabGDriveCloud: 'Google Drive Cloud',
     lblCloudTitle: 'Google Drive Cloud Saves (Multi-Contas)',
     lblCloudDesc: 'Inicie sessão com a sua conta Google através da app — o AZMEUS cria e gere automaticamente a pasta Azmeus/Saves/<Nome do jogo>/ no seu Drive. Pode adicionar várias contas e desconectar quando quiser.',
-    lblCloudGoogleBtn: '🔑 Iniciar Sessão com Google',
+    lblCloudGoogleBtn: 'Iniciar Sessão com Google',
     lblCloudAdvanced: 'Opções avançadas (Pasta local / OAuth próprio)',
-    lblCloudLocalBtn: '📁 + Pasta Cloud Local',
-    lblCloudOAuthBtn: '⚙️ Credenciais OAuth',
+    lblCloudLocalBtn: '+ Pasta Cloud Local',
+    lblCloudOAuthBtn: 'Credenciais OAuth',
     lblCloudPrefsTitle: 'Proteção & Automação de Saves',
     lblCloudAutoExit: 'Auto-Sync ao fechar o jogo',
     lblCloudExcludeTemp: 'Excluir caches & logs temporários',
-    lblCloudSyncAll: '☁️ Sincronizar Todos os Saves Agora',
-    lblCloudOpenFolder: '📂 Abrir Pasta Local de Snapshots',
+    lblCloudSyncAll: 'Sincronizar Todos os Saves Agora',
+    lblCloudOpenFolder: 'Abrir Pasta Local de Snapshots',
     lblClose: 'Fechar',
-    lblArtGrid: '🖼️ Capa (Grid)',
-    lblArtHero: '🌅 Banner (Hero)',
-    lblArtLogo: '✨ Logótipo (Logo)',
-    lblArtIcon: '🎯 Ícone (Icon)',
+    lblArtGrid: 'Capa (Grid)',
+    lblArtHero: 'Banner (Hero)',
+    lblArtLogo: 'Logótipo (Logo)',
+    lblArtIcon: 'Ícone (Icon)',
     lblConfirmTitle: 'Confirmar Ação',
     lblConfirmNo: 'Não',
     lblConfirmYes: 'Sim',
@@ -334,12 +334,12 @@ const I18N_DICT = {
     btnSyncAllSources: 'Sync All Sources',
     homeHeroTitle: 'Find Your Next Great Adventure',
     homeHeroSubtitle: 'Handpicked masterworks, native community recompilations, and timeless classics.',
-    homeSurpriseMe: '🎲 Surprise Me!',
-    homeHotNow: '🔥 Hot Now',
+    homeSurpriseMe: 'Surprise Me!',
+    homeHotNow: 'Hot Now',
     homeHotNowSubtitle: 'Most active & trending titles right now',
-    homeTopWeek: '🏆 Top Games of the Week',
-    homeTopWeekSubtitle: 'Critically acclaimed masterworks & highest community ratings (★ 4.8 - 5.0)',
-    homeGamesToBeat: '🎯 Games to Beat',
+    homeTopWeek: 'Top Games of the Week',
+    homeTopWeekSubtitle: 'Critically acclaimed masterworks & highest community ratings (4.8 - 5.0)',
+    homeGamesToBeat: 'Games to Beat',
     homeGamesToBeatSubtitle: 'Legendary story campaigns & community PC recompilations',
     homeViewAll: 'View in Catalogue →',
     searchPlaceholder: 'Search titles, consoles, tags or formats (e.g. Zelda, GTA, Mario, Switch, PC, ISO)...',
@@ -369,38 +369,38 @@ const I18N_DICT = {
     sortNameDesc: 'Name: Z → A',
     sortSizeDesc: 'Size: Largest → Smallest',
     sortSizeAsc: 'Size: Smallest → Largest',
-    btnDownload: '📥 Download',
-    btnMagnet: '⚡ Magnet',
+    btnDownload: 'Download',
+    btnMagnet: 'Magnet',
     btnDetails: 'Details',
     btnCopyLink: 'Copy Link',
-    btnInstalled: '✔ Installed',
+    btnInstalled: 'Installed',
     modalFileSize: 'FILE SIZE',
     modalUploadDate: 'UPLOAD DATE',
     modalPlatform: 'PLATFORM',
     modalForumLink: 'FORUM / OFFICIAL INFO',
     modalLinksLabel: 'AVAILABLE DOWNLOAD LINKS',
-    modalCopyPrimary: '📋 Copy Primary Link',
+    modalCopyPrimary: 'Copy Primary Link',
     modalInfoHash: 'INFO HASH (BTIH)',
-    modalFavBtn: '⭐ Favorite',
-    modalUnfavBtn: '★ Unfavorite',
-    modalAddLibrary: '📁 Add to Library',
-    modalDownloadTorrent: '📥 Download Torrent in Launcher',
-    modalDownloadInLauncher: '📥 Download in Launcher',
-    modalPlayNow: '▶ Play Now',
-    modalPrimaryDownload: '⚡ Primary Download',
-    installRecompBtn: '⚡ Install Recomp with ROM',
+    modalFavBtn: 'Favorite',
+    modalUnfavBtn: 'Unfavorite',
+    modalAddLibrary: 'Add to Library',
+    modalDownloadTorrent: 'Download Torrent in Launcher',
+    modalDownloadInLauncher: 'Download in Launcher',
+    modalPlayNow: 'Play Now',
+    modalPrimaryDownload: 'Primary Download',
+    installRecompBtn: 'Install Recomp with ROM',
     recompStepRom: 'Select Your Original Game ROM / File',
     recompStepDest: 'Install Destination Folder',
     recompStartBtn: 'Start Automated Recomp Installation',
     batchSelected: '{count} games selected',
-    batchCopyLinks: '📋 Copy Selected Links',
-    batchExportTxt: '💾 Export to .txt',
-    batchClear: '✕ Deselect',
+    batchCopyLinks: 'Copy Selected Links',
+    batchExportTxt: 'Export to .txt',
+    batchClear: 'Deselect',
     emptyTitle: 'Your Catalog is Clean',
     emptyDesc: 'AZMEUS operates as a neutral organizer and launcher. It does not include pre-bundled copyrighted catalogs. Add external community repositories in Settings or enable the official Recomp Hub.',
-    emptyAddNow: '➕ Enable Recomp Hub',
-    emptyViewAllSources: '⚙️ Manage External Sources & Settings',
-    browseBtn: '📁 Browse...',
+    emptyAddNow: 'Enable Recomp Hub',
+    emptyViewAllSources: 'Manage External Sources & Settings',
+    browseBtn: 'Browse...',
     toastTorrentStarted: 'Torrent download started in AZMEUS!',
     toastLinkCopied: 'Link copied to clipboard!',
     toastFavAdded: 'Game added to favorites!',
@@ -425,7 +425,7 @@ const I18N_DICT = {
     tabPaste: 'Paste JSON',
     tabSteamGridDB: 'Covers (SteamGridDB)',
     sourcesDescCommunity: 'Official 100% legal open-source repositories available by default:',
-    cfNoticeTitle: 'ℹ️ Adding External Community Repositories',
+    cfNoticeTitle: 'Adding External Community Repositories',
     cfNoticeDesc: 'AZMEUS operates as a neutral client reader. You can connect any third-party or community-hosted JSON catalog by pasting the public URL (e.g. GitHub raw) in the "Add by URL" tab or importing a .json file.',
     lblSourceUrl: 'JSON File URL:',
     lblSourceName: 'Source Name (optional):',
@@ -438,11 +438,11 @@ const I18N_DICT = {
     lblPasteName: 'Source Name:',
     lblPasteContent: 'JSON Content:',
     btnImportPasted: 'Import Pasted JSON',
-    steamGridTitle: '🖼️ Game Covers & Artwork (SteamGridDB)',
+    steamGridTitle: 'Game Covers & Artwork (SteamGridDB)',
     steamGridDesc: 'AZMEUS uses the SteamGridDB API to fetch high-resolution posters for games across all consoles (with automatic fallback to Steam Store).',
-    apiKeyActive: '🟢 Active & Protected Key',
-    btnTestConnection: '🧪 Test Connection',
-    keySecurityNotice: '🔒 Key Security: The default API key is securely protected on the local backend server and never exposed to the public internet.',
+    apiKeyActive: 'Active & Protected Key',
+    btnTestConnection: 'Test Connection',
+    keySecurityNotice: 'Key Security: The default API key is securely protected on the local backend server and never exposed to the public internet.',
     lblReplaceKey: 'Override API Key (Optional):',
     btnSaveKey: 'Save Key',
     btnResetDefault: 'Restore Default',
@@ -453,7 +453,7 @@ const I18N_DICT = {
     lblGameTitle: 'Game Title:',
     lblGamePlatform: 'Platform:',
     lblGameExe: 'Executable Path (.exe / .bat):',
-    btnBrowse: '📁 Browse...',
+    btnBrowse: 'Browse...',
     hintGameExe: 'Provide the full path to the game executable or main file on Windows.',
     lblGameWorkdir: 'Working Directory:',
     lblGameArgs: 'Launch Arguments:',
@@ -476,8 +476,8 @@ const I18N_DICT = {
     lblSteamGridKey: 'SteamGridDB API Key:',
     hintSteamGridKey: 'Enter your free SteamGridDB API key or leave blank to use automatic Steam Store fallback.',
     hintBackup: 'Export or restore all your library data, favorites, and registered sources:',
-    btnExportBackup: '💾 Export Full Backup (.json)',
-    btnImportBackup: '📂 Import / Restore Backup',
+    btnExportBackup: 'Export Full Backup (.json)',
+    btnImportBackup: 'Import / Restore Backup',
     btnSavePreferences: 'Save Preferences',
     filtersTitle: 'Filters',
     back: 'Back',
@@ -508,33 +508,33 @@ const I18N_DICT = {
     lblTabCloudSaves: 'Cloud Saves',
     lblTabAchievements: 'Achievements',
     lblTabSettingsFolder: 'Settings & Folder',
-    lblRecompAvailBadge: '⚡ PC RECOMP AVAILABLE',
+    lblRecompAvailBadge: 'PC RECOMP AVAILABLE',
     lblRecompAvailTitle: 'Native PC Recompiled Edition',
     lblRecompAvailDesc: 'Run natively on Windows at 60+ FPS with Ultrawide support, HD textures and no emulator required!',
-    lblRecompAvailBtn: '⚡ Launch PC Recomp',
+    lblRecompAvailBtn: 'Launch PC Recomp',
     lblSourcesVersions: 'AVAILABLE SOURCES & RELEASES',
     lblSourcesPickHint: 'Select the release/repack you want to download',
     lblHltbMain: 'MAIN STORY',
     lblHltbExtra: 'MAIN + EXTRAS',
     lblHltbComp: '100% COMPLETIONIST',
-    lblSavesHeader: '💾 SAVE MANAGEMENT & LOCAL / GOOGLE DRIVE BACKUP',
+    lblSavesHeader: 'SAVE MANAGEMENT & LOCAL / GOOGLE DRIVE BACKUP',
     lblSaveFolder: 'Save Folder:',
     lblCloudAccount: 'Google Drive / Cloud Account:',
-    lblCreateSnapshot: '💾 Create Local Snapshot',
-    lblSyncGoogleDrive: '☁️ Sync Google Drive',
-    lblRestoreSnapshot: '⏮️ Restore Last Save',
+    lblCreateSnapshot: 'Create Local Snapshot',
+    lblSyncGoogleDrive: 'Sync Google Drive',
+    lblRestoreSnapshot: 'Restore Last Save',
     lblRecompSetupTitle: 'Recomp Setup Wizard',
     lblRecompInstallTitle: 'Install Recomp Game',
-    lblBrowseRom: '📁 Browse ROM...',
-    lblChange: '📁 Change...',
-    lblPKGHaveFile: '📦 Have a .PKG file? Unpack PKG',
+    lblBrowseRom: 'Browse ROM...',
+    lblChange: 'Change...',
+    lblPKGHaveFile: 'Have a .PKG file? Unpack PKG',
     lblPKGHint: 'Unpack PS4 .PKG files directly here inside the app',
-    lblPKGPanelTitle: '📦 Native PS4 Unpacker (.PKG)',
-    lblPKGSelectBtn: '📄 Select .PKG',
-    lblPKGDestBtn: '📁 Destination',
-    lblPKGStartBtn: '⚡ Unpack .PKG Now',
-    lblPKGUseBtn: '✅ Use Folder in Recomp',
-    lblPKGOpenBtn: '📂 Open Folder',
+    lblPKGPanelTitle: 'Native PS4 Unpacker (.PKG)',
+    lblPKGSelectBtn: 'Select .PKG',
+    lblPKGDestBtn: 'Destination',
+    lblPKGStartBtn: 'Unpack .PKG Now',
+    lblPKGUseBtn: 'Use Folder in Recomp',
+    lblPKGOpenBtn: 'Open Folder',
     lblProfSubtitle: 'Gameplay stats, user login, unlocked achievements and cloud save synchronization.',
     lblTabMyProfile: 'My Profile',
     lblTabAuth: 'Sign In / Register',
@@ -542,20 +542,20 @@ const I18N_DICT = {
     lblTabGDriveCloud: 'Google Drive Cloud',
     lblCloudTitle: 'Google Drive Cloud Saves (Multi-Account)',
     lblCloudDesc: 'Sign in with your Google account inside the app — AZMEUS automatically creates and manages Azmeus/Saves/<Game Name>/ in your Drive. Add multiple accounts and disconnect anytime.',
-    lblCloudGoogleBtn: '🔑 Sign in with Google',
+    lblCloudGoogleBtn: 'Sign in with Google',
     lblCloudAdvanced: 'Advanced options (Local folder / Custom OAuth)',
-    lblCloudLocalBtn: '📁 + Local Cloud Folder',
-    lblCloudOAuthBtn: '⚙️ OAuth Credentials',
+    lblCloudLocalBtn: '+ Local Cloud Folder',
+    lblCloudOAuthBtn: 'OAuth Credentials',
     lblCloudPrefsTitle: 'Save Protection & Automation',
     lblCloudAutoExit: 'Auto-Sync on game exit',
     lblCloudExcludeTemp: 'Exclude temp caches & logs',
-    lblCloudSyncAll: '☁️ Sync All Saves Now',
-    lblCloudOpenFolder: '📂 Open Local Snapshots Folder',
+    lblCloudSyncAll: 'Sync All Saves Now',
+    lblCloudOpenFolder: 'Open Local Snapshots Folder',
     lblClose: 'Close',
-    lblArtGrid: '🖼️ Cover (Grid)',
-    lblArtHero: '🌅 Banner (Hero)',
-    lblArtLogo: '✨ Logo',
-    lblArtIcon: '🎯 Icon',
+    lblArtGrid: 'Cover (Grid)',
+    lblArtHero: 'Banner (Hero)',
+    lblArtLogo: 'Logo',
+    lblArtIcon: 'Icon',
     lblConfirmTitle: 'Confirm Action',
     lblConfirmNo: 'No',
     lblConfirmYes: 'Yes',
@@ -768,7 +768,7 @@ class GameLinkerApp {
 
 GameLinkerApp.prototype.init = async function() {
     this.initSplashScreen();
-    this.applyTheme(this.settings?.theme || 'oled');
+    this.applyTheme(this.settings?.theme || 'azmeus-v2');
     this.initTitlebar();
     this.setupCoverObserver();
     this.bindEvents();
@@ -779,6 +779,7 @@ GameLinkerApp.prototype.init = async function() {
     this.setLanguage(this.currentLang);
     this.startTorrentPolling();
     this.startDirectDownloadPolling();
+    this.startGlobalLiveSpeedLoop?.();
 
     // Sincronizar botões de modo de visualização (Grelha vs Lista)
     if (this.viewMode === 'list') {
@@ -806,6 +807,7 @@ GameLinkerApp.prototype.init = async function() {
       ]);
       await this.loadData().catch(err => console.warn('[Boot] loadData warning:', err));
       this.renderSidebarLibraryList?.();
+      this.refreshDiskSpaceWidget?.();
       if (this.clientCoverCache.size === 0 && this.clientHeroCache.size === 0 && this.clientLogoCache.size === 0) {
         setTimeout(() => { this.preloadCoversCache().catch(() => {}); }, 1200);
       }
@@ -1609,7 +1611,47 @@ GameLinkerApp.prototype.bindEvents = function() {
     });
 
     if (this.dom.btnResetFilters) {
-      this.dom.btnResetFilters.addEventListener('click', () => this.resetAllFilters());
+      this.dom.btnResetFilters.addEventListener('click', () => {
+        this.catalogQuickChip = 'all';
+        document.querySelectorAll('.catalog-qchip').forEach(c => c.classList.toggle('active', c.dataset.qchip === 'all'));
+        this.resetAllFilters();
+      });
+    }
+
+    const qchipsWrap = document.getElementById('catalog-quick-chips');
+    if (qchipsWrap) {
+      qchipsWrap.addEventListener('click', (e) => {
+        const chip = e.target.closest('.catalog-qchip');
+        if (!chip) return;
+        qchipsWrap.querySelectorAll('.catalog-qchip').forEach(c => c.classList.remove('active'));
+        chip.classList.add('active');
+        const mode = chip.dataset.qchip || 'all';
+        this.catalogQuickChip = mode;
+        if (mode === 'all') {
+          this.resetAllFilters();
+          return;
+        }
+        if (mode === 'installed') {
+          if (this.dom.platformSelect) this.dom.platformSelect.value = 'all';
+          this.currentPlatform = 'all';
+          this.applyFiltersAndSort();
+        } else if (mode === 'recomp') {
+          if (this.dom.platformSelect) this.dom.platformSelect.value = 'recomp';
+          this.currentPlatform = 'recomp';
+          this.applyFiltersAndSort();
+        } else if (mode === 'controller') {
+          if (this.dom.platformSelect) this.dom.platformSelect.value = 'all';
+          this.currentPlatform = 'all';
+          this.applyFiltersAndSort();
+        } else if (mode === 'recent') {
+          if (this.dom.yearMinRange) this.dom.yearMinRange.value = '2024';
+          if (this.dom.yearMaxRange) this.dom.yearMaxRange.value = '2026';
+          this.minYear = 2024;
+          this.maxYear = 2026;
+          if (this.dom.yearRangeDisplay) this.dom.yearRangeDisplay.textContent = '2024 - 2026';
+          this.applyFiltersAndSort();
+        }
+      });
     }
 
     if (this.dom.genreSelect) {
@@ -1695,6 +1737,7 @@ GameLinkerApp.prototype.bindEvents = function() {
         this.render();
       }
     };
+    this.setViewMode = setViewMode;
 
     this.dom.btnViewGrid.addEventListener('click', () => setViewMode('grid'));
     this.dom.btnViewList.addEventListener('click', () => setViewMode('list'));
@@ -2208,7 +2251,7 @@ GameLinkerApp.prototype.bindEvents = function() {
         if (fillEl) fillEl.style.width = '10%';
         if (spinnerEl) {
           spinnerEl.classList.add('recomp-spinner');
-          spinnerEl.textContent = '⚙️';
+          spinnerEl.innerHTML = azIcon('cpu', 20);
         }
 
         try {
@@ -2236,9 +2279,9 @@ GameLinkerApp.prototype.bindEvents = function() {
           if (data.ready || data.status === 'completed') {
             if (spinnerEl) {
               spinnerEl.classList.remove('recomp-spinner');
-              spinnerEl.textContent = '✅';
+              spinnerEl.innerHTML = azIcon('check', 20);
             }
-            if (phaseEl) phaseEl.textContent = isEn ? 'Recomp ready to play! ⚡' : 'Recomp pronto para jogar! ⚡';
+            if (phaseEl) phaseEl.textContent = isEn ? 'Recomp ready to play!' : 'Recomp pronto para jogar!';
             if (detailsEl) detailsEl.textContent = isEn ? 'Executable registered and ready.' : 'Executável configurado e pronto.';
             if (pctEl) pctEl.textContent = '100%';
             if (fillEl) fillEl.style.width = '100%';
@@ -2271,7 +2314,7 @@ GameLinkerApp.prototype.bindEvents = function() {
           if (phaseEl) phaseEl.textContent = isEn ? 'Installation Error' : 'Erro na Instalação';
           if (detailsEl) detailsEl.textContent = err.message;
           recompStartBtn.disabled = false;
-          recompStartBtn.innerHTML = `⚡ <span>${isEn ? 'Retry Installation' : 'Tentar Novamente'}</span>`;
+          recompStartBtn.innerHTML = `${azIcon('zap', 14)} <span>${isEn ? 'Retry Installation' : 'Tentar Novamente'}</span>`;
           this.showToast(err.message, 'error');
         }
       });
@@ -2549,7 +2592,7 @@ GameLinkerApp.prototype.initTauriListeners = async function() {
           const payload = event.payload || {};
           const { sessionId, installationId } = payload;
           if (installationId) this.runningSessions.set(installationId, sessionId);
-          this.showToast('Jogo em execução no Windows! 🚀', 'success');
+          this.showToast('Jogo em execução no Windows!', 'success');
           if (this.currentView === 'library') this.renderLibraryView();
         });
 
@@ -2602,6 +2645,7 @@ GameLinkerApp.prototype.initTauriListeners = async function() {
             // Não reverter um download pausado quando chega um evento de progresso atrasado.
             if (task.status !== 'paused') task.status = 'downloading';
             this.updateDownloadsBadge();
+            this.updateLiveNetworkMetrics?.(false);
             if (this.currentView === 'downloads') this.updateDownloadCardDOM(task);
           }
         });
@@ -2616,7 +2660,7 @@ GameLinkerApp.prototype.initTauriListeners = async function() {
             if (p.filePath) task.file_path = p.filePath;
             this.updateDownloadsBadge();
             if (this.currentView === 'downloads') this.renderDownloadsView();
-            this.showToast(`Download de "${task.title}" concluído com sucesso! 🎮`, 'success');
+            this.showToast(`Download de "${task.title}" concluído com sucesso!`, 'success');
             this.handlePostDownloadCompleted(task);
           }
         });
@@ -2687,7 +2731,12 @@ GameLinkerApp.prototype.switchView = function(viewName) {
     const isEn = this.currentLang === 'en-US';
 
     if (this.dom.resultsSummary) {
-      if (viewName === 'home') {
+      const catalogQuickBar = document.getElementById('catalog-quick-bar');
+    if (catalogQuickBar) {
+      catalogQuickBar.classList.toggle('hidden', viewName !== 'catalog');
+    }
+
+    if (viewName === 'home') {
         const total = (this.allGames || []).length;
         this.dom.resultsSummary.textContent = isEn ? `${total.toLocaleString('en-US')} games available` : `${total.toLocaleString('pt-BR')} jogos disponíveis`;
       } else if (viewName === 'library') {
@@ -2716,6 +2765,11 @@ GameLinkerApp.prototype.switchView = function(viewName) {
       }
       const group = this.dom.searchInput.closest('.search-input-group');
       if (group) group.classList.toggle('has-text', hasText);
+    }
+
+    const catalogQuickBar = document.getElementById('catalog-quick-bar');
+    if (catalogQuickBar) {
+      catalogQuickBar.classList.toggle('hidden', viewName !== 'catalog');
     }
 
     if (viewName === 'home') {
@@ -2806,7 +2860,7 @@ GameLinkerApp.prototype.launchGame = async function(installationId) {
 
     if (window.__TAURI__ && window.__TAURI__.core) {
       try {
-        this.showToast(`Iniciando ${inst.title}... 🚀`, 'info');
+        this.showToast(`Iniciando ${inst.title}...`, 'info');
         await this.autoSyncGameSaveBeforeLaunch(inst);
         const session = await window.__TAURI__.core.invoke('launch_game', {
           id: installationId,
@@ -2820,7 +2874,7 @@ GameLinkerApp.prototype.launchGame = async function(installationId) {
       }
     } else {
       try {
-        this.showToast(`Iniciando ${inst.title}... 🚀`, 'info');
+        this.showToast(`Iniciando ${inst.title}...`, 'info');
         await this.autoSyncGameSaveBeforeLaunch(inst);
         const res = await apiFetch('/api/library/launch', {
           method: 'POST',
@@ -2901,7 +2955,7 @@ GameLinkerApp.prototype.killGame = async function(installationId) {
           if (data.hasNew && Array.isArray(data.newlyUnlocked)) {
             data.newlyUnlocked.forEach(a => {
               if (typeof this.playAchievementChime === 'function') this.playAchievementChime();
-              this.showToast(`🏆 Conquista Desbloqueada: ${a.displayName || a.name}! (+${a.xp || 50} XP)`, 'success');
+              this.showToast(`Conquista Desbloqueada: ${a.displayName || a.name}! (+${a.xp || 50} XP)`, 'success');
             });
             if (typeof this.updateProfileTopbarUI === 'function') this.updateProfileTopbarUI();
             if (this.modalAchievements && inst.title === this.activeModalGame?.title) {
@@ -2930,7 +2984,7 @@ GameLinkerApp.prototype.killGame = async function(installationId) {
       const effectiveMode = (mode === 'startup' && isDirty) ? 'push' : mode;
       const prefs = {
         language: this.settings?.language || this.currentLang || 'pt-BR',
-        theme: this.settings?.theme || 'oled',
+        theme: this.settings?.theme || 'azmeus-v2',
         closeOnLaunch: !!this.settings?.closeOnLaunch,
         autoExtract: this.settings?.autoExtract !== false,
         neverSeed: !!this.settings?.neverSeed,
@@ -3005,7 +3059,7 @@ GameLinkerApp.prototype.killGame = async function(installationId) {
       const syncData = await syncRes.json().catch(() => ({}));
       if (syncData.success && syncData.pulled > 0) {
         const isEn = this.currentLang === 'en-US';
-        this.showToast(isEn ? `☁️ Save for "${inst.title}" downloaded from cloud before launch!` : `☁️ Save de "${inst.title}" transferido da nuvem antes de iniciar!`, 'success');
+        this.showToast(isEn ? `Save for "${inst.title}" downloaded from cloud before launch!` : `Save de "${inst.title}" transferido da nuvem antes de iniciar!`, 'success');
       }
     } catch {}
   };
@@ -3044,7 +3098,7 @@ GameLinkerApp.prototype.killGame = async function(installationId) {
       const syncData = await syncRes.json().catch(() => ({}));
       if (syncData.success && syncData.pushed > 0) {
         const isEn = this.currentLang === 'en-US';
-        this.showToast(isEn ? `☁️ Save for "${inst.title}" synced to cloud!` : `☁️ Save de "${inst.title}" sincronizado na nuvem!`, 'success');
+        this.showToast(isEn ? `Save for "${inst.title}" synced to cloud!` : `Save de "${inst.title}" sincronizado na nuvem!`, 'success');
       }
     } catch {}
   };
@@ -3059,7 +3113,7 @@ GameLinkerApp.prototype.killGame = async function(installationId) {
       const data = await res.json();
       if (data.newlyUnlocked && data.newlyUnlocked.length > 0) {
         if (typeof this.playAchievementChime === 'function') this.playAchievementChime();
-        this.showToast(`🏆 ${data.newlyUnlocked.length} Conquista(s) Sincronizada(s) no encerramento do jogo!`, 'success');
+        this.showToast(`${data.newlyUnlocked.length} Conquista(s) Sincronizada(s) no encerramento do jogo!`, 'success');
         if (typeof this.updateProfileTopbarUI === 'function') this.updateProfileTopbarUI();
       }
     } catch {}
@@ -3119,13 +3173,13 @@ GameLinkerApp.prototype.startRunningSessionsMonitor = function() {
               const mins = Math.floor(session.elapsedSeconds / 60);
               const secs = session.elapsedSeconds % 60;
               const timeStr = `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
-              playBtn.innerHTML = `<span>🟢 ${isEn ? 'Running' : 'Em Execução'} (${timeStr})</span>`;
+              playBtn.innerHTML = `<span class="status-dot-sm running"></span> <span>${isEn ? 'Running' : 'Em Execução'} (${timeStr})</span>`;
               playBtn.classList.remove('hidden');
               playBtn.classList.add('btn-running');
             } else {
               playBtn.classList.remove('btn-running');
               if (this.isGameInstalled(this.activeModalGame)) {
-                playBtn.innerHTML = `<span>▶ ${isEn ? 'Play Now' : 'Jogar Agora'}</span>`;
+                playBtn.innerHTML = `${azIcon('play', 14)} <span>${isEn ? 'Play Now' : 'Jogar Agora'}</span>`;
                 playBtn.classList.remove('hidden');
               }
             }
@@ -3147,13 +3201,41 @@ GameLinkerApp.prototype.startRunningSessionsMonitor = function() {
     checkStatus();
   }
 
+GameLinkerApp.prototype.refreshDiskSpaceWidget = async function() {
+    try {
+      const res = await apiFetch('/api/disk-space');
+      if (!res.ok) return;
+      const data = await res.json();
+      const lblEl = document.getElementById('sidebar-disk-label');
+      const freeEl = document.getElementById('sidebar-disk-free');
+      const fillEl = document.getElementById('sidebar-disk-fill');
+      if (lblEl && data.drive) lblEl.textContent = data.drive;
+      if (freeEl && data.freeBytes > 0) {
+        const gb = data.freeBytes / (1024 * 1024 * 1024);
+        const label = gb >= 1024 ? `${(gb / 1024).toFixed(2)} TB free` : `${Math.round(gb)} GB free`;
+        freeEl.textContent = label;
+      }
+      if (fillEl && typeof data.usedPct === 'number') {
+        fillEl.style.width = `${Math.max(5, Math.min(100, data.usedPct))}%`;
+      }
+    } catch {}
+  }
+
 GameLinkerApp.prototype.applyTheme = function(themeName) {
-    const allowed = new Set(['oled', 'obsidian', 'neon-violet']);
-    const chosen = allowed.has(themeName) ? themeName : 'oled';
-    if (chosen === 'oled') {
+    const allowed = new Set(['azmeus-v2', 'first-design', 'obsidian', 'neon-violet']);
+    // Migrate legacy 'oled' default to the new principal design ('azmeus-v2')
+    const normalized = themeName === 'oled' ? 'azmeus-v2' : themeName;
+    const chosen = allowed.has(normalized) ? normalized : 'azmeus-v2';
+    if (chosen === 'azmeus-v2') {
       document.body.removeAttribute('data-theme');
     } else {
       document.body.setAttribute('data-theme', chosen);
+    }
+    if (window.__AZMEUS_BOOTED__) {
+      if (this.currentView === 'home') this.renderHomeView?.();
+      else if (this.currentView === 'catalog') this.render?.();
+      else if (this.currentView === 'library') this.renderLibraryView?.();
+      else if (this.currentView === 'downloads') this.renderDownloadsView?.();
     }
   }
 
@@ -3473,8 +3555,8 @@ GameLinkerApp.prototype.processUploadedFiles = async function(fileList) {
       if (importedCount > 0) {
         updateUploadProgressUI(
           isEn
-            ? `✓ Finished! ${importedCount}/${jsonFiles.length} JSON file(s) imported.`
-            : `✓ Concluído! ${importedCount}/${jsonFiles.length} ficheiro(s) JSON importado(s).`,
+            ? `Finished! ${importedCount}/${jsonFiles.length} JSON file(s) imported.`
+            : `Concluído! ${importedCount}/${jsonFiles.length} ficheiro(s) JSON importado(s).`,
           100,
           true
         );
@@ -3639,6 +3721,55 @@ GameLinkerApp.prototype.downloadTextFile = function(content, fileName) {
     document.body.removeChild(a);
     URL.revokeObjectURL(url);
   }
+
+// Shared Lucide-style SVG icon library (zero-emoji UI standard, stroke-width 1.75)
+const AZ_ICON_PATHS = {
+  home: '<path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/>',
+  compass: '<circle cx="12" cy="12" r="10"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/>',
+  library: '<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/>',
+  download: '<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/>',
+  settings: '<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>',
+  refresh: '<polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/>',
+  search: '<circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>',
+  gamepad: '<rect x="2" y="6" width="20" height="12" rx="3"/><line x1="6" y1="12" x2="10" y2="12"/><line x1="8" y1="10" x2="8" y2="14"/><circle cx="15" cy="11" r="1"/><circle cx="18" cy="13" r="1"/>',
+  grid: '<rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/>',
+  list: '<line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/>',
+  play: '<polygon points="6 3 20 12 6 21 6 3"/>',
+  pause: '<rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/>',
+  folder: '<path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/>',
+  sliders: '<line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/><line x1="1" y1="14" x2="7" y2="14"/><line x1="9" y1="8" x2="15" y2="8"/><line x1="17" y1="16" x2="23" y2="16"/>',
+  trophy: '<path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/>',
+  heart: '<path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/>',
+  plus: '<line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/>',
+  arrowLeft: '<line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/>',
+  close: '<line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>',
+  check: '<polyline points="20 6 9 17 4 12"/>',
+  cpu: '<rect x="4" y="4" width="16" height="16" rx="2"/><rect x="9" y="9" width="6" height="6"/><line x1="9" y1="1" x2="9" y2="4"/><line x1="15" y1="1" x2="15" y2="4"/><line x1="9" y1="20" x2="9" y2="23"/><line x1="15" y1="20" x2="15" y2="23"/><line x1="20" y1="9" x2="23" y2="9"/><line x1="20" y1="14" x2="23" y2="14"/><line x1="1" y1="9" x2="4" y2="9"/><line x1="1" y1="14" x2="4" y2="14"/>',
+  chevronDown: '<polyline points="6 9 12 15 18 9"/>',
+  clock: '<circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/>',
+  hardDrive: '<line x1="22" y1="12" x2="2" y2="12"/><path d="M5.45 5.11L2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"/><line x1="6" y1="16" x2="6.01" y2="16"/><line x1="10" y1="16" x2="10.01" y2="16"/>',
+  shield: '<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>',
+  image: '<rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/>',
+  star: '<polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>',
+  zap: '<polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/>',
+  cloud: '<path d="M18 10h-1.26A8 8 0 1 0 9 20h9a5 5 0 0 0 0-10z"/>',
+  trash: '<polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>',
+  copy: '<rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>',
+  save: '<path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/>',
+  package: '<path d="M16.5 9.4l-9-5.19"/><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/>',
+  lock: '<rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>',
+  alert: '<path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/>',
+  link: '<path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/>',
+  user: '<path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>',
+  globe: '<circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/>',
+  monitor: '<rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/>'
+};
+
+window.azIcon = function(name, size = 14, extraClass = '') {
+  const paths = AZ_ICON_PATHS[name] || AZ_ICON_PATHS.gamepad;
+  const cls = extraClass ? ` class="az-svg-icon ${extraClass}"` : ' class="az-svg-icon"';
+  return `<svg${cls} width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${paths}</svg>`;
+};
 
 // ==========================================================================
 // Module: js/utils/formatters.js
@@ -3829,12 +3960,12 @@ GameLinkerApp.prototype.testApiKey = async function(overrideKey = null, targetRe
       const data = await resp.json();
       if (resultBox) {
         if (resp.ok && data.success) {
-          resultBox.innerHTML = `<span style="color: #10b981; font-weight: 600;">✓ ${this.escapeHtml(data.message)}</span>`;
+          resultBox.innerHTML = `<span style="color: #10b981; font-weight: 600; display:inline-flex; align-items:center; gap:0.35rem;">${azIcon('check', 13)} ${this.escapeHtml(data.message)}</span>`;
           this.showToast(data.usedDefault
             ? (isEn ? 'SteamGridDB: Connected using AZMEUS default key!' : 'SteamGridDB: Ligação OK com a chave padrão do AZMEUS!')
             : (isEn ? 'SteamGridDB: Connection successful!' : 'SteamGridDB: Conexão bem-sucedida!'), 'success');
         } else {
-          resultBox.innerHTML = `<span style="color: #ef4444; font-weight: 600;">✗ ${this.escapeHtml(data.message || 'Falha ao conectar.')}</span>`;
+          resultBox.innerHTML = `<span style="color: #ef4444; font-weight: 600; display:inline-flex; align-items:center; gap:0.35rem;">${azIcon('close', 13)} ${this.escapeHtml(data.message || 'Falha ao conectar.')}</span>`;
           this.showToast(isEn ? 'Error testing SteamGridDB connection.' : 'Erro ao testar chave no SteamGridDB.', 'error');
         }
       }
@@ -4040,7 +4171,7 @@ GameLinkerApp.prototype.startDownload = async function(game, downloadUrl, custom
 
     this.downloads.unshift(task);
     this.updateDownloadsBadge();
-    this.showToast(`Download de "${game.title}" iniciado! 📥`, 'info');
+    this.showToast(`Download de "${game.title}" iniciado!`, 'info');
 
     if (window.__TAURI__ && window.__TAURI__.core) {
       try {
@@ -4088,9 +4219,9 @@ GameLinkerApp.prototype.startDownload = async function(game, downloadUrl, custom
 GameLinkerApp.prototype.startDirectDownloadPolling = function() {
     if (this.directDownloadPollTimer) clearTimeout(this.directDownloadPollTimer);
     const scheduleNext = () => {
-      const hasActive = (this.downloads || []).some(d => d.status === 'downloading' || d.status === 'queued' || d.status === 'paused');
+      const hasActive = (this.downloads || []).some(d => d.status === 'downloading' || d.status === 'queued' || d.status === 'connecting' || d.status === 'paused');
       const isViewVisible = this.currentView === 'downloads' || !document.getElementById('downloads-modal')?.classList.contains('hidden');
-      const delay = (hasActive || isViewVisible) ? 1200 : (document.hidden ? 15000 : 8000);
+      const delay = (hasActive || isViewVisible) ? 1000 : (document.hidden ? 15000 : 3000);
       this.directDownloadPollTimer = setTimeout(async () => {
         if (!document.hidden || hasActive || isViewVisible) {
           await this.pollDirectDownloads();
@@ -4130,7 +4261,7 @@ GameLinkerApp.prototype.pollDirectDownloads = async function() {
               } else if (local.status === 'error' && prevStatus !== 'error') {
                 const isEn = this.currentLang === 'en-US';
                 const errMsg = local.error_message || (isEn ? 'File not found on source.' : 'Ficheiro não encontrado na fonte.');
-                this.showToast(`❌ ${local.title || local.file_name || 'Download'}: ${errMsg}`, 'error');
+                this.showToast(`${local.title || local.file_name || 'Download'}: ${errMsg}`, 'error');
               }
             }
           } else {
@@ -4139,14 +4270,16 @@ GameLinkerApp.prototype.pollDirectDownloads = async function() {
               st._errorToasted = true;
               const isEn = this.currentLang === 'en-US';
               const errMsg = st.error_message || (isEn ? 'File not found on source.' : 'Ficheiro não encontrado na fonte.');
-              this.showToast(`❌ ${st.title || st.file_name || 'Download'}: ${errMsg}`, 'error');
+              this.showToast(`${st.title || st.file_name || 'Download'}: ${errMsg}`, 'error');
             }
             needsFullRender = true;
           }
         });
 
         this.updateDownloadsBadge();
-        if (this.currentView === 'downloads') {
+        this.updateLiveNetworkMetrics?.(false);
+        const isModalOpen = !document.getElementById('downloads-modal')?.classList.contains('hidden');
+        if (this.currentView === 'downloads' || isModalOpen) {
           if (needsFullRender) this.renderDownloadsView();
           else this.updateDirectDownloadsViewLive();
         }
@@ -4199,7 +4332,7 @@ GameLinkerApp.prototype.updateDirectDownloadsViewLive = function() {
         if (totalKnown) {
           const totalStr = this.formatBytes(task.total_bytes);
           const eta = this.formatEta(task.time_remaining);
-          meta.textContent = `${downloadedStr} ${isEn ? 'of' : 'de'} ${totalStr} • ${speedMB} MB/s • ⏱️ ${eta}`;
+          meta.textContent = `${downloadedStr} ${isEn ? 'of' : 'de'} ${totalStr} • ${speedMB} MB/s • ${eta}`;
         } else {
           meta.textContent = `${downloadedStr} • ${speedMB} MB/s • ${isEn ? 'unknown size' : 'tamanho desconhecido'}`;
         }
@@ -4296,9 +4429,9 @@ GameLinkerApp.prototype.cancelDownload = async function(id, skipConfirm = true) 
 GameLinkerApp.prototype.startTorrentPolling = function() {
     if (this.torrentPollTimer) clearTimeout(this.torrentPollTimer);
     const scheduleNext = () => {
-      const hasActive = (this.torrentTasks || []).some(t => t.status === 'downloading' || t.status === 'seeding' || t.status === 'paused' || t.status === 'connecting');
+      const hasActive = (this.torrentTasks || []).some(t => t.status === 'downloading' || t.status === 'seeding' || t.status === 'queued' || t.status === 'paused' || t.status === 'connecting');
       const isViewVisible = this.currentView === 'downloads' || !document.getElementById('downloads-modal')?.classList.contains('hidden');
-      const delay = (hasActive || isViewVisible) ? 1500 : (document.hidden ? 15000 : 8000);
+      const delay = (hasActive || isViewVisible) ? 1000 : (document.hidden ? 15000 : 3000);
       this.torrentPollTimer = setTimeout(async () => {
         if (!document.hidden || hasActive || isViewVisible) {
           await this.pollTorrents();
@@ -4335,6 +4468,7 @@ GameLinkerApp.prototype.pollTorrents = async function() {
 
         this.torrentTasks = incoming;
         this.updateDownloadsBadge();
+        this.updateLiveNetworkMetrics?.(false);
         const isModalOpen = !document.getElementById('downloads-modal')?.classList.contains('hidden');
         if (this.currentView === 'downloads' || isModalOpen) {
           if (stateChanged) this.renderDownloadsView();
@@ -4540,7 +4674,7 @@ GameLinkerApp.prototype.handlePostDownloadCompleted = async function(task) {
     const lower = filePath.toLowerCase();
     const isArchive = /\.(zip|rar|7z|tar|gz|tgz)$/i.test(lower);
     if (isArchive && task.auto_extract !== false) {
-      this.showToast(isEn ? `Extracting "${task.title}"... 📦` : `Extraindo "${task.title}"... 📦`, 'info');
+      this.showToast(isEn ? `Extracting "${task.title}"...` : `Extraindo "${task.title}"...`, 'info');
       await this.extractDownloadTask(task.id, filePath);
     } else {
       await this.inspectAndLinkDownload(task, filePath);
@@ -4565,7 +4699,7 @@ GameLinkerApp.prototype.extractDownloadTask = async function(taskId, explicitPat
       const data = await resp.json();
       if (data.success) {
         if (task) task.extracted_dir = data.targetDir;
-        this.showToast(isEn ? `Extracted to "${data.targetDir}"! ✅` : `Extraído em "${data.targetDir}"! ✅`, 'success');
+        this.showToast(isEn ? `Extracted to "${data.targetDir}"!` : `Extraído em "${data.targetDir}"!`, 'success');
         if (task) await this.inspectAndLinkDownload(task, data.targetDir, data.artifacts);
       } else {
         this.showToast(data.error || (isEn ? 'Extraction failed.' : 'Falha na extração.'), 'error');
@@ -4589,7 +4723,7 @@ GameLinkerApp.prototype.mountDownloadIso = async function(taskId, explicitPath =
       });
       const data = await resp.json();
       if (data.success) {
-        this.showToast(isEn ? `ISO mounted on ${data.driveLetter}! 💿` : `ISO montada em ${data.driveLetter}! 💿`, 'success');
+        this.showToast(isEn ? `ISO mounted on ${data.driveLetter}!` : `ISO montada em ${data.driveLetter}!`, 'success');
         const installer = data.artifacts?.installers?.[0];
         if (installer) {
           const runSetup = await this.showConfirmModal({
@@ -4597,7 +4731,7 @@ GameLinkerApp.prototype.mountDownloadIso = async function(taskId, explicitPath =
             message: isEn ? `Installer found (${installer}). Run setup now?` : `Instalador encontrado (${installer}). Executar agora?`,
             confirmText: isEn ? 'Yes, run setup' : 'Sim, executar',
             cancelText: isEn ? 'No' : 'Não',
-            icon: '💿'
+            iconName: 'hardDrive'
           });
           if (runSetup) {
             await apiFetch('/api/post-download/run-installer', {
@@ -4649,7 +4783,7 @@ GameLinkerApp.prototype.inspectAndLinkDownload = async function(task, targetPath
         existing.status = 'ready';
         await this.saveInstallation(existing, true);
         this.updateLibraryBadge();
-        this.showToast(isEn ? `"${task.title}" linked in Library and ready to play! 🎮` : `"${task.title}" vinculado na Biblioteca e pronto a jogar! 🎮`, 'success');
+        this.showToast(isEn ? `"${task.title}" linked in Library and ready to play!` : `"${task.title}" vinculado na Biblioteca e pronto a jogar!`, 'success');
       }
     } else if (artifacts.installers?.length > 0) {
       const runInst = await this.showConfirmModal({
@@ -4657,7 +4791,7 @@ GameLinkerApp.prototype.inspectAndLinkDownload = async function(task, targetPath
         message: isEn ? `Installer detected for "${task.title}". Run installer?` : `Instalador detetado para "${task.title}". Executar instalador?`,
         confirmText: isEn ? 'Yes, run' : 'Sim, executar',
         cancelText: isEn ? 'No' : 'Não',
-        icon: '📦'
+        iconName: 'package'
       });
       if (runInst) {
         await apiFetch('/api/post-download/run-installer', {
@@ -4730,7 +4864,7 @@ GameLinkerApp.prototype.loadSettings = function() {
       downloadDir: '',
       closeOnLaunch: false,
       language: 'en-US',
-      theme: 'oled',
+      theme: 'azmeus-v2',
       emulators: { ps1: '', ps2: '', ps3: '', switch: '', snes: '' },
       emulatorArgs: { ps1: '-batch -fullscreen', ps2: '-batch -fullscreen', ps3: '--no-gui', switch: '--fullscreen', snes: '-f' },
       maxDownloadKBps: 0,
@@ -4765,15 +4899,15 @@ GameLinkerApp.prototype.loadConfig = async function() {
         }
         if (this.dom.apiStatusBadge) {
           if (json.isCustom) {
-            this.dom.apiStatusBadge.textContent = '🔵 Chave Personalizada Ativa';
+            this.dom.apiStatusBadge.textContent = 'Custom Key Active';
             this.dom.apiStatusBadge.style.color = '#38bdf8';
             this.dom.apiStatusBadge.style.borderColor = 'rgba(56, 189, 248, 0.4)';
           } else if (json.hasSteamgridKey) {
-            this.dom.apiStatusBadge.textContent = '🟢 Chave Global Ativa & Protegida';
+            this.dom.apiStatusBadge.textContent = 'Global Key Active & Protected';
             this.dom.apiStatusBadge.style.color = '#10b981';
             this.dom.apiStatusBadge.style.borderColor = 'rgba(16, 185, 129, 0.4)';
           } else {
-            this.dom.apiStatusBadge.textContent = '⚪ Chave Inativa (Fallback Steam Store)';
+            this.dom.apiStatusBadge.textContent = 'Inactive (Steam Store Fallback)';
             this.dom.apiStatusBadge.style.color = '#94a3b8';
             this.dom.apiStatusBadge.style.borderColor = 'rgba(148, 163, 184, 0.3)';
           }
@@ -4924,6 +5058,7 @@ GameLinkerApp.prototype.loadLibrary = async function() {
 GameLinkerApp.prototype.rebuildLibraryIndex = function() {
     this._libById = new Map();
     this._libByCleanTitle = new Map();
+    this._libByCanonTitle = new Map();
     this._libCleanEntries = [];
     if (!Array.isArray(this.library)) return;
     for (const item of this.library) {
@@ -4934,6 +5069,10 @@ GameLinkerApp.prototype.rebuildLibraryIndex = function() {
       if (cleanItem) {
         if (!this._libByCleanTitle.has(cleanItem)) this._libByCleanTitle.set(cleanItem, item);
         this._libCleanEntries.push({ clean: cleanItem, item });
+      }
+      const canonItem = this.canonicalGameKey ? this.canonicalGameKey(item.title || '') : cleanItem;
+      if (canonItem && !this._libByCanonTitle.has(canonItem)) {
+        this._libByCanonTitle.set(canonItem, item);
       }
     }
   }
@@ -5016,7 +5155,7 @@ GameLinkerApp.prototype.handleDeleteInstalled = async function(id) {
       confirmText: isEn ? 'Yes, remove' : 'Sim, remover',
       cancelText: isEn ? 'No' : 'Não',
       danger: true,
-      icon: '🗑️'
+      iconName: 'trash'
     });
     if (!okLib) return;
 
@@ -5048,22 +5187,19 @@ GameLinkerApp.prototype.handleDeleteInstalled = async function(id) {
 
 GameLinkerApp.prototype.getGameInLibrary = function(game) {
     if (!game || !this.library || this.library.length === 0) return null;
-    if (!this._libById || !this._libByCleanTitle) this.rebuildLibraryIndex();
+    if (!this._libById || !this._libByCleanTitle || !this._libByCanonTitle) this.rebuildLibraryIndex();
 
     const strId = game.id !== undefined && game.id !== null ? String(game.id) : '';
     if (strId && this._libById.has(strId)) return this._libById.get(strId);
 
-    const cleanGame = game._cleanLower || this.cleanGameTitle(game.title || '').toLowerCase().trim();
+    const cleanGame = game._cleanLower || (game._cleanLower = this.cleanGameTitle(game.title || '').toLowerCase().trim());
     if (cleanGame && this._libByCleanTitle.has(cleanGame)) return this._libByCleanTitle.get(cleanGame);
 
-    const canonGame = this.canonicalGameKey ? this.canonicalGameKey(game.title || '') : cleanGame;
-    if (canonGame && Array.isArray(this._libCleanEntries)) {
-      for (const entry of this._libCleanEntries) {
-        const entryCanon = this.canonicalGameKey ? this.canonicalGameKey(entry.item?.title || entry.clean || '') : entry.clean;
-        if (entryCanon && entryCanon === canonGame) {
-          return entry.item;
-        }
-      }
+    const canonGame = game._canonKey !== undefined
+      ? game._canonKey
+      : (game._canonKey = this.canonicalGameKey ? this.canonicalGameKey(game.title || '') : cleanGame);
+    if (canonGame && this._libByCanonTitle.has(canonGame)) {
+      return this._libByCanonTitle.get(canonGame);
     }
     return null;
   }
@@ -5175,7 +5311,7 @@ GameLinkerApp.prototype.exportBackup = async function() {
             statusEl.textContent = isEn ? `Last backup saved to: ${savedPath}` : `Último backup guardado em: ${savedPath}`;
           }
           this.showToast(
-            isEn ? `Backup saved to: ${savedPath} 💾` : `Backup guardado em: ${savedPath} 💾`,
+            isEn ? `Backup saved to: ${savedPath}` : `Backup guardado em: ${savedPath}`,
             'success'
           );
           return;
@@ -5194,7 +5330,7 @@ GameLinkerApp.prototype.exportBackup = async function() {
     a.click();
     URL.revokeObjectURL(url);
     this.showToast(
-      isEn ? `Backup exported as "${defaultName}" (Downloads folder) 💾` : `Backup exportado como "${defaultName}" (pasta Transferências/Downloads) 💾`,
+      isEn ? `Backup exported as "${defaultName}" (Downloads folder)` : `Backup exportado como "${defaultName}" (pasta Transferências/Downloads)`,
       'success'
     );
   }
@@ -5215,7 +5351,7 @@ GameLinkerApp.prototype.importBackup = async function(file) {
           confirmText: isEn ? 'Yes, continue' : 'Sim, continuar',
           cancelText: isEn ? 'No, cancel' : 'Não, cancelar',
           danger: true,
-          icon: '⚠️'
+          iconName: 'alert'
         });
         if (!okWarn) return;
       }
@@ -5231,7 +5367,7 @@ GameLinkerApp.prototype.importBackup = async function(file) {
         this.saveFavorites();
         this.updateFavoritesBadge();
       }
-      this.showToast(isEn ? 'Backup restored successfully! 🎉' : 'Backup restaurado com sucesso! 🎉', 'success');
+      this.showToast(isEn ? 'Backup restored successfully!' : 'Backup restaurado com sucesso!', 'success');
       if (this.currentView === 'library') this.renderLibraryView();
       else this.render();
     } catch (err) {
@@ -5249,7 +5385,8 @@ GameLinkerApp.prototype.importBackup = async function(file) {
 GameLinkerApp.prototype.showToast = function(message, type = 'default') {
     const toast = document.createElement('div');
     toast.className = `toast ${type}`;
-    toast.innerHTML = `<span>${type === 'success' ? '✓' : 'ℹ️'}</span> <span>${this.escapeHtml(message)}</span>`;
+    const iconName = type === 'success' ? 'check' : (type === 'error' || type === 'warning' ? 'alert' : 'zap');
+    toast.innerHTML = `<span style="display:inline-flex; align-items:center;">${azIcon(iconName, 14)}</span> <span>${this.escapeHtml(message)}</span>`;
     this.dom.toastContainer.appendChild(toast);
 
     setTimeout(() => {
@@ -5283,7 +5420,7 @@ GameLinkerApp.prototype.showConfirmModal = function(options = {}) {
     const closeBtn = document.getElementById('azmeus-confirm-close');
 
     if (dialog) dialog.classList.toggle('is-danger', !!opts.danger);
-    if (iconEl) iconEl.textContent = opts.icon || (opts.danger ? '⚠️' : '💬');
+    if (iconEl) iconEl.innerHTML = opts.danger ? azIcon('alert', 22) : azIcon(opts.iconName || 'shield', 22);
     if (titleEl) titleEl.textContent = opts.title || (isEn ? 'Confirm Action' : 'Confirmar Ação');
     if (msgEl) msgEl.textContent = opts.message || '';
     if (okBtn) {
@@ -5351,9 +5488,9 @@ GameLinkerApp.prototype.initGamepadNavigation = function() {
       if (indicator) indicator.classList.remove('hidden');
       if (nameEl) nameEl.textContent = (e.gamepad.id || 'Gamepad').slice(0, 16);
       if (bpIndicator) bpIndicator.classList.remove('hidden');
-      if (bpStatusText) bpStatusText.textContent = `🎮 ${(e.gamepad.id || 'Comando').slice(0, 18)}`;
+      if (bpStatusText) bpStatusText.textContent = (e.gamepad.id || 'Controller').slice(0, 18);
 
-      this.showToast(`🎮 Comando conectado: ${e.gamepad.id.slice(0, 20)}...`, 'success');
+      this.showToast(`Controller connected: ${e.gamepad.id.slice(0, 20)}...`, 'success');
       this.startGamepadLoop();
     });
 
@@ -5592,6 +5729,13 @@ GameLinkerApp.prototype.render = function() {
 
 GameLinkerApp.prototype.renderGamesList = function() {
     const total = this.filteredGames.length;
+    const quickCountEl = document.getElementById('catalog-quick-count');
+    if (quickCountEl) {
+      const isEn = this.currentLang === 'en-US';
+      quickCountEl.textContent = isEn
+        ? `${total.toLocaleString('en-US')} titles • Deduplicated`
+        : `${total.toLocaleString('pt-BR')} títulos • Deduplicados`;
+    }
 
     // Se o catálogo estiver completamente vazio
     if (this.allGames.length === 0) {
@@ -5599,7 +5743,7 @@ GameLinkerApp.prototype.renderGamesList = function() {
       this.dom.container.innerHTML = `
         <div class="empty-state empty-catalog">
           <div class="empty-glow"></div>
-          <div class="empty-icon-wrap">🎮</div>
+          <div class="empty-icon-wrap">${azIcon('gamepad', 42)}</div>
           <h2 class="empty-title">${isEn ? 'Your Catalog is Clean' : 'O Teu Catálogo Está Limpo'}</h2>
           <p class="empty-desc">
             ${isEn
@@ -5610,25 +5754,25 @@ GameLinkerApp.prototype.renderGamesList = function() {
           <div class="empty-quick-add-grid">
             <div class="empty-quick-card">
               <div class="quick-card-badge">JSON LOCAL</div>
-              <h4 class="quick-card-title">📁 ${isEn ? 'Import .JSON Files' : 'Importar Ficheiros .JSON'}</h4>
+              <h4 class="quick-card-title">${azIcon('folder', 15)} ${isEn ? 'Import .JSON Files' : 'Importar Ficheiros .JSON'}</h4>
               <p class="quick-card-desc">${isEn ? 'Import one or multiple JSON catalog files directly from your computer.' : 'Importa um ou vários ficheiros JSON de catálogo diretamente do teu computador.'}</p>
               <button class="btn btn-primary btn-sm" onclick="app.openSourcesModal('tab-upload')">
-                ${isEn ? '📁 Import JSON' : '📁 Importar JSON'}
+                ${azIcon('folder', 13)} ${isEn ? 'Import JSON' : 'Importar JSON'}
               </button>
             </div>
 
             <div class="empty-quick-card">
               <div class="quick-card-badge">CUSTOM URL</div>
-              <h4 class="quick-card-title">🌐 ${isEn ? 'Add Source by URL' : 'Adicionar por URL'}</h4>
+              <h4 class="quick-card-title">${azIcon('globe', 15)} ${isEn ? 'Add Source by URL' : 'Adicionar por URL'}</h4>
               <p class="quick-card-desc">${isEn ? 'Connect custom JSON repository URLs or paste raw JSON in Sources.' : 'Associa os teus próprios links JSON ou cola JSON diretamente nas Fontes.'}</p>
               <button class="btn btn-secondary btn-sm" onclick="app.openSourcesModal('tab-url')">
-                ${isEn ? '🔗 Add URL' : '🔗 Adicionar URL'}
+                ${azIcon('link', 13)} ${isEn ? 'Add URL' : 'Adicionar URL'}
               </button>
             </div>
           </div>
 
           <button id="btn-empty-open-sources" class="btn btn-secondary btn-lg" style="margin-top: 1.5rem;" onclick="app.openSourcesModal('tab-upload')">
-            <span>⚙️ ${isEn ? 'Manage Sources & Settings' : 'Gerir Fontes & Definições'}</span>
+            <span>${azIcon('settings', 15)} ${isEn ? 'Manage Sources & Settings' : 'Gerir Fontes & Definições'}</span>
           </button>
         </div>
       `;
@@ -5639,7 +5783,7 @@ GameLinkerApp.prototype.renderGamesList = function() {
     if (total === 0) {
       this.dom.container.innerHTML = `
         <div class="empty-state">
-          <div class="empty-icon">🔍🎮</div>
+          <div class="empty-icon">${azIcon('search', 36)}</div>
           <div class="empty-title">${isEn ? 'No games found with current filters' : 'Nenhum jogo encontrado com os filtros atuais'}</div>
           <p>${isEn ? 'Try changing your search term or resetting platform and download type filters.' : 'Tente alterar o termo de busca ou redefinir os filtros de plataforma e tipo de download.'}</p>
           <button id="btn-empty-reset-filters" class="btn btn-secondary">${isEn ? 'Reset Filters & Search' : 'Limpar Filtros e Busca'}</button>
@@ -5691,7 +5835,7 @@ GameLinkerApp.prototype.renderGridView = function(items) {
         badge: (game.platform || 'OUTROS').toUpperCase(),
         color: '#64748b',
         bg: 'rgba(100, 116, 139, 0.15)',
-        icon: '🎮'
+        icon: (game.platform || 'PC').toUpperCase()
       };
 
       const allPlatforms = (game.platforms && game.platforms.length > 0) ? game.platforms : [game.platform || 'pc'];
@@ -5714,8 +5858,8 @@ GameLinkerApp.prototype.renderGridView = function(items) {
       const highlightedTitle = this.highlightText(game.title, this.searchQuery);
 
       const libraryBadgeHtml = isInstalled
-        ? `<div class="card-installed-badge">✔ ${isEn ? 'Installed' : 'Instalado'}</div>`
-        : (inLibrary ? `<div class="card-installed-badge in-library" style="background: rgba(192, 132, 252, 0.9); box-shadow: 0 0 10px rgba(192, 132, 252, 0.4);">📥 ${isEn ? 'In Library' : 'Na Biblioteca'}</div>` : '');
+        ? `<div class="card-installed-badge">${azIcon('check', 11)} ${isEn ? 'Installed' : 'Instalado'}</div>`
+        : (inLibrary ? `<div class="card-installed-badge in-library" style="background: rgba(192, 132, 252, 0.9); box-shadow: 0 0 10px rgba(192, 132, 252, 0.4);">${azIcon('library', 11)} ${isEn ? 'In Library' : 'Na Biblioteca'}</div>` : '');
 
       const tagsHtml = game.tags.map(t => {
         let tagClass = 'format';
@@ -5727,14 +5871,63 @@ GameLinkerApp.prototype.renderGridView = function(items) {
 
       const isDirect = game.isDirect;
       const downloadBtnClass = isDirect ? 'btn-direct' : 'btn-magnet';
-      const downloadBtnText = isDirect ? (isEn ? '📥 Download' : '📥 Baixar') : (isEn ? '⚡ Magnet' : '⚡ Magnet');
+      const downloadBtnText = isDirect ? `${azIcon('download', 13)} ${isEn ? 'Download' : 'Baixar'}` : `${azIcon('zap', 13)} Magnet`;
       const targetAttr = isDirect ? 'target="_blank" rel="noopener noreferrer"' : '';
       const mirrorsCount = game.uris.length;
 
       const cleanTitle = game._cleanLower || this.cleanGameTitle(game.title || '').toLowerCase().trim();
       const rawTitle = (game.title || '').toLowerCase().trim();
-      const cachedCover = game.coverUrl || this.clientCoverCache.get(cleanTitle) || this.clientCoverCache.get(rawTitle);
+      const heroCached = game.bannerUrl || this.clientHeroCache.get(cleanTitle) || this.clientHeroCache.get(rawTitle);
+      const portraitCached = game.coverUrl || this.clientCoverCache.get(cleanTitle) || this.clientCoverCache.get(rawTitle);
+      const isV2 = !document.body.getAttribute('data-theme') || document.body.getAttribute('data-theme') === 'azmeus-v2';
+      // Penpot 02 · Catalogue (Grid 2:3) prefers portrait SteamGridDB 2:3 poster
+      const cachedCover = portraitCached || heroCached;
       const hasPreloadedCover = !!cachedCover;
+
+      const hltbEntry = this.hltbCache ? this.hltbCache.get(cleanTitle) : null;
+      const hltbHours = game.hltbMain || (hltbEntry && hltbEntry.main) || null;
+      const hltbBadge = hltbHours ? `<span class="card-hltb-pill">${azIcon('clock', 10)} ${this.escapeHtml(String(hltbHours))}</span>` : '';
+
+      if (isV2) {
+        const platLabel = (game.platform || 'PC').toUpperCase();
+        const sizeLabel = game.fileSize ? ` • ${game.fileSize}` : '';
+        const metaLine = `${platLabel}${sizeLabel} • ${game.year || 2024}`;
+        const v2ActionBtn = isInstalled
+          ? `<button type="button" class="card-v2-action-btn" data-action="view-details" data-id="${this.escapeHtml(String(game.id))}" title="${isEn ? 'Play / Details' : 'Jogar / Detalhes'}">${azIcon('play', 13)}</button>`
+          : (isRecomp
+              ? `<button type="button" class="card-v2-action-btn btn-recomp-setup" data-action="setup-recomp" data-id="${this.escapeHtml(String(game.id))}" title="Setup Recomp">${azIcon('cpu', 13)}</button>`
+              : (game.hasMagnet
+                  ? `<button type="button" class="card-v2-action-btn" data-action="download-torrent" data-id="${this.escapeHtml(String(game.id))}" title="${isEn ? 'Download Torrent' : 'Baixar Torrent'}">${azIcon('download', 13)}</button>`
+                  : `<button type="button" class="card-v2-action-btn" data-action="download-direct" data-id="${this.escapeHtml(String(game.id))}" title="${isEn ? 'Download DDL' : 'Baixar Direto'}">${azIcon('download', 13)}</button>`));
+
+        html += `
+          <article class="game-card card-v2-catalog ${isSelected ? 'selected' : ''}" style="--card-platform-color: ${cfg.color}; cursor: pointer;" data-action="view-details" data-id="${this.escapeHtml(String(game.id))}">
+            <div class="card-cover-wrap ${hasPreloadedCover ? 'has-cover' : ''}" data-title="${this.escapeHtml(game.title)}" data-action="view-details" data-id="${this.escapeHtml(String(game.id))}">
+              <div class="card-cover-placeholder">
+                <span class="placeholder-mono-label">${this.escapeHtml((game.title || '').toUpperCase().slice(0, 22))}</span>
+              </div>
+              <img class="card-cover-img ${hasPreloadedCover ? 'loaded' : ''}" ${hasPreloadedCover ? `src="${this.escapeHtml(cachedCover)}" data-loaded="true"` : ''} alt="${this.escapeHtml(game.title)}" loading="lazy" onload="this.classList.add('loaded'); this.dataset.loaded='true';" onerror="this.classList.remove('loaded'); delete this.dataset.loaded;">
+              <div class="card-badges-overlay">
+                <span class="card-platform-badge ${this.escapeHtml(game.platform || 'pc')}">${this.escapeHtml(platLabel)}</span>
+                ${isInstalled ? `<span class="card-installed-pill">${isEn ? 'READY' : 'PRONTO'}</span>` : (hltbBadge || (inLibrary ? `<span class="card-installed-pill" style="background: var(--bg-purple-tint); color: var(--accent-purple);">${isEn ? 'IN LIBRARY' : 'NA BIBLIOTECA'}</span>` : ''))}
+              </div>
+            </div>
+            <div class="card-content-body">
+              <div class="card-v2-row">
+                <div class="card-info-main">
+                  <h3 class="game-title" data-action="view-details" data-id="${this.escapeHtml(String(game.id))}" title="${this.escapeHtml(game.title)}">${highlightedTitle}</h3>
+                  <div class="card-meta card-v2-meta">${this.escapeHtml(metaLine)}</div>
+                </div>
+                ${v2ActionBtn}
+              </div>
+              ${isInstalled ? `<div class="card-v2-ach-track"><div class="card-v2-ach-fill" style="width: 100%;"></div></div>` : ''}
+            </div>
+          </article>
+        `;
+        return;
+      }
+
+      const favSvg = `<svg width="13" height="13" viewBox="0 0 24 24" fill="${isFav ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>`;
 
       html += `
         <article class="game-card ${isSelected ? 'selected' : ''}" style="--card-platform-color: ${cfg.color}">
@@ -5742,7 +5935,7 @@ GameLinkerApp.prototype.renderGridView = function(items) {
           <!-- Capa do Jogo (Cover) -->
           <div class="card-cover-wrap ${hasPreloadedCover ? 'has-cover' : ''}" data-title="${this.escapeHtml(game.title)}" data-action="view-details" data-id="${this.escapeHtml(String(game.id))}">
             <div class="card-cover-placeholder">
-              <span>${cfg.icon || '🎮'}</span>
+              <span>${azIcon('gamepad', 24)}</span>
             </div>
             <img class="card-cover-img ${hasPreloadedCover ? 'loaded' : ''}" ${hasPreloadedCover ? `src="${this.escapeHtml(cachedCover)}" data-loaded="true"` : ''} alt="${this.escapeHtml(game.title)}" loading="lazy" onload="this.classList.add('loaded'); this.dataset.loaded='true';" onerror="this.classList.remove('loaded'); delete this.dataset.loaded;">
           </div>
@@ -5751,15 +5944,15 @@ GameLinkerApp.prototype.renderGridView = function(items) {
             <div class="card-top">
               <div class="card-badges">
                 ${platformBadgesHtml}
-                <span class="rating-badge" title="Avaliação">★ ${(game.rating || 4.5).toFixed(1)}</span>
+                <span class="rating-badge" title="Avaliação">${azIcon('star', 11)} ${(game.rating || 4.5).toFixed(1)}</span>
                 <span class="genre-badge">${this.escapeHtml(game.genre || 'Ação')}</span>
                 <span class="tag-badge" title="Ano">${game.year || 2020}</span>
                 ${showSourceBadge ? `<span class="source-badge" title="Fonte: ${this.escapeHtml(game.sourceName)}">${this.escapeHtml(game.sourceName)}</span>` : ''}
                 <span class="link-type-badge ${isDirect ? 'direct' : 'magnet'}">
                   ${isDirect ? 'DDL' : 'MAGNET'}
                 </span>
-                ${game.sources && game.sources.length > 1 ? `<span class="tag-badge sources-count-badge" title="${game.sources.length} ${isEn ? 'sources & versions available' : 'fontes e versões disponíveis'}">📦 ${game.sources.length} ${isEn ? 'sources' : 'fontes'}</span>` : ''}
-                ${mirrorsCount > 1 ? `<span class="tag-badge" title="${mirrorsCount} opções de download">🔗 ${mirrorsCount}</span>` : ''}
+                ${game.sources && game.sources.length > 1 ? `<span class="tag-badge sources-count-badge" title="${game.sources.length} ${isEn ? 'sources & versions available' : 'fontes e versões disponíveis'}">${azIcon('package', 11)} ${game.sources.length} ${isEn ? 'sources' : 'fontes'}</span>` : ''}
+                ${mirrorsCount > 1 ? `<span class="tag-badge" title="${mirrorsCount} opções de download">${azIcon('link', 11)} ${mirrorsCount}</span>` : ''}
               </div>
             </div>
 
@@ -5772,11 +5965,11 @@ GameLinkerApp.prototype.renderGridView = function(items) {
 
             <div class="card-meta">
               <div class="meta-item">
-                <span>💾</span>
+                <span>${azIcon('hardDrive', 12)}</span>
                 <span class="meta-size">${game.fileSize}</span>
               </div>
               <div class="meta-item" title="Data de Upload">
-                <span>📅</span>
+                <span>${azIcon('clock', 12)}</span>
                 <span>${dateFormatted}</span>
               </div>
             </div>
@@ -5784,25 +5977,25 @@ GameLinkerApp.prototype.renderGridView = function(items) {
             <div class="card-actions">
               ${isRecomp && !isInstalled ? `
                 <button class="btn btn-primary btn-sm btn-recomp-setup" data-action="setup-recomp" data-id="${this.escapeHtml(String(game.id))}" title="${isEn ? 'Install Recomp with original game ROM' : 'Instalar Recomp com ROM original'}">
-                  <span>⚡ ${isEn ? 'Setup Recomp' : 'Instalar Recomp'}</span>
+                  <span>${azIcon('cpu', 13)} ${isEn ? 'Setup Recomp' : 'Instalar Recomp'}</span>
                 </button>
               ` : (game.hasMagnet ? `
                 <button class="btn btn-magnet btn-sm" data-action="download-torrent" data-id="${this.escapeHtml(String(game.id))}" title="${isEn ? 'Download torrent in launcher' : 'Baixar torrent direto na aplicação'}">
-                  <span>⚡ ${isEn ? 'Download' : 'Baixar'}</span>
+                  <span>${azIcon('zap', 13)} ${isEn ? 'Download' : 'Baixar'}</span>
                 </button>
               ` : `
                 <button class="btn btn-direct btn-sm" data-action="download-direct" data-id="${this.escapeHtml(String(game.id))}" title="${isEn ? 'Download in launcher' : 'Baixar no launcher'}">
-                  <span>📥 ${isEn ? 'Download' : 'Baixar'}</span>
+                  <span>${azIcon('download', 13)} ${isEn ? 'Download' : 'Baixar'}</span>
                 </button>
               `)}
               <button class="btn btn-secondary btn-sm" data-action="copy-link" data-link="${this.escapeHtml(game.primaryUri)}" title="Copiar link principal">
-                <span>📋</span>
+                <span>${azIcon('copy', 13)}</span>
               </button>
               <button class="btn btn-secondary btn-sm ${isFav ? 'active' : ''}" data-action="toggle-fav" data-id="${this.escapeHtml(String(game.id))}" title="${isFav ? 'Remover dos favoritos' : 'Salvar nos favoritos'}">
-                <span>${isFav ? '⭐' : '☆'}</span>
+                <span>${favSvg}</span>
               </button>
               <button class="btn btn-ghost btn-sm" data-action="view-details" data-id="${this.escapeHtml(String(game.id))}" title="Mais detalhes e links">
-                <span>ℹ️</span>
+                <span>${azIcon('sliders', 13)}</span>
               </button>
             </div>
           </div>
@@ -5872,7 +6065,7 @@ GameLinkerApp.prototype.renderListView = function(items) {
       const highlightedTitle = this.highlightText(game.title, this.searchQuery);
       const isDirect = game.isDirect;
       const downloadBtnClass = isDirect ? 'btn-direct' : 'btn-magnet';
-      const downloadBtnText = isDirect ? '📥 Baixar' : '⚡ Magnet';
+      const downloadBtnText = isDirect ? `${azIcon('download', 13)} ${isEn ? 'Download' : 'Baixar'}` : `${azIcon('zap', 13)} Magnet`;
       const targetAttr = isDirect ? 'target="_blank" rel="noopener noreferrer"' : '';
 
       const cleanTitle = game._cleanLower || this.cleanGameTitle(game.title || '').toLowerCase().trim();
@@ -5880,14 +6073,15 @@ GameLinkerApp.prototype.renderListView = function(items) {
       const heroCached = game.bannerUrl || this.clientHeroCache.get(cleanTitle) || this.clientHeroCache.get(rawTitle);
       const cachedCover = heroCached || game.coverUrl || this.clientCoverCache.get(cleanTitle) || this.clientCoverCache.get(rawTitle);
       const hasPreloadedCover = !!cachedCover;
-      const cfg = PLATFORM_CONFIG[game.platform] || { color: '#00f0ff', icon: '🎮' };
+      const cfg = PLATFORM_CONFIG[game.platform] || { color: '#00f0ff', icon: (game.platform || 'PC').toUpperCase() };
+      const favSvg = `<svg width="13" height="13" viewBox="0 0 24 24" fill="${isFav ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>`;
 
       html += `
         <tr class="${isSelected ? 'selected' : ''}">
           <td class="col-cover" style="vertical-align: middle;">
             <div class="card-cover-wrap table-cover-wrap ${hasPreloadedCover ? 'has-cover' : ''}" data-title="${this.escapeHtml(game.title)}" data-action="view-details" data-id="${this.escapeHtml(String(game.id))}">
               <div class="card-cover-placeholder">
-                <span>${cfg.icon || '🎮'}</span>
+                <span>${azIcon('gamepad', 20)}</span>
               </div>
               <img class="card-cover-img ${hasPreloadedCover ? 'loaded' : ''}" ${hasPreloadedCover ? `src="${this.escapeHtml(cachedCover)}" data-loaded="true"` : ''} alt="${this.escapeHtml(game.title)}" loading="lazy" onload="this.classList.add('loaded'); this.dataset.loaded='true';" onerror="this.classList.remove('loaded'); delete this.dataset.loaded;">
             </div>
@@ -5897,12 +6091,12 @@ GameLinkerApp.prototype.renderListView = function(items) {
               <span class="table-title" data-action="view-details" data-id="${this.escapeHtml(String(game.id))}">
                 ${highlightedTitle}
               </span>
-              ${game.sources && game.sources.length > 1 ? `<span class="tag-badge sources-count-badge" style="margin-left: 0.4rem;">📦 ${game.sources.length}</span>` : ''}
-              ${isInstalled ? `<span class="card-installed-badge" style="position: static; margin-left: 0.5rem; padding: 2px 7px; font-size: 0.65rem;">✔ ${isEn ? 'Installed' : 'Instalado'}</span>` : ''}
+              ${game.sources && game.sources.length > 1 ? `<span class="tag-badge sources-count-badge" style="margin-left: 0.4rem;">${azIcon('package', 11)} ${game.sources.length}</span>` : ''}
+              ${isInstalled ? `<span class="card-installed-badge" style="position: static; margin-left: 0.5rem; padding: 2px 7px; font-size: 0.65rem;">${azIcon('check', 10)} ${isEn ? 'Installed' : 'Instalado'}</span>` : ''}
             </div>
             <div class="table-title-meta catalog-title-meta">
               <span class="table-meta-platforms">${platformBadgesHtml}</span>
-              <span class="rating-badge">★ ${(game.rating || 4.5).toFixed(1)}</span>
+              <span class="rating-badge">${azIcon('star', 10)} ${(game.rating || 4.5).toFixed(1)}</span>
               <span class="link-type-badge ${isDirect ? 'direct' : 'magnet'}">${isDirect ? 'DDL' : 'MAGNET'}</span>
               <span class="meta-size-badge">${game.fileSize}</span>
               ${game.year ? `<span class="meta-year-badge">• ${game.year}</span>` : ''}
@@ -5915,7 +6109,7 @@ GameLinkerApp.prototype.renderListView = function(items) {
           </td>
           <td class="col-size" style="vertical-align: middle;"><strong>${game.fileSize}</strong></td>
           <td class="col-rating" style="vertical-align: middle;">
-            <span class="rating-badge">★ ${(game.rating || 4.5).toFixed(1)}</span>
+            <span class="rating-badge">${azIcon('star', 11)} ${(game.rating || 4.5).toFixed(1)}</span>
           </td>
           ${showSourceBadge ? `<td class="col-source" style="vertical-align: middle;"><span class="source-badge">${this.escapeHtml(game.sourceName)}</span></td>` : ''}
           <td class="col-type" style="vertical-align: middle;">
@@ -5928,11 +6122,11 @@ GameLinkerApp.prototype.renderListView = function(items) {
             <div class="table-actions" style="justify-content: flex-end;">
               ${isRecomp && !isInstalled ? `
                 <button class="btn btn-primary btn-sm btn-recomp-setup" data-action="setup-recomp" data-id="${this.escapeHtml(String(game.id))}" title="${isEn ? 'Install Recomp with original game ROM' : 'Instalar Recomp com ROM original'}">
-                  <span>⚡ ${isEn ? 'Setup Recomp' : 'Instalar Recomp'}</span>
+                  <span>${azIcon('cpu', 13)} ${isEn ? 'Setup Recomp' : 'Instalar Recomp'}</span>
                 </button>
               ` : (game.hasMagnet ? `
                 <button class="btn btn-magnet btn-sm" data-action="download-torrent" data-id="${this.escapeHtml(String(game.id))}" title="${isEn ? 'Download torrent in launcher' : 'Baixar torrent direto no GameLinker'}">
-                  <span>⚡ Torrent</span>
+                  <span>${azIcon('zap', 13)} Torrent</span>
                 </button>
               ` : `
                 <button class="btn ${downloadBtnClass} btn-sm" data-action="download-direct" data-id="${this.escapeHtml(String(game.id))}" title="${isEn ? 'Download in launcher' : 'Baixar no launcher'}">
@@ -5940,10 +6134,10 @@ GameLinkerApp.prototype.renderListView = function(items) {
                 </button>
               `)}
               <button class="btn btn-secondary btn-sm" data-action="copy-link" data-link="${this.escapeHtml(game.primaryUri)}" title="Copiar Link">
-                <span>📋</span>
+                <span>${azIcon('copy', 13)}</span>
               </button>
               <button class="btn btn-secondary btn-sm ${isFav ? 'active' : ''}" data-action="toggle-fav" data-id="${this.escapeHtml(String(game.id))}">
-                <span>${isFav ? '⭐' : '☆'}</span>
+                <span>${favSvg}</span>
               </button>
             </div>
           </td>
@@ -6038,11 +6232,13 @@ GameLinkerApp.prototype.renderPagination = function() {
       return;
     }
 
-    let html = '';
+    const isEn = this.currentLang === 'en-US';
+    let html = `<span class="pagination-info">${isEn ? `Page ${this.currentPage} of ${totalPages}` : `Página ${this.currentPage} de ${totalPages}`}</span>`;
 
     html += `
+      <div class="pagination-buttons">
       <button class="page-btn" data-page="${this.currentPage - 1}" ${this.currentPage === 1 ? 'disabled' : ''} title="Página Anterior">
-        ‹
+        ${isEn ? 'Prev' : 'Ant'}
       </button>
     `;
 
@@ -6076,8 +6272,9 @@ GameLinkerApp.prototype.renderPagination = function() {
 
     html += `
       <button class="page-btn" data-page="${this.currentPage + 1}" ${this.currentPage === totalPages ? 'disabled' : ''} title="Próxima Página">
-        ›
+        ${isEn ? 'Next' : 'Próx'}
       </button>
+      </div>
     `;
 
     this.dom.paginationContainer.innerHTML = html;
@@ -6147,6 +6344,16 @@ GameLinkerApp.prototype.applyFiltersAndSort = function(resetPage = true) {
 
     if (this.showOnlyFavorites) {
       list = list.filter(g => this.favorites.has(g.id));
+    }
+
+    if (this.catalogQuickChip === 'installed') {
+      list = list.filter(g => this.getGameInLibrary && this.getGameInLibrary(g));
+    } else if (this.catalogQuickChip === 'controller') {
+      list = list.filter(g => {
+        if (g.controllerSupport || ['recomp', 'ps4', 'ps3', 'ps2', 'ps1', 'ns', 'x360', 'xbox', 'pc'].includes(g.platform)) return true;
+        const txt = `${g.title || ''} ${g.tags ? g.tags.join(' ') : ''} ${g.genre || ''}`.toLowerCase();
+        return txt.includes('controller') || txt.includes('gamepad');
+      });
     }
 
     if (this.currentSource !== 'all') {
@@ -6274,8 +6481,8 @@ GameLinkerApp.prototype.renderHomeView = function() {
     if (!this.allGames || this.allGames.length === 0) {
       this.dom.container.innerHTML = `
         <div class="home-view">
-          <div class="home-hero-banner" style="min-height: 380px;">
-            <div class="home-hero-badge">🛡️ AZMEUS • LANÇADOR NEUTRO & PRIVADO</div>
+          <div class="home-hero-banner" style="min-height: 320px;">
+            <div class="home-hero-badge">AZMEUS • LANÇADOR NEUTRO & PRIVADO</div>
             <h1 class="home-hero-title">${isEn ? 'Welcome to AZMEUS' : 'Bem-vindo ao AZMEUS'}</h1>
             <p class="home-hero-desc">
               ${isEn
@@ -6284,11 +6491,11 @@ GameLinkerApp.prototype.renderHomeView = function() {
             </p>
             <div class="home-hero-actions">
               <button class="btn btn-primary btn-glow" onclick="app.openSourcesModal('tab-upload')">
-                <span>📁</span>
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
                 <span>${isEn ? 'Import JSON / Sources' : 'Importar JSON / Fontes'}</span>
               </button>
               <button class="btn btn-secondary" onclick="app.switchView('library')">
-                <span>📁</span>
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
                 <span>${isEn ? 'Open Local Library' : 'Abrir Biblioteca Local'}</span>
               </button>
             </div>
@@ -6375,67 +6582,113 @@ GameLinkerApp.prototype.renderHomeView = function() {
     const { spotlightGame, hotNowGames, topWeekGames, recompGames, recentGames } = this._homeShelvesCache;
 
     const spotlightHeroBg = spotlightGame && (spotlightGame.bannerUrl || spotlightGame.coverUrl)
-      ? `background: linear-gradient(90deg, rgba(3, 4, 8, 0.96) 0%, rgba(3, 4, 8, 0.88) 45%, rgba(3, 4, 8, 0.35) 100%), url('${this.escapeHtml(spotlightGame.bannerUrl || spotlightGame.coverUrl)}') right center / cover no-repeat;`
+      ? `background: linear-gradient(90deg, rgba(11, 17, 26, 0.96) 0%, rgba(11, 17, 26, 0.86) 48%, rgba(11, 17, 26, 0.4) 100%), url('${this.escapeHtml(spotlightGame.bannerUrl || spotlightGame.coverUrl)}') right center / cover no-repeat;`
       : '';
+
+    const continueGames = Array.isArray(this.library)
+      ? this.library
+          .filter(i => i.executable_path && i.executable_path.trim() !== '' && i.status !== 'not_installed')
+          .slice()
+          .sort((a, b) => (b.last_played_at ? new Date(b.last_played_at).getTime() : 0) - (a.last_played_at ? new Date(a.last_played_at).getTime() : 0))
+          .slice(0, 4)
+      : [];
+
+    const isSpotlightRecomp = spotlightGame && (spotlightGame.platform === 'recomp' || spotlightGame.is_recomp);
+    const spotlightInstalled = spotlightGame ? this.isGameInstalled(spotlightGame) : null;
 
     let html = `
       <div class="home-view">
-        <!-- Hero Spotlight Banner com Surprise Me & Destaque (Inspirado no Hydra Launcher) -->
+        <!-- Hero Spotlight Banner (Penpot v2) -->
         <div class="home-hero-banner" style="${spotlightHeroBg}">
-          <div class="home-hero-badge">✨ AZMEUS SPOTLIGHT • ${spotlightGame ? this.escapeHtml(spotlightGame.genre || 'DESTAQUE') : 'DESTAQUE'}</div>
+          <div class="home-hero-tags-row">
+            <div class="home-hero-badge">${isSpotlightRecomp ? 'FEATURED • RECOMPLAUNCHER HUB' : `FEATURED • ${spotlightGame ? this.escapeHtml((spotlightGame.genre || 'SPOTLIGHT').toUpperCase()) : 'AZMEUS'}`}</div>
+            <div class="home-hero-compat-badge">CONTROLLER READY</div>
+          </div>
           <h1 class="home-hero-title">${spotlightGame ? this.escapeHtml(spotlightGame.title) : (isEn ? 'Find Your Next Great Adventure' : 'Descubra Sua Próxima Aventura')}</h1>
           <p class="home-hero-desc">
-            ${spotlightGame 
-              ? `${spotlightGame.year || 2024} • ${this.escapeHtml(spotlightGame.genre || 'Action')} • ★ ${spotlightGame.rating || '4.9'} • ${spotlightGame.fileSize || 'PC Game'}. ${isEn ? 'Explore multi-source downloads, community patches and instant setup.' : 'Disponível em múltiplas fontes com alta velocidade e instalação simplificada.'}`
+            ${spotlightGame
+              ? `${spotlightGame.year || 2024} • ${this.escapeHtml(spotlightGame.genre || 'Action')} • ${spotlightGame.rating || '4.9'}/5 • ${spotlightGame.fileSize || 'PC Game'}. ${isEn ? 'Explore multi-source downloads, community patches and instant setup.' : 'Disponível em múltiplas fontes com alta velocidade e instalação simplificada.'}`
               : (isEn ? 'Explore handpicked masterworks, trending community recompilations, and top-rated classics across all platforms.' : 'Explore obras-primas selecionadas, recompilações nativas da comunidade e clássicos lendários.')}
           </p>
           <div class="home-hero-actions">
-            ${spotlightGame ? `
-              <button class="btn btn-primary btn-glow" onclick="app.openModal('${this.escapeHtml(String(spotlightGame.id))}')">
-                <span>🎮</span>
-                <span>${isEn ? 'View Game Details' : 'Ver Detalhes do Jogo'}</span>
+            ${spotlightGame ? (
+              isSpotlightRecomp
+                ? `<button class="btn btn-primary" onclick="app.openRecompSetupModal(app.getGameById('${this.escapeHtml(String(spotlightGame.id))}'))">
+                     <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="4" width="16" height="16" rx="2"/><rect x="9" y="9" width="6" height="6"/><line x1="9" y1="1" x2="9" y2="4"/><line x1="15" y1="1" x2="15" y2="4"/><line x1="9" y1="20" x2="9" y2="23"/><line x1="15" y1="20" x2="15" y2="23"/><line x1="20" y1="9" x2="23" y2="9"/><line x1="20" y1="14" x2="23" y2="14"/><line x1="1" y1="9" x2="4" y2="9"/><line x1="1" y1="14" x2="4" y2="14"/></svg>
+                     <span>${isEn ? 'Setup Recomp' : 'Configurar Recomp'}</span>
+                   </button>`
+                : (spotlightInstalled
+                    ? `<button class="btn btn-primary" onclick="app.launchGame('${this.escapeHtml(String(spotlightInstalled.id))}')">
+                         <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><polygon points="6 3 20 12 6 21 6 3"/></svg>
+                         <span>${isEn ? 'Play Now' : 'Jogar Agora'}</span>
+                       </button>`
+                    : `<button class="btn btn-primary" onclick="app.openModal('${this.escapeHtml(String(spotlightGame.id))}')">
+                         <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
+                         <span>${isEn ? 'View Details' : 'Ver Detalhes'}</span>
+                       </button>`)
+            ) : ''}
+            ${spotlightGame && (isSpotlightRecomp || spotlightInstalled) ? `
+              <button class="btn btn-secondary" onclick="app.openModal('${this.escapeHtml(String(spotlightGame.id))}')">
+                <span>${isEn ? 'View Details' : 'Ver Detalhes'}</span>
               </button>
             ` : ''}
-            <button class="btn btn-surprise-me" onclick="app.surpriseMe()">
-              <span>🎲</span>
-              <span>${isEn ? 'Surprise Me!' : 'Me Surpreenda!'}</span>
+            <button class="btn btn-secondary" onclick="app.surpriseMe()">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="16 3 21 3 21 8"/><line x1="4" y1="20" x2="21" y2="3"/><polyline points="21 16 21 21 16 21"/><line x1="15" y1="15" x2="21" y2="21"/><line x1="4" y1="4" x2="9" y2="9"/></svg>
+              <span>${isEn ? 'Surprise Me' : 'Surpreenda-me'}</span>
             </button>
             <button class="btn btn-secondary" onclick="app.switchView('catalog')">
-              <span>🔍</span>
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/></svg>
               <span>${isEn ? 'Browse Catalogue' : 'Explorar Catálogo'}</span>
             </button>
           </div>
         </div>
 
-        <!-- Prateleira 1: Em Alta no AZMEUS / Hot Now -->
+        ${continueGames.length > 0 ? `
+        <!-- Prateleira Continue Playing (Jogos Instalados na Biblioteca) -->
         <section class="home-shelf">
           <div class="home-shelf-header">
             <div class="home-shelf-title-wrap">
-              <h2 class="home-shelf-title">🔥 ${isEn ? 'Hot Now • Trending Blockbusters' : 'Em Alta Agora • Grandes Sucessos'}</h2>
-              <p class="home-shelf-subtitle">${isEn ? 'The most played and sought-after blockbusters worldwide' : 'Os maiores sucessos AAA e títulos mais procurados do momento'}</p>
+              <h2 class="home-shelf-title">${isEn ? 'Continue Playing' : 'Continuar a Jogar'}</h2>
             </div>
-            <button class="home-shelf-more" onclick="app.switchView('catalog')">
-              <span>${isEn ? 'View all' : 'Ver tudo'}</span> <span>→</span>
+            <button class="home-shelf-more" onclick="app.switchView('library')">
+              <span>${isEn ? 'View Library' : 'Ver Biblioteca'}</span>
             </button>
           </div>
           <div class="home-shelf-grid">
-            ${hotNowGames.map(g => this.renderHomeCard(g)).join('')}
+            ${continueGames.map(inst => this.renderHomeInstalledCard(inst)).join('')}
+          </div>
+        </section>
+        ` : ''}
+
+        <!-- Prateleira 1: Destaques do Catálogo -->
+        <section class="home-shelf">
+          <div class="home-shelf-header">
+            <div class="home-shelf-title-wrap">
+              <h2 class="home-shelf-title">${isEn ? 'Catalog Highlights' : 'Destaques do Catálogo'}</h2>
+              <p class="home-shelf-subtitle">${isEn ? 'Most sought-after titles across active sources' : 'Os títulos mais procurados nas fontes ativas'}</p>
+            </div>
+            <button class="home-shelf-more" onclick="app.switchView('catalog')">
+              <span>${isEn ? 'Explore All' : 'Ver tudo'}</span>
+            </button>
+          </div>
+          <div class="home-shelf-grid">
+            ${hotNowGames.slice(0, 4).map(g => this.renderHomeCard(g)).join('')}
           </div>
         </section>
 
-        <!-- Prateleira 2: Aclamados pela Crítica / Top Games of the Week -->
+        <!-- Prateleira 2: Aclamados pela Crítica -->
         <section class="home-shelf">
           <div class="home-shelf-header">
             <div class="home-shelf-title-wrap">
-              <h2 class="home-shelf-title">🏆 ${isEn ? 'Critically Acclaimed • Top Rated' : 'Aclamados pela Crítica • Maiores Notas'}</h2>
-              <p class="home-shelf-subtitle">${isEn ? 'Critically acclaimed masterworks & highest community ratings (★ 4.8 - 5.0)' : 'Obras-primas lendárias com notas máximas da comunidade (★ 4.8 - 5.0)'}</p>
+              <h2 class="home-shelf-title">${isEn ? 'Critically Acclaimed' : 'Aclamados pela Crítica'}</h2>
+              <p class="home-shelf-subtitle">${isEn ? 'Highest community ratings (4.8 - 5.0)' : 'Maiores notas da comunidade (4.8 - 5.0)'}</p>
             </div>
             <button class="home-shelf-more" onclick="app.switchView('catalog')">
-              <span>${isEn ? 'View all' : 'Ver tudo'}</span> <span>→</span>
+              <span>${isEn ? 'Explore All' : 'Ver tudo'}</span>
             </button>
           </div>
           <div class="home-shelf-grid">
-            ${topWeekGames.map(g => this.renderHomeCard(g)).join('')}
+            ${topWeekGames.slice(0, 4).map(g => this.renderHomeCard(g)).join('')}
           </div>
         </section>
 
@@ -6443,31 +6696,31 @@ GameLinkerApp.prototype.renderHomeView = function() {
         <section class="home-shelf">
           <div class="home-shelf-header">
             <div class="home-shelf-title-wrap">
-              <h2 class="home-shelf-title">⚡ ${isEn ? 'Native PC Ports & Recompilations' : 'Portes Nativos & Recompilações de PC'}</h2>
-              <p class="home-shelf-subtitle">${isEn ? 'Native 60+ FPS PC decompilations & community rebuilds (no emulator needed)' : 'Projetos nativos de recompilação para PC a 60+ FPS sem necessidade de emulador'}</p>
+              <h2 class="home-shelf-title">${isEn ? 'Native PC Ports & Recompilations' : 'Portes Nativos & Recompilações'}</h2>
+              <p class="home-shelf-subtitle">${isEn ? 'Native 60+ FPS PC decompilations (no emulator needed)' : 'Projetos nativos de recompilação para PC a 60+ FPS'}</p>
             </div>
             <button class="home-shelf-more" onclick="app.switchView('catalog')">
-              <span>${isEn ? 'View all' : 'Ver tudo'}</span> <span>→</span>
+              <span>${isEn ? 'Explore All' : 'Ver tudo'}</span>
             </button>
           </div>
           <div class="home-shelf-grid">
-            ${recompGames.map(g => this.renderHomeCard(g)).join('')}
+            ${recompGames.slice(0, 4).map(g => this.renderHomeCard(g)).join('')}
           </div>
         </section>
 
-        <!-- Prateleira 4: Recém-Adicionados & Novos Repacks -->
+        <!-- Prateleira 4: Recém-Adicionados -->
         <section class="home-shelf">
           <div class="home-shelf-header">
             <div class="home-shelf-title-wrap">
-              <h2 class="home-shelf-title">🆕 ${isEn ? 'Recently Added & Fresh Repacks' : 'Recém-Adicionados & Novos Repacks'}</h2>
-              <p class="home-shelf-subtitle">${isEn ? 'Latest game uploads, releases and repack additions' : 'Últimos lançamentos e atualizações disponibilizados no catálogo'}</p>
+              <h2 class="home-shelf-title">${isEn ? 'Recently Added' : 'Recém-Adicionados'}</h2>
+              <p class="home-shelf-subtitle">${isEn ? 'Latest additions across configured repositories' : 'Últimos lançamentos e atualizações no catálogo'}</p>
             </div>
             <button class="home-shelf-more" onclick="app.switchView('catalog')">
-              <span>${isEn ? 'View all' : 'Ver tudo'}</span> <span>→</span>
+              <span>${isEn ? 'Explore All' : 'Ver tudo'}</span>
             </button>
           </div>
           <div class="home-shelf-grid">
-            ${recentGames.map(g => this.renderHomeCard(g)).join('')}
+            ${recentGames.slice(0, 4).map(g => this.renderHomeCard(g)).join('')}
           </div>
         </section>
       </div>
@@ -6517,6 +6770,90 @@ GameLinkerApp.prototype.renderHomeView = function() {
     });
   }
 
+GameLinkerApp.prototype.renderHomeInstalledCard = function(inst) {
+    if (!inst) return '';
+    const isEn = this.currentLang === 'en-US';
+    const plat = (inst.platform || 'PC').toUpperCase();
+    const cleanTitle = this.cleanGameTitle ? this.cleanGameTitle(inst.title || '').toLowerCase().trim() : (inst.title || '').toLowerCase().trim();
+    const portraitCached = inst.cover_url || this.clientCoverCache?.get(cleanTitle) || '';
+    const heroCached = inst.banner_url || inst.hero_url || this.clientHeroCache?.get(cleanTitle) || '';
+    const cachedCover = this.viewMode === 'list' ? (heroCached || portraitCached) : (portraitCached || heroCached);
+    const hasPreloadedCover = !!cachedCover;
+    const playStr = inst.total_play_time_seconds ? this.formatPlaytime(inst.total_play_time_seconds) : (isEn ? 'Ready' : 'Pronto');
+    const targetId = inst.game_id || inst.id;
+    const isRunning = this.runningSessions && this.runningSessions.has(inst.id);
+    const achRatio = typeof this.getGameAchProgressPct === 'function' ? this.getGameAchProgressPct(inst.title) : null;
+    const achWidth = achRatio !== null ? achRatio : 0;
+
+    const isFav = this.favorites.has(String(targetId));
+    const favSvg = azIcon('heart', 14);
+
+    if (this.viewMode === 'list') {
+      const sizeStr = inst.file_size ? ` • ${this.escapeHtml(inst.file_size)}` : '';
+      return `
+        <article class="game-card home-installed-card" data-action="view-details" data-id="${this.escapeHtml(String(targetId))}" style="cursor: pointer;">
+          <div class="card-cover-wrap ${hasPreloadedCover ? 'has-cover' : ''}" data-title="${this.escapeHtml(inst.title || '')}" data-action="view-details" data-id="${this.escapeHtml(String(targetId))}">
+            <div class="card-cover-placeholder">
+              <span class="placeholder-mono-label">92:43 HERO</span>
+            </div>
+            <img ${hasPreloadedCover ? `src="${this.escapeHtml(cachedCover)}" data-loaded="true"` : ''} alt="${this.escapeHtml(inst.title || '')}" class="card-cover-img ${hasPreloadedCover ? 'loaded' : ''}" loading="lazy" onload="this.classList.add('loaded'); this.dataset.loaded='true';" onerror="this.classList.remove('loaded'); delete this.dataset.loaded;">
+          </div>
+          <div class="card-content">
+            <div class="card-info-main">
+              <h3 class="card-title" title="${this.escapeHtml(inst.title || '')}">${this.escapeHtml(inst.title || '')}</h3>
+              <div class="card-meta">
+                <span class="platform-badge">${this.escapeHtml(plat)}</span>
+                <span class="meta-dot">•</span>
+                <span class="meta-year">${inst.year || 2024}${sizeStr}</span>
+                <span class="meta-dot">•</span>
+                <span style="color: var(--accent-green); font-family: var(--font-mono); font-weight: 600;">${this.escapeHtml(playStr)}</span>
+              </div>
+            </div>
+            <div class="card-actions">
+              <button type="button" class="btn btn-primary btn-sm" onclick="event.stopPropagation(); app.launchGame('${this.escapeHtml(String(inst.id))}')">
+                ${azIcon('play', 14)}
+                <span>${isEn ? 'Play Now' : 'Jogar Agora'}</span>
+              </button>
+              <button type="button" class="btn btn-secondary btn-sm" data-action="view-details" data-id="${this.escapeHtml(String(targetId))}">
+                <span>${isEn ? 'Details' : 'Detalhes'}</span>
+              </button>
+              <button type="button" class="btn btn-secondary btn-sm btn-icon ${isFav ? 'active' : ''}" data-action="toggle-fav" data-id="${this.escapeHtml(String(targetId))}" title="${isEn ? 'Favorite' : 'Favorito'}">${favSvg}</button>
+            </div>
+          </div>
+        </article>
+      `;
+    }
+
+    return `
+      <article class="game-card home-installed-card" data-action="view-details" data-id="${this.escapeHtml(String(targetId))}" style="cursor: pointer;">
+        <div class="card-cover-wrap ${hasPreloadedCover ? 'has-cover' : ''}" data-title="${this.escapeHtml(inst.title || '')}" data-action="view-details" data-id="${this.escapeHtml(String(targetId))}">
+          <div class="card-cover-placeholder">
+            <span class="placeholder-mono-label">${this.escapeHtml((inst.title || '').toUpperCase().slice(0, 22))}</span>
+          </div>
+          <img ${hasPreloadedCover ? `src="${this.escapeHtml(cachedCover)}" data-loaded="true"` : ''} alt="${this.escapeHtml(inst.title || '')}" class="card-cover-img ${hasPreloadedCover ? 'loaded' : ''}" loading="lazy" onload="this.classList.add('loaded'); this.dataset.loaded='true';" onerror="this.classList.remove('loaded'); delete this.dataset.loaded;">
+          <div class="card-badges-overlay">
+            <span class="card-platform-badge ${this.escapeHtml(inst.platform || 'pc')}">${this.escapeHtml(plat)}</span>
+            <span class="card-installed-pill">${isRunning ? (isEn ? 'RUNNING' : 'ATIVO') : (isEn ? 'INSTALLED' : 'INSTALADO')}</span>
+          </div>
+        </div>
+        <div class="card-content">
+          <div class="card-v2-row">
+            <div class="card-info-main">
+              <h3 class="card-title" title="${this.escapeHtml(inst.title || '')}">${this.escapeHtml(inst.title || '')}</h3>
+              <div class="card-meta">${this.escapeHtml(playStr)} • ${this.escapeHtml(plat)}${achRatio !== null ? ` • ${achWidth}% ACH` : ''}</div>
+            </div>
+            <button type="button" class="card-v2-action-btn" onclick="event.stopPropagation(); app.launchGame('${this.escapeHtml(String(inst.id))}')" title="${isEn ? 'Play Now' : 'Jogar'}">
+              ${azIcon('play', 13)}
+            </button>
+          </div>
+          <div class="card-v2-ach-track" title="${achRatio !== null ? `${achWidth}%` : 'Ready'}">
+            <div class="card-v2-ach-fill" style="width: ${achRatio !== null ? Math.max(achWidth, 4) : 100}%; opacity: ${achRatio !== null ? 1 : 0.35};"></div>
+          </div>
+        </div>
+      </article>
+    `;
+  }
+
 GameLinkerApp.prototype.renderHomeCard = function(game) {
     if (!game) return '';
     const isEn = this.currentLang === 'en-US';
@@ -6525,7 +6862,7 @@ GameLinkerApp.prototype.renderHomeCard = function(game) {
       badge: (game.platform || 'PC').toUpperCase(),
       color: '#00f0ff',
       bg: 'rgba(0, 240, 255, 0.15)',
-      icon: '🎮'
+      icon: (game.platform || 'PC').toUpperCase()
     };
 
     const inLibrary = this.getGameInLibrary(game);
@@ -6534,33 +6871,83 @@ GameLinkerApp.prototype.renderHomeCard = function(game) {
     const cleanTitle = this.cleanGameTitle(game.title || '').toLowerCase().trim();
     const rawTitle = (game.title || '').toLowerCase().trim();
     const heroCached = game.bannerUrl || this.clientHeroCache.get(cleanTitle) || this.clientHeroCache.get(rawTitle);
-    const cachedCover = (this.viewMode === 'list' && heroCached) ? heroCached : (game.coverUrl || this.clientCoverCache.get(cleanTitle) || this.clientCoverCache.get(rawTitle) || heroCached);
+    const portraitCached = game.coverUrl || this.clientCoverCache.get(cleanTitle) || this.clientCoverCache.get(rawTitle);
+    const isV2 = !document.body.getAttribute('data-theme') || document.body.getAttribute('data-theme') === 'azmeus-v2';
+    // Penpot spec: Grid = 2:3 portrait cover, Compact List = 92:43 horizontal hero cover
+    const cachedCover = this.viewMode === 'list'
+      ? (heroCached || portraitCached)
+      : (portraitCached || heroCached);
     const hasPreloadedCover = !!cachedCover;
 
     const ratingVal = game.rating ? game.rating.toFixed(1) : '4.8';
+    const shortPlatform = (game.platform || 'PC').toUpperCase();
+    const sizeText = game.fileSize ? ` • ${game.fileSize}` : '';
+    const metaText = `${game.year || 2024}${sizeText} • ${ratingVal}`;
+
+    if (isV2 && this.viewMode !== 'list') {
+      const actionIcon = isInstalled
+        ? azIcon('play', 13)
+        : (isRecomp ? azIcon('cpu', 13) : azIcon('download', 13));
+      const actionBtn = isInstalled
+        ? `<button type="button" class="card-v2-action-btn" data-action="play-game" data-id="${this.escapeHtml(String(game.id))}" title="${isEn ? 'Play' : 'Jogar'}">${actionIcon}</button>`
+        : (isRecomp
+            ? `<button type="button" class="card-v2-action-btn btn-recomp-setup-trigger" data-id="${this.escapeHtml(String(game.id))}" title="Setup Recomp">${actionIcon}</button>`
+            : `<button type="button" class="card-v2-action-btn" data-action="view-details" data-id="${this.escapeHtml(String(game.id))}" title="${isEn ? 'Details & Download' : 'Detalhes'}">${actionIcon}</button>`);
+
+      return `
+        <article class="game-card" style="--card-platform-color: ${cfg.color}; cursor: pointer;" data-action="view-details" data-id="${this.escapeHtml(String(game.id))}">
+          <div class="card-cover-wrap ${hasPreloadedCover ? 'has-cover' : ''}" data-title="${this.escapeHtml(game.title)}" data-action="view-details" data-id="${this.escapeHtml(String(game.id))}">
+            <div class="card-cover-placeholder">
+              <span class="placeholder-mono-label">${this.escapeHtml((game.title || '').toUpperCase().slice(0, 22))}</span>
+            </div>
+            <img ${hasPreloadedCover ? `src="${this.escapeHtml(cachedCover)}" data-loaded="true"` : ''} alt="${this.escapeHtml(game.title)}" class="card-cover-img ${hasPreloadedCover ? 'loaded' : ''}" loading="lazy" onload="this.classList.add('loaded'); this.dataset.loaded='true';" onerror="this.classList.remove('loaded'); delete this.dataset.loaded;">
+            <div class="card-badges-overlay">
+              <span class="card-platform-badge ${this.escapeHtml(game.platform || 'pc')}">${this.escapeHtml(shortPlatform)}</span>
+              ${isInstalled ? `<span class="card-installed-pill">${isEn ? 'READY' : 'PRONTO'}</span>` : ''}
+            </div>
+          </div>
+          <div class="card-content">
+            <div class="card-v2-row">
+              <div class="card-info-main">
+                <h3 class="card-title" title="${this.escapeHtml(game.title)}">${this.escapeHtml(game.title)}</h3>
+                <div class="card-meta">${this.escapeHtml(metaText)}</div>
+              </div>
+              ${actionBtn}
+            </div>
+            ${isInstalled ? `<div class="card-v2-ach-track"><div class="card-v2-ach-fill" style="width: 100%;"></div></div>` : ''}
+          </div>
+        </article>
+      `;
+    }
 
     const libraryBadgeHtml = isInstalled
-      ? `<div class="card-installed-badge">✔ ${isEn ? 'Installed' : 'Instalado'}</div>`
-      : (inLibrary ? `<div class="card-installed-badge in-library" style="background: rgba(192, 132, 252, 0.9); box-shadow: 0 0 10px rgba(192, 132, 252, 0.4);">📥 ${isEn ? 'In Library' : 'Na Biblioteca'}</div>` : '');
+      ? `<div class="card-installed-badge">${azIcon('check', 11)} ${isEn ? 'Installed' : 'Instalado'}</div>`
+      : (inLibrary ? `<div class="card-installed-badge in-library" style="background: rgba(192, 132, 252, 0.9); box-shadow: 0 0 10px rgba(192, 132, 252, 0.4);">${azIcon('library', 11)} ${isEn ? 'In Library' : 'Na Biblioteca'}</div>` : '');
 
     const isFav = this.favorites.has(game.id);
     const sourcesCount = (game.sources && game.sources.length > 1) ? game.sources.length : 0;
 
     let actionBtnHtml = '';
     if (isRecomp) {
-      actionBtnHtml = `<button class="btn btn-primary btn-sm btn-recomp-setup-trigger" data-id="${this.escapeHtml(String(game.id))}">⚡ ${isEn ? 'Setup Recomp' : 'Instalar Recomp'}</button>`;
+      actionBtnHtml = `<button class="btn btn-primary btn-sm btn-recomp-setup-trigger" data-id="${this.escapeHtml(String(game.id))}">${azIcon('zap', 13)} ${isEn ? 'Setup Recomp' : 'Instalar Recomp'}</button>`;
     } else if (isInstalled) {
-      actionBtnHtml = `<button class="btn btn-primary btn-sm" data-action="play-game" data-id="${this.escapeHtml(String(game.id))}">▶ ${isEn ? 'Play Game' : 'Jogar'}</button>`;
+      actionBtnHtml = this.viewMode === 'list'
+        ? `<button class="btn btn-primary btn-sm" data-action="play-game" data-id="${this.escapeHtml(String(game.id))}">${azIcon('play', 13)} ${isEn ? 'Play Now' : 'Jogar'}</button>
+           <button class="btn btn-secondary btn-sm" data-action="view-details" data-id="${this.escapeHtml(String(game.id))}">${isEn ? 'Details' : 'Detalhes'}</button>`
+        : `<button class="btn btn-primary btn-sm" data-action="play-game" data-id="${this.escapeHtml(String(game.id))}">${azIcon('play', 13)} ${isEn ? 'Play Game' : 'Jogar'}</button>`;
     } else {
-      actionBtnHtml = `<button class="btn btn-secondary btn-sm" data-action="view-details" data-id="${this.escapeHtml(String(game.id))}">🔍 ${isEn ? 'View Details' : 'Ver Detalhes'}</button>`;
+      actionBtnHtml = this.viewMode === 'list'
+        ? `<button class="btn btn-secondary btn-sm" data-action="view-details" data-id="${this.escapeHtml(String(game.id))}">${azIcon('download', 13)} ${isEn ? 'Download' : 'Baixar'}</button>
+           <button class="btn btn-secondary btn-sm" data-action="view-details" data-id="${this.escapeHtml(String(game.id))}">${isEn ? 'Details' : 'Detalhes'}</button>`
+        : `<button class="btn btn-secondary btn-sm" data-action="view-details" data-id="${this.escapeHtml(String(game.id))}">${azIcon('search', 13)} ${isEn ? 'View Details' : 'Ver Detalhes'}</button>`;
     }
 
-    const shortPlatform = (game.platform || 'PC').toUpperCase();
+    const favSvg = azIcon('heart', 14);
     const listFavBtnHtml = this.viewMode === 'list'
-      ? `<button class="btn btn-secondary btn-sm btn-icon ${isFav ? 'active' : ''}" data-action="toggle-fav" data-id="${this.escapeHtml(String(game.id))}" title="Favorito"><span>${isFav ? '⭐' : '☆'}</span></button>`
+      ? `<button class="btn btn-secondary btn-sm btn-icon ${isFav ? 'active' : ''}" data-action="toggle-fav" data-id="${this.escapeHtml(String(game.id))}" title="${isEn ? 'Favorite' : 'Favorito'}">${favSvg}</button>`
       : '';
     const gridFavBtnHtml = this.viewMode !== 'list'
-      ? `<button class="btn btn-secondary btn-sm btn-icon btn-fav-card ${isFav ? 'active' : ''}" data-action="toggle-fav" data-id="${this.escapeHtml(String(game.id))}" title="${isEn ? 'Favorite' : 'Favorito'}"><span>${isFav ? '⭐' : '☆'}</span></button>`
+      ? `<button class="btn btn-secondary btn-sm btn-icon btn-fav-card ${isFav ? 'active' : ''}" data-action="toggle-fav" data-id="${this.escapeHtml(String(game.id))}" title="${isEn ? 'Favorite' : 'Favorito'}">${favSvg}</button>`
       : '';
 
     return `
@@ -6568,15 +6955,14 @@ GameLinkerApp.prototype.renderHomeCard = function(game) {
         ${libraryBadgeHtml}
         <div class="card-cover-wrap ${hasPreloadedCover ? 'has-cover' : ''}" data-title="${this.escapeHtml(game.title)}" data-action="view-details" data-id="${this.escapeHtml(String(game.id))}">
           <div class="card-cover-placeholder">
-            <div class="placeholder-icon">${cfg.icon || '🎮'}</div>
+            <div class="placeholder-icon">${azIcon('gamepad', 26)}</div>
           </div>
           <img ${hasPreloadedCover ? `src="${this.escapeHtml(cachedCover)}" data-loaded="true"` : ''} alt="${this.escapeHtml(game.title)}" class="card-cover-img ${hasPreloadedCover ? 'loaded' : ''}" loading="lazy" onload="this.classList.add('loaded'); this.dataset.loaded='true';" onerror="this.classList.remove('loaded'); delete this.dataset.loaded;">
           <div class="card-badges-overlay">
             <span class="card-platform-badge ${game.platform}">
-              <span>${cfg.icon || '🎮'}</span>
               <span>${this.escapeHtml(shortPlatform)}</span>
             </span>
-            <span class="card-rating-badge">★ ${ratingVal}</span>
+            <span class="card-rating-badge">${azIcon('star', 11)} ${ratingVal}</span>
           </div>
         </div>
         <div class="card-content">
@@ -6586,12 +6972,12 @@ GameLinkerApp.prototype.renderHomeCard = function(game) {
             </h3>
             <div class="card-meta">
               <span class="platform-badge" style="background: ${cfg.bg}; color: ${cfg.color};" title="${this.escapeHtml(cfg.badge)}">${this.escapeHtml(shortPlatform)}</span>
-              <span class="rating-badge">★ ${ratingVal}</span>
+              <span class="rating-badge">${azIcon('star', 11)} ${ratingVal}</span>
               <span class="meta-dot">•</span>
               <span class="meta-year">${game.year || 2024}</span>
               <span class="meta-dot">•</span>
               <span class="meta-genre" title="${this.escapeHtml(game.genre || 'Action')}">${this.escapeHtml(game.genre || 'Action')}</span>
-              ${sourcesCount > 1 ? `<span class="sources-count-badge">📦 ${sourcesCount}</span>` : ''}
+              ${sourcesCount > 1 ? `<span class="sources-count-badge">${azIcon('package', 11)} ${sourcesCount}</span>` : ''}
             </div>
           </div>
           <div class="card-actions">
@@ -6614,7 +7000,7 @@ GameLinkerApp.prototype.surpriseMe = function() {
     const picked = pool[Math.floor(Math.random() * pool.length)];
 
     const isEn = this.currentLang === 'en-US';
-    this.showToast(`🎲 ${isEn ? 'AZMEUS picked' : 'AZMEUS escolheu'}: "${picked.title}"! 🎮`, 'info');
+    this.showToast(`${isEn ? 'AZMEUS picked' : 'AZMEUS escolheu'}: "${picked.title}"`, 'info');
     this.openModal(picked.id);
   }
 
@@ -6705,18 +7091,22 @@ GameLinkerApp.prototype.renderLibraryView = function() {
     let html = `
       <div class="library-section-header">
         <div class="library-header-info">
-          <div class="library-icon-badge">📁</div>
+          <div class="library-icon-badge">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+          </div>
           <div class="library-header-titles">
             <h2 class="library-title">${isEn ? 'My Game Library' : 'Minha Biblioteca de Jogos'}</h2>
             <p class="library-subtitle">${totalCount} ${isEn ? 'titles in collection' : 'títulos na coleção'} (${installedCount} ${isEn ? 'installed' : 'instalados'}, ${notInstalledCount} ${isEn ? 'uninstalled' : 'não instalados'}, ${favoritesCount} ${isEn ? 'favorites' : 'favoritos'})</p>
           </div>
         </div>
         <div class="library-header-actions" style="display:flex; align-items:center; gap:0.6rem;">
-          <button id="btn-scan-pc-games" class="btn btn-secondary" style="display:inline-flex; align-items:center; gap:0.4rem;">
-            <span>🔍</span> <span>${isEn ? 'Scan PC Games' : 'Escanear Jogos no PC'}</span>
+          <button id="btn-scan-pc-games" class="btn btn-secondary" style="display:inline-flex; align-items:center; gap:0.45rem;">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+            <span>${isEn ? 'Scan PC Games' : 'Escanear Jogos no PC'}</span>
           </button>
-          <button id="btn-open-add-game-modal" class="btn btn-primary btn-glow">
-            <span>➕ ${isEn ? 'Add Local Game' : 'Adicionar Jogo Local'}</span>
+          <button id="btn-open-add-game-modal" class="btn btn-primary">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+            <span>${isEn ? 'Add Local Game' : 'Adicionar Jogo Local'}</span>
           </button>
         </div>
       </div>
@@ -6725,16 +7115,16 @@ GameLinkerApp.prototype.renderLibraryView = function() {
       <div class="library-filter-bar">
         <div class="library-filter-pills">
           <button class="library-pill-btn ${this.libraryFilter === 'all' ? 'active' : ''}" data-filter="all">
-            <span>🎮</span> <span>${isEn ? 'All Games' : 'Todos'}</span> (${totalCount})
+            <span>${isEn ? 'All Games' : 'Todos'}</span> (${totalCount})
           </button>
           <button class="library-pill-btn ${this.libraryFilter === 'installed' ? 'active' : ''}" data-filter="installed">
-            <span>✔</span> <span>${isEn ? 'Installed' : 'Instalados'}</span> (${installedCount})
+            <span>${isEn ? 'Installed' : 'Instalados'}</span> (${installedCount})
           </button>
           <button class="library-pill-btn ${this.libraryFilter === 'not_installed' ? 'active' : ''}" data-filter="not_installed">
-            <span>📥</span> <span>${isEn ? 'Not Installed' : 'Não Instalados'}</span> (${notInstalledCount})
+            <span>${isEn ? 'Not Installed' : 'Não Instalados'}</span> (${notInstalledCount})
           </button>
           <button class="library-pill-btn ${this.libraryFilter === 'favorites' ? 'active' : ''}" data-filter="favorites">
-            <span>⭐</span> <span>${isEn ? 'Favorites' : 'Favoritos'}</span> (${favoritesCount})
+            <span>${isEn ? 'Favorites' : 'Favoritos'}</span> (${favoritesCount})
           </button>
         </div>
       </div>
@@ -6744,7 +7134,7 @@ GameLinkerApp.prototype.renderLibraryView = function() {
       html += `
         <div class="empty-state">
           <div class="empty-glow"></div>
-          <div class="empty-icon-wrap">🎮</div>
+          <div class="empty-icon-wrap">${azIcon('gamepad', 42)}</div>
           <h2 class="empty-title">${isEn ? 'Your Library is Empty' : 'Sua Biblioteca Está Vazia'}</h2>
           <p class="empty-desc">
             ${isEn
@@ -6753,10 +7143,10 @@ GameLinkerApp.prototype.renderLibraryView = function() {
           </p>
           <div style="display:flex; gap:0.75rem; justify-content:center; margin-top:1.25rem;">
             <button id="btn-empty-scan-games" class="btn btn-primary btn-glow" style="display:inline-flex; align-items:center; gap:0.4rem;">
-              <span>🔍</span> <span>${isEn ? 'Scan Games on PC' : 'Escanear Jogos no PC'}</span>
+              ${azIcon('search', 14)} <span>${isEn ? 'Scan Games on PC' : 'Escanear Jogos no PC'}</span>
             </button>
             <button id="btn-empty-add-game" class="btn btn-secondary">
-              ➕ ${isEn ? 'Add Manually' : 'Cadastrar Manualmente'}
+              ${azIcon('plus', 14)} ${isEn ? 'Add Manually' : 'Cadastrar Manualmente'}
             </button>
           </div>
         </div>
@@ -6769,7 +7159,7 @@ GameLinkerApp.prototype.renderLibraryView = function() {
     if (this.libraryFilter === 'favorites' && filteredItems.length === 0) {
       html += `
         <div class="empty-state" style="padding: 3rem 1rem;">
-          <div class="empty-icon-wrap">⭐</div>
+          <div class="empty-icon-wrap">${azIcon('star', 36)}</div>
           <h2 class="empty-title" style="font-size: 1.15rem;">${isEn ? 'No Favorite Games' : 'Nenhum Jogo Favorito'}</h2>
           <p class="empty-desc" style="font-size: 0.88rem;">${isEn ? 'Click the star icon on any game in the Catalog or Library to save it here.' : 'Clique no ícone de estrela em qualquer jogo do Catálogo ou Biblioteca para salvá-lo aqui.'}</p>
         </div>
@@ -6782,7 +7172,7 @@ GameLinkerApp.prototype.renderLibraryView = function() {
     if (filteredItems.length === 0) {
       html += `
         <div class="empty-state" style="padding: 3rem 1rem;">
-          <div class="empty-icon-wrap">🔍</div>
+          <div class="empty-icon-wrap">${azIcon('search', 36)}</div>
           <h2 class="empty-title" style="font-size: 1.15rem;">${isEn ? 'No games matched the filter' : 'Nenhum jogo encontrado com esse filtro'}</h2>
           <p class="empty-desc" style="font-size: 0.88rem;">${isEn ? 'Try selecting "All Games" or clearing the search box.' : 'Tente selecionar "Todos os Jogos" ou limpar a busca.'}</p>
         </div>
@@ -6819,7 +7209,7 @@ GameLinkerApp.prototype.renderLibraryView = function() {
         let statusLabel = isEn ? 'Ready' : 'Pronto';
         if (isCloudOnly) {
           statusClass = 'not_installed';
-          statusLabel = isEn ? '☁️ Cloud Library' : '☁️ Na Nuvem';
+          statusLabel = isEn ? 'Cloud Library' : 'Na Nuvem';
         } else if (isUninstalled) {
           statusClass = 'not_installed';
           statusLabel = isEn ? 'In Library' : 'Na Biblioteca';
@@ -6833,7 +7223,7 @@ GameLinkerApp.prototype.renderLibraryView = function() {
 
         const cleanTitle = this.cleanGameTitle(item.title || '').toLowerCase().trim();
         const rawTitle = (item.title || '').toLowerCase().trim();
-        const heroCached = item.bannerUrl || item.hero_url || this.clientHeroCache.get(cleanTitle) || this.clientHeroCache.get(rawTitle);
+        const heroCached = item.bannerUrl || item.banner_url || item.hero_url || this.clientHeroCache.get(cleanTitle) || this.clientHeroCache.get(rawTitle);
         const resolvedCover = heroCached || item.cover_url || this.clientCoverCache.get(cleanTitle) || this.clientCoverCache.get(rawTitle) || '';
         const playtimeStr = this.formatPlaytime(item.total_play_time_seconds || 0);
 
@@ -6848,8 +7238,8 @@ GameLinkerApp.prototype.renderLibraryView = function() {
               <div class="library-table-cover-wrap">
                 ${resolvedCover
                   ? `<img src="${this.escapeHtml(resolvedCover)}" alt="${this.escapeHtml(item.title)}" onerror="this.style.display='none'; if (this.nextElementSibling) this.nextElementSibling.style.display='flex';">
-                     <span style="display:none; font-size: 1.5rem;">🎮</span>`
-                  : `<span style="font-size: 1.5rem;">🎮</span>`
+                     <span style="display:none; color:var(--text-muted);">${azIcon('gamepad', 22)}</span>`
+                  : `<span style="color:var(--text-muted);">${azIcon('gamepad', 22)}</span>`
                 }
               </div>
             </td>
@@ -6891,22 +7281,22 @@ GameLinkerApp.prototype.renderLibraryView = function() {
                     <span>${isRunning ? (isEn ? 'End' : 'Encerrar') : (isEn ? 'Play' : 'Jogar')}</span>
                   </button>
                   <button class="btn btn-secondary btn-sm" data-action="edit-installed" data-inst-id="${item.id}" title="${isEn ? 'Configure' : 'Configurar'}">
-                    <span>⚙️</span>
+                    <span>${azIcon('settings', 13)}</span>
                   </button>
                   <button class="btn btn-secondary btn-sm" data-action="open-folder" data-path="${this.escapeHtml(item.working_dir || item.executable_path)}" title="${isEn ? 'Folder' : 'Pasta'}">
-                    <span>📁</span>
+                    <span>${azIcon('folder', 13)}</span>
                   </button>
                 ` : (magnetUri ? `
                   <button class="btn btn-magnet btn-sm" data-action="download-lib-torrent" data-inst-id="${item.id}">
-                    <span>⚡ Magnet</span>
+                    <span>${azIcon('zap', 13)} Magnet</span>
                   </button>
                 ` : (directUri ? `
                   <button class="btn btn-direct btn-sm" data-action="download-lib-direct" data-inst-id="${item.id}">
-                    <span>📥 DDL</span>
+                    <span>${azIcon('download', 13)} DDL</span>
                   </button>
                 ` : `
                   <button class="btn btn-secondary btn-sm" data-action="edit-installed" data-inst-id="${item.id}">
-                    <span>🔗 Exe</span>
+                    <span>${azIcon('link', 13)} Exe</span>
                   </button>
                 `))}
                 <button class="btn btn-ghost btn-sm btn-fav-card ${isItemFav(item) ? 'is-fav' : ''}" data-action="toggle-fav-installed" data-inst-id="${item.id}" data-game-id="${item.game_id || ''}" title="${isItemFav(item) ? (isEn ? 'Remove from favorites' : 'Remover dos favoritos') : (isEn ? 'Add to favorites' : 'Adicionar aos favoritos')}">
@@ -6938,7 +7328,7 @@ GameLinkerApp.prototype.renderLibraryView = function() {
         let statusLabel = isEn ? 'Ready' : 'Pronto';
         if (isCloudOnly) {
           statusClass = 'not_installed';
-          statusLabel = isEn ? '☁️ Cloud Library' : '☁️ Na Nuvem';
+          statusLabel = isEn ? 'Cloud Library' : 'Na Nuvem';
         } else if (isUninstalled) {
           statusClass = 'not_installed';
           statusLabel = isEn ? 'In Library' : 'Na Biblioteca';
@@ -6952,7 +7342,10 @@ GameLinkerApp.prototype.renderLibraryView = function() {
 
         const cleanTitle = this.cleanGameTitle(item.title || '').toLowerCase().trim();
         const rawTitle = (item.title || '').toLowerCase().trim();
-        const resolvedCover = item.cover_url || this.clientCoverCache.get(cleanTitle) || this.clientCoverCache.get(rawTitle) || '';
+        const heroCached = item.banner_url || item.hero_url || this.clientHeroCache.get(cleanTitle) || this.clientHeroCache.get(rawTitle);
+        const portraitCached = item.cover_url || this.clientCoverCache.get(cleanTitle) || this.clientCoverCache.get(rawTitle);
+        // Penpot 03 · Library (Grid 2:3) prefers SteamGridDB 2:3 portrait cover
+        const resolvedCover = portraitCached || heroCached || '';
         const hasCover = !!resolvedCover;
 
         const playtimeStr = this.formatPlaytime(item.total_play_time_seconds || 0);
@@ -6973,7 +7366,7 @@ GameLinkerApp.prototype.renderLibraryView = function() {
 
             <div class="card-cover-wrap ${hasCover ? 'has-cover' : ''}" data-title="${this.escapeHtml(item.title)}" data-inst-id="${item.id}" data-action="view-details" data-id="${this.escapeHtml(cardGameId)}" style="cursor: pointer;">
               <div class="card-cover-placeholder">
-                <span>🎮</span>
+                <span>${azIcon('gamepad', 26)}</span>
               </div>
               <img class="card-cover-img ${hasCover ? 'loaded' : ''}" ${hasCover ? `src="${this.escapeHtml(resolvedCover)}" data-loaded="true"` : ''} alt="${this.escapeHtml(item.title)}" loading="lazy" onload="this.classList.add('loaded'); this.dataset.loaded='true';" onerror="this.classList.remove('loaded'); delete this.dataset.loaded;">
             </div>
@@ -7142,7 +7535,10 @@ GameLinkerApp.prototype.renderSidebarLibraryList = function() {
         missingIconItems.push({ clean, title: item.title, targetId: String(targetId) });
       }
       const plat = (item.platform || 'PC').toUpperCase();
-      const playStr = item.total_play_time_seconds ? this.formatPlaytime(item.total_play_time_seconds) : (item.executable_path ? (isEn ? 'Ready' : 'Pronto') : (isEn ? 'Queued' : 'Na fila'));
+      const isInstReady = !!(item.executable_path && item.executable_path.trim() !== '' && item.status !== 'not_installed');
+      const isRecompItem = item.is_recomp || item.platform === 'recomp';
+      const dotClass = isInstReady ? (isRecompItem ? 'is-recomp' : 'is-ready') : 'is-idle';
+      const playStr = item.total_play_time_seconds ? this.formatPlaytime(item.total_play_time_seconds) : (isInstReady ? (isEn ? 'Ready' : 'Pronto') : (isEn ? 'Queued' : 'Na fila'));
       const isActive = activeId && (String(targetId) === activeId || String(item.id) === activeId);
 
       html += `
@@ -7152,6 +7548,7 @@ GameLinkerApp.prototype.renderSidebarLibraryList = function() {
             <span class="sidebar-lib-name">${this.escapeHtml(item.title || 'Jogo')}</span>
             <span class="sidebar-lib-sub">${this.escapeHtml(plat)} • ${this.escapeHtml(playStr)}</span>
           </div>
+          <span class="sidebar-lib-status-dot ${dotClass}"></span>
         </button>
       `;
     });
@@ -7210,31 +7607,134 @@ GameLinkerApp.prototype.renderSidebarLibraryList = function() {
  * AZMEUS - Downloads & Queue Management View
  */
 
-GameLinkerApp.prototype.renderDownloadsView = function(targetContainer) {
-    const isEn = this.currentLang === 'en-US';
-    const target = targetContainer || (this.bigPictureActive && document.getElementById('downloads-modal-body')) || this.dom.container;
-    if (!target) return;
-
-    const activeDirect = (this.downloads || []).filter(t => t.status === 'downloading').length;
-    const activeTorrents = (this.torrentTasks || []).filter(t => t.status === 'downloading').length;
+GameLinkerApp.prototype.getNetworkBandwidthStats = function(pushSample = false) {
+    const activeDirect = (this.downloads || []).filter(t => t.status === 'downloading' || t.status === 'connecting' || t.status === 'queued').length;
+    const activeTorrents = (this.torrentTasks || []).filter(t => t.status === 'downloading' || t.status === 'connecting' || t.status === 'queued').length;
     const completedDirect = (this.downloads || []).filter(t => t.status === 'completed').length;
     const completedTorrents = (this.torrentTasks || []).filter(t => t.status === 'completed').length;
     const totalActive = activeDirect + activeTorrents;
     const totalCompleted = completedDirect + completedTorrents;
 
+    let totalBytesPerSec = 0;
+    (this.downloads || []).forEach(t => {
+      if (t.status === 'downloading') {
+        totalBytesPerSec += (Number(t.speed_bytes_per_sec || t.speed_bps || t.downloadSpeed || 0) || 0);
+      }
+    });
+    (this.torrentTasks || []).forEach(t => {
+      if (t.status === 'downloading') {
+        totalBytesPerSec += (Number(t.downloadSpeed || t.speed_bps || t.speed_bytes_per_sec || 0) || 0);
+      }
+    });
+    const speedMBs = totalBytesPerSec / (1024 * 1024);
+
+    if (!Array.isArray(this._speedHistory)) this._speedHistory = new Array(60).fill(0);
+    if (pushSample) {
+      this._speedHistory.push(speedMBs);
+      while (this._speedHistory.length > 60) this._speedHistory.shift();
+    }
+    const peakMBs = Math.max(0.1, ...this._speedHistory);
+    const pts = this._speedHistory.map((v, idx) => {
+      const x = (idx / Math.max(1, this._speedHistory.length - 1)) * 400;
+      const y = 40 - Math.min(1, v / peakMBs) * 34;
+      return `${x.toFixed(1)},${y.toFixed(1)}`;
+    }).join(' ');
+
+    return { totalActive, totalCompleted, speedMBs, peakMBs, pts };
+  };
+
+GameLinkerApp.prototype.updateLiveNetworkMetrics = function(pushSample = false) {
+    const isEn = this.currentLang === 'en-US';
+    const { totalActive, totalCompleted, speedMBs, peakMBs, pts } = this.getNetworkBandwidthStats(pushSample);
+
+    // Always update global Topbar live net pill on every page
+    const netSpeedEl = document.getElementById('topbar-net-speed');
+    const netPillEl = document.getElementById('topbar-net-pill');
+    if (netSpeedEl) netSpeedEl.textContent = `${speedMBs.toFixed(1)} MB/s`;
+    if (netPillEl) netPillEl.classList.toggle('is-idle', totalActive === 0 && speedMBs < 0.05);
+
+    // Update Downloads KPIs & 60s Sparkline via direct DOM when Downloads view/modal is open
+    const activeEl = document.getElementById('dl-kpi-active');
+    const speedEl = document.getElementById('dl-kpi-speed');
+    const completedEl = document.getElementById('dl-kpi-completed');
+    const peakEl = document.getElementById('dl-sparkline-peak');
+    const polyEl = document.getElementById('dl-sparkline-polyline');
+    const subEl = document.getElementById('dl-subtitle');
+
+    if (activeEl) activeEl.textContent = String(totalActive);
+    if (speedEl) speedEl.textContent = `${speedMBs.toFixed(1)} MB/s`;
+    if (completedEl) completedEl.textContent = String(totalCompleted);
+    if (peakEl) peakEl.textContent = `PEAK ${peakMBs.toFixed(1)} MB/s`;
+    if (polyEl) polyEl.setAttribute('points', pts);
+    if (subEl) subEl.textContent = `${totalActive} ${isEn ? 'in progress' : 'em andamento'} • ${totalCompleted} ${isEn ? 'completed' : 'concluídos'}`;
+  };
+
+GameLinkerApp.prototype.startGlobalLiveSpeedLoop = function() {
+    if (this._liveSpeedTimer) clearInterval(this._liveSpeedTimer);
+    this._liveSpeedTimer = setInterval(() => {
+      const hasActive = (this.downloads || []).some(d => d.status === 'downloading' || d.status === 'queued' || d.status === 'connecting') ||
+                        (this.torrentTasks || []).some(t => t.status === 'downloading' || t.status === 'queued' || t.status === 'connecting');
+      const isViewVisible = this.currentView === 'downloads' || !document.getElementById('downloads-modal')?.classList.contains('hidden');
+      const hasNonZeroHistory = Array.isArray(this._speedHistory) && this._speedHistory[this._speedHistory.length - 1] > 0;
+      if (hasActive || isViewVisible || hasNonZeroHistory) {
+        this.updateLiveNetworkMetrics(true);
+      }
+    }, 1000);
+  };
+
+GameLinkerApp.prototype.renderDownloadsView = function(targetContainer) {
+    const isEn = this.currentLang === 'en-US';
+    const target = targetContainer || (this.bigPictureActive && document.getElementById('downloads-modal-body')) || this.dom.container;
+    if (!target) return;
+
+    const { totalActive, totalCompleted, speedMBs, peakMBs, pts } = this.getNetworkBandwidthStats(false);
+
+    // Update topbar live net pill immediately
+    const netSpeedEl = document.getElementById('topbar-net-speed');
+    const netPillEl = document.getElementById('topbar-net-pill');
+    if (netSpeedEl) netSpeedEl.textContent = `${speedMBs.toFixed(1)} MB/s`;
+    if (netPillEl) netPillEl.classList.toggle('is-idle', totalActive === 0 && speedMBs < 0.05);
+
     let html = `
       <div class="downloads-section-header">
         <div class="downloads-header-info">
-          <div class="downloads-icon-badge">📥</div>
+          <div class="downloads-icon-badge">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+          </div>
           <div class="downloads-header-titles">
             <h2 class="downloads-title">${isEn ? 'Downloads & Queue Manager' : 'Gerenciador de Downloads & Fila'}</h2>
-            <p class="downloads-subtitle">${totalActive} ${isEn ? 'in progress' : 'em andamento'} • ${totalCompleted} ${isEn ? 'completed' : 'concluídos'}</p>
+            <p id="dl-subtitle" class="downloads-subtitle">${totalActive} ${isEn ? 'in progress' : 'em andamento'} • ${totalCompleted} ${isEn ? 'completed' : 'concluídos'}</p>
           </div>
         </div>
         <div class="downloads-header-actions">
           <button id="btn-open-catalog-from-dl" class="btn btn-secondary btn-sm" data-action="goto-catalog">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/></svg>
             <span>${isEn ? 'Explore Catalog' : 'Explorar Catálogo'}</span>
           </button>
+        </div>
+      </div>
+
+      <div class="dl-kpi-grid">
+        <div class="dl-kpi-card">
+          <span class="dl-kpi-lbl">${isEn ? 'ACTIVE TRANSFERS' : 'TRANSFERÊNCIAS ATIVAS'}</span>
+          <span id="dl-kpi-active" class="dl-kpi-val is-cyan">${totalActive}</span>
+        </div>
+        <div class="dl-kpi-card">
+          <span class="dl-kpi-lbl">${isEn ? 'CURRENT SPEED' : 'VELOCIDADE ATUAL'}</span>
+          <span id="dl-kpi-speed" class="dl-kpi-val is-green">${speedMBs.toFixed(1)} MB/s</span>
+        </div>
+        <div class="dl-kpi-card">
+          <span class="dl-kpi-lbl">${isEn ? 'COMPLETED' : 'CONCLUÍDOS'}</span>
+          <span id="dl-kpi-completed" class="dl-kpi-val">${totalCompleted}</span>
+        </div>
+        <div class="dl-kpi-card dl-sparkline-card">
+          <div class="dl-sparkline-head">
+            <span class="dl-kpi-lbl">${isEn ? 'NETWORK BANDWIDTH (60S)' : 'LARGURA DE BANDA (60S)'}</span>
+            <span id="dl-sparkline-peak" class="dl-sparkline-peak">PEAK ${peakMBs.toFixed(1)} MB/s</span>
+          </div>
+          <svg class="dl-sparkline-svg" viewBox="0 0 400 44" preserveAspectRatio="none">
+            <polyline id="dl-sparkline-polyline" fill="none" stroke="var(--accent-cyan)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" points="${pts}" />
+          </svg>
         </div>
       </div>
     `;
@@ -7332,10 +7832,10 @@ GameLinkerApp.prototype.renderDownloadsView = function(targetContainer) {
 
       let statusPillClass = 'downloading';
       let statusLabel = isConnecting
-        ? (isEn ? '🔍 Searching torrent...' : '🔍 A procurar torrent...')
+        ? (isEn ? 'Searching torrent...' : 'A procurar torrent...')
         : (isEn ? `Downloading (${progress}%)` : `Baixando (${progress}%)`);
       if (isPaused) { statusPillClass = 'paused'; statusLabel = isEn ? 'Paused' : 'Pausado'; }
-      else if (isSeeding) { statusPillClass = 'completed'; statusLabel = isEn ? `🌱 Seeding (↑ ${upSpeedMB} MB/s)` : `🌱 Semeando (↑ ${upSpeedMB} MB/s)`; }
+      else if (isSeeding) { statusPillClass = 'completed'; statusLabel = isEn ? `Seeding (UP ${upSpeedMB} MB/s)` : `Semeando (UP ${upSpeedMB} MB/s)`; }
       else if (isCompleted) { statusPillClass = 'completed'; statusLabel = isEn ? 'Completed' : 'Concluído'; }
       else if (isError) { statusPillClass = 'error'; statusLabel = isEn ? 'Error' : 'Erro'; }
 
@@ -7374,9 +7874,9 @@ GameLinkerApp.prototype.renderDownloadsView = function(targetContainer) {
             <div class="download-task-thumb-wrap">
               ${resolvedCover 
                 ? `<img class="download-task-thumb" src="${resolvedCover}" alt="${this.escapeHtml(task.title)}" onerror="this.style.display='none'; if (this.nextElementSibling) this.nextElementSibling.style.display='flex';">
-                   <div class="download-task-thumb-placeholder" style="display:none;">🎮</div>`
+                   <div class="download-task-thumb-placeholder" style="display:none;">${azIcon('gamepad', 22)}</div>`
                 : `<img class="download-task-thumb" alt="${this.escapeHtml(task.title)}" style="display:none;" onerror="this.style.display='none';">
-                   <div class="download-task-thumb-placeholder">🎮</div>`
+                   <div class="download-task-thumb-placeholder">${azIcon('gamepad', 22)}</div>`
               }
             </div>
             <div class="download-task-content">
@@ -7400,7 +7900,7 @@ GameLinkerApp.prototype.renderDownloadsView = function(targetContainer) {
               <div class="download-task-meta-row">
                 <div>
                   ${isSeeding
-                    ? `${isEn ? 'Seeding' : 'A semear'} • ↑ ${upSpeedMB} MB/s (${uploadedStr} ${isEn ? 'uploaded' : 'enviados'}) • 👥 ${peers} peers`
+                    ? `${isEn ? 'Seeding' : 'A semear'} • UP ${upSpeedMB} MB/s (${uploadedStr} ${isEn ? 'uploaded' : 'enviados'}) • ${peers} peers`
                     : (isCompleted 
                         ? `${isEn ? 'Finished size' : 'Tamanho final'}: ${downloadedStr} • ${this.escapeHtml(task.path || 'Downloads')}` 
                         : (isError
@@ -7409,19 +7909,19 @@ GameLinkerApp.prototype.renderDownloadsView = function(targetContainer) {
                 </div>
                 <div class="download-task-actions">
                   ${isDownloading ? `
-                    <button class="btn btn-secondary btn-sm" onclick="app.pauseTorrent('${hashKey}')">${isEn ? 'Pause' : 'Pausar'}</button>
-                    <button class="btn btn-ghost btn-sm" onclick="app.cancelTorrent('${hashKey}')">${isEn ? 'Cancel' : 'Cancelar'}</button>
+                    <button class="btn btn-secondary btn-sm" onclick="app.pauseTorrent('${hashKey}')">${azIcon('pause', 12)} ${isEn ? 'Pause' : 'Pausar'}</button>
+                    <button class="btn btn-ghost btn-sm" onclick="app.cancelTorrent('${hashKey}')">${azIcon('close', 12)} ${isEn ? 'Cancel' : 'Cancelar'}</button>
                   ` : ''}
                   ${isPaused ? `
-                    <button class="btn btn-primary btn-sm" onclick="app.resumeTorrent('${hashKey}')">${isEn ? 'Resume' : 'Continuar'}</button>
-                    <button class="btn btn-ghost btn-sm" onclick="app.cancelTorrent('${hashKey}')">${isEn ? 'Cancel' : 'Cancelar'}</button>
+                    <button class="btn btn-primary btn-sm" onclick="app.resumeTorrent('${hashKey}')">${azIcon('play', 12)} ${isEn ? 'Resume' : 'Continuar'}</button>
+                    <button class="btn btn-ghost btn-sm" onclick="app.cancelTorrent('${hashKey}')">${azIcon('close', 12)} ${isEn ? 'Cancel' : 'Cancelar'}</button>
                   ` : ''}
                   ${isSeeding ? `
-                    <button class="btn btn-secondary btn-sm" onclick="app.stopTorrentSeeding('${hashKey}')">⏹️ ${isEn ? 'Stop Seeding' : 'Parar Seeding'}</button>
+                    <button class="btn btn-secondary btn-sm" onclick="app.stopTorrentSeeding('${hashKey}')">${azIcon('pause', 12)} ${isEn ? 'Stop Seeding' : 'Parar Seeding'}</button>
                   ` : ''}
                   ${isCompleted ? `
-                    ${/\.iso$/i.test(task.name || task.title || '') ? `<button class="btn btn-secondary btn-sm" onclick="app.mountDownloadIso('${hashKey}')">💿 ${isEn ? 'Mount ISO' : 'Montar ISO'}</button>` : ''}
-                    <button class="btn btn-secondary btn-sm" data-action="inspect-dl-link" data-task-id="${this.escapeHtml(hashKey)}" data-path="${this.escapeHtml(task.path || '')}">🔗 ${isEn ? 'Link Game' : 'Vincular'}</button>
+                    ${/\.iso$/i.test(task.name || task.title || '') ? `<button class="btn btn-secondary btn-sm" onclick="app.mountDownloadIso('${hashKey}')">${azIcon('hardDrive', 12)} ${isEn ? 'Mount ISO' : 'Montar ISO'}</button>` : ''}
+                    <button class="btn btn-secondary btn-sm" data-action="inspect-dl-link" data-task-id="${this.escapeHtml(hashKey)}" data-path="${this.escapeHtml(task.path || '')}">${azIcon('link', 12)} ${isEn ? 'Link Game' : 'Vincular'}</button>
                     <button class="btn btn-secondary btn-sm" data-action="open-folder" data-path="${this.escapeHtml(task.path || '')}">${isEn ? 'Open Folder' : 'Abrir Pasta'}</button>
                     <button class="btn btn-primary btn-sm" onclick="app.switchView('library')">${isEn ? 'View in Library' : 'Ver na Biblioteca'}</button>
                     <button class="btn btn-ghost btn-sm" onclick="app.cancelTorrent('${hashKey}', true)">${isEn ? 'Remove' : 'Remover'}</button>
@@ -7485,9 +7985,9 @@ GameLinkerApp.prototype.renderDownloadsView = function(targetContainer) {
             <div class="download-task-thumb-wrap">
               ${resolvedCover 
                 ? `<img class="download-task-thumb" src="${resolvedCover}" alt="${this.escapeHtml(task.title)}" onerror="this.style.display='none'; if (this.nextElementSibling) this.nextElementSibling.style.display='flex';">
-                   <div class="download-task-thumb-placeholder" style="display:none;">🎮</div>`
+                   <div class="download-task-thumb-placeholder" style="display:none;">${azIcon('gamepad', 22)}</div>`
                 : `<img class="download-task-thumb" alt="${this.escapeHtml(task.title)}" style="display:none;" onerror="this.style.display='none';">
-                   <div class="download-task-thumb-placeholder">🎮</div>`
+                   <div class="download-task-thumb-placeholder">${azIcon('gamepad', 22)}</div>`
               }
             </div>
             <div class="download-task-content">
@@ -7526,9 +8026,9 @@ GameLinkerApp.prototype.renderDownloadsView = function(targetContainer) {
                     <button class="btn btn-ghost btn-sm" onclick="app.cancelDownload('${task.id}')">${isEn ? 'Cancel' : 'Cancelar'}</button>
                   ` : ''}
                   ${isCompleted ? `
-                    ${/\.(zip|rar|7z|tar|gz|tgz)$/i.test(task.file_name || '') ? `<button class="btn btn-secondary btn-sm" onclick="app.extractDownloadTask('${task.id}')">📦 ${isEn ? 'Extract' : 'Extrair'}</button>` : ''}
-                    ${/\.iso$/i.test(task.file_name || '') ? `<button class="btn btn-secondary btn-sm" onclick="app.mountDownloadIso('${task.id}')">💿 ${isEn ? 'Mount ISO' : 'Montar ISO'}</button>` : ''}
-                    <button class="btn btn-secondary btn-sm" data-action="inspect-dl-link" data-task-id="${this.escapeHtml(task.id)}" data-path="${this.escapeHtml(task.extracted_dir || task.destination_path || '')}">🔗 ${isEn ? 'Link Game' : 'Vincular'}</button>
+                    ${/\.(zip|rar|7z|tar|gz|tgz)$/i.test(task.file_name || '') ? `<button class="btn btn-secondary btn-sm" onclick="app.extractDownloadTask('${task.id}')">${azIcon('package', 12)} ${isEn ? 'Extract' : 'Extrair'}</button>` : ''}
+                    ${/\.iso$/i.test(task.file_name || '') ? `<button class="btn btn-secondary btn-sm" onclick="app.mountDownloadIso('${task.id}')">${azIcon('hardDrive', 12)} ${isEn ? 'Mount ISO' : 'Montar ISO'}</button>` : ''}
+                    <button class="btn btn-secondary btn-sm" data-action="inspect-dl-link" data-task-id="${this.escapeHtml(task.id)}" data-path="${this.escapeHtml(task.extracted_dir || task.destination_path || '')}">${azIcon('link', 12)} ${isEn ? 'Link Game' : 'Vincular'}</button>
                     <button class="btn btn-secondary btn-sm" data-action="open-folder" data-path="${this.escapeHtml(task.destination_path || '')}">${isEn ? 'Open Folder' : 'Abrir Pasta'}</button>
                     <button class="btn btn-primary btn-sm" onclick="app.switchView('library')">${isEn ? 'View in Library' : 'Ver na Biblioteca'}</button>
                     <button class="btn btn-ghost btn-sm" onclick="app.cancelDownload('${task.id}', true)">${isEn ? 'Remove' : 'Remover'}</button>
@@ -7637,7 +8137,7 @@ GameLinkerApp.prototype.updateDownloadsViewLive = function() {
         } else if (task.status === 'seeding') {
           const upMB = ((task.uploadSpeed || 0) / (1024 * 1024)).toFixed(2);
           pill.className = 'download-task-status-pill completed';
-          pill.textContent = isEn ? `🌱 Seeding (↑ ${upMB} MB/s)` : `🌱 Semeando (↑ ${upMB} MB/s)`;
+          pill.textContent = isEn ? `Seeding (UP ${upMB} MB/s)` : `Semeando (UP ${upMB} MB/s)`;
         } else if (task.status === 'completed') {
           pill.className = 'download-task-status-pill completed';
           pill.textContent = isEn ? 'Completed' : 'Concluído';
@@ -7655,16 +8155,17 @@ GameLinkerApp.prototype.updateDownloadsViewLive = function() {
         const upMB = ((task.uploadSpeed || 0) / (1024 * 1024)).toFixed(2);
         const upStr = this.formatBytes(task.uploaded || 0);
         const peers = task.numPeers || 0;
-        meta.textContent = `${isEn ? 'Seeding' : 'A semear'} • ↑ ${upMB} MB/s (${upStr} ${isEn ? 'uploaded' : 'enviados'}) • 👥 ${peers} peers`;
+        meta.textContent = `${isEn ? 'Seeding' : 'A semear'} • UP ${upMB} MB/s (${upStr} ${isEn ? 'uploaded' : 'enviados'}) • ${peers} peers`;
       } else if (meta && task.status !== 'completed') {
         const downloadedStr = this.formatBytes(task.downloaded);
         const totalStr = task.total > 0 ? this.formatBytes(task.total) : (isEn ? 'Calculating...' : 'Calculando...');
         const speedMB = ((task.downloadSpeed || 0) / (1024 * 1024)).toFixed(2);
         const peers = task.numPeers || 0;
         const eta = this.formatEta(task.timeRemaining);
-        meta.textContent = `${downloadedStr} ${isEn ? 'of' : 'de'} ${totalStr} • ${speedMB} MB/s • 👥 ${peers} peers • ⏱️ ${eta}`;
+        meta.textContent = `${downloadedStr} ${isEn ? 'of' : 'de'} ${totalStr} • ${speedMB} MB/s • ${peers} peers • ${eta}`;
       }
     });
+    this.updateLiveNetworkMetrics?.(false);
   }
 
 GameLinkerApp.prototype.updateDownloadCardDOM = function(task) {
@@ -7706,11 +8207,12 @@ GameLinkerApp.prototype.updateDownloadCardDOM = function(task) {
         meta.textContent = `${isEn ? 'Finished size' : 'Tamanho final'}: ${this.formatBytes(task.downloaded_bytes)}`;
       } else if (totalKnown) {
         const eta = this.formatEta(task.time_remaining);
-        meta.textContent = `${this.formatBytes(task.downloaded_bytes)} ${isEn ? 'of' : 'de'} ${this.formatBytes(task.total_bytes)} • ${speedMB} MB/s • ⏱️ ${eta}`;
+        meta.textContent = `${this.formatBytes(task.downloaded_bytes)} ${isEn ? 'of' : 'de'} ${this.formatBytes(task.total_bytes)} • ${speedMB} MB/s • ${eta}`;
       } else {
         meta.textContent = `${this.formatBytes(task.downloaded_bytes)} • ${speedMB} MB/s • ${isEn ? 'unknown size' : 'tamanho desconhecido'}`;
       }
     }
+    this.updateLiveNetworkMetrics?.(false);
   }
 
 // ==========================================================================
@@ -8013,10 +8515,10 @@ GameLinkerApp.prototype.openBigPicture = async function(category = 'home') {
     const bpPlatSel = document.getElementById('bp-filter-platform');
     if (bpPlatSel) {
       const plats = Array.from(new Set((this.allGames || []).map(g => g.platform).filter(Boolean))).sort();
-      let opts = `<option value="all">🎮 Todas Consolas</option>`;
+      let opts = `<option value="all">All Consoles / Platforms</option>`;
       plats.forEach(p => {
         const cfg = (typeof PLATFORM_CONFIG !== 'undefined' && PLATFORM_CONFIG[p]) ? PLATFORM_CONFIG[p] : null;
-        opts += `<option value="${this.escapeHtml(p)}">${cfg ? (cfg.icon + ' ' + cfg.name) : p.toUpperCase()}</option>`;
+        opts += `<option value="${this.escapeHtml(p)}">${cfg ? (cfg.icon + ' · ' + cfg.name) : p.toUpperCase()}</option>`;
       });
       bpPlatSel.innerHTML = opts;
       bpPlatSel.value = this.bpFilterPlatform || 'all';
@@ -8202,6 +8704,11 @@ GameLinkerApp.prototype.filterBigPictureCategory = function(cat) {
       list = this.applyBigPictureFilters(list);
     } else if (cat === 'recomp') {
       list = this.applyBigPictureFilters((this.allGames || []).filter(g => g.hasRecomp || g.platform === 'recomp' || g.is_recomp)).slice(0, 40);
+    } else if (cat === 'favorites') {
+      list = this.applyBigPictureFilters((this.allGames || []).filter(g => this.favorites && this.favorites.has(g.id))).slice(0, 40);
+    } else if (cat === 'recent') {
+      const libSorted = (this.library || []).slice().sort((a, b) => (b.last_played_at ? new Date(b.last_played_at).getTime() : 0) - (a.last_played_at ? new Date(a.last_played_at).getTime() : 0));
+      list = libSorted.map(inst => this.getGameById(inst.game_id) || { id: inst.game_id || inst.id, title: inst.title, platform: inst.platform || 'pc', coverUrl: inst.cover_url, bannerUrl: inst.banner_url, rating: 5.0, genre: 'Recent', year: 2024 }).slice(0, 30);
     } else if (cat === 'all') {
       list = this.applyBigPictureFilters(this.allGames || [], 60);
     } else if (cat === 'downloads') {
@@ -8342,7 +8849,7 @@ GameLinkerApp.prototype.renderBigPictureHome = function() {
       if (this.bpHomeMyGames.length === 0) {
         myTrack.innerHTML = `
           <div class="bp-home-card-empty" data-shelf="my">
-            <span style="font-size: 1.35rem;">🎮</span>
+            <span style="display:inline-flex; color:var(--accent-cyan);">${azIcon('gamepad', 22)}</span>
             <span>${isEn ? 'No games in your Library yet. Press Down to browse Featured!' : 'Ainda sem jogos na Biblioteca. Prime Baixo para explorar os Destaques!'}</span>
           </div>
         `;
@@ -8352,7 +8859,7 @@ GameLinkerApp.prototype.renderBigPictureHome = function() {
           const cleanTitle = this.cleanGameTitle(g.title || '').toLowerCase().trim();
           const coverUrl = g.coverUrl || this.clientCoverCache.get(cleanTitle) || this.clientCoverCache.get((g.title || '').toLowerCase().trim()) || 'icons/icon.png';
           const isRecomp = g.hasRecomp || g.platform === 'recomp' || g.is_recomp;
-          const badge = isRecomp ? '⚡ RECOMP' : (g.platform || 'PC').toUpperCase();
+          const badge = isRecomp ? 'RECOMP' : (g.platform || 'PC').toUpperCase();
           html += `
             <div class="bp-home-card" data-shelf="my" data-index="${idx}" onclick="app.focusBigPictureHomeCard('my', ${idx})">
               <img src="${coverUrl}" alt="${this.escapeHtml(g.title)}" onerror="this.src='icons/icon.png'">
@@ -8492,10 +8999,10 @@ const BP_OSK_LAYOUT = [
   ['A', 'S', 'D', 'F', 'G', 'H', 'J', 'K', 'L'],
   ['Z', 'X', 'C', 'V', 'B', 'N', 'M'],
   [
-    { label: '⌫ Apagar', action: 'backspace', class: 'wide-key action-key' },
-    { label: 'Espaço', action: 'space', class: 'space-key' },
-    { label: 'Limpar', action: 'clear', class: 'wide-key' },
-    { label: '🔍 Concluir', action: 'submit', class: 'wide-key action-key' }
+    { label: 'Backspace', action: 'backspace', class: 'wide-key action-key' },
+    { label: 'Space', action: 'space', class: 'space-key' },
+    { label: 'Clear', action: 'clear', class: 'wide-key' },
+    { label: 'Done', action: 'submit', class: 'wide-key action-key' }
   ]
 ];
 
@@ -8639,9 +9146,9 @@ GameLinkerApp.prototype.renderBigPictureTrack = function() {
       const cleanTitle = this.cleanGameTitle(g.title || '').toLowerCase().trim();
       const coverUrl = g.coverUrl || this.clientCoverCache.get(cleanTitle) || this.clientCoverCache.get((g.title || '').toLowerCase().trim()) || 'icons/icon.png';
       const isRecomp = g.hasRecomp || g.platform === 'recomp' || g.is_recomp;
-      let platformBadge = isRecomp ? '⚡ RECOMP' : (g.platform || 'PC').toUpperCase();
+      let platformBadge = isRecomp ? 'RECOMP' : (g.platform || 'PC').toUpperCase();
       if (g.isDownloadItem) {
-        platformBadge = `📥 ${(g.taskData?.status || 'DL').toUpperCase()}`;
+        platformBadge = (g.taskData?.status || 'DL').toUpperCase();
       }
 
       html += `
@@ -8826,7 +9333,7 @@ GameLinkerApp.prototype.updateBigPictureSpotlight = function(game) {
     } else if (game.isEmptyState) {
       if (spotDesc) spotDesc.textContent = game.description;
       if (spotPlatform) spotPlatform.textContent = 'AZMEUS';
-      if (spotRating) spotRating.textContent = '★ 5.0';
+      if (spotRating) spotRating.textContent = '5.0';
       if (spotGenre) spotGenre.textContent = 'Pesquisa';
       if (spotYear) spotYear.textContent = '2025';
       if (playBtn) playBtn.style.display = 'none';
@@ -8839,11 +9346,26 @@ GameLinkerApp.prototype.updateBigPictureSpotlight = function(game) {
 
       if (spotDesc) spotDesc.textContent = game.description || `${game.title} disponível para jogar no AZMEUS com suporte a alta performance, saves na nuvem e conquistas.`;
       if (spotPlatform) spotPlatform.textContent = (game.platform || 'PC').toUpperCase();
-      if (spotRating) spotRating.textContent = `★ ${game.rating ? game.rating.toFixed(1) : '5.0'}`;
+      if (spotRating) spotRating.textContent = `${game.rating ? game.rating.toFixed(1) : '5.0'}`;
       if (spotGenre) spotGenre.textContent = game.genre || 'Ação / Aventura';
       if (spotYear) spotYear.textContent = game.year || '2024';
       if (playText) playText.textContent = isInstalled ? 'JOGAR AGORA' : 'INSTALAR / JOGAR';
-      if (favIcon) favIcon.textContent = this.favorites.has(game.id) ? '⭐' : '☆';
+      const achTrack = document.getElementById('bp-spot-ach-track');
+      const achFill = document.getElementById('bp-spot-ach-fill');
+      if (achTrack && achFill) {
+        if (isInstalled) {
+          achTrack.classList.remove('hidden');
+          achFill.style.width = '45%';
+        } else {
+          achTrack.classList.add('hidden');
+        }
+      }
+      if (favIcon) {
+        const isFavNow = this.favorites.has(game.id);
+        favIcon.innerHTML = isFavNow
+          ? '<svg width="15" height="15" viewBox="0 0 24 24" fill="var(--accent-cyan)" stroke="var(--accent-cyan)" stroke-width="2"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>'
+          : '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>';
+      }
     }
   }
 
@@ -9020,7 +9542,7 @@ GameLinkerApp.prototype.launchBigPictureFocusedGame = function() {
     const isInstalled = this.isGameInstalled(game);
     if (isInstalled) {
       // Inicia o jogo mantendo o Big Picture ativo (nunca sai do Big Picture!)
-      this.showToast(`Iniciando ${game.title}... 🎮`, 'info');
+      this.showToast(`Iniciando ${game.title}...`, 'info');
       this.launchGame(isInstalled.id);
     } else {
       // Abre detalhes diretamente dentro do Big Picture
@@ -9039,7 +9561,7 @@ GameLinkerApp.prototype.toggleFavoriteBigPictureFocusedGame = function() {
     if (!game || game.isEmptyState) return;
     const isFav = this.toggleFavorite(game.id);
     const favIcon = document.getElementById('bp-spot-fav-icon');
-    if (favIcon) favIcon.textContent = isFav ? '⭐' : '☆';
+    if (favIcon) favIcon.innerHTML = `<svg width="16" height="16" viewBox="0 0 24 24" fill="${isFav ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="1.8"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>`;
     this.showToast(isFav ? `"${game.title}" adicionado aos favoritos!` : `"${game.title}" removido dos favoritos!`, 'info');
   }
 
@@ -9128,12 +9650,52 @@ GameLinkerApp.prototype.openModal = async function(id, explicitGame = null) {
       badge: (initialSource.platform || game.platform || 'OUTROS').toUpperCase(),
       color: '#64748b',
       bg: 'rgba(100, 116, 139, 0.15)',
-      icon: '🎮'
+      icon: (initialSource.platform || game.platform || 'PC').toUpperCase()
     };
+
+    const ctrlBadge = document.getElementById('modal-controller-badge');
+    if (ctrlBadge) {
+      const txt = `${game.title || ''} ${game.tags ? game.tags.join(' ') : ''}`.toLowerCase();
+      const hasCtrl = txt.includes('controller') || txt.includes('gamepad') || ['recomp', 'ps4', 'ps3', 'ps2', 'ps1', 'ns', 'x360', 'xbox', 'pc'].includes(initialSource.platform || game.platform);
+      ctrlBadge.classList.toggle('hidden', !hasCtrl);
+    }
 
     // Renderiza dados do jogo, abas de plataforma e lista de fontes/versões
     this.renderModalGameInfo(game, initialSource);
     this.renderModalSourcesList(game, initialSource, 'all');
+
+    // Carregar faixa de 4 Screenshots (Penpot 05 · Game Details)
+    const ssSec = document.getElementById('modal-screenshots-section');
+    const ssGrid = document.getElementById('modal-screenshots-grid');
+    const ssCount = document.getElementById('modal-screenshots-count');
+    if (ssSec && ssGrid) {
+      ssSec.classList.add('hidden');
+      ssGrid.innerHTML = '';
+      const ssGameId = game.id;
+      apiFetch(`/api/screenshots?title=${encodeURIComponent(game.title)}`)
+        .then(r => r.json())
+        .then(ssData => {
+          if (!this.activeModalGame || String(this.activeModalGame.id) !== String(ssGameId)) return;
+          const shots = Array.isArray(ssData?.screenshots) ? ssData.screenshots.slice(0, 4) : [];
+          if (shots.length === 0) return;
+          ssGrid.innerHTML = shots.map((s, idx) => `
+            <div class="gd-screenshot-thumb" data-full="${this.escapeHtml(s.full || s.thumb)}" title="${this.escapeHtml(game.title)} #${idx + 1}">
+              <img src="${this.escapeHtml(s.thumb || s.full)}" alt="${this.escapeHtml(game.title)} screenshot ${idx + 1}" loading="lazy">
+            </div>
+          `).join('');
+          ssGrid.querySelectorAll('.gd-screenshot-thumb').forEach(thumb => {
+            thumb.addEventListener('click', () => {
+              const fullUrl = thumb.dataset.full;
+              const heroBackdrop = document.getElementById('modal-cover-backdrop');
+              const heroImg = this.dom.modalCoverImg;
+              if (heroBackdrop) { heroBackdrop.src = fullUrl; heroBackdrop.classList.remove('hidden'); }
+              if (heroImg) { heroImg.src = fullUrl; heroImg.classList.remove('hidden'); }
+            });
+          });
+          if (ssCount) ssCount.textContent = `${shots.length} ${isEn ? 'media items' : 'capturas'}`;
+          ssSec.classList.remove('hidden');
+        }).catch(() => {});
+    }
 
     // Destaque PC Recomp Integrado (Agente 2)
     const recompHighlightEl = document.getElementById('modal-recomp-highlight-card');
@@ -9156,7 +9718,7 @@ GameLinkerApp.prototype.openModal = async function(id, explicitGame = null) {
     // Consulta HowLongToBeat (Agente 5) - Sempre visível com indicador visual de carregamento
     const hltbBar = document.getElementById('modal-hltb-bar');
     const hltbMetricEl = document.getElementById('gd-metric-hltb');
-    if (hltbMetricEl) hltbMetricEl.textContent = '⏳';
+    if (hltbMetricEl) hltbMetricEl.textContent = '...';
     if (hltbBar) {
       const isEnLang = this.currentLang === 'en-US';
       const ms = document.getElementById('hltb-main-story');
@@ -9166,10 +9728,10 @@ GameLinkerApp.prototype.openModal = async function(id, explicitGame = null) {
 
       hltbBar.classList.remove('hidden');
       hltbBar.classList.add('is-loading');
-      if (ms) ms.textContent = '⏳ ...';
-      if (me) me.textContent = '⏳ ...';
-      if (mc) mc.textContent = '⏳ ...';
-      if (badgeEl) badgeEl.textContent = isEnLang ? 'HLTB ⏳ Loading...' : 'HLTB ⏳ A carregar...';
+      if (ms) ms.textContent = '...';
+      if (me) me.textContent = '...';
+      if (mc) mc.textContent = '...';
+      if (badgeEl) badgeEl.textContent = isEnLang ? 'HLTB • Loading...' : 'HLTB • A carregar...';
 
       const requestedGameId = game.id;
       apiFetch(`/api/hltb?title=${encodeURIComponent(game.title)}`)
@@ -9182,7 +9744,7 @@ GameLinkerApp.prototype.openModal = async function(id, explicitGame = null) {
             if (me) me.textContent = data.hltb.mainExtra || 'N/D';
             if (mc) mc.textContent = data.hltb.completionist || 'N/D';
             if (hltbMetricEl) hltbMetricEl.textContent = data.hltb.mainStory || 'N/D';
-            if (badgeEl) badgeEl.textContent = 'HLTB ⏱️';
+            if (badgeEl) badgeEl.innerHTML = `${azIcon('clock', 12)} HLTB`;
           } else {
             if (ms) ms.textContent = 'N/D';
             if (me) me.textContent = 'N/D';
@@ -9257,7 +9819,7 @@ GameLinkerApp.prototype.openModal = async function(id, explicitGame = null) {
     // Capa do modal
     this.dom.modalCoverImg.classList.add('hidden');
     if (this.dom.modalCoverBanner) this.dom.modalCoverBanner.classList.remove('has-cover');
-    this.dom.modalCoverPlaceholder.innerHTML = `<span>${cfg.icon || '🎮'}</span>`;
+    this.dom.modalCoverPlaceholder.innerHTML = `<span>${azIcon('gamepad', 36)}</span>`;
     this.dom.modalCoverPlaceholder.classList.remove('hidden');
     this.dom.modalCoverPlaceholder.style.display = 'flex';
 
@@ -9441,7 +10003,7 @@ GameLinkerApp.prototype.openModal = async function(id, explicitGame = null) {
         };
       }
       if (this.dom.modalAddLibraryBtn) {
-        this.dom.modalAddLibraryBtn.innerHTML = `<span>🗑️ ${isEn ? 'Remove from Library' : 'Remover da Biblioteca'}</span>`;
+        this.dom.modalAddLibraryBtn.innerHTML = `${azIcon('trash', 14)} <span>${isEn ? 'Remove from Library' : 'Remover da Biblioteca'}</span>`;
         this.dom.modalAddLibraryBtn.onclick = async () => {
           const ok = await this.showConfirmModal({
             title: isEn ? 'Remove from Library' : 'Remover da Biblioteca',
@@ -9450,7 +10012,7 @@ GameLinkerApp.prototype.openModal = async function(id, explicitGame = null) {
               : `Remover "${game.title}" da sua biblioteca AZMEUS? (Os ficheiros do jogo no disco NÃO serão apagados.)`,
             confirmText: isEn ? 'Remove' : 'Remover',
             cancelText: isEn ? 'Cancel' : 'Cancelar',
-            icon: '🗑️'
+            iconName: 'trash'
           });
           if (!ok) return;
           await this.handleDeleteInstalled(isInstalled.id);
@@ -9462,7 +10024,7 @@ GameLinkerApp.prototype.openModal = async function(id, explicitGame = null) {
         this.dom.modalPlayGameBtn.classList.add('hidden');
       }
       if (this.dom.modalAddLibraryBtn) {
-        this.dom.modalAddLibraryBtn.innerHTML = `<span>🗑️ ${isEn ? 'Remove from Library' : 'Remover da Biblioteca'}</span>`;
+        this.dom.modalAddLibraryBtn.innerHTML = `${azIcon('trash', 14)} <span>${isEn ? 'Remove from Library' : 'Remover da Biblioteca'}</span>`;
         this.dom.modalAddLibraryBtn.onclick = async () => {
           const ok = await this.showConfirmModal({
             title: isEn ? 'Remove from Library' : 'Remover da Biblioteca',
@@ -9471,7 +10033,7 @@ GameLinkerApp.prototype.openModal = async function(id, explicitGame = null) {
               : `Remover "${game.title}" da sua biblioteca AZMEUS?`,
             confirmText: isEn ? 'Remove' : 'Remover',
             cancelText: isEn ? 'Cancel' : 'Cancelar',
-            icon: '🗑️'
+            iconName: 'trash'
           });
           if (!ok) return;
           await this.handleDeleteInstalled(inLibrary.id);
@@ -9483,7 +10045,7 @@ GameLinkerApp.prototype.openModal = async function(id, explicitGame = null) {
         this.dom.modalPlayGameBtn.classList.add('hidden');
       }
       if (this.dom.modalAddLibraryBtn) {
-        this.dom.modalAddLibraryBtn.innerHTML = `<span>📁 ${isEn ? 'Add to Library' : 'Adicionar à Biblioteca'}</span>`;
+        this.dom.modalAddLibraryBtn.innerHTML = `${azIcon('library', 14)} <span>${isEn ? 'Add to Library' : 'Adicionar à Biblioteca'}</span>`;
         this.dom.modalAddLibraryBtn.onclick = async () => {
           const cleanTitle = this.cleanGameTitle(game.title || '').toLowerCase().trim();
           const coverUrl = game.coverUrl || this.clientCoverCache.get(cleanTitle) || this.clientCoverCache.get((game.title || '').toLowerCase().trim()) || '';
@@ -9505,7 +10067,7 @@ GameLinkerApp.prototype.openModal = async function(id, explicitGame = null) {
             file_size: game.fileSize || ''
           };
           await this.saveInstallation(inst);
-          this.dom.modalAddLibraryBtn.innerHTML = `<span>✔ ${isEn ? 'In Library' : 'Na Biblioteca'}</span>`;
+          this.dom.modalAddLibraryBtn.innerHTML = `${azIcon('check', 14)} <span>${isEn ? 'In Library' : 'Na Biblioteca'}</span>`;
           this.dom.modalAddLibraryBtn.onclick = () => {
             this.closeModal();
             this.switchView('library');
@@ -9531,11 +10093,13 @@ GameLinkerApp.prototype.openModal = async function(id, explicitGame = null) {
     }
 
     const isFav = this.favorites.has(game.id);
-    const favText = (fav) => fav ? (isEn ? '⭐ Remove Favorite' : '⭐ Remover dos Favoritos') : (isEn ? '☆ Save to Favorites' : '☆ Salvar nos Favoritos');
-    this.dom.modalFavBtn.innerHTML = `<span>${favText(isFav)}</span>`;
+    const favBtnHtml = (fav) => `${azIcon('star', 14)} <span>${fav ? (isEn ? 'Remove Favorite' : 'Remover Favorito') : (isEn ? 'Save to Favorites' : 'Favoritar')}</span>`;
+    this.dom.modalFavBtn.innerHTML = favBtnHtml(isFav);
+    this.dom.modalFavBtn.classList.toggle('active', isFav);
     this.dom.modalFavBtn.onclick = () => {
       const nowFav = this.toggleFavorite(game.id);
-      this.dom.modalFavBtn.innerHTML = `<span>${favText(nowFav)}</span>`;
+      this.dom.modalFavBtn.innerHTML = favBtnHtml(nowFav);
+      this.dom.modalFavBtn.classList.toggle('active', nowFav);
     };
 
     this.dom.modalCopyPrimaryLink.onclick = () => {
@@ -9672,8 +10236,8 @@ GameLinkerApp.prototype.renderModalSourcesList = function(game, activeSource, se
     let platItemsHtml = '';
     allPlatKeys.forEach(p => {
       const isRecomp = p === 'recomp';
-      const pCfg = PLATFORM_CONFIG[p] || { name: p.toUpperCase(), badge: p.toUpperCase(), icon: '🎮' };
-      const label = isRecomp ? '⚡ PC Recomp' : (pCfg.name || p.toUpperCase());
+      const pCfg = PLATFORM_CONFIG[p] || { name: p.toUpperCase(), badge: p.toUpperCase(), icon: p.toUpperCase() };
+      const label = isRecomp ? 'PC Recomp' : (pCfg.name || p.toUpperCase());
       const isChecked = this.modalSelectedPlatforms.has(p);
       const count = platformsMap.get(p) || 0;
 
@@ -9681,7 +10245,7 @@ GameLinkerApp.prototype.renderModalSourcesList = function(game, activeSource, se
         <label class="multi-dropdown-item">
           <span style="display: flex; align-items: center; gap: 0.45rem;">
             <input type="checkbox" value="${p}" ${isChecked ? 'checked' : ''} onchange="app.toggleModalPlatformCheck('${p}', this.checked)">
-            <span>${pCfg.icon || '🎮'} ${label}</span>
+            <span>${label}</span>
           </span>
           <span class="multi-item-count">${count}</span>
         </label>
@@ -9698,7 +10262,7 @@ GameLinkerApp.prototype.renderModalSourcesList = function(game, activeSource, se
         <label class="multi-dropdown-item">
           <span style="display: flex; align-items: center; gap: 0.45rem;">
             <input type="checkbox" value="${this.escapeHtml(sName)}" ${isChecked ? 'checked' : ''} onchange="app.toggleModalSourceCheck(this.value, this.checked)">
-            <span>📡 ${this.escapeHtml(sName)}</span>
+            <span>${this.escapeHtml(sName)}</span>
           </span>
           <span class="multi-item-count">${count}</span>
         </label>
@@ -9713,8 +10277,8 @@ GameLinkerApp.prototype.renderModalSourcesList = function(game, activeSource, se
             <!-- Dropdown Multi-Choice de Plataformas -->
             <div class="modal-multi-dropdown" id="modal-plat-dropdown-wrap">
               <button type="button" class="btn-multi-dropdown ${this.activeModalDropdown === 'plat' ? 'active' : ''}" onclick="app.toggleModalMultiDropdown('plat', event)">
-                <span>🎮 ${isEn ? 'Platforms' : 'Plataformas'}: <strong>${platSummary}</strong></span>
-                <span class="dropdown-chevron">▼</span>
+                <span>${azIcon('gamepad', 13)} ${isEn ? 'Platforms' : 'Plataformas'}: <strong>${platSummary}</strong></span>
+                <span class="dropdown-chevron">${azIcon('chevronDown', 12)}</span>
               </button>
               <div class="multi-dropdown-menu ${this.activeModalDropdown === 'plat' ? '' : 'hidden'}" id="modal-plat-dropdown-menu" onclick="event.stopPropagation()">
                 <div class="multi-dropdown-header">
@@ -9736,8 +10300,8 @@ GameLinkerApp.prototype.renderModalSourcesList = function(game, activeSource, se
             <!-- Dropdown Multi-Choice de Fontes -->
             <div class="modal-multi-dropdown" id="modal-source-dropdown-wrap">
               <button type="button" class="btn-multi-dropdown ${this.activeModalDropdown === 'source' ? 'active' : ''}" onclick="app.toggleModalMultiDropdown('source', event)">
-                <span>📡 ${isEn ? 'Sources' : 'Fontes'}: <strong>${sourceSummary}</strong></span>
-                <span class="dropdown-chevron">▼</span>
+                <span>${azIcon('globe', 13)} ${isEn ? 'Sources' : 'Fontes'}: <strong>${sourceSummary}</strong></span>
+                <span class="dropdown-chevron">${azIcon('chevronDown', 12)}</span>
               </button>
               <div class="multi-dropdown-menu ${this.activeModalDropdown === 'source' ? '' : 'hidden'}" id="modal-source-dropdown-menu" onclick="event.stopPropagation()">
                 <div class="multi-dropdown-header">
@@ -9756,13 +10320,13 @@ GameLinkerApp.prototype.renderModalSourcesList = function(game, activeSource, se
           <!-- Ações Rápidas de Fechar / Abrir / Só PC -->
           <div class="modal-sources-quick-toggles">
             <button type="button" class="btn-source-toggle" onclick="app.collapseAllModalPlatformGroups()" title="${isEn ? 'Collapse all sources' : 'Fechar todas as fontes'}">
-              <span>⊟ ${isEn ? 'Collapse All' : 'Fechar Todas'}</span>
+              <span>${isEn ? 'Collapse All' : 'Fechar Todas'}</span>
             </button>
             <button type="button" class="btn-source-toggle" onclick="app.expandAllModalPlatformGroups()" title="${isEn ? 'Expand all sources' : 'Abrir todas as fontes'}">
-              <span>⊞ ${isEn ? 'Expand All' : 'Abrir Todas'}</span>
+              <span>${isEn ? 'Expand All' : 'Abrir Todas'}</span>
             </button>
             <button type="button" class="btn-source-toggle btn-source-toggle-pc" onclick="app.openOnlyPcModalPlatformGroup()" title="${isEn ? 'Open only PC sources' : 'Abrir só as fontes de PC'}">
-              <span>💻 ${isEn ? 'Open PC Only' : 'Abrir Só PC'}</span>
+              <span>${azIcon('monitor', 13)} ${isEn ? 'Open PC Only' : 'Abrir Só PC'}</span>
             </button>
           </div>
         </div>
@@ -9781,7 +10345,7 @@ GameLinkerApp.prototype.renderModalSourcesList = function(game, activeSource, se
       if (src.version) {
         verBadge = `<span class="tag-badge" style="background: rgba(0, 240, 255, 0.15); color: var(--accent-cyan); font-weight: 700;">v${this.escapeHtml(src.version.replace(/^v/i, ''))}</span>`;
       } else if (isRecomp) {
-        verBadge = `<span class="tag-badge" style="background: rgba(168, 85, 247, 0.2); color: #c084fc;">⚡ RECOMP</span>`;
+        verBadge = `<span class="tag-badge" style="background: rgba(168, 85, 247, 0.2); color: #c084fc;">RECOMP</span>`;
       }
 
       return `
@@ -9796,8 +10360,8 @@ GameLinkerApp.prototype.renderModalSourcesList = function(game, activeSource, se
                 <span class="source-badge">${this.escapeHtml(src.sourceName)}</span>
                 <span class="platform-badge" style="font-size: 0.68rem; padding: 0.1rem 0.35rem;">${pUpper}</span>
                 ${verBadge}
-                <span>💾 ${src.fileSize}</span>
-                ${src.uploadDate ? `<span>📅 ${this.formatDate(src.uploadDate)}</span>` : ''}
+                <span>${azIcon('hardDrive', 11)} ${src.fileSize}</span>
+                ${src.uploadDate ? `<span>${azIcon('clock', 11)} ${this.formatDate(src.uploadDate)}</span>` : ''}
               </div>
             </div>
           </div>
@@ -9811,11 +10375,11 @@ GameLinkerApp.prototype.renderModalSourcesList = function(game, activeSource, se
     if (visibleSources.length === 0) {
       listEl.innerHTML = `
         <div class="empty-state" style="padding: 2.5rem 1rem; text-align: center; background: rgba(0,0,0,0.3); border-radius: var(--radius-sm); border: 1px dashed rgba(255,255,255,0.08);">
-          <div style="font-size: 1.8rem; margin-bottom: 0.5rem;">🔍</div>
+          <div style="margin-bottom: 0.5rem; color: var(--text-muted);">${azIcon('search', 28)}</div>
           <h4 style="font-size: 0.95rem; color: #fff; margin-bottom: 0.3rem;">${isEn ? 'No sources match the selected filters' : 'Nenhuma fonte encontrada com os filtros atuais'}</h4>
           <p style="font-size: 0.8rem; color: var(--text-muted); margin-bottom: 1rem;">${isEn ? 'Try selecting other platforms or repositories in the dropdowns above.' : 'Experimente marcar outras plataformas ou repositórios nos menus acima.'}</p>
           <button type="button" class="btn btn-secondary btn-sm" onclick="app.resetModalSourcesFilter()">
-            <span>🔄 ${isEn ? 'Reset All Filters' : 'Redefinir Filtros'}</span>
+            <span>${azIcon('refresh', 13)} ${isEn ? 'Reset All Filters' : 'Redefinir Filtros'}</span>
           </button>
         </div>
       `;
@@ -9833,15 +10397,15 @@ GameLinkerApp.prototype.renderModalSourcesList = function(game, activeSource, se
     let html = '';
     for (const [platKey, groupList] of groups.entries()) {
       const sortedGroup = sortSourcesNewestFirst(groupList);
-      const pCfg = PLATFORM_CONFIG[platKey] || { name: platKey.toUpperCase(), badge: platKey.toUpperCase(), icon: '🎮' };
+      const pCfg = PLATFORM_CONFIG[platKey] || { name: platKey.toUpperCase(), badge: platKey.toUpperCase(), icon: platKey.toUpperCase() };
       const isCollapsed = this.modalCollapsedGroups.has(platKey);
 
       html += `
         <div class="modal-platform-group ${isCollapsed ? 'collapsed' : ''}" data-plat-group="${platKey}">
           <div class="modal-platform-group-header" onclick="app.toggleModalPlatformGroup('${platKey}')">
             <div class="group-header-left">
-              <span class="group-chevron">${isCollapsed ? '▶' : '▼'}</span>
-              <span class="group-title">${pCfg.icon || '🎮'} ${pCfg.name || platKey.toUpperCase()}</span>
+              <span class="group-chevron">${isCollapsed ? azIcon('play', 10) : azIcon('chevronDown', 12)}</span>
+              <span class="group-title">${azIcon('gamepad', 14)} ${pCfg.name || platKey.toUpperCase()}</span>
               <span class="group-count-badge">${sortedGroup.length}</span>
             </div>
             <div class="group-header-right">
@@ -10008,7 +10572,7 @@ GameLinkerApp.prototype.renderModalGameInfo = function(game, source) {
       badge: (source.platform || game.platform || 'OUTROS').toUpperCase(),
       color: '#64748b',
       bg: 'rgba(100, 116, 139, 0.15)',
-      icon: '🎮'
+      icon: (source.platform || game.platform || 'PC').toUpperCase()
     };
 
     this.dom.modalTitle.textContent = game.title;
@@ -10019,11 +10583,11 @@ GameLinkerApp.prototype.renderModalGameInfo = function(game, source) {
 
     this.dom.modalSize.textContent = source.fileSize;
     this.dom.modalDate.textContent = this.formatDate(source.uploadDate);
-    this.dom.modalPlatform.textContent = `${cfg.name} • ${game.genre || 'Ação'} • ${game.year || 2020} • ★ ${(game.rating || 4.5).toFixed(1)}`;
+    this.dom.modalPlatform.textContent = `${cfg.name} • ${game.genre || 'Ação'} • ${game.year || 2020} • ${(game.rating || 4.5).toFixed(1)}/5`;
 
     const forumUrl = source.forumUrl || game.forumUrl;
     if (forumUrl) {
-      this.dom.modalForumLink.innerHTML = `<a href="${this.escapeHtml(forumUrl)}" target="_blank" rel="noopener noreferrer">${isEn ? 'Open original thread ↗' : 'Abrir tópico original ↗'}</a>`;
+      this.dom.modalForumLink.innerHTML = `<a href="${this.escapeHtml(forumUrl)}" target="_blank" rel="noopener noreferrer">${isEn ? 'Open original thread' : 'Abrir tópico original'}</a>`;
     } else {
       this.dom.modalForumLink.textContent = isEn ? 'Not specified' : 'Não especificado';
     }
@@ -10045,10 +10609,10 @@ GameLinkerApp.prototype.renderModalGameInfo = function(game, source) {
           </div>
           <div class="mirror-actions">
             <button type="button" class="btn ${btnClass} btn-sm" data-uri="${this.escapeHtml(uri)}" onclick="app.downloadUriFromModal(this.dataset.uri)" title="${isEn ? 'Download in Launcher' : 'Baixar no Launcher'}">
-              <span>${isMag ? (isEn ? '⚡ In-Launcher' : '⚡ No Launcher') : (isEn ? '📥 In-Launcher' : '📥 No Launcher')}</span>
+              <span>${isMag ? azIcon('zap', 12) : azIcon('download', 12)} ${isEn ? 'In-Launcher' : 'No Launcher'}</span>
             </button>
             <button type="button" class="btn btn-secondary btn-sm" data-action="copy-link" data-link="${this.escapeHtml(uri)}" title="${isEn ? 'Copy Link' : 'Copiar Link'}">
-              <span>📋</span>
+              <span>${azIcon('copy', 12)}</span>
             </button>
           </div>
         </div>
@@ -10057,9 +10621,6 @@ GameLinkerApp.prototype.renderModalGameInfo = function(game, source) {
 
     const isInstalled = this.isGameInstalled(game);
     const inLibrary = this.getGameInLibrary(game);
-
-    if (uris.length === 0) {
-      // Estado na Biblioteca
     const statusMetricEl = document.getElementById('gd-metric-status');
     if (statusMetricEl) {
       if (isInstalled) {
@@ -10072,8 +10633,9 @@ GameLinkerApp.prototype.renderModalGameInfo = function(game, source) {
       }
     }
 
-    if (isInstalled) {
-        this.dom.modalLinksContainer.innerHTML = `<p style="color: var(--accent-cyan); padding: 0.5rem 0; font-size: 0.9rem;">✔ ${isEn ? 'Game already installed and ready to play.' : 'Jogo já instalado e pronto para jogar.'}</p>`;
+    if (uris.length === 0) {
+      if (isInstalled) {
+        this.dom.modalLinksContainer.innerHTML = `<p style="color: var(--accent-cyan); padding: 0.5rem 0; font-size: 0.9rem; display:flex; align-items:center; gap:0.4rem;">${azIcon('check', 14)} ${isEn ? 'Game already installed and ready to play.' : 'Jogo já instalado e pronto para jogar.'}</p>`;
       } else {
         this.dom.modalLinksContainer.innerHTML = `<p style="color: var(--text-muted);">${isEn ? 'No links available.' : 'Nenhum link disponível.'}</p>`;
       }
@@ -10097,20 +10659,7 @@ GameLinkerApp.prototype.renderModalGameInfo = function(game, source) {
     // Ocultar seção de pasta de instalação se o jogo já estiver instalado
     const installDirSec = document.getElementById('modal-install-dir-section');
     if (installDirSec) {
-      // Estado na Biblioteca
-    const statusMetricEl = document.getElementById('gd-metric-status');
-    if (statusMetricEl) {
       if (isInstalled) {
-        const playTxt = isInstalled.total_play_time_seconds ? this.formatPlaytime(isInstalled.total_play_time_seconds) : (isEn ? 'Installed' : 'Instalado');
-        statusMetricEl.textContent = playTxt;
-      } else if (inLibrary) {
-        statusMetricEl.textContent = isEn ? 'In Library' : 'Na Biblioteca';
-      } else {
-        statusMetricEl.textContent = isEn ? 'Catalogue' : 'Catálogo';
-      }
-    }
-
-    if (isInstalled) {
         installDirSec.classList.add('hidden');
       } else {
         installDirSec.classList.remove('hidden');
@@ -10122,7 +10671,7 @@ GameLinkerApp.prototype.renderModalGameInfo = function(game, source) {
     if (directUri && this.dom.modalStartDownloadBtn) {
       this.dom.modalStartDownloadBtn.classList.remove('hidden');
       this.dom.modalStartDownloadBtn.className = 'btn btn-primary btn-glow';
-      this.dom.modalStartDownloadBtn.innerHTML = `<span>📥 ${isEn ? 'Download in Launcher' : 'Baixar no Launcher'}</span>`;
+      this.dom.modalStartDownloadBtn.innerHTML = `${azIcon('download', 14)} <span>${isEn ? 'Download in Launcher' : 'Baixar no Launcher'}</span>`;
       this.dom.modalStartDownloadBtn.onclick = () => {
         const customDir = (this.dom.modalInstallDirInput?.value || '').trim() || null;
         this.startDownload(game, directUri, customDir);
@@ -10135,7 +10684,7 @@ GameLinkerApp.prototype.renderModalGameInfo = function(game, source) {
     if (magnetUri && this.dom.modalBtnDownloadTorrent) {
       this.dom.modalBtnDownloadTorrent.classList.remove('hidden');
       this.dom.modalBtnDownloadTorrent.className = 'btn btn-primary btn-glow btn-torrent-download';
-      this.dom.modalBtnDownloadTorrent.innerHTML = `<span>⚡ ${isEn ? 'Download Torrent in Launcher' : 'Baixar Torrent no Launcher'}</span>`;
+      this.dom.modalBtnDownloadTorrent.innerHTML = `${azIcon('zap', 14)} <span>${isEn ? 'Download Torrent in Launcher' : 'Baixar Torrent no Launcher'}</span>`;
       this.dom.modalBtnDownloadTorrent.onclick = () => {
         const customDir = (this.dom.modalInstallDirInput?.value || '').trim() || null;
         this.startTorrentDownload(game, magnetUri, customDir);
@@ -10149,7 +10698,7 @@ GameLinkerApp.prototype.renderModalGameInfo = function(game, source) {
     if (recompBtn) {
       if (isRecomp && !isInstalled) {
         recompBtn.classList.remove('hidden');
-        recompBtn.innerHTML = `<span>⚡ ${isEn ? 'Install Recomp with ROM' : 'Instalar Recomp com ROM'}</span>`;
+        recompBtn.innerHTML = `${azIcon('cpu', 14)} <span>${isEn ? 'Install Recomp with ROM' : 'Instalar Recomp com ROM'}</span>`;
         recompBtn.onclick = () => {
           const customDir = (this.dom.modalInstallDirInput?.value || '').trim() || null;
           this.closeModal();
@@ -10311,19 +10860,19 @@ GameLinkerApp.prototype.loadModalGameAchievements = async function(game) {
         : (a.rarity ? a.rarity.toUpperCase() : (isEn ? 'COMMON' : 'COMUM'));
 
       const iconSrc = isUnlocked ? a.icon : (a.icongray || a.icon);
-      const displayTitle = isSecret ? (isEn ? '🔒 Hidden Achievement' : '🔒 Conquista Oculta') : this.escapeHtml(a.displayName || a.title || (isEn ? 'Achievement' : 'Conquista'));
+      const displayTitle = isSecret ? `${azIcon('lock', 12)} ${isEn ? 'Hidden Achievement' : 'Conquista Oculta'}` : this.escapeHtml(a.displayName || a.title || (isEn ? 'Achievement' : 'Conquista'));
       const displayDesc = isSecret 
         ? (isEn ? 'Achievement details remain hidden until unlocked.' : 'Os detalhes desta conquista permanecem em segredo até serem desbloqueados.')
         : this.escapeHtml(a.description || '');
 
       const sourceTag = a.source ? `<span class="game-achievement-source-pill">${this.escapeHtml(a.source)}</span>` : '';
-      const dateStr = a.unlockDate ? `${isEn ? 'Unlocked on' : 'Desbloqueada em'} ${this.escapeHtml(a.unlockDate)}` : (isUnlocked ? (isEn ? '✔ Unlocked' : '✔ Conquistada') : (isEn ? 'Locked' : 'Bloqueada'));
+      const dateStr = a.unlockDate ? `${isEn ? 'Unlocked on' : 'Desbloqueada em'} ${this.escapeHtml(a.unlockDate)}` : (isUnlocked ? (isEn ? 'Unlocked' : 'Conquistada') : (isEn ? 'Locked' : 'Bloqueada'));
 
       html += `
         <div class="game-achievement-card ${isUnlocked ? 'unlocked' : 'locked'} ${isSecret ? 'is-secret' : ''}">
           <div class="game-achievement-icon-wrap">
             <img class="game-achievement-icon-img" src="${this.escapeHtml(iconSrc)}" alt="${this.escapeHtml(a.displayName || 'Conquista')}" loading="lazy" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" />
-            <div class="game-achievement-icon-fallback" style="display:none;">${isUnlocked ? '🏆' : '🔒'}</div>
+            <div class="game-achievement-icon-fallback" style="display:none;">${isUnlocked ? azIcon('trophy', 18) : azIcon('lock', 18)}</div>
           </div>
           <div class="game-achievement-meta">
             <div class="game-achievement-top">
@@ -10331,7 +10880,7 @@ GameLinkerApp.prototype.loadModalGameAchievements = async function(game) {
               <span class="game-achievement-rarity ${rarityClass}">${rarityLabel}</span>
             </div>
             <div class="game-achievement-desc">${displayDesc}</div>
-            ${isSecret ? `<span class="game-achievement-secret-hint" data-secret-title="${this.escapeHtml(a.displayName || a.title || (isEn ? 'Secret Achievement' : 'Conquista Secreta'))}" data-secret-desc="${this.escapeHtml(a.description || (isEn ? '(Description hidden by Steam until unlocked)' : '(Descrição oculta pela Steam até ser desbloqueada)'))}" onclick="app.revealSecretAchievement(this)">👁️ ${isEn ? 'Reveal Secret' : 'Revelar Segredo'}</span>` : ''}
+            ${isSecret ? `<span class="game-achievement-secret-hint" data-secret-title="${this.escapeHtml(a.displayName || a.title || (isEn ? 'Secret Achievement' : 'Conquista Secreta'))}" data-secret-desc="${this.escapeHtml(a.description || (isEn ? '(Description hidden by Steam until unlocked)' : '(Descrição oculta pela Steam até ser desbloqueada)'))}" onclick="app.revealSecretAchievement(this)">${isEn ? 'Reveal Secret' : 'Revelar Segredo'}</span>` : ''}
             <div class="game-achievement-bottom">
               <span class="game-achievement-xp">+${a.xp || a.points || 50} XP</span>
               <div style="display: flex; align-items: center; gap: 0.4rem;">
@@ -10406,7 +10955,7 @@ GameLinkerApp.prototype.renderModalGameSettingsSection = function(game) {
 
   if (topCfgBtn) topCfgBtn.onclick = configureAction;
   if (cardCfgBtn) {
-    cardCfgBtn.textContent = isEn ? '⚙️ Configure Game' : '⚙️ Configurar Jogo';
+    cardCfgBtn.innerHTML = `${azIcon('settings', 13)} ${isEn ? 'Configure Game' : 'Configurar Jogo'}`;
     cardCfgBtn.onclick = configureAction;
   }
 
@@ -10419,21 +10968,21 @@ GameLinkerApp.prototype.renderModalGameSettingsSection = function(game) {
       btn.classList.add('hidden');
     }
   });
-  if (cardFolderBtn) cardFolderBtn.textContent = isEn ? '📂 Open Folder' : '📂 Abrir Pasta';
+  if (cardFolderBtn) cardFolderBtn.innerHTML = `${azIcon('folder', 13)} ${isEn ? 'Open Folder' : 'Abrir Pasta'}`;
 
   const openArtPickerModal = () => {
     this.openArtworkPickerModal(game);
   };
   if (topArtBtn) topArtBtn.onclick = openArtPickerModal;
   if (cardArtBtn) {
-    cardArtBtn.textContent = isEn ? '🎨 Customize Art (SteamGridDB)' : '🎨 Personalizar Arte (SteamGridDB)';
+    cardArtBtn.innerHTML = `${azIcon('image', 13)} ${isEn ? 'Customize Art (SteamGridDB)' : 'Personalizar Arte (SteamGridDB)'}`;
     cardArtBtn.onclick = openArtPickerModal;
   }
 
   // Sumário visual das definições e download do jogo
   const summaryEl = document.getElementById('modal-game-settings-summary');
   const headingEl = document.getElementById('modal-game-settings-heading');
-  if (headingEl) headingEl.textContent = isEn ? '⚙️ GAME SETTINGS, FOLDER & DOWNLOADS' : '⚙️ DEFINIÇÕES DO JOGO, PASTA & DOWNLOADS';
+  if (headingEl) headingEl.textContent = isEn ? 'GAME SETTINGS, FOLDER & DOWNLOADS' : 'DEFINIÇÕES DO JOGO, PASTA & DOWNLOADS';
 
   if (summaryEl) {
     const exeVal = inLibrary?.executable_path || (isEn ? 'Not configured' : 'Não configurado');
@@ -10524,10 +11073,10 @@ GameLinkerApp.prototype.openArtworkPickerModal = function(game) {
   const subEl = document.getElementById('artwork-picker-game-title');
   const cancelBtn = document.getElementById('artwork-picker-cancel-btn');
   const saveBtn = document.getElementById('artwork-picker-save-btn');
-  if (titleEl) titleEl.textContent = isEn ? '🎨 Change Game Art (SteamGridDB)' : '🎨 Personalizar Arte (SteamGridDB)';
+  if (titleEl) titleEl.textContent = isEn ? 'Change Game Art (SteamGridDB)' : 'Personalizar Arte (SteamGridDB)';
   if (subEl) subEl.textContent = game.title || '';
   if (cancelBtn) cancelBtn.textContent = isEn ? 'Cancel' : 'Cancelar';
-  if (saveBtn) saveBtn.textContent = isEn ? '💾 Save Changes' : '💾 Salvar Alterações';
+  if (saveBtn) saveBtn.innerHTML = `${azIcon('save', 14)} ${isEn ? 'Save Changes' : 'Salvar Alterações'}`;
 
   const tabsWrap = document.getElementById('modal-artwork-type-tabs');
   if (tabsWrap) {
@@ -10608,7 +11157,7 @@ GameLinkerApp.prototype.loadModalArtworkOptions = async function(game, artType =
         <img class="artwork-choice-thumb" src="${this.escapeHtml(item.thumb || item.url)}" alt="" loading="lazy">
         <div class="artwork-choice-meta">
           <span>${this.escapeHtml(dims)}</span>
-          <span>${isStaged ? '✔ Selecionada' : (isSel ? '✔ Atual' : 'Escolher')}</span>
+          <span>${isStaged ? 'Selecionada' : (isSel ? 'Atual' : 'Escolher')}</span>
         </div>
       </div>
     `;
@@ -10652,7 +11201,7 @@ GameLinkerApp.prototype.saveStagedArtworkChanges = async function(game) {
       modal.classList.remove('in-bigpicture');
     }
     this.stagedModalArtwork = {};
-    this.showToast(isEn ? 'Game artwork saved successfully! 🎨' : 'Arte do jogo salva com sucesso! 🎨', 'success');
+    this.showToast(isEn ? 'Game artwork saved successfully!' : 'Arte do jogo salva com sucesso!', 'success');
   } catch (err) {
     this.showToast(err.message || 'Erro ao salvar arte.', 'error');
   } finally {
@@ -10754,7 +11303,7 @@ GameLinkerApp.prototype.applyModalSelectedArtwork = async function(game, artType
 
     if (!silent) {
       const typeNames = { grid: isEn ? 'Cover' : 'Capa', hero: 'Banner', logo: isEn ? 'Logo' : 'Logótipo' };
-      this.showToast(isEn ? `${typeNames[artType]} updated successfully! 🎨` : `${typeNames[artType]} atualizado com sucesso! 🎨`, 'success');
+      this.showToast(isEn ? `${typeNames[artType]} updated successfully!` : `${typeNames[artType]} atualizado com sucesso!`, 'success');
     }
   } catch (err) {
     if (!silent) this.showToast(err.message || 'Erro ao aplicar arte.', 'error');
@@ -10807,11 +11356,36 @@ GameLinkerApp.prototype.openSettingsModal = function(defaultTab = 'tab-cfg-gener
     if (dlLimitEl) dlLimitEl.value = this.settings.maxDownloadKBps || 0;
     const ulLimitEl = document.getElementById('cfg-max-ul-kbps');
     if (ulLimitEl) ulLimitEl.value = this.settings.maxUploadKBps || 0;
+    const romDirEl = document.getElementById('cfg-recomp-rom-dir');
+    if (romDirEl) romDirEl.value = this.settings.recompRomDir || 'D:\\Games\\ROMs';
+    const concEl = document.getElementById('cfg-max-concurrent');
+    if (concEl) concEl.value = String(this.settings.maxConcurrentDownloads || 3);
+    const seedEl = document.getElementById('cfg-seed-ratio');
+    if (seedEl) seedEl.value = String(this.settings.torrentSeedRatio || '1.50');
+    const postEl = document.getElementById('cfg-post-dl-action');
+    if (postEl) postEl.value = this.settings.postDownloadAction || 'verify_extract';
+    const chimeEl = document.getElementById('cfg-ach-chime');
+    if (chimeEl) chimeEl.checked = this.settings.achievementChime !== false;
+    const hwEl = document.getElementById('cfg-hw-accel');
+    if (hwEl) hwEl.checked = this.settings.hardwareAccel !== false;
+
+    const bindBrowseRom = document.getElementById('btn-browse-recomp-rom-dir');
+    if (bindBrowseRom && !bindBrowseRom.dataset.bound) {
+      bindBrowseRom.dataset.bound = 'true';
+      bindBrowseRom.onclick = async () => {
+        const picked = await this.pickFolder?.('Recomp ROMs Directory');
+        if (picked && romDirEl) romDirEl.value = picked;
+      };
+    }
     if (this.dom.cfgLanguage) {
       const lang = this.settings.language || this.currentLang || 'en-US';
       this.dom.cfgLanguage.value = (lang === 'en-US' || lang === 'en') ? 'en' : 'pt-BR';
     }
-    if (this.dom.cfgTheme) this.dom.cfgTheme.value = this.settings.theme || 'oled';
+    if (this.dom.cfgTheme) {
+      const t = this.settings.theme === 'oled' ? 'azmeus-v2' : (this.settings.theme || 'azmeus-v2');
+      this.dom.cfgTheme.value = t;
+      this.syncSettingsQuickPills?.();
+    }
 
     if (this.dom.cfgEmuPs1) this.dom.cfgEmuPs1.value = this.settings.emulators?.ps1 || '';
     if (this.dom.cfgEmuPs2) this.dom.cfgEmuPs2.value = this.settings.emulators?.ps2 || '';
@@ -10858,6 +11432,54 @@ GameLinkerApp.prototype.openSettingsModal = function(defaultTab = 'tab-cfg-gener
 
     this.dom.settingsModal.classList.remove('hidden');
     document.body.style.overflow = 'hidden';
+  }
+
+GameLinkerApp.prototype.syncSettingsQuickPills = function() {
+    const curTheme = this.dom.cfgTheme ? this.dom.cfgTheme.value : (this.settings?.theme || 'azmeus-v2');
+    const curLang = this.dom.cfgLanguage ? this.dom.cfgLanguage.value : 'en';
+    const themeWrap = document.getElementById('cfg-theme-pills');
+    const langWrap = document.getElementById('cfg-lang-pills');
+    if (themeWrap) {
+      themeWrap.querySelectorAll('.settings-pill-btn').forEach(b => {
+        b.classList.toggle('active', b.dataset.themeVal === curTheme);
+      });
+      if (!themeWrap.dataset.bound) {
+        themeWrap.dataset.bound = 'true';
+        themeWrap.addEventListener('click', (e) => {
+          const btn = e.target.closest('.settings-pill-btn');
+          if (!btn || !btn.dataset.themeVal) return;
+          if (this.dom.cfgTheme) this.dom.cfgTheme.value = btn.dataset.themeVal;
+          this.settings.theme = btn.dataset.themeVal;
+          this.saveSettings?.(this.settings);
+          this.applyTheme?.(btn.dataset.themeVal);
+          this.syncSettingsQuickPills();
+        });
+      }
+    }
+    if (langWrap) {
+      langWrap.querySelectorAll('.settings-pill-btn').forEach(b => {
+        b.classList.toggle('active', b.dataset.langVal === curLang);
+      });
+      if (!langWrap.dataset.bound) {
+        langWrap.dataset.bound = 'true';
+        langWrap.addEventListener('click', (e) => {
+          const btn = e.target.closest('.settings-pill-btn');
+          if (!btn || !btn.dataset.langVal) return;
+          if (this.dom.cfgLanguage) this.dom.cfgLanguage.value = btn.dataset.langVal;
+          const normLang = btn.dataset.langVal === 'en' ? 'en-US' : 'pt-BR';
+          this.setLanguage?.(normLang);
+          this.syncSettingsQuickPills();
+        });
+      }
+    }
+    if (this.dom.cfgTheme && !this.dom.cfgTheme.dataset.pillSyncBound) {
+      this.dom.cfgTheme.dataset.pillSyncBound = 'true';
+      this.dom.cfgTheme.addEventListener('change', () => {
+        this.settings.theme = this.dom.cfgTheme.value;
+        this.applyTheme?.(this.dom.cfgTheme.value);
+        this.syncSettingsQuickPills();
+      });
+    }
   }
 
 GameLinkerApp.prototype.closeSettingsModal = function() {
@@ -10933,10 +11555,22 @@ GameLinkerApp.prototype.saveSettingsFromForm = function() {
     const ulLimitEl = document.getElementById('cfg-max-ul-kbps');
     this.settings.maxDownloadKBps = Math.max(0, parseInt(dlLimitEl?.value || '0', 10) || 0);
     this.settings.maxUploadKBps = Math.max(0, parseInt(ulLimitEl?.value || '0', 10) || 0);
+    const romDirEl = document.getElementById('cfg-recomp-rom-dir');
+    if (romDirEl) this.settings.recompRomDir = romDirEl.value.trim();
+    const concEl = document.getElementById('cfg-max-concurrent');
+    if (concEl) this.settings.maxConcurrentDownloads = parseInt(concEl.value, 10) || 3;
+    const seedEl = document.getElementById('cfg-seed-ratio');
+    if (seedEl) this.settings.torrentSeedRatio = seedEl.value;
+    const postEl = document.getElementById('cfg-post-dl-action');
+    if (postEl) this.settings.postDownloadAction = postEl.value;
+    const chimeEl = document.getElementById('cfg-ach-chime');
+    if (chimeEl) this.settings.achievementChime = !!chimeEl.checked;
+    const hwEl = document.getElementById('cfg-hw-accel');
+    if (hwEl) this.settings.hardwareAccel = !!hwEl.checked;
     const selectedLangVal = this.dom.cfgLanguage ? this.dom.cfgLanguage.value : 'en';
     const normalizedLang = (selectedLangVal === 'en' || selectedLangVal === 'en-US') ? 'en-US' : 'pt-BR';
     this.settings.language = normalizedLang;
-    this.settings.theme = this.dom.cfgTheme ? this.dom.cfgTheme.value : 'oled';
+    this.settings.theme = this.dom.cfgTheme ? this.dom.cfgTheme.value : 'azmeus-v2';
 
     this.settings.emulators = {
       ps1: this.dom.cfgEmuPs1 ? this.dom.cfgEmuPs1.value.trim() : '',
@@ -10970,7 +11604,7 @@ GameLinkerApp.prototype.saveSettingsFromForm = function() {
       this.setLanguage(normalizedLang);
     }
     this.syncGoogleAccountWithDrive?.('push').catch(() => {});
-    const msg = this.currentLang === 'en-US' ? 'Preferences saved successfully! ⚙️' : 'Configurações salvas com sucesso! ⚙️';
+    const msg = this.currentLang === 'en-US' ? 'Preferences saved successfully!' : 'Configurações salvas com sucesso!';
     this.showToast(msg, 'success');
   }
 
@@ -10981,7 +11615,7 @@ GameLinkerApp.prototype.saveSettingsFromForm = function() {
       detectBtn.onclick = async () => {
         const orig = detectBtn.innerHTML;
         detectBtn.disabled = true;
-        detectBtn.innerHTML = '⏳ A procurar...';
+        detectBtn.innerHTML = `${azIcon('search', 13)} A procurar...`;
         try {
           const res = await apiFetch('/api/emulators/detect');
           const data = await res.json();
@@ -10994,7 +11628,7 @@ GameLinkerApp.prototype.saveSettingsFromForm = function() {
                 count++;
               }
             });
-            this.showToast(count > 0 ? `✅ ${count} emulador(es) detetado(s) automaticamente!` : 'Nenhum emulador encontrado nas pastas padrão.', count > 0 ? 'success' : 'info');
+            this.showToast(count > 0 ? `${count} emulador(es) detetado(s) automaticamente!` : 'Nenhum emulador encontrado nas pastas padrão.', count > 0 ? 'success' : 'info');
           }
         } catch (e) {
           this.showToast('Erro ao detetar emuladores: ' + e.message, 'error');
@@ -11014,7 +11648,7 @@ GameLinkerApp.prototype.saveSettingsFromForm = function() {
           const el = document.getElementById(`cfg-emu-args-${k}`);
           if (el) el.value = val;
         });
-        this.showToast('⚡ Presets padrão aplicados! Clique em Salvar Preferências.', 'success');
+        this.showToast('Presets padrão aplicados! Clique em Salvar Preferências.', 'success');
       };
     }
   }
@@ -11095,11 +11729,11 @@ GameLinkerApp.prototype.renderSourcesListInModal = function() {
           <div class="source-actions">
             ${!isLocal ? `
               <button class="btn btn-secondary btn-sm" data-action="sync-source" data-id="${src.id}" title="Sincronizar esta fonte">
-                <span>🔄</span> Atualizar
+                ${azIcon('refresh', 13)} Atualizar
               </button>
             ` : ''}
             <button class="btn btn-danger btn-sm" data-action="delete-source" data-id="${src.id}" title="Excluir esta fonte">
-              <span>🗑️</span> Excluir
+              ${azIcon('trash', 13)} Excluir
             </button>
           </div>
         </div>
@@ -11135,7 +11769,7 @@ GameLinkerApp.prototype.renderSourcesInSettings = function() {
             <div style="display: flex; align-items: center; gap: 0.6rem; flex-wrap: wrap;">
               <span style="font-weight: 700; color: ${isEnabled ? 'var(--text-main)' : 'var(--text-muted)'}; font-size: 0.95rem;">${this.escapeHtml(src.name)}</span>
               <span style="font-size: 0.72rem; padding: 0.15rem 0.5rem; border-radius: 4px; background: rgba(56, 189, 248, 0.12); color: var(--accent-cyan); font-weight: 700;">${count} ${isEn ? 'games' : 'jogos'}</span>
-              ${isEnabled ? '<span class="status-pill status-pill-active">🟢 ' + (isEn ? 'Active' : 'Ativa') + '</span>' : '<span class="status-pill status-pill-disabled">⚪ ' + (isEn ? 'Disabled' : 'Desativada') + '</span>'}
+              ${isEnabled ? `<span class="status-pill status-pill-active">${isEn ? 'ACTIVE' : 'ATIVA'}</span>` : `<span class="status-pill status-pill-disabled">${isEn ? 'DISABLED' : 'DESATIVADA'}</span>`}
             </div>
             <div style="font-size: 0.76rem; font-family: var(--font-mono); color: var(--text-muted); text-overflow: ellipsis; overflow: hidden; white-space: nowrap; margin-top: 0.25rem;" title="${this.escapeHtml(src.url)}">
               ${this.escapeHtml(src.url)}
@@ -11146,8 +11780,8 @@ GameLinkerApp.prototype.renderSourcesInSettings = function() {
               <span class="toggle-switch-slider"></span>
               <span class="toggle-switch-label">${isEnabled ? (isEn ? 'Enabled' : 'Ativa') : (isEn ? 'Disabled' : 'Desativada')}</span>
             </button>
-            <button class="btn btn-secondary btn-sm" data-action="sync-source" data-id="${this.escapeHtml(src.id)}" title="${isEn ? 'Sync Source' : 'Sincronizar Fonte'}">🔄</button>
-            <button class="btn btn-danger btn-sm" data-action="delete-source" data-id="${this.escapeHtml(src.id)}" title="${isEn ? 'Remove Source' : 'Remover Fonte'}">🗑️</button>
+            <button class="btn btn-secondary btn-sm" data-action="sync-source" data-id="${this.escapeHtml(src.id)}" title="${isEn ? 'Sync Source' : 'Sincronizar Fonte'}">${azIcon('refresh', 13)}</button>
+            <button class="btn btn-danger btn-sm" data-action="delete-source" data-id="${this.escapeHtml(src.id)}" title="${isEn ? 'Remove Source' : 'Remover Fonte'}">${azIcon('trash', 13)}</button>
           </div>
         </div>
       `;
@@ -11301,13 +11935,13 @@ GameLinkerApp.prototype.handleAddSourceByUrl = async function(url, name, suggest
 
           if (statusEl) {
             statusEl.style.color = '#34d399';
-            statusEl.textContent = isEn ? '✓ Source detected and imported!' : '✓ Fonte detetada e importada!';
+            statusEl.textContent = isEn ? 'Source detected and imported!' : 'Fonte detetada e importada!';
           }
 
           this.showToast(
             isEn
-              ? `🎉 Cloudflare challenge passed! Source "${challenge.name}" added (${data.totalGames || ''} games).`
-              : `🎉 Desafio superado! Fonte "${challenge.name}" adicionada (${data.totalGames || ''} jogos).`,
+              ? `Cloudflare challenge passed! Source "${challenge.name}" added (${data.totalGames || ''} games).`
+              : `Desafio superado! Fonte "${challenge.name}" adicionada (${data.totalGames || ''} jogos).`,
             'success'
           );
 
@@ -11408,8 +12042,8 @@ GameLinkerApp.prototype.handleDetectFromDownloads = async function() {
       if (statusBox) {
         statusBox.className = 'cf-helper-status success';
         statusBox.textContent = isEn
-          ? `✓ Detected "${data.detectedFile}"! Imported ${data.source ? data.source.gameCount : ''} games.`
-          : `✓ Ficheiro "${data.detectedFile}" detetado! Importados ${data.source ? data.source.gameCount : ''} jogos.`;
+          ? `Detected "${data.detectedFile}"! Imported ${data.source ? data.source.gameCount : ''} games.`
+          : `Ficheiro "${data.detectedFile}" detetado! Importados ${data.source ? data.source.gameCount : ''} jogos.`;
         statusBox.classList.remove('hidden');
       }
 
@@ -11540,7 +12174,7 @@ GameLinkerApp.prototype.handleDeleteSource = async function(sourceId) {
       confirmText: isEn ? 'Yes, remove' : 'Sim, excluir',
       cancelText: isEn ? 'No' : 'Não',
       danger: true,
-      icon: '🗑️'
+      iconName: 'trash'
     });
     if (!ok) return;
 
@@ -11576,7 +12210,7 @@ GameLinkerApp.prototype.handleDeleteAllSources = async function() {
       confirmText: isEn ? 'Yes, delete all' : 'Sim, apagar todas',
       cancelText: isEn ? 'No' : 'Não',
       danger: true,
-      icon: '🗑️'
+      iconName: 'trash'
     });
     if (!ok) return;
 
@@ -12215,13 +12849,83 @@ GameLinkerApp.prototype.renderProfileOverviewUI = function() {
     if (oXpFill) oXpFill.style.width = `${percent}%`;
     if (oXpText) oXpText.textContent = `${xp % 1000} / 1000 XP`;
 
-    const totalSecs = active?.totalPlayTimeSeconds || 0;
+    const totalSecs = active?.totalPlayTimeSeconds || (this.library || []).reduce((s, g) => s + (Number(g.total_play_time_seconds) || 0), 0);
     const hrs = Math.floor(totalSecs / 3600);
     const mins = Math.floor((totalSecs % 3600) / 60);
     const pTime = document.getElementById('stat-playtime');
     const pGames = document.getElementById('stat-games');
     if (pTime) pTime.textContent = `${hrs}h ${mins}m`;
     if (pGames) pGames.textContent = this.library ? this.library.length : 0;
+
+    this.renderProfileOverviewExtras?.();
+  };
+
+GameLinkerApp.prototype.renderProfileOverviewExtras = function() {
+    const isEn = this.currentLang === 'en-US';
+    const allAch = this.profileAllAchievements || [];
+    const unlockedAch = allAch.filter(a => !!a.unlocked);
+
+    // 1. Detected Emulators 2x2 Grid (RUNE, OnlineFix, Goldberg / GSE Saves, CODEX / FLT)
+    const emuGrid = document.getElementById('profile-emulators-grid');
+    if (emuGrid) {
+      const serverEmus = Array.isArray(this.profileDetectedEmulators) && this.profileDetectedEmulators.length > 0
+        ? this.profileDetectedEmulators
+        : null;
+      const emus = serverEmus || [
+        { id: 'RUNE', name: 'RUNE', path: 'C:\\Users\\Public\\Documents\\Steam\\RUNE', match: /rune/i },
+        { id: 'OnlineFix', name: 'OnlineFix', path: 'C:\\Users\\Public\\Documents\\OnlineFix', match: /onlinefix/i },
+        { id: 'GSE', name: 'Goldberg / GSE Saves', path: '%APPDATA%\\GSE Saves', match: /gse|goldberg/i },
+        { id: 'CODEX', name: 'CODEX / FLT', path: 'C:\\Users\\Public\\Documents\\Steam\\CODEX', match: /codex|flt|ali213/i }
+      ];
+      emuGrid.innerHTML = emus.map(e => {
+        const count = typeof e.achievementsCount === 'number'
+          ? e.achievementsCount
+          : unlockedAch.filter(a => e.match && e.match.test(String(a.source || ''))).length;
+        const detected = typeof e.detected === 'boolean' ? e.detected : (count > 0);
+        const countLbl = isEn ? `${count} achievements` : `${count} conquistas`;
+        const pillLbl = detected ? (isEn ? 'DETECTED' : 'DETETADO') : (isEn ? 'NOT FOUND' : 'NÃO DETETADO');
+        return `
+          <div class="profile-emu-card">
+            <div class="profile-emu-left">
+              <div class="profile-emu-icon">${azIcon('cpu', 18)}</div>
+              <div style="min-width: 0;">
+                <div class="profile-emu-name">${this.escapeHtml(e.name)}</div>
+                <div class="profile-emu-path" title="${this.escapeHtml(e.path)}">${this.escapeHtml(e.path)}</div>
+                <div class="profile-emu-count">${countLbl}</div>
+              </div>
+            </div>
+            <span class="profile-emu-pill ${detected ? '' : 'idle'}">${pillLbl}</span>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // 2. Recently Unlocked 3-Card Strip
+    const recentGrid = document.getElementById('profile-recent-ach-grid');
+    if (recentGrid) {
+      const recent = unlockedAch.slice(0, 3);
+      if (recent.length === 0) {
+        recentGrid.innerHTML = `
+          <div class="profile-recent-ach-card" style="grid-column: 1 / -1;">
+            <div class="profile-recent-trophy">${azIcon('trophy', 18)}</div>
+            <div style="min-width:0;">
+              <div class="profile-emu-name">${isEn ? 'No achievements unlocked yet' : 'Nenhuma conquista desbloqueada ainda'}</div>
+              <div class="profile-emu-path">${isEn ? 'Click Scan Achievements or launch a game to track progress.' : 'Clique em Verificar Conquistas ou inicie um jogo para rastrear.'}</div>
+            </div>
+          </div>
+        `;
+      } else {
+        recentGrid.innerHTML = recent.map(a => `
+          <div class="profile-recent-ach-card">
+            <div class="profile-recent-trophy">${azIcon('trophy', 18)}</div>
+            <div style="min-width: 0;">
+              <div class="profile-emu-name" style="white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${this.escapeHtml(a.displayName || a.title || 'Achievement')}</div>
+              <div class="profile-emu-path">${this.escapeHtml(a.gameTitle || 'Game')} • ${this.escapeHtml((a.source || 'STEAM').toUpperCase())}</div>
+            </div>
+          </div>
+        `).join('');
+      }
+    }
   };
 
 GameLinkerApp.prototype.openProfilesModal = function() {
@@ -12274,8 +12978,12 @@ GameLinkerApp.prototype.openProfilesModal = function() {
         .then(data => {
           if (data && data.success) {
             this._cachedAchievementsTotal = data.totalUnlocked || 0;
+            this.profileGamesList = data.games || this.profileGamesList || [];
+            this.profileAllAchievements = data.achievements || this.profileAllAchievements || [];
+            if (Array.isArray(data.detectedEmulators)) this.profileDetectedEmulators = data.detectedEmulators;
             const sEl = document.getElementById('stat-achievements');
             if (sEl) sEl.textContent = `${this._cachedAchievementsTotal} Conquistas`;
+            this.renderProfileOverviewExtras?.();
           }
         })
         .catch(() => {});
@@ -12302,8 +13010,8 @@ GameLinkerApp.prototype.applyProfilesLanguage = function() {
       if (titleEl) titleEl.textContent = isEn ? 'Player Hub & Accounts' : 'Central do Jogador & Contas';
       const tabs = modal.querySelectorAll('.profile-tab-btn');
       const tabLabels = isEn
-        ? ['👤 Profile Overview', '🔐 Google Account', '🏆 Game Achievements', '☁️ Google Drive Cloud']
-        : ['👤 Meu Perfil', '🔐 Conta Google', '🏆 Conquistas dos Jogos', '☁️ Google Drive Cloud'];
+        ? ['Profile Overview', 'Google Account', 'Game Achievements', 'Google Drive Cloud']
+        : ['Meu Perfil', 'Conta Google', 'Conquistas dos Jogos', 'Google Drive Cloud'];
       tabs.forEach((t, i) => { if (tabLabels[i]) t.textContent = tabLabels[i]; });
     }
     this.renderProfileOverviewUI?.();
@@ -12393,7 +13101,7 @@ GameLinkerApp.prototype.refreshAuthUI = async function() {
                 </div>
                 <div style="display: flex; align-items: center; gap: 0.5rem;">
                   ${!isActive ? `<button type="button" class="btn btn-sm btn-secondary" data-acc-id="${this.escapeHtml(acc.id)}" onclick="app.switchAuthAccount(this.dataset.accId)">${enterLabel}</button>` : `<span style="color: var(--accent-cyan); font-size: 0.8rem; font-weight: 700;">${activeLabel}</span>`}
-                  <button type="button" class="btn btn-sm btn-ghost" style="color: var(--accent-danger); border-color: rgba(239,68,68,0.35);" data-acc-id="${this.escapeHtml(acc.id)}" data-acc-name="${this.escapeHtml(acc.name || acc.username || acc.email)}" onclick="app.removeAuthAccount(this.dataset.accId, this.dataset.accName)" title="${removeTitle}">🗑️</button>
+                  <button type="button" class="btn btn-sm btn-ghost" style="color: var(--accent-danger); border-color: rgba(239,68,68,0.35);" data-acc-id="${this.escapeHtml(acc.id)}" data-acc-name="${this.escapeHtml(acc.name || acc.username || acc.email)}" onclick="app.removeAuthAccount(this.dataset.accId, this.dataset.accName)" title="${removeTitle}">${azIcon('trash', 14)}</button>
                 </div>
               </div>
             `;
@@ -12437,7 +13145,7 @@ GameLinkerApp.prototype.removeAuthAccount = async function(accId, accName) {
       confirmText: isEn ? 'Yes, remove' : 'Sim, remover',
       cancelText: isEn ? 'Cancel' : 'Cancelar',
       danger: true,
-      icon: '🗑️'
+      iconName: 'trash'
     });
     if (ok === false) return;
     try {
@@ -12516,19 +13224,19 @@ GameLinkerApp.prototype.refreshCloudUI = async function() {
 
       if (accounts.length > 0) {
         if (statusBadge) {
-          statusBadge.textContent = `🟢 ${accounts.length} Conta(s) Conectada(s)`;
+          statusBadge.textContent = `${accounts.length} Conta(s) Conectada(s)`;
           statusBadge.style.background = 'rgba(34, 197, 94, 0.15)';
           statusBadge.style.color = '#4ade80';
           statusBadge.style.borderColor = 'rgba(34, 197, 94, 0.3)';
         }
         const defAcc = accounts.find(a => a.isDefault) || accounts[0];
         if (statCloud) {
-          statCloud.textContent = `🟢 ${defAcc.email || defAcc.label} (${accounts.length})`;
+          statCloud.textContent = `${defAcc.email || defAcc.label} (${accounts.length})`;
           statCloud.style.color = '#4ade80';
         }
       } else {
         if (statusBadge) {
-          statusBadge.textContent = '⚪ Nenhuma Conta Conectada';
+          statusBadge.textContent = 'Nenhuma Conta Conectada';
           statusBadge.style.background = 'rgba(255, 255, 255, 0.05)';
           statusBadge.style.color = 'var(--text-muted)';
           statusBadge.style.borderColor = 'rgba(255, 255, 255, 0.1)';
@@ -12551,7 +13259,7 @@ GameLinkerApp.prototype.refreshCloudUI = async function() {
             const pct = (acc.quotaUsed && acc.quotaTotal) ? Math.min(100, Math.round((acc.quotaUsed / acc.quotaTotal) * 100)) : 0;
             const quotaLine = (used && total) ? `${used} / ${total} (${pct}%)` : (used ? `${used} em snapshots` : 'Pronto para sincronização');
             const syncTime = acc.lastSyncAt ? `Último sync: ${this.formatDate(acc.lastSyncAt)}` : 'Nunca sincronizado';
-            const errNote = acc.status === 'reauth_required' ? `<span style="color:#f87171;font-weight:700;">⚠ Sessão expirada — reconecte</span>` : '';
+            const errNote = acc.status === 'reauth_required' ? `<span style="color:#f87171;font-weight:700;">Sessão expirada — reconecte</span>` : '';
             return `
               <div class="cloud-account-card ${acc.isDefault ? 'is-default' : ''}">
                 <div class="cloud-account-left">
@@ -12560,7 +13268,7 @@ GameLinkerApp.prototype.refreshCloudUI = async function() {
                     <div class="cloud-account-title-row">
                       <span class="cloud-account-name">${this.escapeHtml(acc.label || acc.name)}</span>
                       <span class="cloud-provider-pill">${provLabel}</span>
-                      ${acc.isDefault ? '<span class="cloud-default-pill">⭐ Padrão</span>' : ''}
+                      ${acc.isDefault ? '<span class="cloud-default-pill">Padrão</span>' : ''}
                     </div>
                     <div class="cloud-account-sub">${this.escapeHtml(acc.email || '')} • ${this.escapeHtml(acc.syncFolder || '')}</div>
                     <div class="cloud-account-sub">${quotaLine} • ${syncTime} ${errNote}</div>
@@ -12569,8 +13277,8 @@ GameLinkerApp.prototype.refreshCloudUI = async function() {
                 </div>
                 <div class="cloud-account-actions">
                   ${!acc.isDefault ? `<button type="button" class="btn btn-xs btn-secondary" data-cloud-action="default" data-acc-id="${this.escapeHtml(acc.id)}">Definir Padrão</button>` : ''}
-                  <button type="button" class="btn btn-xs btn-primary" data-cloud-action="sync" data-acc-id="${this.escapeHtml(acc.id)}">☁️ Sincronizar</button>
-                  <button type="button" class="btn btn-xs btn-secondary" data-cloud-action="refresh" data-acc-id="${this.escapeHtml(acc.id)}">🔄 Testar</button>
+                  <button type="button" class="btn btn-xs btn-primary" data-cloud-action="sync" data-acc-id="${this.escapeHtml(acc.id)}">${azIcon('cloud', 12)} Sincronizar</button>
+                  <button type="button" class="btn btn-xs btn-secondary" data-cloud-action="refresh" data-acc-id="${this.escapeHtml(acc.id)}">${azIcon('refresh', 12)} Testar</button>
                   <button type="button" class="btn btn-xs btn-ghost" style="color:#ef4444;border:1px solid rgba(239,68,68,0.3);" data-cloud-action="disconnect" data-acc-id="${this.escapeHtml(acc.id)}">Desconectar</button>
                 </div>
               </div>
@@ -12597,7 +13305,7 @@ GameLinkerApp.prototype.refreshCloudUI = async function() {
                 } finally { btn.disabled = false; }
               } else if (action === 'sync') {
                 btn.disabled = true;
-                btn.textContent = '⏳...';
+                btn.textContent = '...';
                 const progBox = document.getElementById('cloud-sync-progress-box');
                 const progText = document.getElementById('cloud-sync-progress-text');
                 if (progBox) progBox.classList.remove('hidden');
@@ -12615,7 +13323,7 @@ GameLinkerApp.prototype.refreshCloudUI = async function() {
                   await this.refreshCloudUI();
                 } finally {
                   btn.disabled = false;
-                  btn.textContent = '☁️ Sincronizar';
+                  btn.innerHTML = `${azIcon('cloud', 12)} Sincronizar`;
                   setTimeout(() => { if (progBox) progBox.classList.add('hidden'); }, 1500);
                 }
               } else if (action === 'disconnect') {
@@ -12624,7 +13332,7 @@ GameLinkerApp.prototype.refreshCloudUI = async function() {
                   message: 'Deseja desconectar esta conta do AZMEUS? Os saves já guardados no Google Drive não serão apagados.',
                   confirmText: 'Sim, desconectar',
                   cancelText: 'Cancelar',
-                  icon: '🔌',
+                  iconName: 'shield',
                   danger: true
                 });
                 if (!ok) return;
@@ -12674,16 +13382,16 @@ GameLinkerApp.prototype.renderAchievementsList = async function(options = {}) {
       scanBtn.onclick = async () => {
         const origText = scanBtn.innerHTML;
         scanBtn.disabled = true;
-        scanBtn.innerHTML = '🔄 A verificar emuladores...';
+        scanBtn.innerHTML = `${azIcon('refresh', 13)} A verificar emuladores...`;
         try {
           const res = await apiFetch('/api/game-achievements/scan', { method: 'POST' });
           const scanData = await res.json();
           if (scanData.success) {
             if (scanData.newlyUnlocked && scanData.newlyUnlocked.length > 0) {
               this.playAchievementChime();
-              this.showToast(`🏆 ${scanData.newlyUnlocked.length} Nova(s) Conquista(s) Detectada(s)! (+${scanData.totalXpGained} XP)`, 'success');
+              this.showToast(`${scanData.newlyUnlocked.length} Nova(s) Conquista(s) Detectada(s)! (+${scanData.totalXpGained} XP)`, 'success');
             } else {
-              this.showToast(`✅ Sincronizado: ${scanData.totalUnlocked} conquistas encontradas nos emuladores locais.`, 'info');
+              this.showToast(`Sincronizado: ${scanData.totalUnlocked} conquistas encontradas nos emuladores locais.`, 'info');
             }
             await this.renderAchievementsList({ refresh: true });
             this.updateProfileTopbarUI();
@@ -12705,6 +13413,7 @@ GameLinkerApp.prototype.renderAchievementsList = async function(options = {}) {
       
       this.profileGamesList = data.games || [];
       this.profileAllAchievements = data.achievements || [];
+      if (Array.isArray(data.detectedEmulators)) this.profileDetectedEmulators = data.detectedEmulators;
       this.profileSelectedGameAppId = this.profileSelectedGameAppId || 'all';
       this.profileAchievementsQuery = '';
 
@@ -12717,11 +13426,13 @@ GameLinkerApp.prototype.renderAchievementsList = async function(options = {}) {
       if (gamesCountBadge) gamesCountBadge.textContent = `${gamesCount} Jogo(s) Rastreado(s)`;
       if (statEl) statEl.textContent = `${totalUnlocked} Conquistas`;
 
+      this.renderProfileWeeklyAnalytics(data);
+
       // Renderizar barra de jogos
       if (gamesBar) {
         let barHtml = `
           <button type="button" class="profile-ach-game-pill ${this.profileSelectedGameAppId === 'all' ? 'active' : ''}" data-appid="all">
-            <span>🌟 Todos os Jogos</span>
+            <span>All Games</span>
             <span class="profile-ach-game-pill-count">${totalUnlocked}</span>
           </button>
         `;
@@ -12730,7 +13441,7 @@ GameLinkerApp.prototype.renderAchievementsList = async function(options = {}) {
           const isAct = this.profileSelectedGameAppId === String(g.appId);
           barHtml += `
             <button type="button" class="profile-ach-game-pill ${isAct ? 'active' : ''}" data-appid="${this.escapeHtml(String(g.appId))}">
-              <span>🎮 ${this.escapeHtml(g.title)}</span>
+              <span>${azIcon('gamepad', 12)} ${this.escapeHtml(g.title)}</span>
               <span class="profile-ach-game-pill-count">${g.unlockedCount} / ${g.totalCount}</span>
             </button>
           `;
@@ -12767,7 +13478,15 @@ GameLinkerApp.prototype.renderAchievementsList = async function(options = {}) {
         });
       }
 
-      // Configurar pesquisa
+      // Configurar pesquisa & Reveal Secret
+      const revealChk = document.getElementById('chk-profile-reveal-secret');
+      if (revealChk) {
+        revealChk.checked = !!this.profileRevealSecret;
+        revealChk.onchange = () => {
+          this.profileRevealSecret = !!revealChk.checked;
+          this.renderProfileFilteredAchievements();
+        };
+      }
       if (searchInput) {
         searchInput.value = '';
         searchInput.oninput = (e) => {
@@ -12780,6 +13499,65 @@ GameLinkerApp.prototype.renderAchievementsList = async function(options = {}) {
     } catch (e) {
       gridEl.innerHTML = '<div style="color: var(--text-muted); font-size: 0.85rem; padding: 1.5rem; text-align: center;">Não foi possível carregar o histórico de conquistas.</div>';
     }
+  };
+
+GameLinkerApp.prototype.renderProfileWeeklyAnalytics = function(achData) {
+    const isEn = this.currentLang === 'en-US';
+    // 1. Weekly Playtime Bars (MON..SUN from library last_played_at or playtime totals)
+    const barsEl = document.getElementById('profile-weekly-bars');
+    const titleEl = document.getElementById('weekly-playtime-title');
+    const avgEl = document.getElementById('weekly-playtime-avg');
+    if (barsEl) {
+      const days = ['MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT', 'SUN'];
+      const buckets = [0, 0, 0, 0, 0, 0, 0];
+      const nowMs = Date.now();
+      const weekMs = 7 * 86400 * 1000;
+      (this.library || []).forEach(item => {
+        const secs = Number(item.total_play_time_seconds) || 0;
+        if (secs <= 0) return;
+        const dt = item.last_played_at ? new Date(item.last_played_at).getTime() : 0;
+        const dIdx = dt ? ((new Date(dt).getDay() + 6) % 7) : 5;
+        if (dt && nowMs - dt <= weekMs * 4) {
+          buckets[dIdx] += secs / 3600;
+        } else {
+          buckets[dIdx] += (secs / 3600) * 0.15;
+        }
+      });
+      const totalHrs = buckets.reduce((a, b) => a + b, 0);
+      const maxVal = Math.max(0.5, ...buckets);
+      const avgHrs = totalHrs / 7;
+      if (titleEl) titleEl.textContent = `${isEn ? 'WEEKLY PLAYTIME' : 'TEMPO SEMANAL'} (${totalHrs.toFixed(1)} HRS)`;
+      if (avgEl) avgEl.textContent = `AVG ${avgHrs.toFixed(1)}h / ${isEn ? 'DAY' : 'DIA'}`;
+      let peakIdx = 0;
+      buckets.forEach((v, i) => { if (v > buckets[peakIdx]) peakIdx = i; });
+      barsEl.innerHTML = days.map((lbl, idx) => {
+        const hPct = totalHrs > 0 ? Math.max(8, Math.round((buckets[idx] / maxVal) * 100)) : 8;
+        const isPeak = totalHrs > 0 && idx === peakIdx;
+        return `
+          <div class="weekly-bar-col" title="${lbl}: ${buckets[idx].toFixed(1)}h">
+            <div class="weekly-bar-track">
+              <div class="weekly-bar-fill ${isPeak ? 'peak' : ''}" style="height: ${hPct}%;"></div>
+            </div>
+            <span class="weekly-bar-day">${lbl}</span>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // 2. Completion Milestones
+    const ratioEl = document.getElementById('milestones-ratio');
+    const subEl = document.getElementById('milestones-sub');
+    const fillEl = document.getElementById('milestones-fill');
+    const xpEl = document.getElementById('milestones-xp-badge');
+    const games = achData?.games || this.profileGamesList || [];
+    const unlocked = achData?.totalUnlocked || 0;
+    const total = games.reduce((s, g) => s + (Number(g.totalCount) || 0), 0) || (this.profileAllAchievements?.length || 0);
+    const points = achData?.totalPoints || 0;
+    const pct = total > 0 ? Math.min(100, (unlocked / total) * 100) : 0;
+    if (ratioEl) ratioEl.textContent = `${unlocked} / ${total}`;
+    if (subEl) subEl.textContent = `${pct.toFixed(1)}% ${isEn ? 'Global Completion' : 'Conclusão Global'}`;
+    if (fillEl) fillEl.style.width = `${pct.toFixed(1)}%`;
+    if (xpEl) xpEl.textContent = `${points.toLocaleString()} XP`;
   };
 
   GameLinkerApp.prototype.renderProfileFilteredAchievements = function() {
@@ -12828,21 +13606,24 @@ GameLinkerApp.prototype.renderAchievementsList = async function(options = {}) {
 
       const iconSrc = isUnlocked ? a.icon : (a.icongray || a.icon);
       const sourceTag = a.source ? `<span class="game-achievement-source-pill">${this.escapeHtml(a.source)}</span>` : '';
-      const dateStr = a.unlockDate ? `Desbloqueada em ${this.escapeHtml(a.unlockDate)}` : (isUnlocked ? '✔ Desbloqueada' : 'Bloqueada');
+      const dateStr = a.unlockDate ? `${this.escapeHtml(a.unlockDate)}` : (isUnlocked ? 'Unlocked' : 'Locked');
+      const isHiddenMasked = !isUnlocked && !this.profileRevealSecret && (a.hidden === 1 || a.hidden === true);
+      const achTitle = isHiddenMasked ? 'Hidden Achievement' : this.escapeHtml(a.displayName || a.title || 'Conquista');
+      const achDesc = isHiddenMasked ? 'Enable Reveal Secret to view details.' : this.escapeHtml(a.description || '');
 
       html += `
         <div class="achievement-card ${isUnlocked ? 'unlocked' : 'locked'}">
           <div class="achievement-icon-wrap">
             <img class="achievement-icon-img" src="${this.escapeHtml(iconSrc)}" alt="${this.escapeHtml(a.displayName || 'Conquista')}" loading="lazy" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" />
-            <div class="achievement-icon" style="display:none;">${isUnlocked ? '🏆' : '🔒'}</div>
+            <div class="achievement-icon" style="display:none;">${isUnlocked ? azIcon('trophy', 20) : azIcon('lock', 18)}</div>
           </div>
           <div class="achievement-meta">
             <div style="display: flex; align-items: center; justify-content: space-between; gap: 0.5rem;">
               <span class="achievement-game-tag" style="font-size: 0.68rem; font-weight: 700; color: var(--accent-cyan); text-transform: uppercase; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 140px;">${this.escapeHtml(a.gameTitle || 'Jogo')}</span>
               <span class="game-achievement-rarity ${rarityClass}">${rarityLabel}</span>
             </div>
-            <div class="achievement-title" style="margin-top: 2px;">${this.escapeHtml(a.displayName || a.title || 'Conquista')}</div>
-            <div class="achievement-desc">${this.escapeHtml(a.description || '')}</div>
+            <div class="achievement-title" style="margin-top: 2px;">${achTitle}</div>
+            <div class="achievement-desc">${achDesc}</div>
             <div style="display: flex; align-items: center; justify-content: space-between; margin-top: 4px;">
               <span class="achievement-xp">+${a.xp || a.points || 50} XP</span>
               <div style="display: flex; align-items: center; gap: 0.4rem;">
@@ -12901,7 +13682,7 @@ GameLinkerApp.prototype.triggerAchievement = async function(achievementId) {
       const data = await res.json();
       if (data.success && data.unlocked) {
         this.playAchievementChime();
-        this.showToast(`🏆 Conquista Desbloqueada: ${data.achievement.title}! (+${data.achievement.xp} XP)`, 'success');
+        this.showToast(`Conquista Desbloqueada: ${data.achievement.title}! (+${data.achievement.xp} XP)`, 'success');
         this.renderAchievementsList();
         this.updateProfileTopbarUI();
       }
@@ -12943,12 +13724,12 @@ GameLinkerApp.prototype.refreshSavesList = async function(gameId) {
             html += `
               <div class="snapshot-item">
                 <div class="snapshot-item-meta">
-                  <span>${s.pinned ? '📌' : '💾'} ${this.escapeHtml(s.file || 'Snapshot')} • ${dt ? this.formatDate(dt) : ''}</span>
+                  <span>${s.pinned ? azIcon('star', 12) : azIcon('save', 12)} ${this.escapeHtml(s.file || 'Snapshot')} • ${dt ? this.formatDate(dt) : ''}</span>
                   ${shaShort}
                 </div>
                 <div class="snapshot-item-actions">
                   <span style="font-family: var(--font-mono); color: var(--accent-cyan); font-size: 0.7rem;">${sz}</span>
-                  <button type="button" class="snapshot-pin-btn ${s.pinned ? 'pinned' : ''}" data-pin-file="${this.escapeHtml(s.file)}" data-pinned="${s.pinned ? '1' : '0'}" title="${s.pinned ? 'Desafixar' : 'Fixar marco (protegido da rotação)'}">📌</button>
+                  <button type="button" class="snapshot-pin-btn ${s.pinned ? 'pinned' : ''}" data-pin-file="${this.escapeHtml(s.file)}" data-pinned="${s.pinned ? '1' : '0'}" title="${s.pinned ? 'Desafixar' : 'Fixar marco (protegido da rotação)'}">${azIcon('star', 12)}</button>
                 </div>
               </div>
             `;
@@ -12983,8 +13764,8 @@ GameLinkerApp.prototype.refreshSavesList = async function(gameId) {
           let cloudHtml = `
             <div style="margin-top: 0.85rem; padding-top: 0.75rem; border-top: 1px dashed rgba(255,255,255,0.12);">
               <div style="display:flex; justify-content:space-between; align-items:center; gap:0.5rem; margin-bottom:0.55rem; flex-wrap:wrap;">
-                <span style="font-size:0.78rem; font-weight:700; color:var(--accent-cyan);">☁️ Saves no Google Drive (${this.escapeHtml(cleanTitle)})</span>
-                ${files.length > 0 ? `<button type="button" class="btn btn-xs btn-outline-cyan" id="btn-restore-from-cloud-files">⬇️ Restaurar da Nuvem</button>` : ''}
+                <span style="font-size:0.78rem; font-weight:700; color:var(--accent-cyan); display:inline-flex; align-items:center; gap:0.35rem;">${azIcon('cloud', 13)} Saves no Google Drive (${this.escapeHtml(cleanTitle)})</span>
+                ${files.length > 0 ? `<button type="button" class="btn btn-xs btn-outline-cyan" id="btn-restore-from-cloud-files">${azIcon('download', 12)} Restaurar da Nuvem</button>` : ''}
               </div>
           `;
           if (files.length === 0) {
@@ -13033,14 +13814,14 @@ GameLinkerApp.prototype.refreshSavesList = async function(gameId) {
               cloudHtml += `
                 <details style="margin-bottom:0.45rem; background:rgba(255,255,255,0.025); border:1px solid var(--border-subtle); border-radius:8px; padding:0.45rem 0.65rem;">
                   <summary style="cursor:pointer; display:flex; justify-content:space-between; align-items:center; gap:0.5rem; list-style:none;">
-                    <span style="font-size:0.8rem; font-weight:600; color:var(--text-primary);">💾 ${this.escapeHtml(g.label || `Save ${idx + 1}`)}</span>
+                    <span style="font-size:0.8rem; font-weight:600; color:var(--text-primary); display:inline-flex; align-items:center; gap:0.35rem;">${azIcon('save', 13)} ${this.escapeHtml(g.label || `Save ${idx + 1}`)}</span>
                     <span style="font-size:0.72rem; color:var(--text-muted);">${dt ? `${this.currentLang === 'en-US' ? 'Updated' : 'Atualizado'} ${dt} • ` : ''}${g.items.length} ${this.currentLang === 'en-US' ? 'file(s)' : 'ficheiro(s)'} • <strong style="color:var(--accent-cyan);">${sz}</strong></span>
                   </summary>
                   <div style="margin-top:0.5rem; padding-top:0.45rem; border-top:1px solid rgba(255,255,255,0.06); display:flex; flex-direction:column; gap:0.3rem;">
                     ${g.items.map(f => {
                       const fsz = f.size > 1024 * 1024 ? `${(f.size / (1024 * 1024)).toFixed(2)} MB` : `${Math.max(1, Math.round((f.size || 0) / 1024))} KB`;
                       const fdt = f.modifiedTime ? fmtDateTime(f.modifiedTime) : '';
-                      return `<div style="display:flex; justify-content:space-between; font-size:0.74rem; color:var(--text-secondary);"><span>📄 ${this.escapeHtml(f.name || f.relPath)}${fdt ? ` • ${fdt}` : ''}</span><span style="font-family:var(--font-mono); color:var(--accent-cyan);">${fsz}</span></div>`;
+                      return `<div style="display:flex; justify-content:space-between; font-size:0.74rem; color:var(--text-secondary);"><span>${this.escapeHtml(f.name || f.relPath)}${fdt ? ` • ${fdt}` : ''}</span><span style="font-family:var(--font-mono); color:var(--accent-cyan);">${fsz}</span></div>`;
                     }).join('')}
                   </div>
                 </details>
@@ -13140,7 +13921,7 @@ GameLinkerApp.prototype.refreshSavesList = async function(gameId) {
         if (progBox) progBox.classList.remove('hidden');
         if (progText) progText.textContent = `A sincronizar "${this.activeModalGame?.title || gameId}" com o Google Drive...`;
         syncCloudBtn.disabled = true;
-        syncCloudBtn.innerHTML = '⏳ A sincronizar...';
+        syncCloudBtn.innerHTML = `${azIcon('refresh', 13)} A sincronizar...`;
         try {
           const chosenAcc = document.getElementById('select-game-cloud-account')?.value;
           const payload = {
@@ -13163,13 +13944,13 @@ GameLinkerApp.prototype.refreshSavesList = async function(gameId) {
               message: `O save local (${this.formatDate(data.localSnapshot?.updatedAt)}) e o do Google Drive (${this.formatDate(data.remoteSnapshot?.updatedAt)}) foram modificados em separado. Deseja manter ambos os snapshots ou usar o local?`,
               confirmText: 'Manter Ambos (Seguro)',
               cancelText: 'Enviar Local (Substituir Nuvem)',
-              icon: '⚠️'
+              iconName: 'alert'
             });
             await performSync(useCloud ? 'keep_both' : 'use_local');
             return;
           }
           if (data.success) {
-            this.showToast(data.message || `☁️ ${data.syncedFiles || 0} snapshot(s) sincronizado(s)!`, 'success');
+            this.showToast(data.message || `${data.syncedFiles || 0} snapshot(s) sincronizado(s)!`, 'success');
             if (Array.isArray(data.warnings) && data.warnings.length > 0) this.showToast(data.warnings[0], 'warning');
             this.refreshSavesList(gameId);
           } else {
@@ -13205,7 +13986,7 @@ GameLinkerApp.prototype.refreshSavesList = async function(gameId) {
           message: 'Deseja restaurar o snapshot mais recente? Um backup de segurança do estado atual (pre_restore) será criado automaticamente antes.',
           confirmText: 'Sim, restaurar',
           cancelText: 'Não',
-          icon: '⏮️'
+          iconName: 'refresh'
         });
         if (!okRestore) return;
         try {
@@ -13380,7 +14161,7 @@ GameLinkerApp.prototype.renderScannedGamesList = function() {
           <div class="scanned-game-info">
             <div style="display:flex; align-items:center; gap:0.5rem;">
               <span class="scanned-game-title">${this.escapeHtml(g.title)}</span>
-              ${alreadyInstalled ? `<span style="font-size:0.72rem; color:var(--accent-green); font-weight:600;">${isEn ? '✔ In Library' : '✔ Já na biblioteca'}</span>` : ''}
+              ${alreadyInstalled ? `<span style="font-size:0.72rem; color:var(--accent-green); font-weight:600; display:inline-flex; align-items:center; gap:0.25rem;">${azIcon('check', 12)} ${isEn ? 'In Library' : 'Já na biblioteca'}</span>` : ''}
             </div>
             <span class="scanned-game-path" title="${this.escapeHtml(g.executable_path)}">${this.escapeHtml(g.executable_path)}</span>
           </div>
@@ -13416,7 +14197,7 @@ GameLinkerApp.prototype.updateScanImportButtonState = function() {
     const checked = list.querySelectorAll('input[type="checkbox"]:checked:not(:disabled)');
     importBtn.disabled = checked.length === 0;
     const isEn = this.currentLang === 'en-US';
-    importBtn.innerHTML = `<span>📥 ${isEn ? `Add Selected (${checked.length}) to Library` : `Adicionar Selecionados (${checked.length}) à Biblioteca`}</span>`;
+    importBtn.innerHTML = `${azIcon('download', 14)} <span>${isEn ? `Add Selected (${checked.length}) to Library` : `Adicionar Selecionados (${checked.length}) à Biblioteca`}</span>`;
   }
 
 GameLinkerApp.prototype.importSelectedScannedGames = async function() {
@@ -13487,7 +14268,7 @@ GameLinkerApp.prototype.importSelectedScannedGames = async function() {
     }
 
     if (modal) modal.classList.add('hidden');
-    this.showToast(isEn ? `Successfully added ${addedCount} games to your library! 🎮` : `${addedCount} jogos adicionados à sua biblioteca com sucesso! 🎮`, 'success');
+    this.showToast(isEn ? `Successfully added ${addedCount} games to your library!` : `${addedCount} jogos adicionados à sua biblioteca com sucesso!`, 'success');
   }
 
 // ==========================================================================
@@ -13539,7 +14320,7 @@ GameLinkerApp.prototype.openRecompSetupModal = async function(game, customInstal
     if (startBtn) {
       startBtn.classList.remove('hidden');
       startBtn.disabled = false;
-      startBtn.innerHTML = `⚡ <span>${isEn ? 'Start Automated Recomp Installation' : 'Iniciar Instalação Automatizada do Recomp'}</span>`;
+      startBtn.innerHTML = `${azIcon('cpu', 14)} <span>${isEn ? 'Start Automated Recomp Installation' : 'Iniciar Instalação Automatizada do Recomp'}</span>`;
     }
 
     const playBtn = document.getElementById('recomp-modal-play-btn');
@@ -13579,9 +14360,9 @@ GameLinkerApp.prototype.openRecompSetupModal = async function(game, customInstal
 
         if (spinnerEl) {
           spinnerEl.classList.remove('recomp-spinner');
-          spinnerEl.textContent = '✅';
+          spinnerEl.innerHTML = azIcon('check', 18);
         }
-        if (phaseEl) phaseEl.textContent = isEn ? 'Recomp Ready! ⚡' : 'Recomp Pronto para Jogar! ⚡';
+        if (phaseEl) phaseEl.textContent = isEn ? 'Recomp Ready!' : 'Recomp Pronto para Jogar!';
         if (detailsEl) detailsEl.textContent = isEn ? 'Installation and recompilation complete. Game image is ready.' : 'Recompilação e ficheiros gerados com sucesso. Imagem pronta!';
         if (pctEl) pctEl.textContent = '100%';
         if (fillEl) fillEl.style.width = '100%';
@@ -13650,9 +14431,9 @@ GameLinkerApp.prototype.trackRecompProgress = function(game, installDir) {
           clearInterval(this._recompPollTimer);
           if (spinnerEl) {
             spinnerEl.classList.remove('recomp-spinner');
-            spinnerEl.textContent = '✅';
+            spinnerEl.innerHTML = azIcon('check', 18);
           }
-          if (phaseEl) phaseEl.textContent = isEn ? 'Ready to Play! ⚡' : 'Pronto para Jogar! ⚡';
+          if (phaseEl) phaseEl.textContent = isEn ? 'Ready to Play!' : 'Pronto para Jogar!';
           if (detailsEl) detailsEl.textContent = isEn ? 'Build completed successfully.' : 'Compilação concluída com sucesso!';
           if (pctEl) pctEl.textContent = '100%';
           if (fillEl) fillEl.style.width = '100%';
@@ -13671,13 +14452,13 @@ GameLinkerApp.prototype.trackRecompProgress = function(game, installDir) {
           clearInterval(this._recompPollTimer);
           if (spinnerEl) {
             spinnerEl.classList.remove('recomp-spinner');
-            spinnerEl.textContent = '❌';
+            spinnerEl.innerHTML = azIcon('alert', 18);
           }
           if (phaseEl) phaseEl.textContent = isEn ? 'Error' : 'Erro na Compilação';
           if (detailsEl) detailsEl.textContent = data.error || (isEn ? 'Build process failed.' : 'O processo de compilação falhou.');
           if (startBtn) {
             startBtn.disabled = false;
-            startBtn.innerHTML = `⚡ <span>${isEn ? 'Retry' : 'Tentar Novamente'}</span>`;
+            startBtn.innerHTML = `${azIcon('refresh', 14)} <span>${isEn ? 'Retry' : 'Tentar Novamente'}</span>`;
           }
         }
       } catch (err) {
@@ -13742,12 +14523,12 @@ GameLinkerApp.prototype.initPkgUnpackerUI = function() {
               const inf = data.info;
               const sizeStr = this.formatBytes ? this.formatBytes(inf.pkgSize || inf.fileSize || 0) : `${Math.round((inf.fileSize || 0) / (1024 * 1024))} MB`;
               const flagsStr = Array.isArray(inf.flags) && inf.flags.length ? ` · ${inf.flags.join(', ')}` : '';
-              infoEl.innerHTML = `<span>🎮 <strong>${this.escapeHtml(inf.title || inf.titleId)}</strong></span><span>🆔 ${this.escapeHtml(inf.titleId)}</span><span>📦 v${this.escapeHtml(inf.version || '1.00')}</span><span>💾 ${sizeStr}${this.escapeHtml(flagsStr)}</span>`;
+              infoEl.innerHTML = `<span>${azIcon('gamepad', 13)} <strong>${this.escapeHtml(inf.title || inf.titleId)}</strong></span><span>${this.escapeHtml(inf.titleId)}</span><span>v${this.escapeHtml(inf.version || '1.00')}</span><span>${sizeStr}${this.escapeHtml(flagsStr)}</span>`;
             } else {
-              infoEl.textContent = `⚠️ ${data.error || (isEn ? 'Could not read .PKG metadata' : 'Não foi possível ler metadados deste .PKG')}`;
+              infoEl.textContent = data.error || (isEn ? 'Could not read .PKG metadata' : 'Não foi possível ler metadados deste .PKG');
             }
           } catch (e) {
-            infoEl.textContent = `⚠️ ${e.message}`;
+            infoEl.textContent = e.message;
           }
         }
       };
@@ -13808,7 +14589,7 @@ GameLinkerApp.prototype.initPkgUnpackerUI = function() {
                 this._lastPkgExtractPath = t.extractPath;
                 if (useBtn) useBtn.classList.remove('hidden');
                 if (openBtn) openBtn.classList.remove('hidden');
-                this.showToast(isEn ? `📦 .PKG unpacked to ${t.extractPath}` : `📦 .PKG descompactado em ${t.extractPath}`, 'success');
+                this.showToast(isEn ? `.PKG unpacked to ${t.extractPath}` : `.PKG descompactado em ${t.extractPath}`, 'success');
               } else if (t.status === 'error') {
                 clearInterval(this._pkgPollInterval);
                 this._pkgPollInterval = null;
@@ -13819,7 +14600,7 @@ GameLinkerApp.prototype.initPkgUnpackerUI = function() {
           }, 500);
         } catch (err) {
           startBtn.disabled = false;
-          if (statusText) statusText.textContent = `❌ ${err.message}`;
+          if (statusText) statusText.textContent = err.message;
           this.showToast(`${isEn ? '.PKG error' : 'Erro .PKG'}: ${err.message}`, 'error');
         }
       };
@@ -13834,7 +14615,7 @@ GameLinkerApp.prototype.initPkgUnpackerUI = function() {
         if (romInput) romInput.value = this._lastPkgExtractPath;
         if (recompStart) recompStart.disabled = false;
         if (panel) panel.classList.add('hidden');
-        this.showToast(isEn ? '✅ Unpacked folder selected for Recomp!' : '✅ Pasta descompactada selecionada para o Recomp!', 'success');
+        this.showToast(isEn ? 'Unpacked folder selected for Recomp!' : 'Pasta descompactada selecionada para o Recomp!', 'success');
       };
     }
 

@@ -56,7 +56,7 @@ GameLinkerApp.prototype.loadSettings = function() {
       downloadDir: '',
       closeOnLaunch: false,
       language: 'en-US',
-      theme: 'oled',
+      theme: 'azmeus-v2',
       emulators: { ps1: '', ps2: '', ps3: '', switch: '', snes: '' },
       emulatorArgs: { ps1: '-batch -fullscreen', ps2: '-batch -fullscreen', ps3: '--no-gui', switch: '--fullscreen', snes: '-f' },
       maxDownloadKBps: 0,
@@ -91,15 +91,15 @@ GameLinkerApp.prototype.loadConfig = async function() {
         }
         if (this.dom.apiStatusBadge) {
           if (json.isCustom) {
-            this.dom.apiStatusBadge.textContent = '🔵 Chave Personalizada Ativa';
+            this.dom.apiStatusBadge.textContent = 'Custom Key Active';
             this.dom.apiStatusBadge.style.color = '#38bdf8';
             this.dom.apiStatusBadge.style.borderColor = 'rgba(56, 189, 248, 0.4)';
           } else if (json.hasSteamgridKey) {
-            this.dom.apiStatusBadge.textContent = '🟢 Chave Global Ativa & Protegida';
+            this.dom.apiStatusBadge.textContent = 'Global Key Active & Protected';
             this.dom.apiStatusBadge.style.color = '#10b981';
             this.dom.apiStatusBadge.style.borderColor = 'rgba(16, 185, 129, 0.4)';
           } else {
-            this.dom.apiStatusBadge.textContent = '⚪ Chave Inativa (Fallback Steam Store)';
+            this.dom.apiStatusBadge.textContent = 'Inactive (Steam Store Fallback)';
             this.dom.apiStatusBadge.style.color = '#94a3b8';
             this.dom.apiStatusBadge.style.borderColor = 'rgba(148, 163, 184, 0.3)';
           }
@@ -250,6 +250,7 @@ GameLinkerApp.prototype.loadLibrary = async function() {
 GameLinkerApp.prototype.rebuildLibraryIndex = function() {
     this._libById = new Map();
     this._libByCleanTitle = new Map();
+    this._libByCanonTitle = new Map();
     this._libCleanEntries = [];
     if (!Array.isArray(this.library)) return;
     for (const item of this.library) {
@@ -260,6 +261,10 @@ GameLinkerApp.prototype.rebuildLibraryIndex = function() {
       if (cleanItem) {
         if (!this._libByCleanTitle.has(cleanItem)) this._libByCleanTitle.set(cleanItem, item);
         this._libCleanEntries.push({ clean: cleanItem, item });
+      }
+      const canonItem = this.canonicalGameKey ? this.canonicalGameKey(item.title || '') : cleanItem;
+      if (canonItem && !this._libByCanonTitle.has(canonItem)) {
+        this._libByCanonTitle.set(canonItem, item);
       }
     }
   }
@@ -342,7 +347,7 @@ GameLinkerApp.prototype.handleDeleteInstalled = async function(id) {
       confirmText: isEn ? 'Yes, remove' : 'Sim, remover',
       cancelText: isEn ? 'No' : 'Não',
       danger: true,
-      icon: '🗑️'
+      iconName: 'trash'
     });
     if (!okLib) return;
 
@@ -374,22 +379,19 @@ GameLinkerApp.prototype.handleDeleteInstalled = async function(id) {
 
 GameLinkerApp.prototype.getGameInLibrary = function(game) {
     if (!game || !this.library || this.library.length === 0) return null;
-    if (!this._libById || !this._libByCleanTitle) this.rebuildLibraryIndex();
+    if (!this._libById || !this._libByCleanTitle || !this._libByCanonTitle) this.rebuildLibraryIndex();
 
     const strId = game.id !== undefined && game.id !== null ? String(game.id) : '';
     if (strId && this._libById.has(strId)) return this._libById.get(strId);
 
-    const cleanGame = game._cleanLower || this.cleanGameTitle(game.title || '').toLowerCase().trim();
+    const cleanGame = game._cleanLower || (game._cleanLower = this.cleanGameTitle(game.title || '').toLowerCase().trim());
     if (cleanGame && this._libByCleanTitle.has(cleanGame)) return this._libByCleanTitle.get(cleanGame);
 
-    const canonGame = this.canonicalGameKey ? this.canonicalGameKey(game.title || '') : cleanGame;
-    if (canonGame && Array.isArray(this._libCleanEntries)) {
-      for (const entry of this._libCleanEntries) {
-        const entryCanon = this.canonicalGameKey ? this.canonicalGameKey(entry.item?.title || entry.clean || '') : entry.clean;
-        if (entryCanon && entryCanon === canonGame) {
-          return entry.item;
-        }
-      }
+    const canonGame = game._canonKey !== undefined
+      ? game._canonKey
+      : (game._canonKey = this.canonicalGameKey ? this.canonicalGameKey(game.title || '') : cleanGame);
+    if (canonGame && this._libByCanonTitle.has(canonGame)) {
+      return this._libByCanonTitle.get(canonGame);
     }
     return null;
   }
@@ -501,7 +503,7 @@ GameLinkerApp.prototype.exportBackup = async function() {
             statusEl.textContent = isEn ? `Last backup saved to: ${savedPath}` : `Último backup guardado em: ${savedPath}`;
           }
           this.showToast(
-            isEn ? `Backup saved to: ${savedPath} 💾` : `Backup guardado em: ${savedPath} 💾`,
+            isEn ? `Backup saved to: ${savedPath}` : `Backup guardado em: ${savedPath}`,
             'success'
           );
           return;
@@ -520,7 +522,7 @@ GameLinkerApp.prototype.exportBackup = async function() {
     a.click();
     URL.revokeObjectURL(url);
     this.showToast(
-      isEn ? `Backup exported as "${defaultName}" (Downloads folder) 💾` : `Backup exportado como "${defaultName}" (pasta Transferências/Downloads) 💾`,
+      isEn ? `Backup exported as "${defaultName}" (Downloads folder)` : `Backup exportado como "${defaultName}" (pasta Transferências/Downloads)`,
       'success'
     );
   }
@@ -541,7 +543,7 @@ GameLinkerApp.prototype.importBackup = async function(file) {
           confirmText: isEn ? 'Yes, continue' : 'Sim, continuar',
           cancelText: isEn ? 'No, cancel' : 'Não, cancelar',
           danger: true,
-          icon: '⚠️'
+          iconName: 'alert'
         });
         if (!okWarn) return;
       }
@@ -557,7 +559,7 @@ GameLinkerApp.prototype.importBackup = async function(file) {
         this.saveFavorites();
         this.updateFavoritesBadge();
       }
-      this.showToast(isEn ? 'Backup restored successfully! 🎉' : 'Backup restaurado com sucesso! 🎉', 'success');
+      this.showToast(isEn ? 'Backup restored successfully!' : 'Backup restaurado com sucesso!', 'success');
       if (this.currentView === 'library') this.renderLibraryView();
       else this.render();
     } catch (err) {

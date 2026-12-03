@@ -82,18 +82,22 @@ GameLinkerApp.prototype.renderLibraryView = function() {
     let html = `
       <div class="library-section-header">
         <div class="library-header-info">
-          <div class="library-icon-badge">📁</div>
+          <div class="library-icon-badge">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+          </div>
           <div class="library-header-titles">
             <h2 class="library-title">${isEn ? 'My Game Library' : 'Minha Biblioteca de Jogos'}</h2>
             <p class="library-subtitle">${totalCount} ${isEn ? 'titles in collection' : 'títulos na coleção'} (${installedCount} ${isEn ? 'installed' : 'instalados'}, ${notInstalledCount} ${isEn ? 'uninstalled' : 'não instalados'}, ${favoritesCount} ${isEn ? 'favorites' : 'favoritos'})</p>
           </div>
         </div>
         <div class="library-header-actions" style="display:flex; align-items:center; gap:0.6rem;">
-          <button id="btn-scan-pc-games" class="btn btn-secondary" style="display:inline-flex; align-items:center; gap:0.4rem;">
-            <span>🔍</span> <span>${isEn ? 'Scan PC Games' : 'Escanear Jogos no PC'}</span>
+          <button id="btn-scan-pc-games" class="btn btn-secondary" style="display:inline-flex; align-items:center; gap:0.45rem;">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+            <span>${isEn ? 'Scan PC Games' : 'Escanear Jogos no PC'}</span>
           </button>
-          <button id="btn-open-add-game-modal" class="btn btn-primary btn-glow">
-            <span>➕ ${isEn ? 'Add Local Game' : 'Adicionar Jogo Local'}</span>
+          <button id="btn-open-add-game-modal" class="btn btn-primary">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+            <span>${isEn ? 'Add Local Game' : 'Adicionar Jogo Local'}</span>
           </button>
         </div>
       </div>
@@ -102,16 +106,16 @@ GameLinkerApp.prototype.renderLibraryView = function() {
       <div class="library-filter-bar">
         <div class="library-filter-pills">
           <button class="library-pill-btn ${this.libraryFilter === 'all' ? 'active' : ''}" data-filter="all">
-            <span>🎮</span> <span>${isEn ? 'All Games' : 'Todos'}</span> (${totalCount})
+            <span>${isEn ? 'All Games' : 'Todos'}</span> (${totalCount})
           </button>
           <button class="library-pill-btn ${this.libraryFilter === 'installed' ? 'active' : ''}" data-filter="installed">
-            <span>✔</span> <span>${isEn ? 'Installed' : 'Instalados'}</span> (${installedCount})
+            <span>${isEn ? 'Installed' : 'Instalados'}</span> (${installedCount})
           </button>
           <button class="library-pill-btn ${this.libraryFilter === 'not_installed' ? 'active' : ''}" data-filter="not_installed">
-            <span>📥</span> <span>${isEn ? 'Not Installed' : 'Não Instalados'}</span> (${notInstalledCount})
+            <span>${isEn ? 'Not Installed' : 'Não Instalados'}</span> (${notInstalledCount})
           </button>
           <button class="library-pill-btn ${this.libraryFilter === 'favorites' ? 'active' : ''}" data-filter="favorites">
-            <span>⭐</span> <span>${isEn ? 'Favorites' : 'Favoritos'}</span> (${favoritesCount})
+            <span>${isEn ? 'Favorites' : 'Favoritos'}</span> (${favoritesCount})
           </button>
         </div>
       </div>
@@ -121,7 +125,7 @@ GameLinkerApp.prototype.renderLibraryView = function() {
       html += `
         <div class="empty-state">
           <div class="empty-glow"></div>
-          <div class="empty-icon-wrap">🎮</div>
+          <div class="empty-icon-wrap">${azIcon('gamepad', 42)}</div>
           <h2 class="empty-title">${isEn ? 'Your Library is Empty' : 'Sua Biblioteca Está Vazia'}</h2>
           <p class="empty-desc">
             ${isEn
@@ -130,10 +134,10 @@ GameLinkerApp.prototype.renderLibraryView = function() {
           </p>
           <div style="display:flex; gap:0.75rem; justify-content:center; margin-top:1.25rem;">
             <button id="btn-empty-scan-games" class="btn btn-primary btn-glow" style="display:inline-flex; align-items:center; gap:0.4rem;">
-              <span>🔍</span> <span>${isEn ? 'Scan Games on PC' : 'Escanear Jogos no PC'}</span>
+              ${azIcon('search', 14)} <span>${isEn ? 'Scan Games on PC' : 'Escanear Jogos no PC'}</span>
             </button>
             <button id="btn-empty-add-game" class="btn btn-secondary">
-              ➕ ${isEn ? 'Add Manually' : 'Cadastrar Manualmente'}
+              ${azIcon('plus', 14)} ${isEn ? 'Add Manually' : 'Cadastrar Manualmente'}
             </button>
           </div>
         </div>
@@ -146,7 +150,7 @@ GameLinkerApp.prototype.renderLibraryView = function() {
     if (this.libraryFilter === 'favorites' && filteredItems.length === 0) {
       html += `
         <div class="empty-state" style="padding: 3rem 1rem;">
-          <div class="empty-icon-wrap">⭐</div>
+          <div class="empty-icon-wrap">${azIcon('star', 36)}</div>
           <h2 class="empty-title" style="font-size: 1.15rem;">${isEn ? 'No Favorite Games' : 'Nenhum Jogo Favorito'}</h2>
           <p class="empty-desc" style="font-size: 0.88rem;">${isEn ? 'Click the star icon on any game in the Catalog or Library to save it here.' : 'Clique no ícone de estrela em qualquer jogo do Catálogo ou Biblioteca para salvá-lo aqui.'}</p>
         </div>
@@ -159,7 +163,7 @@ GameLinkerApp.prototype.renderLibraryView = function() {
     if (filteredItems.length === 0) {
       html += `
         <div class="empty-state" style="padding: 3rem 1rem;">
-          <div class="empty-icon-wrap">🔍</div>
+          <div class="empty-icon-wrap">${azIcon('search', 36)}</div>
           <h2 class="empty-title" style="font-size: 1.15rem;">${isEn ? 'No games matched the filter' : 'Nenhum jogo encontrado com esse filtro'}</h2>
           <p class="empty-desc" style="font-size: 0.88rem;">${isEn ? 'Try selecting "All Games" or clearing the search box.' : 'Tente selecionar "Todos os Jogos" ou limpar a busca.'}</p>
         </div>
@@ -196,7 +200,7 @@ GameLinkerApp.prototype.renderLibraryView = function() {
         let statusLabel = isEn ? 'Ready' : 'Pronto';
         if (isCloudOnly) {
           statusClass = 'not_installed';
-          statusLabel = isEn ? '☁️ Cloud Library' : '☁️ Na Nuvem';
+          statusLabel = isEn ? 'Cloud Library' : 'Na Nuvem';
         } else if (isUninstalled) {
           statusClass = 'not_installed';
           statusLabel = isEn ? 'In Library' : 'Na Biblioteca';
@@ -210,7 +214,7 @@ GameLinkerApp.prototype.renderLibraryView = function() {
 
         const cleanTitle = this.cleanGameTitle(item.title || '').toLowerCase().trim();
         const rawTitle = (item.title || '').toLowerCase().trim();
-        const heroCached = item.bannerUrl || item.hero_url || this.clientHeroCache.get(cleanTitle) || this.clientHeroCache.get(rawTitle);
+        const heroCached = item.bannerUrl || item.banner_url || item.hero_url || this.clientHeroCache.get(cleanTitle) || this.clientHeroCache.get(rawTitle);
         const resolvedCover = heroCached || item.cover_url || this.clientCoverCache.get(cleanTitle) || this.clientCoverCache.get(rawTitle) || '';
         const playtimeStr = this.formatPlaytime(item.total_play_time_seconds || 0);
 
@@ -225,8 +229,8 @@ GameLinkerApp.prototype.renderLibraryView = function() {
               <div class="library-table-cover-wrap">
                 ${resolvedCover
                   ? `<img src="${this.escapeHtml(resolvedCover)}" alt="${this.escapeHtml(item.title)}" onerror="this.style.display='none'; if (this.nextElementSibling) this.nextElementSibling.style.display='flex';">
-                     <span style="display:none; font-size: 1.5rem;">🎮</span>`
-                  : `<span style="font-size: 1.5rem;">🎮</span>`
+                     <span style="display:none; color:var(--text-muted);">${azIcon('gamepad', 22)}</span>`
+                  : `<span style="color:var(--text-muted);">${azIcon('gamepad', 22)}</span>`
                 }
               </div>
             </td>
@@ -268,22 +272,22 @@ GameLinkerApp.prototype.renderLibraryView = function() {
                     <span>${isRunning ? (isEn ? 'End' : 'Encerrar') : (isEn ? 'Play' : 'Jogar')}</span>
                   </button>
                   <button class="btn btn-secondary btn-sm" data-action="edit-installed" data-inst-id="${item.id}" title="${isEn ? 'Configure' : 'Configurar'}">
-                    <span>⚙️</span>
+                    <span>${azIcon('settings', 13)}</span>
                   </button>
                   <button class="btn btn-secondary btn-sm" data-action="open-folder" data-path="${this.escapeHtml(item.working_dir || item.executable_path)}" title="${isEn ? 'Folder' : 'Pasta'}">
-                    <span>📁</span>
+                    <span>${azIcon('folder', 13)}</span>
                   </button>
                 ` : (magnetUri ? `
                   <button class="btn btn-magnet btn-sm" data-action="download-lib-torrent" data-inst-id="${item.id}">
-                    <span>⚡ Magnet</span>
+                    <span>${azIcon('zap', 13)} Magnet</span>
                   </button>
                 ` : (directUri ? `
                   <button class="btn btn-direct btn-sm" data-action="download-lib-direct" data-inst-id="${item.id}">
-                    <span>📥 DDL</span>
+                    <span>${azIcon('download', 13)} DDL</span>
                   </button>
                 ` : `
                   <button class="btn btn-secondary btn-sm" data-action="edit-installed" data-inst-id="${item.id}">
-                    <span>🔗 Exe</span>
+                    <span>${azIcon('link', 13)} Exe</span>
                   </button>
                 `))}
                 <button class="btn btn-ghost btn-sm btn-fav-card ${isItemFav(item) ? 'is-fav' : ''}" data-action="toggle-fav-installed" data-inst-id="${item.id}" data-game-id="${item.game_id || ''}" title="${isItemFav(item) ? (isEn ? 'Remove from favorites' : 'Remover dos favoritos') : (isEn ? 'Add to favorites' : 'Adicionar aos favoritos')}">
@@ -315,7 +319,7 @@ GameLinkerApp.prototype.renderLibraryView = function() {
         let statusLabel = isEn ? 'Ready' : 'Pronto';
         if (isCloudOnly) {
           statusClass = 'not_installed';
-          statusLabel = isEn ? '☁️ Cloud Library' : '☁️ Na Nuvem';
+          statusLabel = isEn ? 'Cloud Library' : 'Na Nuvem';
         } else if (isUninstalled) {
           statusClass = 'not_installed';
           statusLabel = isEn ? 'In Library' : 'Na Biblioteca';
@@ -329,7 +333,10 @@ GameLinkerApp.prototype.renderLibraryView = function() {
 
         const cleanTitle = this.cleanGameTitle(item.title || '').toLowerCase().trim();
         const rawTitle = (item.title || '').toLowerCase().trim();
-        const resolvedCover = item.cover_url || this.clientCoverCache.get(cleanTitle) || this.clientCoverCache.get(rawTitle) || '';
+        const heroCached = item.banner_url || item.hero_url || this.clientHeroCache.get(cleanTitle) || this.clientHeroCache.get(rawTitle);
+        const portraitCached = item.cover_url || this.clientCoverCache.get(cleanTitle) || this.clientCoverCache.get(rawTitle);
+        // Penpot 03 · Library (Grid 2:3) prefers SteamGridDB 2:3 portrait cover
+        const resolvedCover = portraitCached || heroCached || '';
         const hasCover = !!resolvedCover;
 
         const playtimeStr = this.formatPlaytime(item.total_play_time_seconds || 0);
@@ -350,7 +357,7 @@ GameLinkerApp.prototype.renderLibraryView = function() {
 
             <div class="card-cover-wrap ${hasCover ? 'has-cover' : ''}" data-title="${this.escapeHtml(item.title)}" data-inst-id="${item.id}" data-action="view-details" data-id="${this.escapeHtml(cardGameId)}" style="cursor: pointer;">
               <div class="card-cover-placeholder">
-                <span>🎮</span>
+                <span>${azIcon('gamepad', 26)}</span>
               </div>
               <img class="card-cover-img ${hasCover ? 'loaded' : ''}" ${hasCover ? `src="${this.escapeHtml(resolvedCover)}" data-loaded="true"` : ''} alt="${this.escapeHtml(item.title)}" loading="lazy" onload="this.classList.add('loaded'); this.dataset.loaded='true';" onerror="this.classList.remove('loaded'); delete this.dataset.loaded;">
             </div>
@@ -519,7 +526,10 @@ GameLinkerApp.prototype.renderSidebarLibraryList = function() {
         missingIconItems.push({ clean, title: item.title, targetId: String(targetId) });
       }
       const plat = (item.platform || 'PC').toUpperCase();
-      const playStr = item.total_play_time_seconds ? this.formatPlaytime(item.total_play_time_seconds) : (item.executable_path ? (isEn ? 'Ready' : 'Pronto') : (isEn ? 'Queued' : 'Na fila'));
+      const isInstReady = !!(item.executable_path && item.executable_path.trim() !== '' && item.status !== 'not_installed');
+      const isRecompItem = item.is_recomp || item.platform === 'recomp';
+      const dotClass = isInstReady ? (isRecompItem ? 'is-recomp' : 'is-ready') : 'is-idle';
+      const playStr = item.total_play_time_seconds ? this.formatPlaytime(item.total_play_time_seconds) : (isInstReady ? (isEn ? 'Ready' : 'Pronto') : (isEn ? 'Queued' : 'Na fila'));
       const isActive = activeId && (String(targetId) === activeId || String(item.id) === activeId);
 
       html += `
@@ -529,6 +539,7 @@ GameLinkerApp.prototype.renderSidebarLibraryList = function() {
             <span class="sidebar-lib-name">${this.escapeHtml(item.title || 'Jogo')}</span>
             <span class="sidebar-lib-sub">${this.escapeHtml(plat)} • ${this.escapeHtml(playStr)}</span>
           </div>
+          <span class="sidebar-lib-status-dot ${dotClass}"></span>
         </button>
       `;
     });

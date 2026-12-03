@@ -295,10 +295,10 @@ GameLinkerApp.prototype.openBigPicture = async function(category = 'home') {
     const bpPlatSel = document.getElementById('bp-filter-platform');
     if (bpPlatSel) {
       const plats = Array.from(new Set((this.allGames || []).map(g => g.platform).filter(Boolean))).sort();
-      let opts = `<option value="all">🎮 Todas Consolas</option>`;
+      let opts = `<option value="all">All Consoles / Platforms</option>`;
       plats.forEach(p => {
         const cfg = (typeof PLATFORM_CONFIG !== 'undefined' && PLATFORM_CONFIG[p]) ? PLATFORM_CONFIG[p] : null;
-        opts += `<option value="${this.escapeHtml(p)}">${cfg ? (cfg.icon + ' ' + cfg.name) : p.toUpperCase()}</option>`;
+        opts += `<option value="${this.escapeHtml(p)}">${cfg ? (cfg.icon + ' · ' + cfg.name) : p.toUpperCase()}</option>`;
       });
       bpPlatSel.innerHTML = opts;
       bpPlatSel.value = this.bpFilterPlatform || 'all';
@@ -484,6 +484,11 @@ GameLinkerApp.prototype.filterBigPictureCategory = function(cat) {
       list = this.applyBigPictureFilters(list);
     } else if (cat === 'recomp') {
       list = this.applyBigPictureFilters((this.allGames || []).filter(g => g.hasRecomp || g.platform === 'recomp' || g.is_recomp)).slice(0, 40);
+    } else if (cat === 'favorites') {
+      list = this.applyBigPictureFilters((this.allGames || []).filter(g => this.favorites && this.favorites.has(g.id))).slice(0, 40);
+    } else if (cat === 'recent') {
+      const libSorted = (this.library || []).slice().sort((a, b) => (b.last_played_at ? new Date(b.last_played_at).getTime() : 0) - (a.last_played_at ? new Date(a.last_played_at).getTime() : 0));
+      list = libSorted.map(inst => this.getGameById(inst.game_id) || { id: inst.game_id || inst.id, title: inst.title, platform: inst.platform || 'pc', coverUrl: inst.cover_url, bannerUrl: inst.banner_url, rating: 5.0, genre: 'Recent', year: 2024 }).slice(0, 30);
     } else if (cat === 'all') {
       list = this.applyBigPictureFilters(this.allGames || [], 60);
     } else if (cat === 'downloads') {
@@ -624,7 +629,7 @@ GameLinkerApp.prototype.renderBigPictureHome = function() {
       if (this.bpHomeMyGames.length === 0) {
         myTrack.innerHTML = `
           <div class="bp-home-card-empty" data-shelf="my">
-            <span style="font-size: 1.35rem;">🎮</span>
+            <span style="display:inline-flex; color:var(--accent-cyan);">${azIcon('gamepad', 22)}</span>
             <span>${isEn ? 'No games in your Library yet. Press Down to browse Featured!' : 'Ainda sem jogos na Biblioteca. Prime Baixo para explorar os Destaques!'}</span>
           </div>
         `;
@@ -634,7 +639,7 @@ GameLinkerApp.prototype.renderBigPictureHome = function() {
           const cleanTitle = this.cleanGameTitle(g.title || '').toLowerCase().trim();
           const coverUrl = g.coverUrl || this.clientCoverCache.get(cleanTitle) || this.clientCoverCache.get((g.title || '').toLowerCase().trim()) || 'icons/icon.png';
           const isRecomp = g.hasRecomp || g.platform === 'recomp' || g.is_recomp;
-          const badge = isRecomp ? '⚡ RECOMP' : (g.platform || 'PC').toUpperCase();
+          const badge = isRecomp ? 'RECOMP' : (g.platform || 'PC').toUpperCase();
           html += `
             <div class="bp-home-card" data-shelf="my" data-index="${idx}" onclick="app.focusBigPictureHomeCard('my', ${idx})">
               <img src="${coverUrl}" alt="${this.escapeHtml(g.title)}" onerror="this.src='icons/icon.png'">
@@ -774,10 +779,10 @@ const BP_OSK_LAYOUT = [
   ['A', 'S', 'D', 'F', 'G', 'H', 'J', 'K', 'L'],
   ['Z', 'X', 'C', 'V', 'B', 'N', 'M'],
   [
-    { label: '⌫ Apagar', action: 'backspace', class: 'wide-key action-key' },
-    { label: 'Espaço', action: 'space', class: 'space-key' },
-    { label: 'Limpar', action: 'clear', class: 'wide-key' },
-    { label: '🔍 Concluir', action: 'submit', class: 'wide-key action-key' }
+    { label: 'Backspace', action: 'backspace', class: 'wide-key action-key' },
+    { label: 'Space', action: 'space', class: 'space-key' },
+    { label: 'Clear', action: 'clear', class: 'wide-key' },
+    { label: 'Done', action: 'submit', class: 'wide-key action-key' }
   ]
 ];
 
@@ -921,9 +926,9 @@ GameLinkerApp.prototype.renderBigPictureTrack = function() {
       const cleanTitle = this.cleanGameTitle(g.title || '').toLowerCase().trim();
       const coverUrl = g.coverUrl || this.clientCoverCache.get(cleanTitle) || this.clientCoverCache.get((g.title || '').toLowerCase().trim()) || 'icons/icon.png';
       const isRecomp = g.hasRecomp || g.platform === 'recomp' || g.is_recomp;
-      let platformBadge = isRecomp ? '⚡ RECOMP' : (g.platform || 'PC').toUpperCase();
+      let platformBadge = isRecomp ? 'RECOMP' : (g.platform || 'PC').toUpperCase();
       if (g.isDownloadItem) {
-        platformBadge = `📥 ${(g.taskData?.status || 'DL').toUpperCase()}`;
+        platformBadge = (g.taskData?.status || 'DL').toUpperCase();
       }
 
       html += `
@@ -1108,7 +1113,7 @@ GameLinkerApp.prototype.updateBigPictureSpotlight = function(game) {
     } else if (game.isEmptyState) {
       if (spotDesc) spotDesc.textContent = game.description;
       if (spotPlatform) spotPlatform.textContent = 'AZMEUS';
-      if (spotRating) spotRating.textContent = '★ 5.0';
+      if (spotRating) spotRating.textContent = '5.0';
       if (spotGenre) spotGenre.textContent = 'Pesquisa';
       if (spotYear) spotYear.textContent = '2025';
       if (playBtn) playBtn.style.display = 'none';
@@ -1121,11 +1126,26 @@ GameLinkerApp.prototype.updateBigPictureSpotlight = function(game) {
 
       if (spotDesc) spotDesc.textContent = game.description || `${game.title} disponível para jogar no AZMEUS com suporte a alta performance, saves na nuvem e conquistas.`;
       if (spotPlatform) spotPlatform.textContent = (game.platform || 'PC').toUpperCase();
-      if (spotRating) spotRating.textContent = `★ ${game.rating ? game.rating.toFixed(1) : '5.0'}`;
+      if (spotRating) spotRating.textContent = `${game.rating ? game.rating.toFixed(1) : '5.0'}`;
       if (spotGenre) spotGenre.textContent = game.genre || 'Ação / Aventura';
       if (spotYear) spotYear.textContent = game.year || '2024';
       if (playText) playText.textContent = isInstalled ? 'JOGAR AGORA' : 'INSTALAR / JOGAR';
-      if (favIcon) favIcon.textContent = this.favorites.has(game.id) ? '⭐' : '☆';
+      const achTrack = document.getElementById('bp-spot-ach-track');
+      const achFill = document.getElementById('bp-spot-ach-fill');
+      if (achTrack && achFill) {
+        if (isInstalled) {
+          achTrack.classList.remove('hidden');
+          achFill.style.width = '45%';
+        } else {
+          achTrack.classList.add('hidden');
+        }
+      }
+      if (favIcon) {
+        const isFavNow = this.favorites.has(game.id);
+        favIcon.innerHTML = isFavNow
+          ? '<svg width="15" height="15" viewBox="0 0 24 24" fill="var(--accent-cyan)" stroke="var(--accent-cyan)" stroke-width="2"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>'
+          : '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>';
+      }
     }
   }
 
@@ -1302,7 +1322,7 @@ GameLinkerApp.prototype.launchBigPictureFocusedGame = function() {
     const isInstalled = this.isGameInstalled(game);
     if (isInstalled) {
       // Inicia o jogo mantendo o Big Picture ativo (nunca sai do Big Picture!)
-      this.showToast(`Iniciando ${game.title}... 🎮`, 'info');
+      this.showToast(`Iniciando ${game.title}...`, 'info');
       this.launchGame(isInstalled.id);
     } else {
       // Abre detalhes diretamente dentro do Big Picture
@@ -1321,6 +1341,6 @@ GameLinkerApp.prototype.toggleFavoriteBigPictureFocusedGame = function() {
     if (!game || game.isEmptyState) return;
     const isFav = this.toggleFavorite(game.id);
     const favIcon = document.getElementById('bp-spot-fav-icon');
-    if (favIcon) favIcon.textContent = isFav ? '⭐' : '☆';
+    if (favIcon) favIcon.innerHTML = `<svg width="16" height="16" viewBox="0 0 24 24" fill="${isFav ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="1.8"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>`;
     this.showToast(isFav ? `"${game.title}" adicionado aos favoritos!` : `"${game.title}" removido dos favoritos!`, 'info');
   }

@@ -80,12 +80,52 @@ GameLinkerApp.prototype.openModal = async function(id, explicitGame = null) {
       badge: (initialSource.platform || game.platform || 'OUTROS').toUpperCase(),
       color: '#64748b',
       bg: 'rgba(100, 116, 139, 0.15)',
-      icon: '🎮'
+      icon: (initialSource.platform || game.platform || 'PC').toUpperCase()
     };
+
+    const ctrlBadge = document.getElementById('modal-controller-badge');
+    if (ctrlBadge) {
+      const txt = `${game.title || ''} ${game.tags ? game.tags.join(' ') : ''}`.toLowerCase();
+      const hasCtrl = txt.includes('controller') || txt.includes('gamepad') || ['recomp', 'ps4', 'ps3', 'ps2', 'ps1', 'ns', 'x360', 'xbox', 'pc'].includes(initialSource.platform || game.platform);
+      ctrlBadge.classList.toggle('hidden', !hasCtrl);
+    }
 
     // Renderiza dados do jogo, abas de plataforma e lista de fontes/versões
     this.renderModalGameInfo(game, initialSource);
     this.renderModalSourcesList(game, initialSource, 'all');
+
+    // Carregar faixa de 4 Screenshots (Penpot 05 · Game Details)
+    const ssSec = document.getElementById('modal-screenshots-section');
+    const ssGrid = document.getElementById('modal-screenshots-grid');
+    const ssCount = document.getElementById('modal-screenshots-count');
+    if (ssSec && ssGrid) {
+      ssSec.classList.add('hidden');
+      ssGrid.innerHTML = '';
+      const ssGameId = game.id;
+      apiFetch(`/api/screenshots?title=${encodeURIComponent(game.title)}`)
+        .then(r => r.json())
+        .then(ssData => {
+          if (!this.activeModalGame || String(this.activeModalGame.id) !== String(ssGameId)) return;
+          const shots = Array.isArray(ssData?.screenshots) ? ssData.screenshots.slice(0, 4) : [];
+          if (shots.length === 0) return;
+          ssGrid.innerHTML = shots.map((s, idx) => `
+            <div class="gd-screenshot-thumb" data-full="${this.escapeHtml(s.full || s.thumb)}" title="${this.escapeHtml(game.title)} #${idx + 1}">
+              <img src="${this.escapeHtml(s.thumb || s.full)}" alt="${this.escapeHtml(game.title)} screenshot ${idx + 1}" loading="lazy">
+            </div>
+          `).join('');
+          ssGrid.querySelectorAll('.gd-screenshot-thumb').forEach(thumb => {
+            thumb.addEventListener('click', () => {
+              const fullUrl = thumb.dataset.full;
+              const heroBackdrop = document.getElementById('modal-cover-backdrop');
+              const heroImg = this.dom.modalCoverImg;
+              if (heroBackdrop) { heroBackdrop.src = fullUrl; heroBackdrop.classList.remove('hidden'); }
+              if (heroImg) { heroImg.src = fullUrl; heroImg.classList.remove('hidden'); }
+            });
+          });
+          if (ssCount) ssCount.textContent = `${shots.length} ${isEn ? 'media items' : 'capturas'}`;
+          ssSec.classList.remove('hidden');
+        }).catch(() => {});
+    }
 
     // Destaque PC Recomp Integrado (Agente 2)
     const recompHighlightEl = document.getElementById('modal-recomp-highlight-card');
@@ -108,7 +148,7 @@ GameLinkerApp.prototype.openModal = async function(id, explicitGame = null) {
     // Consulta HowLongToBeat (Agente 5) - Sempre visível com indicador visual de carregamento
     const hltbBar = document.getElementById('modal-hltb-bar');
     const hltbMetricEl = document.getElementById('gd-metric-hltb');
-    if (hltbMetricEl) hltbMetricEl.textContent = '⏳';
+    if (hltbMetricEl) hltbMetricEl.textContent = '...';
     if (hltbBar) {
       const isEnLang = this.currentLang === 'en-US';
       const ms = document.getElementById('hltb-main-story');
@@ -118,10 +158,10 @@ GameLinkerApp.prototype.openModal = async function(id, explicitGame = null) {
 
       hltbBar.classList.remove('hidden');
       hltbBar.classList.add('is-loading');
-      if (ms) ms.textContent = '⏳ ...';
-      if (me) me.textContent = '⏳ ...';
-      if (mc) mc.textContent = '⏳ ...';
-      if (badgeEl) badgeEl.textContent = isEnLang ? 'HLTB ⏳ Loading...' : 'HLTB ⏳ A carregar...';
+      if (ms) ms.textContent = '...';
+      if (me) me.textContent = '...';
+      if (mc) mc.textContent = '...';
+      if (badgeEl) badgeEl.textContent = isEnLang ? 'HLTB • Loading...' : 'HLTB • A carregar...';
 
       const requestedGameId = game.id;
       apiFetch(`/api/hltb?title=${encodeURIComponent(game.title)}`)
@@ -134,7 +174,7 @@ GameLinkerApp.prototype.openModal = async function(id, explicitGame = null) {
             if (me) me.textContent = data.hltb.mainExtra || 'N/D';
             if (mc) mc.textContent = data.hltb.completionist || 'N/D';
             if (hltbMetricEl) hltbMetricEl.textContent = data.hltb.mainStory || 'N/D';
-            if (badgeEl) badgeEl.textContent = 'HLTB ⏱️';
+            if (badgeEl) badgeEl.innerHTML = `${azIcon('clock', 12)} HLTB`;
           } else {
             if (ms) ms.textContent = 'N/D';
             if (me) me.textContent = 'N/D';
@@ -209,7 +249,7 @@ GameLinkerApp.prototype.openModal = async function(id, explicitGame = null) {
     // Capa do modal
     this.dom.modalCoverImg.classList.add('hidden');
     if (this.dom.modalCoverBanner) this.dom.modalCoverBanner.classList.remove('has-cover');
-    this.dom.modalCoverPlaceholder.innerHTML = `<span>${cfg.icon || '🎮'}</span>`;
+    this.dom.modalCoverPlaceholder.innerHTML = `<span>${azIcon('gamepad', 36)}</span>`;
     this.dom.modalCoverPlaceholder.classList.remove('hidden');
     this.dom.modalCoverPlaceholder.style.display = 'flex';
 
@@ -393,7 +433,7 @@ GameLinkerApp.prototype.openModal = async function(id, explicitGame = null) {
         };
       }
       if (this.dom.modalAddLibraryBtn) {
-        this.dom.modalAddLibraryBtn.innerHTML = `<span>🗑️ ${isEn ? 'Remove from Library' : 'Remover da Biblioteca'}</span>`;
+        this.dom.modalAddLibraryBtn.innerHTML = `${azIcon('trash', 14)} <span>${isEn ? 'Remove from Library' : 'Remover da Biblioteca'}</span>`;
         this.dom.modalAddLibraryBtn.onclick = async () => {
           const ok = await this.showConfirmModal({
             title: isEn ? 'Remove from Library' : 'Remover da Biblioteca',
@@ -402,7 +442,7 @@ GameLinkerApp.prototype.openModal = async function(id, explicitGame = null) {
               : `Remover "${game.title}" da sua biblioteca AZMEUS? (Os ficheiros do jogo no disco NÃO serão apagados.)`,
             confirmText: isEn ? 'Remove' : 'Remover',
             cancelText: isEn ? 'Cancel' : 'Cancelar',
-            icon: '🗑️'
+            iconName: 'trash'
           });
           if (!ok) return;
           await this.handleDeleteInstalled(isInstalled.id);
@@ -414,7 +454,7 @@ GameLinkerApp.prototype.openModal = async function(id, explicitGame = null) {
         this.dom.modalPlayGameBtn.classList.add('hidden');
       }
       if (this.dom.modalAddLibraryBtn) {
-        this.dom.modalAddLibraryBtn.innerHTML = `<span>🗑️ ${isEn ? 'Remove from Library' : 'Remover da Biblioteca'}</span>`;
+        this.dom.modalAddLibraryBtn.innerHTML = `${azIcon('trash', 14)} <span>${isEn ? 'Remove from Library' : 'Remover da Biblioteca'}</span>`;
         this.dom.modalAddLibraryBtn.onclick = async () => {
           const ok = await this.showConfirmModal({
             title: isEn ? 'Remove from Library' : 'Remover da Biblioteca',
@@ -423,7 +463,7 @@ GameLinkerApp.prototype.openModal = async function(id, explicitGame = null) {
               : `Remover "${game.title}" da sua biblioteca AZMEUS?`,
             confirmText: isEn ? 'Remove' : 'Remover',
             cancelText: isEn ? 'Cancel' : 'Cancelar',
-            icon: '🗑️'
+            iconName: 'trash'
           });
           if (!ok) return;
           await this.handleDeleteInstalled(inLibrary.id);
@@ -435,7 +475,7 @@ GameLinkerApp.prototype.openModal = async function(id, explicitGame = null) {
         this.dom.modalPlayGameBtn.classList.add('hidden');
       }
       if (this.dom.modalAddLibraryBtn) {
-        this.dom.modalAddLibraryBtn.innerHTML = `<span>📁 ${isEn ? 'Add to Library' : 'Adicionar à Biblioteca'}</span>`;
+        this.dom.modalAddLibraryBtn.innerHTML = `${azIcon('library', 14)} <span>${isEn ? 'Add to Library' : 'Adicionar à Biblioteca'}</span>`;
         this.dom.modalAddLibraryBtn.onclick = async () => {
           const cleanTitle = this.cleanGameTitle(game.title || '').toLowerCase().trim();
           const coverUrl = game.coverUrl || this.clientCoverCache.get(cleanTitle) || this.clientCoverCache.get((game.title || '').toLowerCase().trim()) || '';
@@ -457,7 +497,7 @@ GameLinkerApp.prototype.openModal = async function(id, explicitGame = null) {
             file_size: game.fileSize || ''
           };
           await this.saveInstallation(inst);
-          this.dom.modalAddLibraryBtn.innerHTML = `<span>✔ ${isEn ? 'In Library' : 'Na Biblioteca'}</span>`;
+          this.dom.modalAddLibraryBtn.innerHTML = `${azIcon('check', 14)} <span>${isEn ? 'In Library' : 'Na Biblioteca'}</span>`;
           this.dom.modalAddLibraryBtn.onclick = () => {
             this.closeModal();
             this.switchView('library');
@@ -483,11 +523,13 @@ GameLinkerApp.prototype.openModal = async function(id, explicitGame = null) {
     }
 
     const isFav = this.favorites.has(game.id);
-    const favText = (fav) => fav ? (isEn ? '⭐ Remove Favorite' : '⭐ Remover dos Favoritos') : (isEn ? '☆ Save to Favorites' : '☆ Salvar nos Favoritos');
-    this.dom.modalFavBtn.innerHTML = `<span>${favText(isFav)}</span>`;
+    const favBtnHtml = (fav) => `${azIcon('star', 14)} <span>${fav ? (isEn ? 'Remove Favorite' : 'Remover Favorito') : (isEn ? 'Save to Favorites' : 'Favoritar')}</span>`;
+    this.dom.modalFavBtn.innerHTML = favBtnHtml(isFav);
+    this.dom.modalFavBtn.classList.toggle('active', isFav);
     this.dom.modalFavBtn.onclick = () => {
       const nowFav = this.toggleFavorite(game.id);
-      this.dom.modalFavBtn.innerHTML = `<span>${favText(nowFav)}</span>`;
+      this.dom.modalFavBtn.innerHTML = favBtnHtml(nowFav);
+      this.dom.modalFavBtn.classList.toggle('active', nowFav);
     };
 
     this.dom.modalCopyPrimaryLink.onclick = () => {
@@ -624,8 +666,8 @@ GameLinkerApp.prototype.renderModalSourcesList = function(game, activeSource, se
     let platItemsHtml = '';
     allPlatKeys.forEach(p => {
       const isRecomp = p === 'recomp';
-      const pCfg = PLATFORM_CONFIG[p] || { name: p.toUpperCase(), badge: p.toUpperCase(), icon: '🎮' };
-      const label = isRecomp ? '⚡ PC Recomp' : (pCfg.name || p.toUpperCase());
+      const pCfg = PLATFORM_CONFIG[p] || { name: p.toUpperCase(), badge: p.toUpperCase(), icon: p.toUpperCase() };
+      const label = isRecomp ? 'PC Recomp' : (pCfg.name || p.toUpperCase());
       const isChecked = this.modalSelectedPlatforms.has(p);
       const count = platformsMap.get(p) || 0;
 
@@ -633,7 +675,7 @@ GameLinkerApp.prototype.renderModalSourcesList = function(game, activeSource, se
         <label class="multi-dropdown-item">
           <span style="display: flex; align-items: center; gap: 0.45rem;">
             <input type="checkbox" value="${p}" ${isChecked ? 'checked' : ''} onchange="app.toggleModalPlatformCheck('${p}', this.checked)">
-            <span>${pCfg.icon || '🎮'} ${label}</span>
+            <span>${label}</span>
           </span>
           <span class="multi-item-count">${count}</span>
         </label>
@@ -650,7 +692,7 @@ GameLinkerApp.prototype.renderModalSourcesList = function(game, activeSource, se
         <label class="multi-dropdown-item">
           <span style="display: flex; align-items: center; gap: 0.45rem;">
             <input type="checkbox" value="${this.escapeHtml(sName)}" ${isChecked ? 'checked' : ''} onchange="app.toggleModalSourceCheck(this.value, this.checked)">
-            <span>📡 ${this.escapeHtml(sName)}</span>
+            <span>${this.escapeHtml(sName)}</span>
           </span>
           <span class="multi-item-count">${count}</span>
         </label>
@@ -665,8 +707,8 @@ GameLinkerApp.prototype.renderModalSourcesList = function(game, activeSource, se
             <!-- Dropdown Multi-Choice de Plataformas -->
             <div class="modal-multi-dropdown" id="modal-plat-dropdown-wrap">
               <button type="button" class="btn-multi-dropdown ${this.activeModalDropdown === 'plat' ? 'active' : ''}" onclick="app.toggleModalMultiDropdown('plat', event)">
-                <span>🎮 ${isEn ? 'Platforms' : 'Plataformas'}: <strong>${platSummary}</strong></span>
-                <span class="dropdown-chevron">▼</span>
+                <span>${azIcon('gamepad', 13)} ${isEn ? 'Platforms' : 'Plataformas'}: <strong>${platSummary}</strong></span>
+                <span class="dropdown-chevron">${azIcon('chevronDown', 12)}</span>
               </button>
               <div class="multi-dropdown-menu ${this.activeModalDropdown === 'plat' ? '' : 'hidden'}" id="modal-plat-dropdown-menu" onclick="event.stopPropagation()">
                 <div class="multi-dropdown-header">
@@ -688,8 +730,8 @@ GameLinkerApp.prototype.renderModalSourcesList = function(game, activeSource, se
             <!-- Dropdown Multi-Choice de Fontes -->
             <div class="modal-multi-dropdown" id="modal-source-dropdown-wrap">
               <button type="button" class="btn-multi-dropdown ${this.activeModalDropdown === 'source' ? 'active' : ''}" onclick="app.toggleModalMultiDropdown('source', event)">
-                <span>📡 ${isEn ? 'Sources' : 'Fontes'}: <strong>${sourceSummary}</strong></span>
-                <span class="dropdown-chevron">▼</span>
+                <span>${azIcon('globe', 13)} ${isEn ? 'Sources' : 'Fontes'}: <strong>${sourceSummary}</strong></span>
+                <span class="dropdown-chevron">${azIcon('chevronDown', 12)}</span>
               </button>
               <div class="multi-dropdown-menu ${this.activeModalDropdown === 'source' ? '' : 'hidden'}" id="modal-source-dropdown-menu" onclick="event.stopPropagation()">
                 <div class="multi-dropdown-header">
@@ -708,13 +750,13 @@ GameLinkerApp.prototype.renderModalSourcesList = function(game, activeSource, se
           <!-- Ações Rápidas de Fechar / Abrir / Só PC -->
           <div class="modal-sources-quick-toggles">
             <button type="button" class="btn-source-toggle" onclick="app.collapseAllModalPlatformGroups()" title="${isEn ? 'Collapse all sources' : 'Fechar todas as fontes'}">
-              <span>⊟ ${isEn ? 'Collapse All' : 'Fechar Todas'}</span>
+              <span>${isEn ? 'Collapse All' : 'Fechar Todas'}</span>
             </button>
             <button type="button" class="btn-source-toggle" onclick="app.expandAllModalPlatformGroups()" title="${isEn ? 'Expand all sources' : 'Abrir todas as fontes'}">
-              <span>⊞ ${isEn ? 'Expand All' : 'Abrir Todas'}</span>
+              <span>${isEn ? 'Expand All' : 'Abrir Todas'}</span>
             </button>
             <button type="button" class="btn-source-toggle btn-source-toggle-pc" onclick="app.openOnlyPcModalPlatformGroup()" title="${isEn ? 'Open only PC sources' : 'Abrir só as fontes de PC'}">
-              <span>💻 ${isEn ? 'Open PC Only' : 'Abrir Só PC'}</span>
+              <span>${azIcon('monitor', 13)} ${isEn ? 'Open PC Only' : 'Abrir Só PC'}</span>
             </button>
           </div>
         </div>
@@ -733,7 +775,7 @@ GameLinkerApp.prototype.renderModalSourcesList = function(game, activeSource, se
       if (src.version) {
         verBadge = `<span class="tag-badge" style="background: rgba(0, 240, 255, 0.15); color: var(--accent-cyan); font-weight: 700;">v${this.escapeHtml(src.version.replace(/^v/i, ''))}</span>`;
       } else if (isRecomp) {
-        verBadge = `<span class="tag-badge" style="background: rgba(168, 85, 247, 0.2); color: #c084fc;">⚡ RECOMP</span>`;
+        verBadge = `<span class="tag-badge" style="background: rgba(168, 85, 247, 0.2); color: #c084fc;">RECOMP</span>`;
       }
 
       return `
@@ -748,8 +790,8 @@ GameLinkerApp.prototype.renderModalSourcesList = function(game, activeSource, se
                 <span class="source-badge">${this.escapeHtml(src.sourceName)}</span>
                 <span class="platform-badge" style="font-size: 0.68rem; padding: 0.1rem 0.35rem;">${pUpper}</span>
                 ${verBadge}
-                <span>💾 ${src.fileSize}</span>
-                ${src.uploadDate ? `<span>📅 ${this.formatDate(src.uploadDate)}</span>` : ''}
+                <span>${azIcon('hardDrive', 11)} ${src.fileSize}</span>
+                ${src.uploadDate ? `<span>${azIcon('clock', 11)} ${this.formatDate(src.uploadDate)}</span>` : ''}
               </div>
             </div>
           </div>
@@ -763,11 +805,11 @@ GameLinkerApp.prototype.renderModalSourcesList = function(game, activeSource, se
     if (visibleSources.length === 0) {
       listEl.innerHTML = `
         <div class="empty-state" style="padding: 2.5rem 1rem; text-align: center; background: rgba(0,0,0,0.3); border-radius: var(--radius-sm); border: 1px dashed rgba(255,255,255,0.08);">
-          <div style="font-size: 1.8rem; margin-bottom: 0.5rem;">🔍</div>
+          <div style="margin-bottom: 0.5rem; color: var(--text-muted);">${azIcon('search', 28)}</div>
           <h4 style="font-size: 0.95rem; color: #fff; margin-bottom: 0.3rem;">${isEn ? 'No sources match the selected filters' : 'Nenhuma fonte encontrada com os filtros atuais'}</h4>
           <p style="font-size: 0.8rem; color: var(--text-muted); margin-bottom: 1rem;">${isEn ? 'Try selecting other platforms or repositories in the dropdowns above.' : 'Experimente marcar outras plataformas ou repositórios nos menus acima.'}</p>
           <button type="button" class="btn btn-secondary btn-sm" onclick="app.resetModalSourcesFilter()">
-            <span>🔄 ${isEn ? 'Reset All Filters' : 'Redefinir Filtros'}</span>
+            <span>${azIcon('refresh', 13)} ${isEn ? 'Reset All Filters' : 'Redefinir Filtros'}</span>
           </button>
         </div>
       `;
@@ -785,15 +827,15 @@ GameLinkerApp.prototype.renderModalSourcesList = function(game, activeSource, se
     let html = '';
     for (const [platKey, groupList] of groups.entries()) {
       const sortedGroup = sortSourcesNewestFirst(groupList);
-      const pCfg = PLATFORM_CONFIG[platKey] || { name: platKey.toUpperCase(), badge: platKey.toUpperCase(), icon: '🎮' };
+      const pCfg = PLATFORM_CONFIG[platKey] || { name: platKey.toUpperCase(), badge: platKey.toUpperCase(), icon: platKey.toUpperCase() };
       const isCollapsed = this.modalCollapsedGroups.has(platKey);
 
       html += `
         <div class="modal-platform-group ${isCollapsed ? 'collapsed' : ''}" data-plat-group="${platKey}">
           <div class="modal-platform-group-header" onclick="app.toggleModalPlatformGroup('${platKey}')">
             <div class="group-header-left">
-              <span class="group-chevron">${isCollapsed ? '▶' : '▼'}</span>
-              <span class="group-title">${pCfg.icon || '🎮'} ${pCfg.name || platKey.toUpperCase()}</span>
+              <span class="group-chevron">${isCollapsed ? azIcon('play', 10) : azIcon('chevronDown', 12)}</span>
+              <span class="group-title">${azIcon('gamepad', 14)} ${pCfg.name || platKey.toUpperCase()}</span>
               <span class="group-count-badge">${sortedGroup.length}</span>
             </div>
             <div class="group-header-right">
@@ -960,7 +1002,7 @@ GameLinkerApp.prototype.renderModalGameInfo = function(game, source) {
       badge: (source.platform || game.platform || 'OUTROS').toUpperCase(),
       color: '#64748b',
       bg: 'rgba(100, 116, 139, 0.15)',
-      icon: '🎮'
+      icon: (source.platform || game.platform || 'PC').toUpperCase()
     };
 
     this.dom.modalTitle.textContent = game.title;
@@ -971,11 +1013,11 @@ GameLinkerApp.prototype.renderModalGameInfo = function(game, source) {
 
     this.dom.modalSize.textContent = source.fileSize;
     this.dom.modalDate.textContent = this.formatDate(source.uploadDate);
-    this.dom.modalPlatform.textContent = `${cfg.name} • ${game.genre || 'Ação'} • ${game.year || 2020} • ★ ${(game.rating || 4.5).toFixed(1)}`;
+    this.dom.modalPlatform.textContent = `${cfg.name} • ${game.genre || 'Ação'} • ${game.year || 2020} • ${(game.rating || 4.5).toFixed(1)}/5`;
 
     const forumUrl = source.forumUrl || game.forumUrl;
     if (forumUrl) {
-      this.dom.modalForumLink.innerHTML = `<a href="${this.escapeHtml(forumUrl)}" target="_blank" rel="noopener noreferrer">${isEn ? 'Open original thread ↗' : 'Abrir tópico original ↗'}</a>`;
+      this.dom.modalForumLink.innerHTML = `<a href="${this.escapeHtml(forumUrl)}" target="_blank" rel="noopener noreferrer">${isEn ? 'Open original thread' : 'Abrir tópico original'}</a>`;
     } else {
       this.dom.modalForumLink.textContent = isEn ? 'Not specified' : 'Não especificado';
     }
@@ -997,10 +1039,10 @@ GameLinkerApp.prototype.renderModalGameInfo = function(game, source) {
           </div>
           <div class="mirror-actions">
             <button type="button" class="btn ${btnClass} btn-sm" data-uri="${this.escapeHtml(uri)}" onclick="app.downloadUriFromModal(this.dataset.uri)" title="${isEn ? 'Download in Launcher' : 'Baixar no Launcher'}">
-              <span>${isMag ? (isEn ? '⚡ In-Launcher' : '⚡ No Launcher') : (isEn ? '📥 In-Launcher' : '📥 No Launcher')}</span>
+              <span>${isMag ? azIcon('zap', 12) : azIcon('download', 12)} ${isEn ? 'In-Launcher' : 'No Launcher'}</span>
             </button>
             <button type="button" class="btn btn-secondary btn-sm" data-action="copy-link" data-link="${this.escapeHtml(uri)}" title="${isEn ? 'Copy Link' : 'Copiar Link'}">
-              <span>📋</span>
+              <span>${azIcon('copy', 12)}</span>
             </button>
           </div>
         </div>
@@ -1009,9 +1051,6 @@ GameLinkerApp.prototype.renderModalGameInfo = function(game, source) {
 
     const isInstalled = this.isGameInstalled(game);
     const inLibrary = this.getGameInLibrary(game);
-
-    if (uris.length === 0) {
-      // Estado na Biblioteca
     const statusMetricEl = document.getElementById('gd-metric-status');
     if (statusMetricEl) {
       if (isInstalled) {
@@ -1024,8 +1063,9 @@ GameLinkerApp.prototype.renderModalGameInfo = function(game, source) {
       }
     }
 
-    if (isInstalled) {
-        this.dom.modalLinksContainer.innerHTML = `<p style="color: var(--accent-cyan); padding: 0.5rem 0; font-size: 0.9rem;">✔ ${isEn ? 'Game already installed and ready to play.' : 'Jogo já instalado e pronto para jogar.'}</p>`;
+    if (uris.length === 0) {
+      if (isInstalled) {
+        this.dom.modalLinksContainer.innerHTML = `<p style="color: var(--accent-cyan); padding: 0.5rem 0; font-size: 0.9rem; display:flex; align-items:center; gap:0.4rem;">${azIcon('check', 14)} ${isEn ? 'Game already installed and ready to play.' : 'Jogo já instalado e pronto para jogar.'}</p>`;
       } else {
         this.dom.modalLinksContainer.innerHTML = `<p style="color: var(--text-muted);">${isEn ? 'No links available.' : 'Nenhum link disponível.'}</p>`;
       }
@@ -1049,20 +1089,7 @@ GameLinkerApp.prototype.renderModalGameInfo = function(game, source) {
     // Ocultar seção de pasta de instalação se o jogo já estiver instalado
     const installDirSec = document.getElementById('modal-install-dir-section');
     if (installDirSec) {
-      // Estado na Biblioteca
-    const statusMetricEl = document.getElementById('gd-metric-status');
-    if (statusMetricEl) {
       if (isInstalled) {
-        const playTxt = isInstalled.total_play_time_seconds ? this.formatPlaytime(isInstalled.total_play_time_seconds) : (isEn ? 'Installed' : 'Instalado');
-        statusMetricEl.textContent = playTxt;
-      } else if (inLibrary) {
-        statusMetricEl.textContent = isEn ? 'In Library' : 'Na Biblioteca';
-      } else {
-        statusMetricEl.textContent = isEn ? 'Catalogue' : 'Catálogo';
-      }
-    }
-
-    if (isInstalled) {
         installDirSec.classList.add('hidden');
       } else {
         installDirSec.classList.remove('hidden');
@@ -1074,7 +1101,7 @@ GameLinkerApp.prototype.renderModalGameInfo = function(game, source) {
     if (directUri && this.dom.modalStartDownloadBtn) {
       this.dom.modalStartDownloadBtn.classList.remove('hidden');
       this.dom.modalStartDownloadBtn.className = 'btn btn-primary btn-glow';
-      this.dom.modalStartDownloadBtn.innerHTML = `<span>📥 ${isEn ? 'Download in Launcher' : 'Baixar no Launcher'}</span>`;
+      this.dom.modalStartDownloadBtn.innerHTML = `${azIcon('download', 14)} <span>${isEn ? 'Download in Launcher' : 'Baixar no Launcher'}</span>`;
       this.dom.modalStartDownloadBtn.onclick = () => {
         const customDir = (this.dom.modalInstallDirInput?.value || '').trim() || null;
         this.startDownload(game, directUri, customDir);
@@ -1087,7 +1114,7 @@ GameLinkerApp.prototype.renderModalGameInfo = function(game, source) {
     if (magnetUri && this.dom.modalBtnDownloadTorrent) {
       this.dom.modalBtnDownloadTorrent.classList.remove('hidden');
       this.dom.modalBtnDownloadTorrent.className = 'btn btn-primary btn-glow btn-torrent-download';
-      this.dom.modalBtnDownloadTorrent.innerHTML = `<span>⚡ ${isEn ? 'Download Torrent in Launcher' : 'Baixar Torrent no Launcher'}</span>`;
+      this.dom.modalBtnDownloadTorrent.innerHTML = `${azIcon('zap', 14)} <span>${isEn ? 'Download Torrent in Launcher' : 'Baixar Torrent no Launcher'}</span>`;
       this.dom.modalBtnDownloadTorrent.onclick = () => {
         const customDir = (this.dom.modalInstallDirInput?.value || '').trim() || null;
         this.startTorrentDownload(game, magnetUri, customDir);
@@ -1101,7 +1128,7 @@ GameLinkerApp.prototype.renderModalGameInfo = function(game, source) {
     if (recompBtn) {
       if (isRecomp && !isInstalled) {
         recompBtn.classList.remove('hidden');
-        recompBtn.innerHTML = `<span>⚡ ${isEn ? 'Install Recomp with ROM' : 'Instalar Recomp com ROM'}</span>`;
+        recompBtn.innerHTML = `${azIcon('cpu', 14)} <span>${isEn ? 'Install Recomp with ROM' : 'Instalar Recomp com ROM'}</span>`;
         recompBtn.onclick = () => {
           const customDir = (this.dom.modalInstallDirInput?.value || '').trim() || null;
           this.closeModal();
@@ -1263,19 +1290,19 @@ GameLinkerApp.prototype.loadModalGameAchievements = async function(game) {
         : (a.rarity ? a.rarity.toUpperCase() : (isEn ? 'COMMON' : 'COMUM'));
 
       const iconSrc = isUnlocked ? a.icon : (a.icongray || a.icon);
-      const displayTitle = isSecret ? (isEn ? '🔒 Hidden Achievement' : '🔒 Conquista Oculta') : this.escapeHtml(a.displayName || a.title || (isEn ? 'Achievement' : 'Conquista'));
+      const displayTitle = isSecret ? `${azIcon('lock', 12)} ${isEn ? 'Hidden Achievement' : 'Conquista Oculta'}` : this.escapeHtml(a.displayName || a.title || (isEn ? 'Achievement' : 'Conquista'));
       const displayDesc = isSecret 
         ? (isEn ? 'Achievement details remain hidden until unlocked.' : 'Os detalhes desta conquista permanecem em segredo até serem desbloqueados.')
         : this.escapeHtml(a.description || '');
 
       const sourceTag = a.source ? `<span class="game-achievement-source-pill">${this.escapeHtml(a.source)}</span>` : '';
-      const dateStr = a.unlockDate ? `${isEn ? 'Unlocked on' : 'Desbloqueada em'} ${this.escapeHtml(a.unlockDate)}` : (isUnlocked ? (isEn ? '✔ Unlocked' : '✔ Conquistada') : (isEn ? 'Locked' : 'Bloqueada'));
+      const dateStr = a.unlockDate ? `${isEn ? 'Unlocked on' : 'Desbloqueada em'} ${this.escapeHtml(a.unlockDate)}` : (isUnlocked ? (isEn ? 'Unlocked' : 'Conquistada') : (isEn ? 'Locked' : 'Bloqueada'));
 
       html += `
         <div class="game-achievement-card ${isUnlocked ? 'unlocked' : 'locked'} ${isSecret ? 'is-secret' : ''}">
           <div class="game-achievement-icon-wrap">
             <img class="game-achievement-icon-img" src="${this.escapeHtml(iconSrc)}" alt="${this.escapeHtml(a.displayName || 'Conquista')}" loading="lazy" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" />
-            <div class="game-achievement-icon-fallback" style="display:none;">${isUnlocked ? '🏆' : '🔒'}</div>
+            <div class="game-achievement-icon-fallback" style="display:none;">${isUnlocked ? azIcon('trophy', 18) : azIcon('lock', 18)}</div>
           </div>
           <div class="game-achievement-meta">
             <div class="game-achievement-top">
@@ -1283,7 +1310,7 @@ GameLinkerApp.prototype.loadModalGameAchievements = async function(game) {
               <span class="game-achievement-rarity ${rarityClass}">${rarityLabel}</span>
             </div>
             <div class="game-achievement-desc">${displayDesc}</div>
-            ${isSecret ? `<span class="game-achievement-secret-hint" data-secret-title="${this.escapeHtml(a.displayName || a.title || (isEn ? 'Secret Achievement' : 'Conquista Secreta'))}" data-secret-desc="${this.escapeHtml(a.description || (isEn ? '(Description hidden by Steam until unlocked)' : '(Descrição oculta pela Steam até ser desbloqueada)'))}" onclick="app.revealSecretAchievement(this)">👁️ ${isEn ? 'Reveal Secret' : 'Revelar Segredo'}</span>` : ''}
+            ${isSecret ? `<span class="game-achievement-secret-hint" data-secret-title="${this.escapeHtml(a.displayName || a.title || (isEn ? 'Secret Achievement' : 'Conquista Secreta'))}" data-secret-desc="${this.escapeHtml(a.description || (isEn ? '(Description hidden by Steam until unlocked)' : '(Descrição oculta pela Steam até ser desbloqueada)'))}" onclick="app.revealSecretAchievement(this)">${isEn ? 'Reveal Secret' : 'Revelar Segredo'}</span>` : ''}
             <div class="game-achievement-bottom">
               <span class="game-achievement-xp">+${a.xp || a.points || 50} XP</span>
               <div style="display: flex; align-items: center; gap: 0.4rem;">
@@ -1358,7 +1385,7 @@ GameLinkerApp.prototype.renderModalGameSettingsSection = function(game) {
 
   if (topCfgBtn) topCfgBtn.onclick = configureAction;
   if (cardCfgBtn) {
-    cardCfgBtn.textContent = isEn ? '⚙️ Configure Game' : '⚙️ Configurar Jogo';
+    cardCfgBtn.innerHTML = `${azIcon('settings', 13)} ${isEn ? 'Configure Game' : 'Configurar Jogo'}`;
     cardCfgBtn.onclick = configureAction;
   }
 
@@ -1371,21 +1398,21 @@ GameLinkerApp.prototype.renderModalGameSettingsSection = function(game) {
       btn.classList.add('hidden');
     }
   });
-  if (cardFolderBtn) cardFolderBtn.textContent = isEn ? '📂 Open Folder' : '📂 Abrir Pasta';
+  if (cardFolderBtn) cardFolderBtn.innerHTML = `${azIcon('folder', 13)} ${isEn ? 'Open Folder' : 'Abrir Pasta'}`;
 
   const openArtPickerModal = () => {
     this.openArtworkPickerModal(game);
   };
   if (topArtBtn) topArtBtn.onclick = openArtPickerModal;
   if (cardArtBtn) {
-    cardArtBtn.textContent = isEn ? '🎨 Customize Art (SteamGridDB)' : '🎨 Personalizar Arte (SteamGridDB)';
+    cardArtBtn.innerHTML = `${azIcon('image', 13)} ${isEn ? 'Customize Art (SteamGridDB)' : 'Personalizar Arte (SteamGridDB)'}`;
     cardArtBtn.onclick = openArtPickerModal;
   }
 
   // Sumário visual das definições e download do jogo
   const summaryEl = document.getElementById('modal-game-settings-summary');
   const headingEl = document.getElementById('modal-game-settings-heading');
-  if (headingEl) headingEl.textContent = isEn ? '⚙️ GAME SETTINGS, FOLDER & DOWNLOADS' : '⚙️ DEFINIÇÕES DO JOGO, PASTA & DOWNLOADS';
+  if (headingEl) headingEl.textContent = isEn ? 'GAME SETTINGS, FOLDER & DOWNLOADS' : 'DEFINIÇÕES DO JOGO, PASTA & DOWNLOADS';
 
   if (summaryEl) {
     const exeVal = inLibrary?.executable_path || (isEn ? 'Not configured' : 'Não configurado');
@@ -1476,10 +1503,10 @@ GameLinkerApp.prototype.openArtworkPickerModal = function(game) {
   const subEl = document.getElementById('artwork-picker-game-title');
   const cancelBtn = document.getElementById('artwork-picker-cancel-btn');
   const saveBtn = document.getElementById('artwork-picker-save-btn');
-  if (titleEl) titleEl.textContent = isEn ? '🎨 Change Game Art (SteamGridDB)' : '🎨 Personalizar Arte (SteamGridDB)';
+  if (titleEl) titleEl.textContent = isEn ? 'Change Game Art (SteamGridDB)' : 'Personalizar Arte (SteamGridDB)';
   if (subEl) subEl.textContent = game.title || '';
   if (cancelBtn) cancelBtn.textContent = isEn ? 'Cancel' : 'Cancelar';
-  if (saveBtn) saveBtn.textContent = isEn ? '💾 Save Changes' : '💾 Salvar Alterações';
+  if (saveBtn) saveBtn.innerHTML = `${azIcon('save', 14)} ${isEn ? 'Save Changes' : 'Salvar Alterações'}`;
 
   const tabsWrap = document.getElementById('modal-artwork-type-tabs');
   if (tabsWrap) {
@@ -1560,7 +1587,7 @@ GameLinkerApp.prototype.loadModalArtworkOptions = async function(game, artType =
         <img class="artwork-choice-thumb" src="${this.escapeHtml(item.thumb || item.url)}" alt="" loading="lazy">
         <div class="artwork-choice-meta">
           <span>${this.escapeHtml(dims)}</span>
-          <span>${isStaged ? '✔ Selecionada' : (isSel ? '✔ Atual' : 'Escolher')}</span>
+          <span>${isStaged ? 'Selecionada' : (isSel ? 'Atual' : 'Escolher')}</span>
         </div>
       </div>
     `;
@@ -1604,7 +1631,7 @@ GameLinkerApp.prototype.saveStagedArtworkChanges = async function(game) {
       modal.classList.remove('in-bigpicture');
     }
     this.stagedModalArtwork = {};
-    this.showToast(isEn ? 'Game artwork saved successfully! 🎨' : 'Arte do jogo salva com sucesso! 🎨', 'success');
+    this.showToast(isEn ? 'Game artwork saved successfully!' : 'Arte do jogo salva com sucesso!', 'success');
   } catch (err) {
     this.showToast(err.message || 'Erro ao salvar arte.', 'error');
   } finally {
@@ -1706,7 +1733,7 @@ GameLinkerApp.prototype.applyModalSelectedArtwork = async function(game, artType
 
     if (!silent) {
       const typeNames = { grid: isEn ? 'Cover' : 'Capa', hero: 'Banner', logo: isEn ? 'Logo' : 'Logótipo' };
-      this.showToast(isEn ? `${typeNames[artType]} updated successfully! 🎨` : `${typeNames[artType]} atualizado com sucesso! 🎨`, 'success');
+      this.showToast(isEn ? `${typeNames[artType]} updated successfully!` : `${typeNames[artType]} atualizado com sucesso!`, 'success');
     }
   } catch (err) {
     if (!silent) this.showToast(err.message || 'Erro ao aplicar arte.', 'error');

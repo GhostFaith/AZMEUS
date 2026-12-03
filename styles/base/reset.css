@@ -54,3 +54,9 @@ button {
   border: none;
   background: none;
 }
+
+.az-svg-icon {
+  display: inline-block;
+  vertical-align: middle;
+  flex-shrink: 0;
+}

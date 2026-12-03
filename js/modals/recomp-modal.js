@@ -44,7 +44,7 @@ GameLinkerApp.prototype.openRecompSetupModal = async function(game, customInstal
     if (startBtn) {
       startBtn.classList.remove('hidden');
       startBtn.disabled = false;
-      startBtn.innerHTML = `⚡ <span>${isEn ? 'Start Automated Recomp Installation' : 'Iniciar Instalação Automatizada do Recomp'}</span>`;
+      startBtn.innerHTML = `${azIcon('cpu', 14)} <span>${isEn ? 'Start Automated Recomp Installation' : 'Iniciar Instalação Automatizada do Recomp'}</span>`;
     }
 
     const playBtn = document.getElementById('recomp-modal-play-btn');
@@ -84,9 +84,9 @@ GameLinkerApp.prototype.openRecompSetupModal = async function(game, customInstal
 
         if (spinnerEl) {
           spinnerEl.classList.remove('recomp-spinner');
-          spinnerEl.textContent = '✅';
+          spinnerEl.innerHTML = azIcon('check', 18);
         }
-        if (phaseEl) phaseEl.textContent = isEn ? 'Recomp Ready! ⚡' : 'Recomp Pronto para Jogar! ⚡';
+        if (phaseEl) phaseEl.textContent = isEn ? 'Recomp Ready!' : 'Recomp Pronto para Jogar!';
         if (detailsEl) detailsEl.textContent = isEn ? 'Installation and recompilation complete. Game image is ready.' : 'Recompilação e ficheiros gerados com sucesso. Imagem pronta!';
         if (pctEl) pctEl.textContent = '100%';
         if (fillEl) fillEl.style.width = '100%';
@@ -155,9 +155,9 @@ GameLinkerApp.prototype.trackRecompProgress = function(game, installDir) {
           clearInterval(this._recompPollTimer);
           if (spinnerEl) {
             spinnerEl.classList.remove('recomp-spinner');
-            spinnerEl.textContent = '✅';
+            spinnerEl.innerHTML = azIcon('check', 18);
           }
-          if (phaseEl) phaseEl.textContent = isEn ? 'Ready to Play! ⚡' : 'Pronto para Jogar! ⚡';
+          if (phaseEl) phaseEl.textContent = isEn ? 'Ready to Play!' : 'Pronto para Jogar!';
           if (detailsEl) detailsEl.textContent = isEn ? 'Build completed successfully.' : 'Compilação concluída com sucesso!';
           if (pctEl) pctEl.textContent = '100%';
           if (fillEl) fillEl.style.width = '100%';
@@ -176,13 +176,13 @@ GameLinkerApp.prototype.trackRecompProgress = function(game, installDir) {
           clearInterval(this._recompPollTimer);
           if (spinnerEl) {
             spinnerEl.classList.remove('recomp-spinner');
-            spinnerEl.textContent = '❌';
+            spinnerEl.innerHTML = azIcon('alert', 18);
           }
           if (phaseEl) phaseEl.textContent = isEn ? 'Error' : 'Erro na Compilação';
           if (detailsEl) detailsEl.textContent = data.error || (isEn ? 'Build process failed.' : 'O processo de compilação falhou.');
           if (startBtn) {
             startBtn.disabled = false;
-            startBtn.innerHTML = `⚡ <span>${isEn ? 'Retry' : 'Tentar Novamente'}</span>`;
+            startBtn.innerHTML = `${azIcon('refresh', 14)} <span>${isEn ? 'Retry' : 'Tentar Novamente'}</span>`;
           }
         }
       } catch (err) {
@@ -247,12 +247,12 @@ GameLinkerApp.prototype.initPkgUnpackerUI = function() {
               const inf = data.info;
               const sizeStr = this.formatBytes ? this.formatBytes(inf.pkgSize || inf.fileSize || 0) : `${Math.round((inf.fileSize || 0) / (1024 * 1024))} MB`;
               const flagsStr = Array.isArray(inf.flags) && inf.flags.length ? ` · ${inf.flags.join(', ')}` : '';
-              infoEl.innerHTML = `<span>🎮 <strong>${this.escapeHtml(inf.title || inf.titleId)}</strong></span><span>🆔 ${this.escapeHtml(inf.titleId)}</span><span>📦 v${this.escapeHtml(inf.version || '1.00')}</span><span>💾 ${sizeStr}${this.escapeHtml(flagsStr)}</span>`;
+              infoEl.innerHTML = `<span>${azIcon('gamepad', 13)} <strong>${this.escapeHtml(inf.title || inf.titleId)}</strong></span><span>${this.escapeHtml(inf.titleId)}</span><span>v${this.escapeHtml(inf.version || '1.00')}</span><span>${sizeStr}${this.escapeHtml(flagsStr)}</span>`;
             } else {
-              infoEl.textContent = `⚠️ ${data.error || (isEn ? 'Could not read .PKG metadata' : 'Não foi possível ler metadados deste .PKG')}`;
+              infoEl.textContent = data.error || (isEn ? 'Could not read .PKG metadata' : 'Não foi possível ler metadados deste .PKG');
             }
           } catch (e) {
-            infoEl.textContent = `⚠️ ${e.message}`;
+            infoEl.textContent = e.message;
           }
         }
       };
@@ -313,7 +313,7 @@ GameLinkerApp.prototype.initPkgUnpackerUI = function() {
                 this._lastPkgExtractPath = t.extractPath;
                 if (useBtn) useBtn.classList.remove('hidden');
                 if (openBtn) openBtn.classList.remove('hidden');
-                this.showToast(isEn ? `📦 .PKG unpacked to ${t.extractPath}` : `📦 .PKG descompactado em ${t.extractPath}`, 'success');
+                this.showToast(isEn ? `.PKG unpacked to ${t.extractPath}` : `.PKG descompactado em ${t.extractPath}`, 'success');
               } else if (t.status === 'error') {
                 clearInterval(this._pkgPollInterval);
                 this._pkgPollInterval = null;
@@ -324,7 +324,7 @@ GameLinkerApp.prototype.initPkgUnpackerUI = function() {
           }, 500);
         } catch (err) {
           startBtn.disabled = false;
-          if (statusText) statusText.textContent = `❌ ${err.message}`;
+          if (statusText) statusText.textContent = err.message;
           this.showToast(`${isEn ? '.PKG error' : 'Erro .PKG'}: ${err.message}`, 'error');
         }
       };
@@ -339,7 +339,7 @@ GameLinkerApp.prototype.initPkgUnpackerUI = function() {
         if (romInput) romInput.value = this._lastPkgExtractPath;
         if (recompStart) recompStart.disabled = false;
         if (panel) panel.classList.add('hidden');
-        this.showToast(isEn ? '✅ Unpacked folder selected for Recomp!' : '✅ Pasta descompactada selecionada para o Recomp!', 'success');
+        this.showToast(isEn ? 'Unpacked folder selected for Recomp!' : 'Pasta descompactada selecionada para o Recomp!', 'success');
       };
     }
 
