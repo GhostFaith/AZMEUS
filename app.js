@@ -1,7 +1,7 @@
 /**
  * AZMEUS - Multi-Source Desktop Launcher
  * Compiled Modular Bundle (Built from js/ architecture)
- * Generated at: 2026-12-03T00:22:33.738Z
+ * Generated at: 2026-12-03T00:34:08.060Z
  */
 
 // ==========================================================================
@@ -3004,7 +3004,8 @@ GameLinkerApp.prototype.killGame = async function(installationId) {
       });
       const syncData = await syncRes.json().catch(() => ({}));
       if (syncData.success && syncData.pulled > 0) {
-        this.showToast(`☁️ Save de "${inst.title}" transferido da nuvem antes de iniciar!`, 'success');
+        const isEn = this.currentLang === 'en-US';
+        this.showToast(isEn ? `☁️ Save for "${inst.title}" downloaded from cloud before launch!` : `☁️ Save de "${inst.title}" transferido da nuvem antes de iniciar!`, 'success');
       }
     } catch {}
   };
@@ -3042,7 +3043,8 @@ GameLinkerApp.prototype.killGame = async function(installationId) {
       });
       const syncData = await syncRes.json().catch(() => ({}));
       if (syncData.success && syncData.pushed > 0) {
-        this.showToast(`☁️ Save de "${inst.title}" sincronizado na nuvem!`, 'success');
+        const isEn = this.currentLang === 'en-US';
+        this.showToast(isEn ? `☁️ Save for "${inst.title}" synced to cloud!` : `☁️ Save de "${inst.title}" sincronizado na nuvem!`, 'success');
       }
     } catch {}
   };
@@ -3161,6 +3163,7 @@ GameLinkerApp.prototype.setLanguage = function(lang) {
     localStorage.setItem('azmeus_lang', lang);
     localStorage.setItem('gamelinker_lang', lang);
     document.documentElement.lang = lang === 'en-US' ? 'en' : 'pt-BR';
+    this.applyProfilesLanguage?.();
 
     if (this.settings) {
       this.settings.language = lang;
@@ -10190,7 +10193,8 @@ GameLinkerApp.prototype.loadModalGameAchievements = async function(game) {
         title: game.title || '',
         appId: game.steam_appid || game.appId || '',
         executablePath: game.executable_path || '',
-        workingDir: game.working_dir || ''
+        workingDir: game.working_dir || '',
+        lang: this.currentLang || 'pt-BR'
       });
 
       const res = await apiFetch(`/api/game-achievements?${q.toString()}`);
@@ -10225,9 +10229,10 @@ GameLinkerApp.prototype.loadModalGameAchievements = async function(game) {
       const pct = data.completionPercentage !== undefined ? data.completionPercentage : (totalCount > 0 ? Math.round((unlockedCount / totalCount) * 100) : 0);
       const points = data.totalPoints || 0;
 
+      const isEn = this.currentLang === 'en-US';
       if (progressText) {
         const sourceBadge = data.appId ? `<span class="badge" style="margin-left:8px; font-size:0.7rem; background:rgba(0,240,255,0.15); color:var(--accent-cyan);">AppID: ${data.appId}</span>` : '';
-        progressText.innerHTML = `${unlockedCount} / ${totalCount} Desbloqueadas (${pct}%) • ${points} XP${sourceBadge}`;
+        progressText.innerHTML = `${unlockedCount} / ${totalCount} ${isEn ? 'Unlocked' : 'Desbloqueadas'} (${pct}%) • ${points} XP${sourceBadge}`;
       }
       if (progressFill) progressFill.style.width = `${pct}%`;
 
@@ -10235,9 +10240,9 @@ GameLinkerApp.prototype.loadModalGameAchievements = async function(game) {
       if (pillsWrap) {
         const lockedCount = totalCount - unlockedCount;
         pillsWrap.innerHTML = `
-          <button type="button" class="game-ach-pill-btn active" data-filter="all">Todas (${totalCount})</button>
-          <button type="button" class="game-ach-pill-btn" data-filter="unlocked">🏆 Desbloqueadas (${unlockedCount})</button>
-          <button type="button" class="game-ach-pill-btn" data-filter="locked">🔒 Bloqueadas (${lockedCount})</button>
+          <button type="button" class="game-ach-pill-btn active" data-filter="all">${isEn ? 'All' : 'Todas'} (${totalCount})</button>
+          <button type="button" class="game-ach-pill-btn" data-filter="unlocked">${isEn ? 'Unlocked' : 'Desbloqueadas'} (${unlockedCount})</button>
+          <button type="button" class="game-ach-pill-btn" data-filter="locked">${isEn ? 'Locked' : 'Bloqueadas'} (${lockedCount})</button>
         `;
 
         pillsWrap.querySelectorAll('.game-ach-pill-btn').forEach(btn => {
@@ -11637,14 +11642,23 @@ GameLinkerApp.prototype.renderRecommendedSources = function() {
 
 GameLinkerApp.prototype.refreshProfilesData = async function() {
     try {
-      const res = await apiFetch('/api/profiles');
+      const [res, authRes] = await Promise.all([
+        apiFetch('/api/profiles'),
+        this.activeAccount ? Promise.resolve(null) : apiFetch('/api/auth/current').catch(() => null)
+      ]);
+      if (authRes && authRes.ok) {
+        const aData = await authRes.json();
+        if (aData.account) this.activeAccount = aData.account;
+      }
       if (res.ok) {
         this.profilesData = await res.json();
         const found = this.profilesData?.profiles?.find(p => p.id === this.profilesData.activeProfileId) || this.profilesData?.profiles?.[0];
         if (found) {
           this.activeProfile = {
             ...found,
-            email: this.activeProfile?.email || this.activeAccount?.email || 'jogador@azmeus.local'
+            email: (found.email && !found.email.endsWith('@azmeus.local'))
+              ? found.email
+              : (this.activeAccount?.email || found.email || 'jogador@azmeus.local')
           };
         }
         this.updateProfileTopbarUI();
@@ -12167,9 +12181,16 @@ GameLinkerApp.prototype.bindProfilesListeners = function() {
   }
 
 GameLinkerApp.prototype.renderProfileOverviewUI = function() {
+    const isEn = this.currentLang === 'en-US';
     const active = this.activeProfile || this.profilesData?.profiles?.find(p => p.id === this.profilesData?.activeProfileId) || this.profilesData?.profiles?.[0];
     const rawAv = active?.avatarUrl || active?.avatar || '';
     const avSrc = (rawAv && (rawAv.startsWith('http') || rawAv.startsWith('data:image/') || rawAv.includes('/'))) ? rawAv : 'icons/icon.png';
+
+    const resolvedEmail = (active?.email && !active.email.endsWith('@azmeus.local'))
+      ? active.email
+      : ((this.activeAccount?.email && !this.activeAccount.email.endsWith('@azmeus.local'))
+          ? this.activeAccount.email
+          : (isEn ? 'Local Profile (No Google account linked)' : 'Perfil Local (Sem conta Google associada)'));
 
     const oName = document.getElementById('overview-name');
     const oAvatar = document.getElementById('overview-avatar');
@@ -12177,10 +12198,10 @@ GameLinkerApp.prototype.renderProfileOverviewUI = function() {
     const oEmail = document.getElementById('overview-email');
     const oXpFill = document.getElementById('overview-xp-fill');
     const oXpText = document.getElementById('overview-xp-text');
-    if (oName) oName.textContent = active?.name || 'Jogador';
+    if (oName) oName.textContent = active?.name || (isEn ? 'Player' : 'Jogador');
     if (oAvatar) oAvatar.src = avSrc;
-    if (oLevel) oLevel.textContent = `Nível ${active?.level || 1}`;
-    if (oEmail) oEmail.textContent = active?.email || 'jogador@azmeus.local';
+    if (oLevel) oLevel.textContent = isEn ? `Level ${active?.level || 1}` : `Nível ${active?.level || 1}`;
+    if (oEmail) oEmail.textContent = resolvedEmail;
 
     const editNameEl = document.getElementById('input-edit-profile-name');
     const editAvatarEl = document.getElementById('input-edit-profile-avatar');
@@ -12206,6 +12227,7 @@ GameLinkerApp.prototype.openProfilesModal = function() {
     if (!modal) return;
 
     this.bindProfilesListeners();
+    this.applyProfilesLanguage?.();
     this.renderProfileOverviewUI();
 
     const statEl = document.getElementById('stat-achievements');
@@ -12258,6 +12280,34 @@ GameLinkerApp.prototype.openProfilesModal = function() {
     }
   };
 
+GameLinkerApp.prototype.applyProfilesLanguage = function() {
+    const isEn = this.currentLang === 'en-US';
+    const setTxt = (id, en, pt) => { const el = document.getElementById(id); if (el) el.textContent = isEn ? en : pt; };
+    const setHtml = (id, en, pt) => { const el = document.getElementById(id); if (el) el.innerHTML = isEn ? en : pt; };
+
+    setTxt('btn-save-profile-customization', isEn ? '💾 Save & Sync' : '💾 Guardar & Sincronizar', '💾 Guardar & Sincronizar');
+    setTxt('btn-account-logout', isEn ? '🚪 Sign Out / Logout' : '🚪 Terminar Sessão / Logout', '🚪 Terminar Sessão / Logout');
+    setTxt('btn-google-account-login', isEn ? '🔵 Sign in with Google' : '🔵 Entrar com Google', '🔵 Entrar com Google');
+    setTxt('btn-google-account-sync-now', isEn ? '🔄 Sync Account Now' : '🔄 Sincronizar Conta Agora', '🔄 Sincronizar Conta Agora');
+    setTxt('btn-google-delete-drive-data', isEn ? '🗑️ Delete Drive Data' : '🗑️ Apagar Dados do Drive', '🗑️ Apagar Dados do Drive');
+    setTxt('btn-cancel-delete-drive-data', isEn ? 'Cancel' : 'Cancelar', 'Cancelar');
+    setTxt('btn-confirm-delete-drive-data', isEn ? 'Delete Permanently' : 'Apagar Permanentemente', 'Apagar Permanentemente');
+
+    const modal = document.getElementById('profiles-modal');
+    if (modal) {
+      const doneBtn = document.getElementById('profiles-modal-done-btn');
+      if (doneBtn) doneBtn.textContent = isEn ? 'Close' : 'Fechar';
+      const titleEl = modal.querySelector('.modal-title');
+      if (titleEl) titleEl.textContent = isEn ? 'Player Hub & Accounts' : 'Central do Jogador & Contas';
+      const tabs = modal.querySelectorAll('.profile-tab-btn');
+      const tabLabels = isEn
+        ? ['👤 Profile Overview', '🔐 Google Account', '☁️ Cloud Saves', '🏆 Achievements']
+        : ['👤 Visão Geral', '🔐 Conta Google', '☁️ Cloud Saves', '🏆 Conquistas'];
+      tabs.forEach((t, i) => { if (tabLabels[i]) t.textContent = tabLabels[i]; });
+    }
+    this.renderProfileOverviewUI?.();
+  };
+
 GameLinkerApp.prototype.closeProfilesModal = function() {
     const modal = document.getElementById('profiles-modal');
     if (modal) {
@@ -12301,18 +12351,14 @@ GameLinkerApp.prototype.refreshAuthUI = async function() {
         apiFetch('/api/auth/accounts')
       ]);
       const curData = curRes.ok ? await curRes.json() : {};
-      const user = curData.user;
-
-      const overviewEmail = document.getElementById('overview-email');
-      const overviewName = document.getElementById('overview-name');
-      const overviewAvatar = document.getElementById('overview-avatar');
-      const overviewLevel = document.getElementById('overview-level-badge');
+      const user = curData.account || curData.user;
+      this.activeAccount = user || null;
+      if (curData.profile) {
+        this.activeProfile = { ...curData.profile, email: user?.email || curData.profile.email };
+      }
 
       if (user) {
-        if (overviewEmail) overviewEmail.textContent = user.email || 'jogador@azmeus.local';
-        if (overviewName) overviewName.textContent = user.name || 'Jogador';
-        if (overviewAvatar) overviewAvatar.src = user.avatar || 'icons/icon.png';
-        if (overviewLevel) overviewLevel.textContent = `Nível ${user.level || 1}`;
+        this.renderProfileOverviewUI();
       }
 
       if (accountsRes.ok) {

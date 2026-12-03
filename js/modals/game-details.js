@@ -1147,7 +1147,8 @@ GameLinkerApp.prototype.loadModalGameAchievements = async function(game) {
         title: game.title || '',
         appId: game.steam_appid || game.appId || '',
         executablePath: game.executable_path || '',
-        workingDir: game.working_dir || ''
+        workingDir: game.working_dir || '',
+        lang: this.currentLang || 'pt-BR'
       });
 
       const res = await apiFetch(`/api/game-achievements?${q.toString()}`);
@@ -1182,9 +1183,10 @@ GameLinkerApp.prototype.loadModalGameAchievements = async function(game) {
       const pct = data.completionPercentage !== undefined ? data.completionPercentage : (totalCount > 0 ? Math.round((unlockedCount / totalCount) * 100) : 0);
       const points = data.totalPoints || 0;
 
+      const isEn = this.currentLang === 'en-US';
       if (progressText) {
         const sourceBadge = data.appId ? `<span class="badge" style="margin-left:8px; font-size:0.7rem; background:rgba(0,240,255,0.15); color:var(--accent-cyan);">AppID: ${data.appId}</span>` : '';
-        progressText.innerHTML = `${unlockedCount} / ${totalCount} Desbloqueadas (${pct}%) • ${points} XP${sourceBadge}`;
+        progressText.innerHTML = `${unlockedCount} / ${totalCount} ${isEn ? 'Unlocked' : 'Desbloqueadas'} (${pct}%) • ${points} XP${sourceBadge}`;
       }
       if (progressFill) progressFill.style.width = `${pct}%`;
 
@@ -1192,9 +1194,9 @@ GameLinkerApp.prototype.loadModalGameAchievements = async function(game) {
       if (pillsWrap) {
         const lockedCount = totalCount - unlockedCount;
         pillsWrap.innerHTML = `
-          <button type="button" class="game-ach-pill-btn active" data-filter="all">Todas (${totalCount})</button>
-          <button type="button" class="game-ach-pill-btn" data-filter="unlocked">🏆 Desbloqueadas (${unlockedCount})</button>
-          <button type="button" class="game-ach-pill-btn" data-filter="locked">🔒 Bloqueadas (${lockedCount})</button>
+          <button type="button" class="game-ach-pill-btn active" data-filter="all">${isEn ? 'All' : 'Todas'} (${totalCount})</button>
+          <button type="button" class="game-ach-pill-btn" data-filter="unlocked">${isEn ? 'Unlocked' : 'Desbloqueadas'} (${unlockedCount})</button>
+          <button type="button" class="game-ach-pill-btn" data-filter="locked">${isEn ? 'Locked' : 'Bloqueadas'} (${lockedCount})</button>
         `;
 
         pillsWrap.querySelectorAll('.game-ach-pill-btn').forEach(btn => {
