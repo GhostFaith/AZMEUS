@@ -2434,7 +2434,8 @@ GameLinkerApp.prototype.killGame = async function(installationId) {
       });
       const syncData = await syncRes.json().catch(() => ({}));
       if (syncData.success && syncData.pulled > 0) {
-        this.showToast(`☁️ Save de "${inst.title}" transferido da nuvem antes de iniciar!`, 'success');
+        const isEn = this.currentLang === 'en-US';
+        this.showToast(isEn ? `☁️ Save for "${inst.title}" downloaded from cloud before launch!` : `☁️ Save de "${inst.title}" transferido da nuvem antes de iniciar!`, 'success');
       }
     } catch {}
   };
@@ -2472,7 +2473,8 @@ GameLinkerApp.prototype.killGame = async function(installationId) {
       });
       const syncData = await syncRes.json().catch(() => ({}));
       if (syncData.success && syncData.pushed > 0) {
-        this.showToast(`☁️ Save de "${inst.title}" sincronizado na nuvem!`, 'success');
+        const isEn = this.currentLang === 'en-US';
+        this.showToast(isEn ? `☁️ Save for "${inst.title}" synced to cloud!` : `☁️ Save de "${inst.title}" sincronizado na nuvem!`, 'success');
       }
     } catch {}
   };
@@ -2591,6 +2593,7 @@ GameLinkerApp.prototype.setLanguage = function(lang) {
     localStorage.setItem('azmeus_lang', lang);
     localStorage.setItem('gamelinker_lang', lang);
     document.documentElement.lang = lang === 'en-US' ? 'en' : 'pt-BR';
+    this.applyProfilesLanguage?.();
 
     if (this.settings) {
       this.settings.language = lang;

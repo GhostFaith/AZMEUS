@@ -507,3 +507,7 @@
   - `js/modals/game-details.js`: `revealSecretAchievement(this)` agora revela tanto o título real (`data-secret-title`) quanto a descrição (`data-secret-desc`) e remove `is-secret`.
   - `server.js` (`resolveSteamAppId`): Passou a usar `cleanTitleForSearch` + `searchSteamStoreAppId` para resolver conquistas mesmo em títulos com tags de repack/versão/edição.
   - `server.js` (`DELETE /api/auth/accounts/:id`) & `js/modals/profiles-modal.js`: Adicionado botão `🗑️` por conta em `#profiles-grid-list` para remover contas associadas no dispositivo uma a uma (`removeAuthAccount`), e corrigido toast de `switchAuthAccount`.
+- **Correção de Email no Perfil, Conquistas Non-Steam/Recomp & Paridade PT/EN** (`2026-12-03`):
+  - `server.js` (`GET /api/profiles`) & `js/modals/profiles-modal.js`: Corrigido `refreshAuthUI` (`curData.account` em vez de `curData.user`) e enriquecimento de `email` para exibir o email real da conta Google em vez de `jogador@azmeus.local`.
+  - `server.js` (`GET /api/game-achievements`): Adicionados packs de conquistas para jogos Recomp/Consola (*Zelda Ocarina of Time*, *Majora's Mask*, *WipEout*, *Super Mario 64*) e fallback universal de marcos de tempo de jogo (`AZMEUS`) quando não existe Steam AppID.
+  - `js/modals/profiles-modal.js`, `js/modals/game-details.js`, `js/core/app-core.js`: Tradução PT/EN completa (`applyProfilesLanguage`, filtros/conquistas e toasts de Cloud Saves).

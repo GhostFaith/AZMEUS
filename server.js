@@ -5715,7 +5715,16 @@ if ($res -eq [System.Windows.Forms.DialogResult]::OK -and $dialog.SelectedPath) 
   if (pathname === '/api/profiles' && req.method === 'GET') {
     try {
       const data = getProfilesData();
-      return sendJson(200, { success: true, ...data });
+      const accData = getAccountsData();
+      const enrichedProfiles = (data.profiles || []).map(p => {
+        const linkedAcc = (accData.accounts || []).find(a => a.profileId === p.id);
+        return {
+          ...p,
+          email: linkedAcc?.email || p.email || null,
+          provider: linkedAcc?.provider || 'local'
+        };
+      });
+      return sendJson(200, { success: true, ...data, profiles: enrichedProfiles });
     } catch (e) {
       return sendJson(500, { success: false, error: e.message });
     }
@@ -5885,16 +5894,111 @@ if ($res -eq [System.Windows.Forms.DialogResult]::OK -and $dialog.SelectedPath) 
         }
       }
 
-      // Fallback: se não tiver schema Steam, verificar game_achievements.json
-      if (enriched.length === 0) {
+      // Fallback: se não tiver schema Steam, verificar game_achievements.json + Recomp/Console packs + milestones
+      if (enriched.length === 0 && cleanTitle) {
+        const reqLang = parsedUrl.searchParams.get('lang') === 'en-US' ? 'en' : 'pt';
         const achDb = getGameAchievementsData();
         let manualList = null;
         for (const [key, list] of Object.entries(achDb.games || {})) {
-          if (cleanTitle === key || cleanTitle.includes(key) || key.includes(cleanTitle)) {
+          if (key && (cleanTitle === key || cleanTitle.includes(key) || key.includes(cleanTitle))) {
             manualList = list;
             break;
           }
         }
+
+        const BUILTIN_NONSTEAM_PACKS = [
+          {
+            match: /ocarina of time|hookshot|longshot|ship of harkinian/i,
+            items: [
+              { id: 'oot_kokiri', titlePt: 'Espada Kokiri', titleEn: 'Kokiri Sword', descPt: 'Obtenha a Espada Kokiri na Floresta Kokiri.', descEn: 'Obtain the Kokiri Sword in Kokiri Forest.', xp: 50, rarity: 'comum', icon: '🗡️' },
+              { id: 'oot_deku', titlePt: 'Guardião da Árvore Deku', titleEn: 'Deku Tree Guardian', descPt: 'Derrote a Rainha Gohma e conquiste a Esmeralda Kokiri.', descEn: 'Defeat Queen Gohma and claim the Kokiri Emerald.', xp: 100, rarity: 'incomum', icon: '💎' },
+              { id: 'oot_master', titlePt: 'Lenda do Tempo', titleEn: 'Hero of Time', descPt: 'Empunhe a Master Sword no Templo do Tempo.', descEn: 'Draw the Master Sword in the Temple of Time.', xp: 150, rarity: 'raro', hidden: true, icon: '⚔️' },
+              { id: 'oot_ganon', titlePt: 'Salvador de Hyrule', titleEn: 'Savior of Hyrule', descPt: 'Derrote Ganondorf e sele o mal em Hyrule.', descEn: 'Defeat Ganondorf and seal evil away from Hyrule.', xp: 300, rarity: 'lendario', hidden: true, icon: '👑' }
+            ]
+          },
+          {
+            match: /majora/i,
+            items: [
+              { id: 'mm_mask', titlePt: 'Primeiro Ciclo', titleEn: 'First Cycle', descPt: 'Recupere a Ocarina do Tempo e toque a Canção do Tempo.', descEn: 'Recover the Ocarina of Time and play the Song of Time.', xp: 75, rarity: 'comum', icon: '🎭' },
+              { id: 'mm_woodfall', titlePt: 'Purificação de Woodfall', titleEn: 'Woodfall Cleansed', descPt: 'Derrote Odolwa e liberte o primeiro gigante.', descEn: 'Defeat Odolwa and free the first giant.', xp: 120, rarity: 'raro', icon: '🌿' },
+              { id: 'mm_moon', titlePt: 'Amanhecer de Termina', titleEn: 'Dawn of a New Day', descPt: 'Derrote Majora e salve Termina da queda da Lua.', descEn: 'Defeat Majora and save Termina from the falling Moon.', xp: 300, rarity: 'lendario', hidden: true, icon: '🌙' }
+            ]
+          },
+          {
+            match: /wipeout/i,
+            items: [
+              { id: 'wo_pilot', titlePt: 'Piloto Anti-Gravidade', titleEn: 'Anti-Gravity Pilot', descPt: 'Complete a sua primeira corrida no circuito Venom.', descEn: 'Complete your first race in the Venom class.', xp: 50, rarity: 'comum', icon: '🚀' },
+              { id: 'wo_gold', titlePt: 'Ouro em Altima VII', titleEn: 'Altima VII Gold', descPt: 'Termine em 1º lugar em Altima VII sem destruir a nave.', descEn: 'Finish 1st on Altima VII without destroying your craft.', xp: 125, rarity: 'raro', icon: '🥇' },
+              { id: 'wo_rapier', titlePt: 'Mestre Rapier', titleEn: 'Rapier Class Master', descPt: 'Vença o campeonato na categoria Rapier.', descEn: 'Win the championship in the Rapier class.', xp: 250, rarity: 'lendario', hidden: true, icon: '🏆' }
+            ]
+          },
+          {
+            match: /super mario 64|sm64/i,
+            items: [
+              { id: 'sm64_bob', titlePt: 'Rei Bob-omb', titleEn: 'King Bob-omb', descPt: 'Consiga a primeira Power Star em Bob-omb Battlefield.', descEn: 'Collect the first Power Star in Bob-omb Battlefield.', xp: 50, rarity: 'comum', icon: '⭐' },
+              { id: 'sm64_bowser', titlePt: 'Até Sempre, Bowser', titleEn: 'So Long, Bowser', descPt: 'Derrote Bowser no mundo final com 70+ estrelas.', descEn: 'Defeat Bowser in the final stage with 70+ stars.', xp: 250, rarity: 'lendario', hidden: true, icon: '🔥' }
+            ]
+          }
+        ];
+
+        const matchedBuiltin = !manualList ? BUILTIN_NONSTEAM_PACKS.find(p => p.match.test(cleanTitle)) : null;
+        if (matchedBuiltin) {
+          manualList = matchedBuiltin.items.map(it => ({
+            id: it.id,
+            name: it.id,
+            title: reqLang === 'en' ? it.titleEn : it.titlePt,
+            displayName: reqLang === 'en' ? it.titleEn : it.titlePt,
+            description: reqLang === 'en' ? it.descEn : it.descPt,
+            xp: it.xp,
+            points: it.xp,
+            rarity: it.rarity || 'comum',
+            hidden: !!it.hidden,
+            icon: it.icon || '🏆',
+            source: 'Recomp / Console'
+          }));
+        }
+
+        // Universal milestone achievements fallback based on actual library playtime
+        let playSecs = 0;
+        let hasPlayed = false;
+        try {
+          const libItems = getLibraryInstallations();
+          const libMatch = libItems.find(i => (gameId && i.id === gameId) || (i.title && i.title.toLowerCase().includes(cleanTitle)));
+          if (libMatch) {
+            playSecs = Number(libMatch.total_play_time_seconds) || 0;
+            hasPlayed = playSecs > 0 || !!libMatch.last_played_at;
+          }
+        } catch {}
+
+        if (!manualList || manualList.length === 0) {
+          manualList = [
+            {
+              id: 'ms_first_launch',
+              name: 'ms_first_launch',
+              title: reqLang === 'en' ? 'First Launch' : 'Primeira Sessão',
+              displayName: reqLang === 'en' ? 'First Launch' : 'Primeira Sessão',
+              description: reqLang === 'en' ? 'Start playing this title in AZMEUS.' : 'Inicie este jogo através do AZMEUS.',
+              xp: 50, points: 50, rarity: 'comum', autoUnlocked: hasPlayed, source: 'AZMEUS'
+            },
+            {
+              id: 'ms_1h',
+              name: 'ms_1h',
+              title: reqLang === 'en' ? 'Warming Up (1h)' : 'Aquecimento (1h)',
+              displayName: reqLang === 'en' ? 'Warming Up (1h)' : 'Aquecimento (1h)',
+              description: reqLang === 'en' ? 'Reach 1 hour of total playtime.' : 'Alcance 1 hora de tempo total de jogo.',
+              xp: 100, points: 100, rarity: 'incomum', autoUnlocked: playSecs >= 3600, source: 'AZMEUS'
+            },
+            {
+              id: 'ms_5h',
+              name: 'ms_5h',
+              title: reqLang === 'en' ? 'Dedicated Player (5h)' : 'Jogador Dedicado (5h)',
+              displayName: reqLang === 'en' ? 'Dedicated Player (5h)' : 'Jogador Dedicado (5h)',
+              description: reqLang === 'en' ? 'Reach 5 hours of total playtime.' : 'Alcance 5 horas de tempo total de jogo.',
+              xp: 200, points: 200, rarity: 'raro', hidden: true, autoUnlocked: playSecs >= 18000, source: 'AZMEUS'
+            }
+          ];
+        }
+
         if (manualList && manualList.length > 0) {
           const profData = getProfilesData();
           const activeProf = profData.profiles.find(p => p.id === profData.activeProfileId) || profData.profiles[0];
@@ -5902,7 +6006,7 @@ if ($res -eq [System.Windows.Forms.DialogResult]::OK -and $dialog.SelectedPath) 
           const unlockedSet = new Set(userGameAchs);
           enriched = manualList.map(a => ({
             ...a,
-            unlocked: unlockedSet.has(a.id)
+            unlocked: unlockedSet.has(a.id) || !!a.autoUnlocked
           }));
         }
       }
