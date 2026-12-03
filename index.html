@@ -1627,46 +1627,46 @@
           <div class="profile-stats-grid">
             <div class="profile-stat-box">
               <span class="profile-stat-val" id="stat-playtime">0h 0m</span>
-              <span class="profile-stat-lbl">Tempo de Jogo Total</span>
+              <span class="profile-stat-lbl" data-en="Total Playtime" data-pt="Tempo de Jogo Total">Tempo de Jogo Total</span>
             </div>
             <div class="profile-stat-box">
               <span class="profile-stat-val" id="stat-games">0</span>
-              <span class="profile-stat-lbl">Jogos na Biblioteca</span>
+              <span class="profile-stat-lbl" data-en="Games in Library" data-pt="Jogos na Biblioteca">Jogos na Biblioteca</span>
             </div>
             <div class="profile-stat-box">
               <span class="profile-stat-val" id="stat-achievements">0</span>
-              <span class="profile-stat-lbl">Conquistas de Jogos</span>
+              <span class="profile-stat-lbl" data-en="Game Achievements" data-pt="Conquistas de Jogos">Conquistas de Jogos</span>
             </div>
             <div class="profile-stat-box">
-              <span class="profile-stat-val" id="stat-cloud-status">Ativo</span>
+              <span class="profile-stat-val" id="stat-cloud-status" data-en="Active" data-pt="Ativo">Ativo</span>
               <span class="profile-stat-lbl">Cloud Saves</span>
             </div>
           </div>
 
           <div style="margin-top: 1.25rem; background: rgba(255,255,255,0.03); border: 1px solid var(--border-subtle); border-radius: var(--radius-md); padding: 1.1rem;">
-            <h4 style="margin: 0 0 0.75rem 0; font-size: 0.95rem; color: #fff;">✏️ Personalizar Nickname e Imagem de Perfil</h4>
+            <h4 style="margin: 0 0 0.75rem 0; font-size: 0.95rem; color: #fff;" data-en="✏️ Customize Nickname & Profile Picture" data-pt="✏️ Personalizar Nickname e Imagem de Perfil">✏️ Personalizar Nickname e Imagem de Perfil</h4>
             <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem;">
               <div style="display: flex; flex-direction: column; gap: 0.3rem;">
                 <label style="font-size: 0.72rem; color: var(--text-muted); font-weight: 600;">NICKNAME</label>
-                <input type="text" id="input-edit-profile-name" class="form-input" placeholder="O seu nickname...">
+                <input type="text" id="input-edit-profile-name" class="form-input" placeholder="O seu nickname..." data-en-placeholder="Your nickname..." data-pt-placeholder="O seu nickname...">
               </div>
               <div style="display: flex; flex-direction: column; gap: 0.3rem;">
-                <label style="font-size: 0.72rem; color: var(--text-muted); font-weight: 600;">IMAGEM / AVATAR (URL OU FICHEIRO)</label>
+                <label style="font-size: 0.72rem; color: var(--text-muted); font-weight: 600;" data-en="IMAGE / AVATAR (URL OR FILE)" data-pt="IMAGEM / AVATAR (URL OU FICHEIRO)">IMAGEM / AVATAR (URL OU FICHEIRO)</label>
                 <div style="display: flex; gap: 0.45rem; align-items: center;">
-                  <input type="text" id="input-edit-profile-avatar" class="form-input" placeholder="https://... ou escolha um ficheiro" style="flex: 1;">
+                  <input type="text" id="input-edit-profile-avatar" class="form-input" placeholder="https://... ou escolha um ficheiro" data-en-placeholder="https://... or choose a file" data-pt-placeholder="https://... ou escolha um ficheiro" style="flex: 1;">
                   <input type="file" id="input-edit-profile-avatar-file" accept="image/*" class="hidden">
-                  <button type="button" class="btn btn-secondary btn-sm" id="btn-pick-profile-avatar-file" style="white-space: nowrap;">📁 Ficheiro</button>
+                  <button type="button" class="btn btn-secondary btn-sm" id="btn-pick-profile-avatar-file" style="white-space: nowrap;" data-en="📁 File" data-pt="📁 Ficheiro">📁 Ficheiro</button>
                 </div>
               </div>
             </div>
             <div style="margin-top: 0.75rem; display: flex; justify-content: space-between; align-items: center; gap: 0.75rem; flex-wrap: wrap;">
-              <span style="font-size: 0.75rem; color: var(--text-muted);">Por omissão usa o nome e foto da conta Google; alterações são sincronizadas no Drive.</span>
-              <button type="button" class="btn btn-primary btn-sm" id="btn-save-profile-customization">💾 Guardar & Sincronizar</button>
+              <span style="font-size: 0.75rem; color: var(--text-muted);" data-en="Uses your Google account name and photo by default; changes sync to Drive." data-pt="Por omissão usa o nome e foto da conta Google; alterações são sincronizadas no Drive.">Por omissão usa o nome e foto da conta Google; alterações são sincronizadas no Drive.</span>
+              <button type="button" class="btn btn-primary btn-sm" id="btn-save-profile-customization" data-en="💾 Save & Sync" data-pt="💾 Guardar & Sincronizar">💾 Guardar & Sincronizar</button>
             </div>
           </div>
 
           <div style="margin-top: 1.25rem; display: flex; justify-content: flex-end; gap: 0.75rem;">
-            <button type="button" class="btn btn-secondary" id="btn-account-logout">
+            <button type="button" class="btn btn-secondary" id="btn-account-logout" data-en="🚪 Sign Out / Logout" data-pt="🚪 Terminar Sessão / Logout">
               🚪 Terminar Sessão / Logout
             </button>
           </div>
@@ -1677,30 +1677,32 @@
           <div class="auth-form-card" style="background: rgba(255,255,255,0.03); border: 1px solid var(--border-subtle); border-radius: var(--radius-md); padding: 1.35rem; display: flex; flex-direction: column; gap: 1rem;">
             <div style="display: flex; align-items: center; justify-content: space-between; gap: 1rem; flex-wrap: wrap;">
               <div>
-                <h4 style="margin: 0 0 0.35rem 0; font-size: 1.05rem; color: #fff;">🔐 Iniciar Sessão com Conta Google</h4>
-                <p style="margin: 0; font-size: 0.82rem; color: var(--text-muted);">Aceda ao seu perfil, biblioteca, preferências e conquistas em qualquer dispositivo.</p>
+                <h4 style="margin: 0 0 0.35rem 0; font-size: 1.05rem; color: #fff;" data-en="🔐 Sign in with Google Account" data-pt="🔐 Iniciar Sessão com Conta Google">🔐 Iniciar Sessão com Conta Google</h4>
+                <p style="margin: 0; font-size: 0.82rem; color: var(--text-muted);" data-en="Access your profile, library, preferences, and achievements on any device." data-pt="Aceda ao seu perfil, biblioteca, preferências e conquistas em qualquer dispositivo.">Aceda ao seu perfil, biblioteca, preferências e conquistas em qualquer dispositivo.</p>
               </div>
               <span id="google-auth-status-pill" style="font-size: 0.75rem; padding: 0.3rem 0.7rem; border-radius: 999px; background: rgba(0, 240, 255, 0.1); color: var(--accent-cyan); border: 1px solid rgba(0, 240, 255, 0.25);">Google Drive Sync</span>
             </div>
 
-            <div style="background: rgba(0, 240, 255, 0.06); border: 1px solid rgba(0, 240, 255, 0.2); border-radius: var(--radius-sm); padding: 0.85rem 1rem; font-size: 0.8rem; color: #cbd5e1; line-height: 1.5;">
+            <div style="background: rgba(0, 240, 255, 0.06); border: 1px solid rgba(0, 240, 255, 0.2); border-radius: var(--radius-sm); padding: 0.85rem 1rem; font-size: 0.8rem; color: #cbd5e1; line-height: 1.5;"
+                 data-en-html="<strong style='color: var(--accent-cyan);'>ℹ️ Why Google-only?</strong><br>AZMEUS runs 100% locally and has <strong>no external server</strong> to store user data. When you sign in with Google, your preferences, library, and profile are stored in your Google Drive's <strong>hidden app data folder (appDataFolder)</strong> (invisible in your normal Drive list to prevent accidental edits) and are read automatically every time you open the launcher. Your game saves stay visible in <code>Azmeus/Saves/</code>."
+                 data-pt-html="<strong style='color: var(--accent-cyan);'>ℹ️ Por que apenas com Google?</strong><br>O AZMEUS funciona 100% localmente e <strong>não possui servidor externo</strong> para guardar dados dos utilizadores. Ao iniciar sessão com a sua conta Google, as suas preferências, biblioteca e perfil ficam guardados na <strong>pasta oculta de dados da aplicação (appDataFolder)</strong> do seu Google Drive (invisível na lista normal do Drive para evitar alterações acidentais) e são lidos automaticamente sempre que abre o launcher. Os seus saves de jogos ficam visíveis em <code>Azmeus/Saves/</code>.">
               <strong style="color: var(--accent-cyan);">ℹ️ Por que apenas com Google?</strong><br>
               O AZMEUS funciona 100% localmente e <strong>não possui servidor externo</strong> para guardar dados dos utilizadores. Ao iniciar sessão com a sua conta Google, as suas preferências, biblioteca e perfil ficam guardados na <strong>pasta oculta de dados da aplicação (appDataFolder)</strong> do seu Google Drive (invisível na lista normal do Drive para evitar alterações acidentais) e são lidos automaticamente sempre que abre o launcher. Os seus saves de jogos ficam visíveis em <code>Azmeus/Saves/</code>.
             </div>
 
             <label style="display: flex; align-items: center; gap: 0.6rem; cursor: pointer; font-size: 0.85rem; color: #e2e8f0; background: rgba(255,255,255,0.02); padding: 0.65rem 0.85rem; border-radius: var(--radius-sm); border: 1px solid rgba(255,255,255,0.08);">
               <input type="checkbox" id="chk-google-auth-use-saves" checked style="width: 16px; height: 16px; accent-color: var(--accent-cyan); cursor: pointer;">
-              <span>Usar esta mesma conta Google também para os <strong>Cloud Saves</strong> dos jogos</span>
+              <span data-en-html="Also use this Google account for game <strong>Cloud Saves</strong>" data-pt-html="Usar esta mesma conta Google também para os <strong>Cloud Saves</strong> dos jogos">Usar esta mesma conta Google também para os <strong>Cloud Saves</strong> dos jogos</span>
             </label>
 
             <div style="display: flex; gap: 0.75rem; flex-wrap: wrap;">
-              <button type="button" class="btn btn-primary" id="btn-google-account-login" style="flex: 1; min-width: 220px;">
+              <button type="button" class="btn btn-primary" id="btn-google-account-login" style="flex: 1; min-width: 220px;" data-en="🔵 Sign in with Google" data-pt="🔵 Entrar com Google">
                 🔵 Entrar com Google
               </button>
-              <button type="button" class="btn btn-secondary" id="btn-google-account-sync-now">
+              <button type="button" class="btn btn-secondary" id="btn-google-account-sync-now" data-en="🔄 Sync Account Now" data-pt="🔄 Sincronizar Conta Agora">
                 🔄 Sincronizar Conta Agora
               </button>
-              <button type="button" class="btn btn-ghost" id="btn-google-delete-drive-data" style="color: var(--accent-danger); border-color: rgba(239, 68, 68, 0.35);">
+              <button type="button" class="btn btn-ghost" id="btn-google-delete-drive-data" style="color: var(--accent-danger); border-color: rgba(239, 68, 68, 0.35);" data-en="🗑️ Delete Drive Data" data-pt="🗑️ Apagar Dados do Drive">
                 🗑️ Apagar Dados do Drive
               </button>
             </div>
@@ -1710,24 +1712,26 @@
           <!-- Modal de Confirmação para Apagar Dados Ocultos do Drive -->
           <div id="google-delete-data-modal" class="modal-backdrop hidden" style="z-index: 100005;">
             <div class="modal-dialog" style="max-width: 480px; background: #0b0e16; border: 1px solid rgba(239,68,68,0.45); border-radius: var(--radius-md); padding: 1.5rem;">
-              <h3 style="margin: 0 0 0.6rem 0; color: #f87171;">⚠️ Tem mesmo a certeza?</h3>
-              <p style="margin: 0 0 0.85rem 0; font-size: 0.85rem; color: #cbd5e1; line-height: 1.5;">
+              <h3 style="margin: 0 0 0.6rem 0; color: #f87171;" data-en="⚠️ Are you absolutely sure?" data-pt="⚠️ Tem mesmo a certeza?">⚠️ Tem mesmo a certeza?</h3>
+              <p style="margin: 0 0 0.85rem 0; font-size: 0.85rem; color: #cbd5e1; line-height: 1.5;"
+                 data-en-html="This will permanently delete the hidden account file from your Google Drive (preferences, cloud library, and synced profile). Your local files and Cloud Saves in <code>Azmeus/Saves/</code> will not be deleted."
+                 data-pt-html="Esta ação vai apagar permanentemente o ficheiro oculto da sua conta no Google Drive (preferências, biblioteca na nuvem e perfil sincronizado). Os seus ficheiros locais e Cloud Saves em <code>Azmeus/Saves/</code> não serão apagados.">
                 Esta ação vai apagar permanentemente o ficheiro oculto da sua conta no Google Drive (preferências, biblioteca na nuvem e perfil sincronizado). Os seus ficheiros locais e Cloud Saves em <code>Azmeus/Saves/</code> não serão apagados.
               </p>
               <p style="margin: 0 0 0.5rem 0; font-size: 0.8rem; color: var(--text-muted);">
-                Para confirmar, escreva exatamente: <code id="delete-data-required-phrase" style="color: #fff; background: rgba(255,255,255,0.08); padding: 2px 6px; border-radius: 4px;">utilizador_delete_data</code>
+                <span data-en="To confirm, type exactly:" data-pt="Para confirmar, escreva exatamente:">Para confirmar, escreva exatamente:</span> <code id="delete-data-required-phrase" style="color: #fff; background: rgba(255,255,255,0.08); padding: 2px 6px; border-radius: 4px;">utilizador_delete_data</code>
               </p>
-              <input type="text" id="input-confirm-delete-drive-data" class="form-input" placeholder="Escreva a frase de confirmação..." style="width: 100%; margin-bottom: 1rem;">
+              <input type="text" id="input-confirm-delete-drive-data" class="form-input" placeholder="Escreva a frase de confirmação..." data-en-placeholder="Type the confirmation phrase..." data-pt-placeholder="Escreva a frase de confirmação..." style="width: 100%; margin-bottom: 1rem;">
               <div style="display: flex; justify-content: flex-end; gap: 0.6rem;">
-                <button type="button" class="btn btn-secondary" id="btn-cancel-delete-drive-data">Cancelar</button>
-                <button type="button" class="btn btn-primary" id="btn-confirm-delete-drive-data" disabled style="background: #dc2626; border-color: #dc2626;">Apagar Permanentemente</button>
+                <button type="button" class="btn btn-secondary" id="btn-cancel-delete-drive-data" data-en="Cancel" data-pt="Cancelar">Cancelar</button>
+                <button type="button" class="btn btn-primary" id="btn-confirm-delete-drive-data" disabled style="background: #dc2626; border-color: #dc2626;" data-en="Delete Permanently" data-pt="Apagar Permanentemente">Apagar Permanentemente</button>
               </div>
             </div>
           </div>
 
           <!-- Contas Google Associadas Neste Dispositivo -->
           <div class="profiles-list-section" style="margin-top: 1.5rem;">
-            <h4 class="profiles-section-sub">Contas Google Associadas Neste Dispositivo</h4>
+            <h4 class="profiles-section-sub" data-en="Linked Google Accounts on This Device" data-pt="Contas Google Associadas Neste Dispositivo">Contas Google Associadas Neste Dispositivo</h4>
             <div class="profiles-grid-list" id="profiles-grid-list">
               <!-- Gerado dinamicamente -->
             </div>
@@ -1738,12 +1742,12 @@
         <div class="profile-tab-content" id="tab-profile-achievements">
           <div class="game-achievements-header" style="margin-bottom: 1rem; padding: 0.75rem 1rem; background: rgba(0,240,255,0.06); border: 1px solid rgba(0,240,255,0.2); border-radius: var(--radius-sm); display: flex; justify-content: space-between; align-items: center; gap: 0.75rem; flex-wrap: wrap;">
             <div style="display: flex; align-items: center; gap: 0.75rem;">
-              <span style="font-size: 0.88rem; font-weight: 700; color: #fff;">🏆 Conquistas Reais dos Jogos</span>
+              <span style="font-size: 0.88rem; font-weight: 700; color: #fff;" data-en="🏆 Game Achievements" data-pt="🏆 Conquistas Reais dos Jogos">🏆 Conquistas Reais dos Jogos</span>
               <span id="game-ach-summary-badge" class="badge" style="background: var(--accent-cyan); color: #000; font-weight: 800; padding: 2px 8px; border-radius: 99px;">0 Desbloqueadas</span>
               <span id="game-ach-games-count-badge" class="badge badge-subtle" style="font-size: 0.72rem;">0 Jogos Rastreados</span>
             </div>
             <div style="display: flex; align-items: center; gap: 0.5rem;">
-              <button type="button" class="btn btn-outline-cyan btn-sm" id="btn-scan-local-achievements" title="Verificar ficheiros de conquistas de emuladores no PC">
+              <button type="button" class="btn btn-outline-cyan btn-sm" id="btn-scan-local-achievements" title="Scan local emulator achievement files on PC" data-en="🔄 Scan Local Achievements" data-pt="🔄 Verificar Conquistas Locais">
                 🔄 Verificar Conquistas Locais
               </button>
             </div>
@@ -1760,7 +1764,7 @@
               <!-- Filtros Todos / Desbloqueados -->
             </div>
             <div class="profile-ach-search-wrap" style="flex: 1; max-width: 280px;">
-              <input type="text" id="profile-ach-search" class="game-ach-search-input" placeholder="🔍 Pesquisar conquistas..." autocomplete="off" />
+              <input type="text" id="profile-ach-search" class="game-ach-search-input" placeholder="🔍 Pesquisar conquistas..." data-en-placeholder="🔍 Search achievements..." data-pt-placeholder="🔍 Pesquisar conquistas..." autocomplete="off" />
             </div>
           </div>
 

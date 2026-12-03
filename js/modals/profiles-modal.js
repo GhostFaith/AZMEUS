@@ -644,16 +644,15 @@ GameLinkerApp.prototype.openProfilesModal = function() {
 
 GameLinkerApp.prototype.applyProfilesLanguage = function() {
     const isEn = this.currentLang === 'en-US';
-    const setTxt = (id, en, pt) => { const el = document.getElementById(id); if (el) el.textContent = isEn ? en : pt; };
-    const setHtml = (id, en, pt) => { const el = document.getElementById(id); if (el) el.innerHTML = isEn ? en : pt; };
-
-    setTxt('btn-save-profile-customization', isEn ? '💾 Save & Sync' : '💾 Guardar & Sincronizar', '💾 Guardar & Sincronizar');
-    setTxt('btn-account-logout', isEn ? '🚪 Sign Out / Logout' : '🚪 Terminar Sessão / Logout', '🚪 Terminar Sessão / Logout');
-    setTxt('btn-google-account-login', isEn ? '🔵 Sign in with Google' : '🔵 Entrar com Google', '🔵 Entrar com Google');
-    setTxt('btn-google-account-sync-now', isEn ? '🔄 Sync Account Now' : '🔄 Sincronizar Conta Agora', '🔄 Sincronizar Conta Agora');
-    setTxt('btn-google-delete-drive-data', isEn ? '🗑️ Delete Drive Data' : '🗑️ Apagar Dados do Drive', '🗑️ Apagar Dados do Drive');
-    setTxt('btn-cancel-delete-drive-data', isEn ? 'Cancel' : 'Cancelar', 'Cancelar');
-    setTxt('btn-confirm-delete-drive-data', isEn ? 'Delete Permanently' : 'Apagar Permanentemente', 'Apagar Permanentemente');
+    document.querySelectorAll('#profiles-modal [data-en][data-pt]').forEach(el => {
+      el.textContent = isEn ? el.dataset.en : el.dataset.pt;
+    });
+    document.querySelectorAll('#profiles-modal [data-en-html][data-pt-html]').forEach(el => {
+      el.innerHTML = isEn ? el.dataset.enHtml : el.dataset.ptHtml;
+    });
+    document.querySelectorAll('#profiles-modal [data-en-placeholder][data-pt-placeholder]').forEach(el => {
+      el.placeholder = isEn ? el.dataset.enPlaceholder : el.dataset.ptPlaceholder;
+    });
 
     const modal = document.getElementById('profiles-modal');
     if (modal) {
@@ -663,8 +662,8 @@ GameLinkerApp.prototype.applyProfilesLanguage = function() {
       if (titleEl) titleEl.textContent = isEn ? 'Player Hub & Accounts' : 'Central do Jogador & Contas';
       const tabs = modal.querySelectorAll('.profile-tab-btn');
       const tabLabels = isEn
-        ? ['👤 Profile Overview', '🔐 Google Account', '☁️ Cloud Saves', '🏆 Achievements']
-        : ['👤 Visão Geral', '🔐 Conta Google', '☁️ Cloud Saves', '🏆 Conquistas'];
+        ? ['👤 Profile Overview', '🔐 Google Account', '🏆 Game Achievements', '☁️ Google Drive Cloud']
+        : ['👤 Meu Perfil', '🔐 Conta Google', '🏆 Conquistas dos Jogos', '☁️ Google Drive Cloud'];
       tabs.forEach((t, i) => { if (tabLabels[i]) t.textContent = tabLabels[i]; });
     }
     this.renderProfileOverviewUI?.();
@@ -727,26 +726,34 @@ GameLinkerApp.prototype.refreshAuthUI = async function() {
         const accData = await accountsRes.json();
         const listEl = document.getElementById('profiles-grid-list');
         if (listEl && accData.accounts) {
+          const isEn = this.currentLang === 'en-US';
           let html = '';
           const activeUserId = user ? user.id : null;
           const googleAccounts = accData.accounts.filter(acc => acc.provider === 'google' || (acc.email && !acc.email.endsWith('@azmeus.local')));
           if (googleAccounts.length === 0) {
-            html = '<div style="font-size: 0.85rem; color: var(--text-muted); padding: 0.75rem; background: rgba(255,255,255,0.02); border: 1px dashed rgba(255,255,255,0.1); border-radius: var(--radius-sm);">Nenhuma conta Google associada neste dispositivo. Clique em <strong>Entrar com Google</strong> acima para começar.</div>';
+            html = isEn
+              ? '<div style="font-size: 0.85rem; color: var(--text-muted); padding: 0.75rem; background: rgba(255,255,255,0.02); border: 1px dashed rgba(255,255,255,0.1); border-radius: var(--radius-sm);">No Google account linked on this device yet. Click <strong>Sign in with Google</strong> above to start.</div>'
+              : '<div style="font-size: 0.85rem; color: var(--text-muted); padding: 0.75rem; background: rgba(255,255,255,0.02); border: 1px dashed rgba(255,255,255,0.1); border-radius: var(--radius-sm);">Nenhuma conta Google associada neste dispositivo. Clique em <strong>Entrar com Google</strong> acima para começar.</div>';
           }
           googleAccounts.forEach(acc => {
             const isActive = acc.id === activeUserId;
+            const activeBadge = isActive ? (isEn ? '⭐ (Active Session)' : '⭐ (Sessão Ativa)') : '';
+            const lvlWord = isEn ? 'Level' : 'Nível';
+            const enterLabel = isEn ? 'Sign In' : 'Entrar';
+            const activeLabel = isEn ? 'Active' : 'Ativa';
+            const removeTitle = isEn ? 'Remove account from this device' : 'Remover conta deste dispositivo';
             html += `
               <div class="profile-select-card ${isActive ? 'active' : ''}" style="display: flex; align-items: center; justify-content: space-between; padding: 0.75rem 1rem; background: rgba(255,255,255,0.03); border: 1px solid ${isActive ? 'var(--accent-cyan)' : 'rgba(255,255,255,0.08)'}; border-radius: var(--radius-sm); margin-bottom: 0.5rem;">
                 <div style="display: flex; align-items: center; gap: 0.75rem;">
                   <img src="${this.escapeHtml(acc.avatar || 'icons/icon.png')}" style="width: 38px; height: 38px; border-radius: 50%; object-fit: cover;" alt="" onerror="this.src='icons/icon.png'">
                   <div>
-                    <div style="font-weight: 700; color: #ffffff; font-size: 0.95rem;">${this.escapeHtml(acc.name || acc.username)} ${isActive ? '⭐ (Sessão Ativa)' : ''}</div>
-                    <div style="font-size: 0.75rem; color: var(--text-muted);">${this.escapeHtml(acc.email)} • Nível ${acc.level || 1} • ${acc.xp || 0} XP</div>
+                    <div style="font-weight: 700; color: #ffffff; font-size: 0.95rem;">${this.escapeHtml(acc.name || acc.username)} ${activeBadge}</div>
+                    <div style="font-size: 0.75rem; color: var(--text-muted);">${this.escapeHtml(acc.email)} • ${lvlWord} ${acc.level || 1} • ${acc.xp || 0} XP</div>
                   </div>
                 </div>
                 <div style="display: flex; align-items: center; gap: 0.5rem;">
-                  ${!isActive ? `<button type="button" class="btn btn-sm btn-secondary" data-acc-id="${this.escapeHtml(acc.id)}" onclick="app.switchAuthAccount(this.dataset.accId)">Entrar</button>` : '<span style="color: var(--accent-cyan); font-size: 0.8rem; font-weight: 700;">Ativa</span>'}
-                  <button type="button" class="btn btn-sm btn-ghost" style="color: var(--accent-danger); border-color: rgba(239,68,68,0.35);" data-acc-id="${this.escapeHtml(acc.id)}" data-acc-name="${this.escapeHtml(acc.name || acc.username || acc.email)}" onclick="app.removeAuthAccount(this.dataset.accId, this.dataset.accName)" title="Remover conta deste dispositivo">🗑️</button>
+                  ${!isActive ? `<button type="button" class="btn btn-sm btn-secondary" data-acc-id="${this.escapeHtml(acc.id)}" onclick="app.switchAuthAccount(this.dataset.accId)">${enterLabel}</button>` : `<span style="color: var(--accent-cyan); font-size: 0.8rem; font-weight: 700;">${activeLabel}</span>`}
+                  <button type="button" class="btn btn-sm btn-ghost" style="color: var(--accent-danger); border-color: rgba(239,68,68,0.35);" data-acc-id="${this.escapeHtml(acc.id)}" data-acc-name="${this.escapeHtml(acc.name || acc.username || acc.email)}" onclick="app.removeAuthAccount(this.dataset.accId, this.dataset.accName)" title="${removeTitle}">🗑️</button>
                 </div>
               </div>
             `;
@@ -781,11 +788,14 @@ GameLinkerApp.prototype.switchAuthAccount = async function(userId) {
 
 GameLinkerApp.prototype.removeAuthAccount = async function(accId, accName) {
     if (!accId) return;
+    const isEn = this.currentLang === 'en-US';
     const ok = await this.showConfirmModal?.({
-      title: 'Remover Conta do Dispositivo',
-      message: `Remover a conta "${accName || accId}" deste dispositivo? Os ficheiros na sua Google Drive não serão apagados.`,
-      confirmText: 'Sim, remover',
-      cancelText: 'Cancelar',
+      title: isEn ? 'Remove Account from Device' : 'Remover Conta do Dispositivo',
+      message: isEn
+        ? `Remove "${accName || accId}" from this device? Your files in Google Drive will not be deleted.`
+        : `Remover a conta "${accName || accId}" deste dispositivo? Os ficheiros na sua Google Drive não serão apagados.`,
+      confirmText: isEn ? 'Yes, remove' : 'Sim, remover',
+      cancelText: isEn ? 'Cancel' : 'Cancelar',
       danger: true,
       icon: '🗑️'
     });
@@ -796,15 +806,15 @@ GameLinkerApp.prototype.removeAuthAccount = async function(accId, accName) {
       let data = {};
       try { data = JSON.parse(rawText); } catch {}
       if (res.ok && data.success) {
-        this.showToast(`Conta "${accName || accId}" removida deste dispositivo.`, 'info');
+        this.showToast(isEn ? `Account "${accName || accId}" removed from this device.` : `Conta "${accName || accId}" removida deste dispositivo.`, 'info');
         await this.initProfilesEngine();
         await this.refreshAuthUI();
         await this.refreshCloudUI();
       } else {
-        this.showToast(data.error || (res.status === 404 ? 'Reinicie o servidor AZMEUS para aplicar a rota de remoção.' : `Erro ao remover conta (HTTP ${res.status}).`), 'error');
+        this.showToast(data.error || (res.status === 404 ? (isEn ? 'Restart AZMEUS server to enable account removal.' : 'Reinicie o servidor AZMEUS para aplicar a rota de remoção.') : `Error (HTTP ${res.status}).`), 'error');
       }
     } catch (e) {
-      this.showToast('Erro ao remover conta: ' + e.message, 'error');
+      this.showToast((isEn ? 'Error removing account: ' : 'Erro ao remover conta: ') + e.message, 'error');
     }
   }
 

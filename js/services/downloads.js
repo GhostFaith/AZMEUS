@@ -122,7 +122,8 @@ GameLinkerApp.prototype.pollDirectDownloads = async function() {
               if (local.status === 'completed' && prevStatus !== 'completed') {
                 this.handlePostDownloadCompleted(local);
               } else if (local.status === 'error' && prevStatus !== 'error') {
-                const errMsg = local.error_message || 'Ficheiro não encontrado na fonte.';
+                const isEn = this.currentLang === 'en-US';
+                const errMsg = local.error_message || (isEn ? 'File not found on source.' : 'Ficheiro não encontrado na fonte.');
                 this.showToast(`❌ ${local.title || local.file_name || 'Download'}: ${errMsg}`, 'error');
               }
             }
@@ -130,7 +131,8 @@ GameLinkerApp.prototype.pollDirectDownloads = async function() {
             this.downloads.unshift(st);
             if (st.status === 'error' && !st._errorToasted) {
               st._errorToasted = true;
-              const errMsg = st.error_message || 'Ficheiro não encontrado na fonte.';
+              const isEn = this.currentLang === 'en-US';
+              const errMsg = st.error_message || (isEn ? 'File not found on source.' : 'Ficheiro não encontrado na fonte.');
               this.showToast(`❌ ${st.title || st.file_name || 'Download'}: ${errMsg}`, 'error');
             }
             needsFullRender = true;
