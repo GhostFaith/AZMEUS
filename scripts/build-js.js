@@ -88,3 +88,22 @@ try {
   console.error('[Validation Failed]', e);
   process.exit(1);
 }
+
+// Prepare isolated frontend dist/ folder for Tauri bundling
+const distDir = path.join(rootDir, 'dist');
+fs.rmSync(distDir, { recursive: true, force: true });
+fs.mkdirSync(distDir, { recursive: true });
+
+for (const file of ['index.html', 'app.js', 'style.css']) {
+  const src = path.join(rootDir, file);
+  if (fs.existsSync(src)) {
+    fs.copyFileSync(src, path.join(distDir, file));
+  }
+}
+for (const dir of ['styles', 'icons']) {
+  const src = path.join(rootDir, dir);
+  if (fs.existsSync(src)) {
+    fs.cpSync(src, path.join(distDir, dir), { recursive: true });
+  }
+}
+console.log('[Build Success] dist/ prepared for Tauri bundle.');
