@@ -4,6 +4,7 @@ package-lock.json
 
 # Rust / Tauri build artifacts
 src-tauri/target/
+dist/
 *.exe
 *.dll
 
