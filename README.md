@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="src-tauri/icons/128x128.png" width="128" alt="AZMEUS Logo" />
+</p>
+
 # 🎮 AZMEUS — Dark Gaming Vault & Multi-Source Desktop Launcher
 
 [![License: Non-Commercial](https://img.shields.io/badge/License-Non--Commercial-red.svg)](LICENSE)
@@ -47,7 +51,16 @@ Designed as a **neutral client architecture** (following the Stremio / Hydra / K
 
 ---
 
-## 🚀 Getting Started
+## 📥 Download & Installation (Windows)
+
+Download the latest **Setup Installer** from the [GitHub Releases](https://github.com/GhostFaith/AZMEUS/releases/latest) page.
+
+> [!NOTE]
+> Always use the **Setup Installer** (e.g., `AZMEUS_x.x.x_x64-setup.exe`) rather than a standalone `.exe`, as the installer bundles/ensures the required **Microsoft Edge WebView2** runtime (`WebView2Loader.dll`) needed for AZMEUS to launch.
+
+---
+
+## 🚀 Getting Started (From Source)
 
 ### Prerequisites
 - [Node.js](https://nodejs.org/) (v18+)
@@ -69,7 +82,7 @@ Designed as a **neutral client architecture** (following the Stremio / Hydra / K
    ```cmd
    build-tauri.bat
    ```
-   The optimized desktop binary is generated at `AZMEUS.exe`.
+   The optimized desktop binary and setup installers are generated in `src-tauri/target/release/bundle/` (NSIS/MSI).
 
 ---
 
