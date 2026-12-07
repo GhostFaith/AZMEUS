@@ -1,7 +1,7 @@
 /**
  * AZMEUS - Multi-Source Desktop Launcher
  * Compiled Modular Bundle (Built from js/ architecture)
- * Generated at: 2026-12-04T13:18:26.835Z
+ * Generated at: 2026-12-07T02:02:29.868Z
  */
 
 // ==========================================================================
@@ -813,6 +813,7 @@ GameLinkerApp.prototype.init = async function() {
       }
       await this.initProfilesEngine().catch(err => console.warn('[Boot] initProfilesEngine warning:', err));
       this.syncGoogleAccountWithDrive('startup').catch(() => {});
+      this.flushPendingCloudSyncOnStartup?.().catch(() => {});
       this.startRunningSessionsMonitor();
       this.initGamepadNavigation();
       this.initBigPicture();
@@ -2591,7 +2592,11 @@ GameLinkerApp.prototype.initTauriListeners = async function() {
         await window.__TAURI__.event.listen('game://session-started', (event) => {
           const payload = event.payload || {};
           const { sessionId, installationId } = payload;
-          if (installationId) this.runningSessions.set(installationId, sessionId);
+          if (!this.tauriRunningSessions) this.tauriRunningSessions = new Set();
+          if (installationId) {
+            this.tauriRunningSessions.add(installationId);
+            this.runningSessions.set(installationId, sessionId);
+          }
           this.showToast('Jogo em execução no Windows!', 'success');
           if (this.currentView === 'library') this.renderLibraryView();
         });
@@ -2599,7 +2604,10 @@ GameLinkerApp.prototype.initTauriListeners = async function() {
         await window.__TAURI__.event.listen('game://session-ended', async (event) => {
           const payload = event.payload || {};
           const { installationId, durationSeconds, totalPlayTimeSeconds } = payload;
-          if (installationId) this.runningSessions.delete(installationId);
+          if (installationId) {
+            this.tauriRunningSessions?.delete(installationId);
+            this.runningSessions.delete(installationId);
+          }
           this.stopAchievementMonitor();
           apiFetch('/api/discord/presence', {
             method: 'POST',
@@ -2867,6 +2875,8 @@ GameLinkerApp.prototype.launchGame = async function(installationId) {
           emulatorPath: emuInfo ? emuInfo.emuPath : null,
           emulatorArgs: emuInfo ? emuInfo.emuArgs : null
         });
+        if (!this.tauriRunningSessions) this.tauriRunningSessions = new Set();
+        this.tauriRunningSessions.add(installationId);
         this.runningSessions.set(installationId, session.id);
         notifyLaunchSuccess();
       } catch (e) {
@@ -2911,6 +2921,7 @@ GameLinkerApp.prototype.killGame = async function(installationId) {
     if (window.__TAURI__ && window.__TAURI__.core) {
       try {
         await window.__TAURI__.core.invoke('kill_game', { sessionId });
+        this.tauriRunningSessions?.delete(installationId);
         this.runningSessions.delete(installationId);
         this.showToast(isEn ? 'Game process ended successfully.' : 'Processo do jogo encerrado com sucesso.', 'info');
         if (this.currentView === 'library') this.renderLibraryView();
@@ -3033,6 +3044,23 @@ GameLinkerApp.prototype.killGame = async function(installationId) {
     }
   };
 
+  GameLinkerApp.prototype.flushPendingCloudSyncOnStartup = async function() {
+    try {
+      const res = await apiFetch('/api/cloud/queue/flush', { method: 'POST', timeoutMs: 30000 });
+      if (!res.ok) return;
+      const data = await res.json().catch(() => ({}));
+      if (data.success && data.flushed > 0) {
+        const isEn = this.currentLang === 'en-US';
+        this.showToast(
+          isEn
+            ? `${data.flushed} queued cloud save(s) synced automatically!`
+            : `${data.flushed} save(s) pendente(s) sincronizado(s) na nuvem automaticamente!`,
+          'success'
+        );
+      }
+    } catch {}
+  };
+
   GameLinkerApp.prototype.autoSyncGameSaveBeforeLaunch = async function(inst) {
     if (!inst || !inst.id) return;
     try {
@@ -3054,11 +3082,18 @@ GameLinkerApp.prototype.killGame = async function(installationId) {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ id: inst.id, title: inst.title || inst.id, savePath, resolution: 'auto' }),
-        timeoutMs: 12000
+        timeoutMs: 45000
       });
       const syncData = await syncRes.json().catch(() => ({}));
-      if (syncData.success && syncData.pulled > 0) {
-        const isEn = this.currentLang === 'en-US';
+      const isEn = this.currentLang === 'en-US';
+      if (syncRes.status === 409 || syncData.conflict) {
+        this.showToast(
+          isEn
+            ? `Save conflict for "${inst.title}" (local vs cloud). Open Cloud Saves to choose which version to keep.`
+            : `Conflito de save em "${inst.title}" (local vs nuvem). Abra Cloud Saves para escolher qual versão manter.`,
+          'warning'
+        );
+      } else if (syncData.success && syncData.pulled > 0) {
         this.showToast(isEn ? `Save for "${inst.title}" downloaded from cloud before launch!` : `Save de "${inst.title}" transferido da nuvem antes de iniciar!`, 'success');
       }
     } catch {}
@@ -3092,12 +3127,19 @@ GameLinkerApp.prototype.killGame = async function(installationId) {
       const syncRes = await apiFetch('/api/saves/cloud/sync', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ id: inst.id, title: inst.title || inst.id, savePath }),
+        body: JSON.stringify({ id: inst.id, title: inst.title || inst.id, savePath, resolution: 'auto' }),
         timeoutMs: 45000
       });
       const syncData = await syncRes.json().catch(() => ({}));
-      if (syncData.success && syncData.pushed > 0) {
-        const isEn = this.currentLang === 'en-US';
+      const isEn = this.currentLang === 'en-US';
+      if (syncRes.status === 409 || syncData.conflict) {
+        this.showToast(
+          isEn
+            ? `Save conflict on exit for "${inst.title}". Open Cloud Saves to resolve without losing progress.`
+            : `Conflito de save ao fechar "${inst.title}". Abra Cloud Saves para resolver sem perder progresso.`,
+          'warning'
+        );
+      } else if (syncData.success && syncData.pushed > 0) {
         this.showToast(isEn ? `Save for "${inst.title}" synced to cloud!` : `Save de "${inst.title}" sincronizado na nuvem!`, 'success');
       }
     } catch {}
@@ -3146,16 +3188,20 @@ GameLinkerApp.prototype.startRunningSessionsMonitor = function() {
         const data = await res.json();
         const activeList = data.running || [];
         
-        const prevIds = Array.from(this.runningSessions.keys());
+        const tauriTracked = this.tauriRunningSessions || new Set();
+        const prevNodeIds = Array.from(this.runningSessions.keys()).filter(id => !tauriTracked.has(id));
         const currentActiveIds = new Set(activeList.map(r => r.id));
-        this.runningSessions.clear();
-        for (const item of activeList) {
-          this.runningSessions.set(item.id, item);
-        }
-        for (const oldId of prevIds) {
-          if (!currentActiveIds.has(oldId)) {
-            const exitedInst = this.library.find(i => i.id === oldId);
+        // Preserve Tauri-launched sessions (managed natively via game://session-ended)
+        for (const id of prevNodeIds) {
+          if (!currentActiveIds.has(id)) {
+            this.runningSessions.delete(id);
+            const exitedInst = this.library.find(i => i.id === id);
             if (exitedInst) this.autoSyncGameSaveOnExit?.(exitedInst);
+          }
+        }
+        for (const item of activeList) {
+          if (!tauriTracked.has(item.id)) {
+            this.runningSessions.set(item.id, item);
           }
         }
 
@@ -3170,10 +3216,11 @@ GameLinkerApp.prototype.startRunningSessionsMonitor = function() {
           if (playBtn) {
             if (isRunning) {
               const session = this.runningSessions.get(gameId);
-              const mins = Math.floor(session.elapsedSeconds / 60);
-              const secs = session.elapsedSeconds % 60;
-              const timeStr = `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
-              playBtn.innerHTML = `<span class="status-dot-sm running"></span> <span>${isEn ? 'Running' : 'Em Execução'} (${timeStr})</span>`;
+              const elapsed = typeof session === 'object' && session && typeof session.elapsedSeconds === 'number' ? session.elapsedSeconds : null;
+              const mins = elapsed !== null ? Math.floor(elapsed / 60) : 0;
+              const secs = elapsed !== null ? elapsed % 60 : 0;
+              const timeStr = elapsed !== null ? ` (${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')})` : '';
+              playBtn.innerHTML = `<span class="status-dot-sm running"></span> <span>${isEn ? 'Running' : 'Em Execução'}${timeStr}</span>`;
               playBtn.classList.remove('hidden');
               playBtn.classList.add('btn-running');
             } else {
