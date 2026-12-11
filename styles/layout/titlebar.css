@@ -61,7 +61,8 @@ body[data-theme="neon-violet"] .titlebar-brand-dot {
 }
 
 body:not([data-theme]) .titlebar-app-icon,
-body[data-theme="azmeus-v2"] .titlebar-app-icon {
+body[data-theme="azmeus-v2"] .titlebar-app-icon,
+body[data-theme="azmeus-default"] .titlebar-app-icon {
   display: none;
 }
 

@@ -69,12 +69,14 @@
 }
 
 body:not([data-theme]) .library-card .card-cover-wrap,
-body[data-theme="azmeus-v2"] .library-card .card-cover-wrap {
+body[data-theme="azmeus-v2"] .library-card .card-cover-wrap,
+body[data-theme="azmeus-default"] .library-card .card-cover-wrap {
   aspect-ratio: 2 / 3;
 }
 
 body:not([data-theme]) .library-card .card-cover-wrap::after,
-body[data-theme="azmeus-v2"] .library-card .card-cover-wrap::after {
+body[data-theme="azmeus-v2"] .library-card .card-cover-wrap::after,
+body[data-theme="azmeus-default"] .library-card .card-cover-wrap::after {
   height: 36%;
 }
 

@@ -406,7 +406,8 @@ body[data-theme="neon-violet"] .sidebar-nav-item.active::before {
 }
 
 body:not([data-theme]) .sidebar-lib-sub,
-body[data-theme="azmeus-v2"] .sidebar-lib-sub {
+body[data-theme="azmeus-v2"] .sidebar-lib-sub,
+body[data-theme="azmeus-default"] .sidebar-lib-sub {
   display: none;
 }
 

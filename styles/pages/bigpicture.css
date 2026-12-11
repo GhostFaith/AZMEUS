@@ -73,7 +73,8 @@ body[data-theme="neon-violet"] .bp-brand-dot {
 }
 
 body:not([data-theme]) .bp-brand-logo,
-body[data-theme="azmeus-v2"] .bp-brand-logo {
+body[data-theme="azmeus-v2"] .bp-brand-logo,
+body[data-theme="azmeus-default"] .bp-brand-logo {
   display: none;
 }
 
@@ -324,8 +325,8 @@ body[data-theme="azmeus-v2"] .bp-brand-logo {
 .bp-filter-select:hover,
 .bp-filter-select:focus,
 .bp-filter-select.gamepad-focused {
-  border-color: #00f0ff;
-  box-shadow: 0 0 18px rgba(0, 240, 255, 0.5);
+  border-color: var(--accent-cyan);
+  box-shadow: 0 0 18px rgba(var(--accent-cyan-rgb), 0.5);
   color: #ffffff;
 }
 
@@ -346,8 +347,8 @@ body[data-theme="azmeus-v2"] .bp-brand-logo {
 }
 
 .bp-filter-reset.gamepad-focused {
-  border-color: #00f0ff;
-  box-shadow: 0 0 18px rgba(0, 240, 255, 0.6);
+  border-color: var(--accent-cyan);
+  box-shadow: 0 0 18px rgba(var(--accent-cyan-rgb), 0.6);
 }
 
 .bp-cat-btn {
@@ -388,8 +389,8 @@ body[data-theme="neon-violet"] .bp-cat-btn.gamepad-focused {
 .bp-btn-action-secondary.gamepad-focused,
 .bp-btn-action-ghost.gamepad-focused {
   outline: none !important;
-  border-color: #00f0ff !important;
-  box-shadow: 0 0 0 3px rgba(0, 240, 255, 0.45), 0 0 26px rgba(0, 240, 255, 0.8) !important;
+  border-color: var(--accent-cyan) !important;
+  box-shadow: 0 0 0 3px rgba(var(--accent-cyan-rgb), 0.45), 0 0 26px rgba(var(--accent-cyan-rgb), 0.8) !important;
   transform: scale(1.05);
 }
 
@@ -466,7 +467,7 @@ body[data-theme="neon-violet"] .bp-cat-btn.gamepad-focused {
   flex: 0 0 auto;
   width: max-content;
   gap: 0.9rem;
-  padding: 0.65rem 0 0.75rem 0;
+  padding: 24px 0;
   align-items: center;
   transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
   will-change: transform;
@@ -496,10 +497,10 @@ body[data-theme="neon-violet"] .bp-cat-btn.gamepad-focused {
 .bp-home-card.active,
 .bp-home-card.focused,
 .bp-home-card.gamepad-focused {
-  transform: scale(1.11) translateY(-4px);
-  border: 3px solid #00f0ff;
+  transform: scale(1.09) translateY(-2px);
+  border: 3px solid var(--accent-cyan);
   outline: none !important;
-  box-shadow: 0 0 0 2px rgba(0, 240, 255, 0.45), 0 0 32px rgba(0, 240, 255, 0.7), 0 18px 40px rgba(0, 0, 0, 0.9);
+  box-shadow: 0 0 0 2px rgba(var(--accent-cyan-rgb), 0.45), 0 0 30px rgba(var(--accent-cyan-rgb), 0.7), 0 18px 40px rgba(0, 0, 0, 0.9);
   z-index: 12;
 }
 
@@ -507,8 +508,8 @@ body[data-theme="neon-violet"] .bp-cat-btn.gamepad-focused {
   flex: 0 0 260px;
   height: 120px;
   border-radius: var(--radius-md);
-  border: 1px dashed rgba(0, 240, 255, 0.35);
-  background: rgba(0, 240, 255, 0.05);
+  border: 1px dashed rgba(var(--accent-cyan-rgb), 0.35);
+  background: rgba(var(--accent-cyan-rgb), 0.05);
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -524,10 +525,10 @@ body[data-theme="neon-violet"] .bp-cat-btn.gamepad-focused {
 
 .bp-home-card-empty.gamepad-focused,
 .bp-home-card-empty:hover {
-  border-color: #00f0ff;
+  border-color: var(--accent-cyan);
   color: #ffffff;
-  background: rgba(0, 240, 255, 0.14);
-  box-shadow: 0 0 20px rgba(0, 240, 255, 0.4);
+  background: rgba(var(--accent-cyan-rgb), 0.14);
+  box-shadow: 0 0 20px rgba(var(--accent-cyan-rgb), 0.4);
 }
 
 .bp-main-stage {
@@ -549,7 +550,7 @@ body[data-theme="neon-violet"] .bp-cat-btn.gamepad-focused {
   justify-content: center;
   position: relative;
   z-index: 20;
-  padding: 18px 0 24px 0;
+  padding: 4px 0 8px 0;
   min-height: 0;
 }
 
@@ -570,12 +571,12 @@ body[data-theme="neon-violet"] .bp-cat-btn.gamepad-focused {
 
 .bp-main-stage.is-home-dual.bp-home-focus-my .bp-shelf-track {
   gap: 2rem;
-  padding: 40px 0 34px 0;
+  padding: 58px 0 50px 0;
 }
 
 .bp-main-stage.is-home-dual.bp-home-focus-my .bp-home-card {
-  flex: 0 0 clamp(156px, min(13.2vw, 24.5vh), 228px);
-  width: clamp(156px, min(13.2vw, 24.5vh), 228px);
+  flex: 0 0 clamp(144px, min(12.6vw, 22.5vh), 216px);
+  width: clamp(144px, min(12.6vw, 22.5vh), 216px);
   border-radius: var(--radius-lg);
   opacity: 1;
 }
@@ -583,10 +584,10 @@ body[data-theme="neon-violet"] .bp-cat-btn.gamepad-focused {
 .bp-main-stage.is-home-dual.bp-home-focus-my .bp-home-card.active,
 .bp-main-stage.is-home-dual.bp-home-focus-my .bp-home-card.focused,
 .bp-main-stage.is-home-dual.bp-home-focus-my .bp-home-card.gamepad-focused {
-  transform: scale(1.11) translateY(-4px) !important;
-  border: 3px solid #00f0ff !important;
+  transform: scale(1.09) translateY(-2px) !important;
+  border: 3px solid var(--accent-cyan) !important;
   outline: none !important;
-  box-shadow: 0 0 0 2px rgba(0, 240, 255, 0.45), 0 0 32px rgba(0, 240, 255, 0.7), 0 18px 40px rgba(0, 0, 0, 0.9) !important;
+  box-shadow: 0 0 0 2px rgba(var(--accent-cyan-rgb), 0.45), 0 0 30px rgba(var(--accent-cyan-rgb), 0.7), 0 18px 40px rgba(0, 0, 0, 0.9) !important;
 }
 
 .bp-main-stage.is-home-dual.bp-home-focus-my .bp-carousel-section-head {
@@ -666,19 +667,19 @@ body[data-theme="neon-violet"] .bp-cat-btn.gamepad-focused {
   z-index: 20;
   overflow-x: clip;
   overflow-y: visible;
-  padding: 18px 0 24px 0;
+  padding: 4px 0 8px 0;
   -webkit-mask-image: linear-gradient(to right, transparent 0%, rgba(0,0,0,0.92) 7%, #000 18%, #000 82%, rgba(0,0,0,0.92) 93%, transparent 100%);
   mask-image: linear-gradient(to right, transparent 0%, rgba(0,0,0,0.92) 7%, #000 18%, #000 82%, rgba(0,0,0,0.92) 93%, transparent 100%);
 }
 
 .bp-main-stage.is-home-dual.bp-home-focus-featured .bp-carousel-track {
   gap: 2rem;
-  padding: 40px 0 34px 0;
+  padding: 58px 0 50px 0;
 }
 
 .bp-main-stage.is-home-dual.bp-home-focus-featured .bp-card {
-  flex: 0 0 clamp(156px, min(13.2vw, 24.5vh), 228px);
-  width: clamp(156px, min(13.2vw, 24.5vh), 228px);
+  flex: 0 0 clamp(144px, min(12.6vw, 22.5vh), 216px);
+  width: clamp(144px, min(12.6vw, 22.5vh), 216px);
   border-radius: var(--radius-lg);
   opacity: 1;
 }
@@ -686,10 +687,10 @@ body[data-theme="neon-violet"] .bp-cat-btn.gamepad-focused {
 .bp-main-stage.is-home-dual.bp-home-focus-featured .bp-card.focused,
 .bp-main-stage.is-home-dual.bp-home-focus-featured .bp-card.active,
 .bp-main-stage.is-home-dual.bp-home-focus-featured .bp-card.gamepad-focused {
-  transform: scale(1.11) translateY(-4px) !important;
-  border: 3px solid #00f0ff !important;
+  transform: scale(1.09) translateY(-2px) !important;
+  border: 3px solid var(--accent-cyan) !important;
   outline: none !important;
-  box-shadow: 0 0 0 2px rgba(0, 240, 255, 0.45), 0 0 32px rgba(0, 240, 255, 0.7), 0 18px 40px rgba(0, 0, 0, 0.9) !important;
+  box-shadow: 0 0 0 2px rgba(var(--accent-cyan-rgb), 0.45), 0 0 30px rgba(var(--accent-cyan-rgb), 0.7), 0 18px 40px rgba(0, 0, 0, 0.9) !important;
 }
 
 .bp-carousel-wrap {
@@ -699,7 +700,7 @@ body[data-theme="neon-violet"] .bp-cat-btn.gamepad-focused {
   align-items: center;
   overflow-x: clip;
   overflow-y: visible;
-  padding: 18px 0 24px 0;
+  padding: 4px 0 8px 0;
   position: relative;
   width: 100%;
   scroll-behavior: smooth;
@@ -715,15 +716,15 @@ body[data-theme="neon-violet"] .bp-cat-btn.gamepad-focused {
   flex: 0 0 auto;
   width: max-content;
   gap: 2rem;
-  padding: 40px 0 34px 0;
+  padding: 58px 0 50px 0;
   align-items: center;
   transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
   will-change: transform;
 }
 
 .bp-card {
-  flex: 0 0 clamp(156px, min(13.2vw, 24.5vh), 228px);
-  width: clamp(156px, min(13.2vw, 24.5vh), 228px);
+  flex: 0 0 clamp(144px, min(12.6vw, 22.5vh), 216px);
+  width: clamp(144px, min(12.6vw, 22.5vh), 216px);
   aspect-ratio: 2 / 3;
   border-radius: var(--radius-xl);
   position: relative;
@@ -752,10 +753,10 @@ body[data-theme="neon-violet"] .bp-cat-btn.gamepad-focused {
 .bp-card.focused,
 .bp-card.active,
 .bp-card.gamepad-focused {
-  transform: scale(1.11) translateY(-4px);
-  border: 3px solid #00f0ff;
+  transform: scale(1.09) translateY(-2px);
+  border: 3px solid var(--accent-cyan);
   outline: none !important;
-  box-shadow: 0 0 0 2px rgba(0, 240, 255, 0.45), 0 0 32px rgba(0, 240, 255, 0.7), 0 18px 40px rgba(0, 0, 0, 0.9);
+  box-shadow: 0 0 0 2px rgba(var(--accent-cyan-rgb), 0.45), 0 0 30px rgba(var(--accent-cyan-rgb), 0.7), 0 18px 40px rgba(0, 0, 0, 0.9);
   z-index: 25;
 }
 
@@ -1406,8 +1407,8 @@ body[data-theme="neon-violet"] .bp-btn-action-primary {
 }
 
 .bp-osk-key.action-key {
-  background: rgba(0, 240, 255, 0.12);
-  border-color: rgba(0, 240, 255, 0.35);
+  background: rgba(var(--accent-cyan-rgb), 0.12);
+  border-color: rgba(var(--accent-cyan-rgb), 0.35);
   color: var(--accent-cyan);
   font-weight: 800;
 }
@@ -1415,10 +1416,10 @@ body[data-theme="neon-violet"] .bp-btn-action-primary {
 .bp-osk-key:hover,
 .bp-osk-key.focused,
 .bp-osk-key.gamepad-focused {
-  background: linear-gradient(135deg, rgba(0, 240, 255, 0.35), rgba(168, 85, 247, 0.3));
-  border-color: #00f0ff;
+  background: linear-gradient(135deg, rgba(var(--accent-cyan-rgb), 0.35), rgba(168, 85, 247, 0.3));
+  border-color: var(--accent-cyan);
   color: #ffffff;
-  box-shadow: 0 0 20px rgba(0, 240, 255, 0.6), 0 4px 12px rgba(0, 0, 0, 0.8);
+  box-shadow: 0 0 20px rgba(var(--accent-cyan-rgb), 0.6), 0 4px 12px rgba(0, 0, 0, 0.8);
   transform: scale(1.08) translateY(-2px);
   z-index: 5;
 }
@@ -1439,8 +1440,8 @@ body[data-theme="neon-violet"] .bp-btn-action-primary {
 .modal-backdrop.fullpage-view.in-bigpicture .tab-btn:focus-visible,
 .modal-backdrop.fullpage-view.in-bigpicture .gamepad-focused {
   outline: none !important;
-  border-color: #00f0ff !important;
-  box-shadow: 0 0 25px rgba(0, 240, 255, 0.7), 0 0 5px #00f0ff !important;
+  border-color: var(--accent-cyan) !important;
+  box-shadow: 0 0 25px rgba(var(--accent-cyan-rgb), 0.7), 0 0 5px var(--accent-cyan) !important;
   transform: scale(1.04) translateY(-2px);
   transition: all 0.18s ease;
   z-index: 10;
@@ -1456,7 +1457,7 @@ body[data-theme="neon-violet"] .bp-btn-action-primary {
   .bp-main-stage.is-home-dual.bp-home-focus-my .bp-shelf-track,
   .bp-main-stage.is-home-dual.bp-home-focus-featured .bp-carousel-track,
   .bp-carousel-track {
-    padding: 32px 0 26px 0;
+    padding: 46px 0 40px 0;
     gap: 1.5rem;
   }
   .bp-spotlight-card {

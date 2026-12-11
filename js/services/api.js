@@ -110,49 +110,78 @@ GameLinkerApp.prototype.loadCoverForElement = async function(title, imgEl, wrapE
       return;
     }
 
-    try {
-      const resp = await apiFetch(`/api/cover?title=${encodeURIComponent(title)}`);
-      if (resp.ok) {
-        const json = await resp.json();
-        const coverUrl = json.url || json.coverUrl || (json.data && json.data.url);
-        if (json.success && coverUrl) {
-          this.clientCoverCache.set(clean, coverUrl);
-          this.clientCoverCache.set(cleanGame, coverUrl);
-          applyCover(coverUrl);
-          return;
-        }
+    const setBoundedCache = (map, key, val, maxEntries = 2500) => {
+      if (!map || !key || !val) return;
+      if (map.size >= maxEntries && !map.has(key)) {
+        const oldest = map.keys().next().value;
+        if (oldest !== undefined) map.delete(oldest);
       }
-    } catch (e) {
-      // Fallback nativo Rust se o servidor auxiliar estiver offline
-    }
+      map.set(key, val);
+    };
 
-    if (window.__TAURI__ && window.__TAURI__.core) {
+    const runCoverQueued = (fn) => {
+      this._coverQueue = this._coverQueue || { active: 0, pending: [] };
+      const q = this._coverQueue;
+      return new Promise((resolve) => {
+        const exec = async () => {
+          q.active++;
+          try { await fn(); } finally {
+            q.active--;
+            if (q.pending.length > 0) q.pending.shift()();
+            resolve();
+          }
+        };
+        if (q.active < 6) exec();
+        else q.pending.push(exec);
+      });
+    };
+
+    await runCoverQueued(async () => {
       try {
-        const rustCover = await window.__TAURI__.core.invoke('fetch_game_cover', {
-          title,
-          apiKey: this.settings?.steamgridApiKey || null
-        });
-        if (rustCover) {
-          this.clientCoverCache.set(clean, rustCover);
-          this.clientCoverCache.set(cleanGame, rustCover);
-          applyCover(rustCover);
+        const resp = await apiFetch(`/api/cover?title=${encodeURIComponent(title)}`);
+        if (resp.ok) {
+          const json = await resp.json();
+          const coverUrl = json.url || json.coverUrl || (json.data && json.data.url);
+          if (json.success && coverUrl) {
+            setBoundedCache(this.clientCoverCache, clean, coverUrl);
+            if (cleanGame && cleanGame !== clean) setBoundedCache(this.clientCoverCache, cleanGame, coverUrl);
+            applyCover(coverUrl);
+            return;
+          }
         }
-      } catch {}
-    }
+      } catch (e) {
+        // Fallback nativo Rust se o servidor auxiliar estiver offline
+      }
+
+      if (window.__TAURI__ && window.__TAURI__.core) {
+        try {
+          const rustCover = await window.__TAURI__.core.invoke('fetch_game_cover', {
+            title,
+            apiKey: this.settings?.steamgridApiKey || null
+          });
+          if (rustCover) {
+            setBoundedCache(this.clientCoverCache, clean, rustCover);
+            if (cleanGame && cleanGame !== clean) setBoundedCache(this.clientCoverCache, cleanGame, rustCover);
+            applyCover(rustCover);
+          }
+        } catch {}
+      }
+    });
   }
 
 GameLinkerApp.prototype.preloadCoversCache = async function() {
-    const populateMapFromCacheObj = (targetMap, cacheObj) => {
+    const populateMapFromCacheObj = (targetMap, cacheObj, maxEntries = 3000) => {
       if (!targetMap || !cacheObj) return;
       for (const [k, v] of Object.entries(cacheObj)) {
+        if (targetMap.size >= maxEntries) break;
         const url = typeof v === 'string' ? v : (v && v.url ? v.url : '');
         if (!url) continue;
         const rawKey = k.toLowerCase().trim();
-        const cleanKey = this.cleanGameTitle ? this.cleanGameTitle(k).toLowerCase().trim() : rawKey;
-        const canonKey = this.canonicalGameTitle ? this.canonicalGameTitle(k).toLowerCase().trim() : cleanKey;
         if (rawKey) targetMap.set(rawKey, url);
-        if (cleanKey) targetMap.set(cleanKey, url);
-        if (canonKey) targetMap.set(canonKey, url);
+        const cleanKey = this.cleanGameTitle ? this.cleanGameTitle(k).toLowerCase().trim() : rawKey;
+        if (cleanKey && cleanKey !== rawKey) targetMap.set(cleanKey, url);
+        const canonKey = this.canonicalGameTitle ? this.canonicalGameTitle(k).toLowerCase().trim() : cleanKey;
+        if (canonKey && canonKey !== cleanKey && canonKey !== rawKey) targetMap.set(canonKey, url);
       }
     };
 

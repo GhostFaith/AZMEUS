@@ -161,7 +161,8 @@ GameLinkerApp.prototype.renderGridView = function(items) {
       const rawTitle = (game.title || '').toLowerCase().trim();
       const heroCached = game.bannerUrl || this.clientHeroCache.get(cleanTitle) || this.clientHeroCache.get(rawTitle);
       const portraitCached = game.coverUrl || this.clientCoverCache.get(cleanTitle) || this.clientCoverCache.get(rawTitle);
-      const isV2 = !document.body.getAttribute('data-theme') || document.body.getAttribute('data-theme') === 'azmeus-v2';
+      const tAttr = document.body.getAttribute('data-theme');
+      const isV2 = !tAttr || tAttr === 'azmeus-v2' || tAttr === 'azmeus-default';
       // Penpot 02 · Catalogue (Grid 2:3) prefers portrait SteamGridDB 2:3 poster
       const cachedCover = portraitCached || heroCached;
       const hasPreloadedCover = !!cachedCover;
@@ -188,7 +189,7 @@ GameLinkerApp.prototype.renderGridView = function(items) {
               <div class="card-cover-placeholder">
                 <span class="placeholder-mono-label">${this.escapeHtml((game.title || '').toUpperCase().slice(0, 22))}</span>
               </div>
-              <img class="card-cover-img ${hasPreloadedCover ? 'loaded' : ''}" ${hasPreloadedCover ? `src="${this.escapeHtml(cachedCover)}" data-loaded="true"` : ''} alt="${this.escapeHtml(game.title)}" loading="lazy" onload="this.classList.add('loaded'); this.dataset.loaded='true';" onerror="this.classList.remove('loaded'); delete this.dataset.loaded;">
+              <img class="card-cover-img ${hasPreloadedCover ? 'loaded' : ''}" ${hasPreloadedCover ? `src="${this.escapeHtml(cachedCover)}" data-loaded="true"` : ''} alt="${this.escapeHtml(game.title)}" loading="lazy" decoding="async" onload="this.classList.add('loaded'); this.dataset.loaded='true';" onerror="this.classList.remove('loaded'); delete this.dataset.loaded;">
               <div class="card-badges-overlay">
                 <span class="card-platform-badge ${this.escapeHtml(game.platform || 'pc')}">${this.escapeHtml(platLabel)}</span>
                 ${isInstalled ? `<span class="card-installed-pill">${isEn ? 'READY' : 'PRONTO'}</span>` : (hltbBadge || (inLibrary ? `<span class="card-installed-pill" style="background: var(--bg-purple-tint); color: var(--accent-purple);">${isEn ? 'IN LIBRARY' : 'NA BIBLIOTECA'}</span>` : ''))}
@@ -219,7 +220,7 @@ GameLinkerApp.prototype.renderGridView = function(items) {
             <div class="card-cover-placeholder">
               <span>${azIcon('gamepad', 24)}</span>
             </div>
-            <img class="card-cover-img ${hasPreloadedCover ? 'loaded' : ''}" ${hasPreloadedCover ? `src="${this.escapeHtml(cachedCover)}" data-loaded="true"` : ''} alt="${this.escapeHtml(game.title)}" loading="lazy" onload="this.classList.add('loaded'); this.dataset.loaded='true';" onerror="this.classList.remove('loaded'); delete this.dataset.loaded;">
+            <img class="card-cover-img ${hasPreloadedCover ? 'loaded' : ''}" ${hasPreloadedCover ? `src="${this.escapeHtml(cachedCover)}" data-loaded="true"` : ''} alt="${this.escapeHtml(game.title)}" loading="lazy" decoding="async" onload="this.classList.add('loaded'); this.dataset.loaded='true';" onerror="this.classList.remove('loaded'); delete this.dataset.loaded;">
           </div>
 
           <div class="card-content-body">
@@ -290,6 +291,7 @@ GameLinkerApp.prototype.renderGridView = function(items) {
 
     // Conectar observador de capas para carregar conforme aparecem na tela
     if (this.coverObserver) {
+      this.coverObserver.disconnect();
       this.dom.container.querySelectorAll('.card-cover-wrap').forEach(wrap => {
         this.coverObserver.observe(wrap);
       });
@@ -365,7 +367,7 @@ GameLinkerApp.prototype.renderListView = function(items) {
               <div class="card-cover-placeholder">
                 <span>${azIcon('gamepad', 20)}</span>
               </div>
-              <img class="card-cover-img ${hasPreloadedCover ? 'loaded' : ''}" ${hasPreloadedCover ? `src="${this.escapeHtml(cachedCover)}" data-loaded="true"` : ''} alt="${this.escapeHtml(game.title)}" loading="lazy" onload="this.classList.add('loaded'); this.dataset.loaded='true';" onerror="this.classList.remove('loaded'); delete this.dataset.loaded;">
+              <img class="card-cover-img ${hasPreloadedCover ? 'loaded' : ''}" ${hasPreloadedCover ? `src="${this.escapeHtml(cachedCover)}" data-loaded="true"` : ''} alt="${this.escapeHtml(game.title)}" loading="lazy" decoding="async" onload="this.classList.add('loaded'); this.dataset.loaded='true';" onerror="this.classList.remove('loaded'); delete this.dataset.loaded;">
             </div>
           </td>
           <td class="col-title" style="vertical-align: middle;">

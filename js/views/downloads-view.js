@@ -65,16 +65,20 @@ GameLinkerApp.prototype.updateLiveNetworkMetrics = function(pushSample = false) 
   };
 
 GameLinkerApp.prototype.startGlobalLiveSpeedLoop = function() {
-    if (this._liveSpeedTimer) clearInterval(this._liveSpeedTimer);
-    this._liveSpeedTimer = setInterval(() => {
+    if (this._liveSpeedTimer) clearTimeout(this._liveSpeedTimer);
+    const tick = () => {
       const hasActive = (this.downloads || []).some(d => d.status === 'downloading' || d.status === 'queued' || d.status === 'connecting') ||
                         (this.torrentTasks || []).some(t => t.status === 'downloading' || t.status === 'queued' || t.status === 'connecting');
       const isViewVisible = this.currentView === 'downloads' || !document.getElementById('downloads-modal')?.classList.contains('hidden');
       const hasNonZeroHistory = Array.isArray(this._speedHistory) && this._speedHistory[this._speedHistory.length - 1] > 0;
       if (hasActive || isViewVisible || hasNonZeroHistory) {
         this.updateLiveNetworkMetrics(true);
+        this._liveSpeedTimer = setTimeout(tick, 1000);
+      } else {
+        this._liveSpeedTimer = setTimeout(tick, 8000);
       }
-    }, 1000);
+    };
+    this._liveSpeedTimer = setTimeout(tick, 1000);
   };
 
 GameLinkerApp.prototype.renderDownloadsView = function(targetContainer) {

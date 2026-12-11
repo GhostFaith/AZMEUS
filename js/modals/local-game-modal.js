@@ -118,9 +118,8 @@ GameLinkerApp.prototype.pickFile = async function(title = 'Select executable or 
     }
 
     try {
-      const apiBase = (window.location && window.location.port === '3000') ? '' : 'http://localhost:3000';
-      const url = `${apiBase}/api/dialog/pick-file?title=${encodeURIComponent(title)}${filter ? `&filter=${encodeURIComponent(filter)}` : ''}`;
-      const resp = await fetch(url);
+      const url = `/api/dialog/pick-file?title=${encodeURIComponent(title)}${filter ? `&filter=${encodeURIComponent(filter)}` : ''}`;
+      const resp = await apiFetch(url);
       if (resp.ok) {
         const json = await resp.json();
         if (json.success && json.path && !json.canceled) {
@@ -170,8 +169,7 @@ GameLinkerApp.prototype.pickFolder = async function(title = 'Select folder') {
     }
 
     try {
-      const apiBase = (window.location && window.location.port === '3000') ? '' : 'http://localhost:3000';
-      const resp = await fetch(`${apiBase}/api/dialog/pick-folder?title=${encodeURIComponent(title)}`);
+      const resp = await apiFetch(`/api/dialog/pick-folder?title=${encodeURIComponent(title)}`);
       if (resp.ok) {
         const json = await resp.json();
         if (json.success && json.path && !json.canceled) {

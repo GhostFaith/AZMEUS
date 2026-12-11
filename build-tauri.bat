@@ -7,6 +7,16 @@ echo ===================================================
 :: Kill previous instance if running
 taskkill /f /im AZMEUS.exe >nul 2>nul
 
+:: Compile JS bundle and prepare isolated dist/ before Cargo build
+pushd "%~dp0"
+node scripts/build-js.js
+popd
+if %errorlevel% neq 0 (
+    echo [ERROR] Frontend build-js.js failed.
+    if "%~1"=="" pause
+    exit /b 1
+)
+
 :: Ensure MinGW and Cargo toolchain are on PATH
 if exist "%LOCALAPPDATA%\Microsoft\WinGet\Packages\BrechtSanders.WinLibs.POSIX.UCRT_Microsoft.Winget.Source_8wekyb3d8bbwe\mingw64\bin" (
     set "PATH=%LOCALAPPDATA%\Microsoft\WinGet\Packages\BrechtSanders.WinLibs.POSIX.UCRT_Microsoft.Winget.Source_8wekyb3d8bbwe\mingw64\bin;%PATH%"
@@ -20,7 +30,7 @@ subst X: /d >nul 2>nul
 subst X: "%~dp0." >nul 2>nul
 
 cd /d X:\src-tauri
-cargo build --release
+cargo build --release --features tauri/custom-protocol
 
 if %errorlevel% equ 0 (
     echo.

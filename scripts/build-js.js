@@ -57,6 +57,21 @@ let bundleContent = `/**
  * Generated at: ${new Date().toISOString()}
  */\n\n`;
 
+// TypeScript IPC layer: type-check, then bundle (IIFE) ahead of legacy modules
+try {
+  execSync('node ./node_modules/typescript/bin/tsc --noEmit -p tsconfig.json', { cwd: rootDir, stdio: 'inherit' });
+  console.log('[Validation] tsc --noEmit passed.');
+} catch (e) {
+  console.error('[TypeScript Failed]');
+  process.exit(1);
+}
+const esbuild = require('esbuild');
+const tsBundle = esbuild.buildSync({
+  entryPoints: [path.join(rootDir, 'src', 'main.ts')],
+  bundle: true, format: 'iife', target: 'es2022', minify: true, write: false,
+}).outputFiles[0].text;
+bundleContent += `// Module: src/main.ts (TypeScript IPC bridge)\n${tsBundle}\n\n`;
+
 for (const relPath of buildOrder) {
   const filePath = path.join(jsDir, relPath);
   if (!fs.existsSync(filePath)) {
@@ -94,7 +109,7 @@ const distDir = path.join(rootDir, 'dist');
 fs.rmSync(distDir, { recursive: true, force: true });
 fs.mkdirSync(distDir, { recursive: true });
 
-for (const file of ['index.html', 'app.js', 'style.css']) {
+for (const file of ['index.html', 'app.js', 'style.css', 'rt_ps.json']) {
   const src = path.join(rootDir, file);
   if (fs.existsSync(src)) {
     fs.copyFileSync(src, path.join(distDir, file));

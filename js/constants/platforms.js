@@ -3,20 +3,15 @@
  * Suporte a Capas Online (SteamGridDB / Steam Store), Multi-Mirrors e Fontes
  */
 
-const API_BASE = (typeof window !== 'undefined' && window.location.port === '3000') ? '' : 'http://localhost:3000';
-function apiFetch(endpoint, options = {}) {
-  const url = endpoint.startsWith('http') ? endpoint : `${API_BASE}${endpoint}`;
-  const opts = options ? { ...options } : {};
-  const timeoutMs = opts.timeoutMs !== undefined ? opts.timeoutMs : 15000;
-  delete opts.timeoutMs;
-
-  if (!opts.signal && timeoutMs > 0 && typeof AbortController !== 'undefined') {
-    const controller = new AbortController();
-    const timer = setTimeout(() => controller.abort(new Error(`Timeout (${timeoutMs}ms): ${endpoint}`)), timeoutMs);
-    opts.signal = controller.signal;
-    return fetch(url, opts).finally(() => clearTimeout(timer));
+const API_BASE = '';
+/** Routes all internal API calls to native Tauri IPC commands (no HTTP server). */
+async function apiFetch(endpoint, options = {}) {
+  if (typeof endpoint === 'string' && /^https?:\/\//i.test(endpoint)) {
+    const opts = { ...(options || {}) }; delete opts.timeoutMs; delete opts.startupRetries;
+    return fetch(endpoint, opts);
   }
-  return fetch(url, opts);
+  if (typeof window.__azmeusIpcFetch !== 'function') throw new Error('AZMEUS IPC bridge not loaded');
+  return window.__azmeusIpcFetch(endpoint, options || {});
 }
 
 const PLATFORM_CONFIG = {

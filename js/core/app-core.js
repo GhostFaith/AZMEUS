@@ -233,9 +233,9 @@ GameLinkerApp.prototype.init = async function() {
         this.preloadCoversCache(),
         this.loadLibrary(),
         this.loadConfig(),
-        this.loadSourcesList()
+        this.loadSourcesList(),
+        this.loadData().catch(err => console.warn('[Boot] loadData warning:', err))
       ]);
-      await this.loadData().catch(err => console.warn('[Boot] loadData warning:', err));
       this.renderSidebarLibraryList?.();
       this.refreshDiskSpaceWidget?.();
       if (this.clientCoverCache.size === 0 && this.clientHeroCache.size === 0 && this.clientLogoCache.size === 0) {
@@ -2285,6 +2285,7 @@ GameLinkerApp.prototype.launchGame = async function(installationId) {
 
     const notifyLaunchSuccess = () => {
       this.startAchievementMonitor(inst);
+      this.startRunningSessionsMonitor?.();
       apiFetch('/api/discord/presence', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -2381,14 +2382,17 @@ GameLinkerApp.prototype.killGame = async function(installationId) {
   };
 
   GameLinkerApp.prototype.startAchievementMonitor = function(inst) {
-    this.stopAchievementMonitor();
+    this.stopAchievementMonitor(false);
     if (!inst) return;
 
     const poll = async () => {
       try {
         const q = new URLSearchParams({
+          title: inst.title || '',
           appId: inst.steam_appid || inst.appId || '',
-          workingDir: inst.working_dir || ''
+          executablePath: inst.executable_path || '',
+          workingDir: inst.working_dir || '',
+          platform: inst.platform || ''
         });
         const res = await apiFetch(`/api/game-achievements/check-recent?${q.toString()}`);
         if (res.ok) {
@@ -2497,7 +2501,7 @@ GameLinkerApp.prototype.killGame = async function(installationId) {
       const accRes = await apiFetch('/api/cloud/accounts', { timeoutMs: 3000 });
       if (!accRes.ok) return;
       const accData = await accRes.json();
-      if (accData.settings?.autoSyncOnExit === false || !Array.isArray(accData.accounts) || accData.accounts.length === 0) return;
+      if (accData.settings?.checkBeforeLaunch === false || !Array.isArray(accData.accounts) || accData.accounts.length === 0) return;
 
       let savePath = '';
       try {
@@ -2575,11 +2579,12 @@ GameLinkerApp.prototype.killGame = async function(installationId) {
     } catch {}
   };
 
-  GameLinkerApp.prototype.stopAchievementMonitor = async function() {
+  GameLinkerApp.prototype.stopAchievementMonitor = async function(runFinalScan = true) {
     if (this.achievementPollInterval) {
       clearInterval(this.achievementPollInterval);
       this.achievementPollInterval = null;
     }
+    if (!runFinalScan) return;
     try {
       const res = await apiFetch('/api/game-achievements/scan', { method: 'POST' });
       const data = await res.json();
@@ -2605,6 +2610,7 @@ GameLinkerApp.prototype.openFolder = async function(path) {
   }
 
 GameLinkerApp.prototype.startRunningSessionsMonitor = function() {
+    if (this._runningMonitorTimer) clearTimeout(this._runningMonitorTimer);
     if (this._runningMonitorInterval) clearInterval(this._runningMonitorInterval);
     if (!this.runningSessions) this.runningSessions = new Map();
 
@@ -2674,8 +2680,20 @@ GameLinkerApp.prototype.startRunningSessionsMonitor = function() {
       } catch (err) {}
     };
 
-    this._runningMonitorInterval = setInterval(checkStatus, 2500);
-    checkStatus();
+    const scheduleNext = () => {
+      const hasActive = (this.runningSessions && this.runningSessions.size > 0);
+      if (!hasActive && !this.activeModalGame) {
+        this._runningMonitorTimer = null;
+        return; // Dorme sem polling quando não há jogos em execução; reativa ao lançar jogo
+      }
+      const delay = hasActive ? 2500 : 12000;
+      this._runningMonitorTimer = setTimeout(async () => {
+        await checkStatus();
+        scheduleNext();
+      }, delay);
+    };
+
+    checkStatus().then(() => scheduleNext());
   }
 
 GameLinkerApp.prototype.refreshDiskSpaceWidget = async function() {
@@ -2699,7 +2717,7 @@ GameLinkerApp.prototype.refreshDiskSpaceWidget = async function() {
   }
 
 GameLinkerApp.prototype.applyTheme = function(themeName) {
-    const allowed = new Set(['azmeus-v2', 'first-design', 'obsidian', 'neon-violet']);
+    const allowed = new Set(['azmeus-v2', 'azmeus-default', 'first-design', 'obsidian', 'neon-violet']);
     // Migrate legacy 'oled' default to the new principal design ('azmeus-v2')
     const normalized = themeName === 'oled' ? 'azmeus-v2' : themeName;
     const chosen = allowed.has(normalized) ? normalized : 'azmeus-v2';

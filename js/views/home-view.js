@@ -73,13 +73,7 @@ GameLinkerApp.prototype.renderHomeView = function() {
 
         const ts = g.timestamp || 0;
         if (ts > 0) {
-          if (recentCandidates.length < 64) {
-            recentCandidates.push(g);
-          } else if (ts > (recentCandidates[recentCandidates.length - 1].timestamp || 0)) {
-            recentCandidates.push(g);
-            recentCandidates.sort((a, b) => (b.timestamp || 0) - (a.timestamp || 0));
-            recentCandidates.length = 64;
-          }
+          recentCandidates.push(g);
         }
       }
 
@@ -327,7 +321,7 @@ GameLinkerApp.prototype.renderHomeInstalledCard = function(inst) {
             <div class="card-cover-placeholder">
               <span class="placeholder-mono-label">92:43 HERO</span>
             </div>
-            <img ${hasPreloadedCover ? `src="${this.escapeHtml(cachedCover)}" data-loaded="true"` : ''} alt="${this.escapeHtml(inst.title || '')}" class="card-cover-img ${hasPreloadedCover ? 'loaded' : ''}" loading="lazy" onload="this.classList.add('loaded'); this.dataset.loaded='true';" onerror="this.classList.remove('loaded'); delete this.dataset.loaded;">
+            <img ${hasPreloadedCover ? `src="${this.escapeHtml(cachedCover)}" data-loaded="true"` : ''} alt="${this.escapeHtml(inst.title || '')}" class="card-cover-img ${hasPreloadedCover ? 'loaded' : ''}" loading="lazy" decoding="async" onload="this.classList.add('loaded'); this.dataset.loaded='true';" onerror="this.classList.remove('loaded'); delete this.dataset.loaded;">
           </div>
           <div class="card-content">
             <div class="card-info-main">
@@ -361,7 +355,7 @@ GameLinkerApp.prototype.renderHomeInstalledCard = function(inst) {
           <div class="card-cover-placeholder">
             <span class="placeholder-mono-label">${this.escapeHtml((inst.title || '').toUpperCase().slice(0, 22))}</span>
           </div>
-          <img ${hasPreloadedCover ? `src="${this.escapeHtml(cachedCover)}" data-loaded="true"` : ''} alt="${this.escapeHtml(inst.title || '')}" class="card-cover-img ${hasPreloadedCover ? 'loaded' : ''}" loading="lazy" onload="this.classList.add('loaded'); this.dataset.loaded='true';" onerror="this.classList.remove('loaded'); delete this.dataset.loaded;">
+          <img ${hasPreloadedCover ? `src="${this.escapeHtml(cachedCover)}" data-loaded="true"` : ''} alt="${this.escapeHtml(inst.title || '')}" class="card-cover-img ${hasPreloadedCover ? 'loaded' : ''}" loading="lazy" decoding="async" onload="this.classList.add('loaded'); this.dataset.loaded='true';" onerror="this.classList.remove('loaded'); delete this.dataset.loaded;">
           <div class="card-badges-overlay">
             <span class="card-platform-badge ${this.escapeHtml(inst.platform || 'pc')}">${this.escapeHtml(plat)}</span>
             <span class="card-installed-pill">${isRunning ? (isEn ? 'RUNNING' : 'ATIVO') : (isEn ? 'INSTALLED' : 'INSTALADO')}</span>
@@ -403,7 +397,8 @@ GameLinkerApp.prototype.renderHomeCard = function(game) {
     const rawTitle = (game.title || '').toLowerCase().trim();
     const heroCached = game.bannerUrl || this.clientHeroCache.get(cleanTitle) || this.clientHeroCache.get(rawTitle);
     const portraitCached = game.coverUrl || this.clientCoverCache.get(cleanTitle) || this.clientCoverCache.get(rawTitle);
-    const isV2 = !document.body.getAttribute('data-theme') || document.body.getAttribute('data-theme') === 'azmeus-v2';
+    const tAttr = document.body.getAttribute('data-theme');
+    const isV2 = !tAttr || tAttr === 'azmeus-v2' || tAttr === 'azmeus-default';
     // Penpot spec: Grid = 2:3 portrait cover, Compact List = 92:43 horizontal hero cover
     const cachedCover = this.viewMode === 'list'
       ? (heroCached || portraitCached)
@@ -431,7 +426,7 @@ GameLinkerApp.prototype.renderHomeCard = function(game) {
             <div class="card-cover-placeholder">
               <span class="placeholder-mono-label">${this.escapeHtml((game.title || '').toUpperCase().slice(0, 22))}</span>
             </div>
-            <img ${hasPreloadedCover ? `src="${this.escapeHtml(cachedCover)}" data-loaded="true"` : ''} alt="${this.escapeHtml(game.title)}" class="card-cover-img ${hasPreloadedCover ? 'loaded' : ''}" loading="lazy" onload="this.classList.add('loaded'); this.dataset.loaded='true';" onerror="this.classList.remove('loaded'); delete this.dataset.loaded;">
+            <img ${hasPreloadedCover ? `src="${this.escapeHtml(cachedCover)}" data-loaded="true"` : ''} alt="${this.escapeHtml(game.title)}" class="card-cover-img ${hasPreloadedCover ? 'loaded' : ''}" loading="lazy" decoding="async" onload="this.classList.add('loaded'); this.dataset.loaded='true';" onerror="this.classList.remove('loaded'); delete this.dataset.loaded;">
             <div class="card-badges-overlay">
               <span class="card-platform-badge ${this.escapeHtml(game.platform || 'pc')}">${this.escapeHtml(shortPlatform)}</span>
               ${isInstalled ? `<span class="card-installed-pill">${isEn ? 'READY' : 'PRONTO'}</span>` : ''}
@@ -488,7 +483,7 @@ GameLinkerApp.prototype.renderHomeCard = function(game) {
           <div class="card-cover-placeholder">
             <div class="placeholder-icon">${azIcon('gamepad', 26)}</div>
           </div>
-          <img ${hasPreloadedCover ? `src="${this.escapeHtml(cachedCover)}" data-loaded="true"` : ''} alt="${this.escapeHtml(game.title)}" class="card-cover-img ${hasPreloadedCover ? 'loaded' : ''}" loading="lazy" onload="this.classList.add('loaded'); this.dataset.loaded='true';" onerror="this.classList.remove('loaded'); delete this.dataset.loaded;">
+          <img ${hasPreloadedCover ? `src="${this.escapeHtml(cachedCover)}" data-loaded="true"` : ''} alt="${this.escapeHtml(game.title)}" class="card-cover-img ${hasPreloadedCover ? 'loaded' : ''}" loading="lazy" decoding="async" onload="this.classList.add('loaded'); this.dataset.loaded='true';" onerror="this.classList.remove('loaded'); delete this.dataset.loaded;">
           <div class="card-badges-overlay">
             <span class="card-platform-badge ${game.platform}">
               <span>${this.escapeHtml(shortPlatform)}</span>

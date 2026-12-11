@@ -84,7 +84,7 @@ GameLinkerApp.prototype.startDirectDownloadPolling = function() {
     const scheduleNext = () => {
       const hasActive = (this.downloads || []).some(d => d.status === 'downloading' || d.status === 'queued' || d.status === 'connecting' || d.status === 'paused');
       const isViewVisible = this.currentView === 'downloads' || !document.getElementById('downloads-modal')?.classList.contains('hidden');
-      const delay = (hasActive || isViewVisible) ? 1000 : (document.hidden ? 15000 : 3000);
+      const delay = (hasActive || isViewVisible) ? 1000 : (document.hidden ? 30000 : 20000);
       this.directDownloadPollTimer = setTimeout(async () => {
         if (!document.hidden || hasActive || isViewVisible) {
           await this.pollDirectDownloads();
@@ -294,7 +294,7 @@ GameLinkerApp.prototype.startTorrentPolling = function() {
     const scheduleNext = () => {
       const hasActive = (this.torrentTasks || []).some(t => t.status === 'downloading' || t.status === 'seeding' || t.status === 'queued' || t.status === 'paused' || t.status === 'connecting');
       const isViewVisible = this.currentView === 'downloads' || !document.getElementById('downloads-modal')?.classList.contains('hidden');
-      const delay = (hasActive || isViewVisible) ? 1000 : (document.hidden ? 15000 : 3000);
+      const delay = (hasActive || isViewVisible) ? 1000 : (document.hidden ? 30000 : 20000);
       this.torrentPollTimer = setTimeout(async () => {
         if (!document.hidden || hasActive || isViewVisible) {
           await this.pollTorrents();

@@ -162,12 +162,30 @@ GameLinkerApp.prototype.initBigPicture = function() {
         if (e.key === 'Escape') {
           e.preventDefault();
           this.closeOSK();
+        } else if (e.key === 'ArrowUp') {
+          e.preventDefault();
+          this.navigateOSK('up');
+        } else if (e.key === 'ArrowDown') {
+          e.preventDefault();
+          this.navigateOSK('down');
+        } else if (e.key === 'ArrowLeft') {
+          e.preventDefault();
+          this.navigateOSK('left');
+        } else if (e.key === 'ArrowRight') {
+          e.preventDefault();
+          this.navigateOSK('right');
+        } else if (e.key === 'Enter') {
+          e.preventDefault();
+          this.pressCurrentOSKKey();
+        } else if (e.key === 'Backspace') {
+          e.preventDefault();
+          this.handleOSKKeyInput('backspace');
         }
         return;
       }
 
       const ae = document.activeElement;
-      const isTyping = ae && (ae.tagName === 'INPUT' || ae.tagName === 'TEXTAREA');
+      const isTyping = ae && (ae.tagName === 'INPUT' || ae.tagName === 'TEXTAREA' || ae.tagName === 'SELECT');
 
       if (e.key === 'Escape' || (e.key === 'Backspace' && !isTyping)) {
         e.preventDefault();
@@ -177,6 +195,7 @@ GameLinkerApp.prototype.initBigPicture = function() {
           this.backBigPictureZone();
         }
       } else if (!isTyping && !this.isAnyModalOpenInBigPicture()) {
+        const lowerKey = (e.key || '').toLowerCase();
         if (e.key === 'ArrowLeft') {
           e.preventDefault();
           this.navigateBigPictureZone('left');
@@ -192,13 +211,13 @@ GameLinkerApp.prototype.initBigPicture = function() {
         } else if (e.key === 'Enter' || e.key === ' ') {
           e.preventDefault();
           this.activateBigPictureFocusedElement();
-        } else if (e.key === 'KeyF' || e.key === 'f') {
+        } else if (lowerKey === 'f') {
           e.preventDefault();
           this.toggleFavoriteBigPictureFocusedGame();
-        } else if (e.key === 'KeyI' || e.key === 'i') {
+        } else if (lowerKey === 'i') {
           e.preventDefault();
           this.openModalForBigPictureFocusedGame();
-        } else if (e.key === 'KeyY' || e.key === 'y') {
+        } else if (lowerKey === 'y') {
           e.preventDefault();
           this.openOSK();
         }
@@ -216,15 +235,14 @@ GameLinkerApp.prototype.initBigPicture = function() {
       }, 90);
     });
 
-    // Relógio do Big Picture (só atualiza quando ativo para zero overhead em segundo plano)
-    const updateBpClock = () => {
+    // Relógio do Big Picture (iniciado apenas ao entrar no Big Picture para zero overhead em segundo plano)
+    this._updateBpClock = () => {
       if (!this.bigPictureActive) return;
       const clockEl = document.getElementById('bp-clock');
       if (clockEl) {
         clockEl.textContent = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
       }
     };
-    setInterval(updateBpClock, 15000);
   }
 
 GameLinkerApp.prototype.setFullscreen = async function(enable) {
@@ -254,6 +272,9 @@ GameLinkerApp.prototype.openBigPicture = async function(category = 'home') {
     if (!overlay) return;
 
     this.bigPictureActive = true;
+    this._updateBpClock?.();
+    if (this._bpClockInterval) clearInterval(this._bpClockInterval);
+    this._bpClockInterval = setInterval(() => this._updateBpClock?.(), 15000);
 
     // 1. Ativa Fullscreen Nativo
     await this.setFullscreen(true);
@@ -376,6 +397,10 @@ GameLinkerApp.prototype.recenterVisibleBigPictureTracks = function() {
   }
 
 GameLinkerApp.prototype.closeBigPicture = async function() {
+    if (this._bpClockInterval) {
+      clearInterval(this._bpClockInterval);
+      this._bpClockInterval = null;
+    }
     this.closeOSK();
     this.closeAllBigPictureModals();
     await this.setFullscreen(false);
@@ -488,14 +513,17 @@ GameLinkerApp.prototype.filterBigPictureCategory = function(cat) {
       list = this.applyBigPictureFilters((this.allGames || []).filter(g => this.favorites && this.favorites.has(g.id))).slice(0, 40);
     } else if (cat === 'recent') {
       const libSorted = (this.library || []).slice().sort((a, b) => (b.last_played_at ? new Date(b.last_played_at).getTime() : 0) - (a.last_played_at ? new Date(a.last_played_at).getTime() : 0));
-      list = libSorted.map(inst => this.getGameById(inst.game_id) || { id: inst.game_id || inst.id, title: inst.title, platform: inst.platform || 'pc', coverUrl: inst.cover_url, bannerUrl: inst.banner_url, rating: 5.0, genre: 'Recent', year: 2024 }).slice(0, 30);
+      list = this.applyBigPictureFilters(libSorted.map(inst => this.getGameById(inst.game_id) || { id: inst.game_id || inst.id, title: inst.title, platform: inst.platform || 'pc', coverUrl: inst.cover_url, bannerUrl: inst.banner_url, rating: 5.0, genre: 'Recent', year: 2024 })).slice(0, 30);
     } else if (cat === 'all') {
       list = this.applyBigPictureFilters(this.allGames || [], 60);
     } else if (cat === 'downloads') {
       const isEn = this.currentLang === 'en-US';
       const torrents = (this.torrentTasks || []).map(t => {
         const full = t.game_id ? this.getGameById(t.game_id) : null;
-        return full || {
+        if (full) {
+          return { ...full, isDownloadItem: true, downloadType: 'torrent', taskData: t };
+        }
+        return {
           id: t.id || t.infoHash,
           title: t.title || 'Download Torrent',
           platform: 'pc',
@@ -511,7 +539,10 @@ GameLinkerApp.prototype.filterBigPictureCategory = function(cat) {
       });
       const directs = (this.downloads || []).map(d => {
         const full = d.game_id ? this.getGameById(d.game_id) : null;
-        return full || {
+        if (full) {
+          return { ...full, isDownloadItem: true, downloadType: 'direct', taskData: d };
+        }
+        return {
           id: d.id,
           title: d.title || d.file_name || 'Download Direto',
           platform: 'pc',
@@ -542,7 +573,7 @@ GameLinkerApp.prototype.filterBigPictureCategory = function(cat) {
         }];
       }
     } else {
-      // Hot: Populares + Biblioteca combinados
+      // Fallback: Populares + Biblioteca combinados
       const hot = this.applyBigPictureFilters(this.allGames || [], 30);
       const lib = (this.library || []).slice(0, 6).map(inst => this.getGameById(inst.game_id)).filter(Boolean);
       const combined = [...lib, ...hot];
@@ -554,8 +585,26 @@ GameLinkerApp.prototype.filterBigPictureCategory = function(cat) {
       });
     }
 
-    if (list.length === 0 && cat !== 'downloads' && this.allGames && this.allGames.length > 0 && this.bpFilterPlatform === 'all' && this.bpFilterType === 'all') {
-      list = this.allGames.slice(0, 24);
+    if (list.length === 0 && cat !== 'downloads') {
+      const isEn = this.currentLang === 'en-US';
+      const emptyLabels = {
+        library: isEn ? ['No Installed Games', 'Add or install games to see them in your Library.'] : ['Sem Jogos na Biblioteca', 'Adicione ou instale jogos para os ver na Biblioteca.'],
+        favorites: isEn ? ['No Favorite Games', 'Press X on any game to mark it as a favorite.'] : ['Sem Favoritos', 'Prima X em qualquer jogo para o adicionar aos favoritos.'],
+        recent: isEn ? ['No Recently Played Games', 'Launch a game from your library to track recent sessions.'] : ['Sem Jogos Recentes', 'Inicie um jogo da sua biblioteca para registar sessões recentes.'],
+        recomp: isEn ? ['No Recomp Games Found', 'Enable the RecompLauncher Hub source or adjust filters.'] : ['Sem Jogos Recomp', 'Ative a fonte RecompLauncher Hub ou ajuste os filtros.']
+      };
+      const [emptyTitle, emptyDesc] = emptyLabels[cat] || (isEn ? ['No Results', 'No games match your current filters.'] : ['Sem Resultados', 'Nenhum jogo corresponde aos filtros atuais.']);
+      list = [{
+        id: `bp_empty_${cat}`,
+        title: emptyTitle,
+        platform: 'pc',
+        coverUrl: 'icons/icon.png',
+        rating: 5.0,
+        genre: isEn ? 'Empty' : 'Vazio',
+        year: 2025,
+        description: emptyDesc,
+        isEmptyState: true
+      }];
     }
 
     this.bigPictureGames = list;
@@ -766,7 +815,7 @@ GameLinkerApp.prototype.clearBigPictureSearch = function(refilter = true) {
     if (oskPreview) oskPreview.textContent = this.currentLang === 'en-US' ? 'Type to search catalog...' : 'Digite para pesquisar no catálogo...';
 
     if (refilter) {
-      this.filterBigPictureCategory(this.bigPictureCategory || 'hot');
+      this.filterBigPictureCategory(this.bigPictureCategory || 'home');
     }
   }
 
@@ -841,8 +890,13 @@ GameLinkerApp.prototype.closeOSK = function() {
     overlay.classList.add('hidden');
     document.querySelectorAll('.bp-osk-key.focused').forEach(k => k.classList.remove('focused', 'gamepad-focused'));
 
-    // Foco de volta ao carrossel
-    this.focusBigPictureGame(this.bigPictureIndex || 0);
+    // Foco de volta à zona ativa do Big Picture
+    if (this.bpFocusZone === 'shelf-my' && this.bpHomeMyGames?.length > 0) {
+      this.focusBigPictureHomeCard('my', this.bpHomeMyIndex || 0);
+    } else {
+      this.bpFocusZone = 'cards';
+      this.focusBigPictureGame(this.bigPictureIndex || 0);
+    }
   }
 
 GameLinkerApp.prototype.updateOSKFocus = function() {
@@ -1133,9 +1187,12 @@ GameLinkerApp.prototype.updateBigPictureSpotlight = function(game) {
       const achTrack = document.getElementById('bp-spot-ach-track');
       const achFill = document.getElementById('bp-spot-ach-fill');
       if (achTrack && achFill) {
-        if (isInstalled) {
+        const cleanTitle = this.cleanGameTitle ? this.cleanGameTitle(game.title || '').toLowerCase().trim() : (game.title || '').toLowerCase().trim();
+        const achInfo = this._achSummaryByTitle?.get(cleanTitle) || null;
+        if (isInstalled && achInfo && achInfo.totalCount > 0) {
+          const pct = Math.max(0, Math.min(100, Math.round((achInfo.unlockedCount / achInfo.totalCount) * 100)));
           achTrack.classList.remove('hidden');
-          achFill.style.width = '45%';
+          achFill.style.width = `${pct}%`;
         } else {
           achTrack.classList.add('hidden');
         }
@@ -1182,7 +1239,8 @@ GameLinkerApp.prototype.getBigPictureZoneElements = function(zone) {
 
 GameLinkerApp.prototype.getBigPictureZonesOrder = function() {
     const isHome = this.bigPictureCategory === 'home' && !this.bigPictureSearchQuery;
-    return isHome
+    const hasMyGames = Array.isArray(this.bpHomeMyGames) && this.bpHomeMyGames.length > 0;
+    return (isHome && hasMyGames)
       ? ['topbar', 'categories', 'filters', 'shelf-my', 'cards', 'actions']
       : ['topbar', 'categories', 'filters', 'cards', 'actions'];
   }
@@ -1341,6 +1399,8 @@ GameLinkerApp.prototype.toggleFavoriteBigPictureFocusedGame = function() {
     if (!game || game.isEmptyState) return;
     const isFav = this.toggleFavorite(game.id);
     const favIcon = document.getElementById('bp-spot-fav-icon');
-    if (favIcon) favIcon.innerHTML = `<svg width="16" height="16" viewBox="0 0 24 24" fill="${isFav ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="1.8"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>`;
+    if (favIcon) favIcon.innerHTML = isFav
+      ? '<svg width="15" height="15" viewBox="0 0 24 24" fill="var(--accent-cyan)" stroke="var(--accent-cyan)" stroke-width="2"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>'
+      : '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>';
     this.showToast(isFav ? `"${game.title}" adicionado aos favoritos!` : `"${game.title}" removido dos favoritos!`, 'info');
   }

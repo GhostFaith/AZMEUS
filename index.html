@@ -1173,9 +1173,9 @@
         <span class="crumb-separator">/</span>
         <span class="crumb-current" data-i18n="settingsTitle">Definições</span>
       </div>
-      <button type="button" class="btn btn-primary btn-sm" style="margin-left: auto;" onclick="document.getElementById('btn-save-settings')?.click()">
+      <button type="button" id="settings-topbar-save-btn" class="btn btn-primary btn-sm" style="margin-left: auto;" onclick="window.app?.saveSettingsFromForm?.()">
         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
-        <span data-i18n="btnSavePrefs">Save Preferences</span>
+        <span data-i18n="btnSavePreferences">Save Preferences</span>
       </button>
     </div>
     <div class="modal-dialog">
@@ -1376,6 +1376,7 @@
               <label for="cfg-theme" data-i18n="lblVisualTheme">Visual Theme:</label>
               <select id="cfg-theme" class="custom-select">
                 <option value="azmeus-v2" selected>AZMEUS Minimalist v2 — OLED Obsidian (Principal)</option>
+                <option value="azmeus-default">AZMEUS Default — Pure Black &amp; Purple (#000000)</option>
                 <option value="first-design">AZMEUS First design — Dark OLED Pure (#000000)</option>
                 <option value="obsidian">AZMEUS First design — Obsidian Cyber Slate (#090d16)</option>
                 <option value="neon-violet">AZMEUS First design — Neon Synthwave Violet (#0c0714)</option>
@@ -1391,6 +1392,7 @@
                 <span class="settings-mono-lbl">THEME PRESET</span>
                 <div class="settings-pill-group" id="cfg-theme-pills">
                   <button type="button" class="settings-pill-btn active" data-theme-val="azmeus-v2">AZMEUS v2 (Principal)</button>
+                  <button type="button" class="settings-pill-btn" data-theme-val="azmeus-default">AZMEUS Default</button>
                   <button type="button" class="settings-pill-btn" data-theme-val="first-design">AZMEUS First design</button>
                   <button type="button" class="settings-pill-btn" data-theme-val="obsidian">Obsidian Slate</button>
                   <button type="button" class="settings-pill-btn" data-theme-val="neon-violet">Neon Violet</button>

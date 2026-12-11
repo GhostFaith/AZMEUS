@@ -60,6 +60,9 @@ GameLinkerApp.prototype.startGamepadLoop = function() {
         const btnLB = gp.buttons[4]?.pressed; // Prev Tab
         const btnRB = gp.buttons[5]?.pressed; // Next Tab
 
+        // Short-circuit idle frames BEFORE querying DOM / getBoundingClientRect()
+        const hasInput = dUp || dDown || dLeft || dRight || btnA || btnB || btnX || btnY || btnLB || btnRB;
+        if (hasInput) {
         // SE O MODO BIG PICTURE ESTIVER ATIVO:
         if (this.bigPictureActive) {
           // 1. Navegação no Teclado Virtual (OSK):
@@ -95,7 +98,7 @@ GameLinkerApp.prototype.startGamepadLoop = function() {
 
           // 2. Navegação dentro de Páginas / Modais abertos no Big Picture:
           if (this.isAnyModalOpenInBigPicture && this.isAnyModalOpenInBigPicture()) {
-            const activeModal = document.querySelector('.modal-backdrop.in-bigpicture:not(.hidden), #sources-modal:not(.hidden), #recomp-setup-modal:not(.hidden), #cloudflare-challenge-modal:not(.hidden)');
+            const activeModal = document.querySelector('.modal-backdrop.in-bigpicture:not(.hidden), #sources-modal:not(.hidden), #recomp-setup-modal:not(.hidden), #cloudflare-challenge-modal:not(.hidden), #add-game-modal:not(.hidden), #scan-games-modal:not(.hidden)');
             if (activeModal) {
               const focusables = Array.from(activeModal.querySelectorAll(
                 '.btn-back, .btn, .tab-btn, .profile-tab-btn, .platform-tab, .btn-multi-dropdown, .modal-platform-group-header, .game-ach-filter-pill, .profile-ach-game-pill, .source-switch-toggle input, button:not([disabled]), .form-input, .custom-select, input[type="checkbox"], [tabindex="0"]'
@@ -173,11 +176,13 @@ GameLinkerApp.prototype.startGamepadLoop = function() {
             this.openOSK();
           } else if (btnLB || btnRB) {
             this._lastGamepadAction = now + 200;
-            const cats = ['home', 'hot', 'library', 'recomp', 'all', 'downloads'];
-            const curIdx = cats.indexOf(this.bigPictureCategory);
-            const nextIdx = btnRB ? (curIdx + 1) % cats.length : (curIdx - 1 + cats.length) % cats.length;
-            const targetBtn = document.querySelector(`.bp-cat-btn[data-cat="${cats[nextIdx]}"]`);
-            if (targetBtn) targetBtn.click();
+            const cats = Array.from(document.querySelectorAll('.bp-cat-btn')).map(b => b.dataset.cat).filter(Boolean);
+            if (cats.length > 0) {
+              const curIdx = Math.max(0, cats.indexOf(this.bigPictureCategory));
+              const nextIdx = btnRB ? (curIdx + 1) % cats.length : (curIdx - 1 + cats.length) % cats.length;
+              const targetBtn = document.querySelector(`.bp-cat-btn[data-cat="${cats[nextIdx]}"]`);
+              if (targetBtn) targetBtn.click();
+            }
           }
         } else {
           // NAVEGAÇÃO NORMAL DO LAUNCHER DESKTOP:
@@ -226,6 +231,7 @@ GameLinkerApp.prototype.startGamepadLoop = function() {
             const nextIdx = btnRB ? (curIdx + 1) % tabs.length : (curIdx - 1 + tabs.length) % tabs.length;
             this.switchView(tabs[nextIdx]);
           }
+        }
         }
       }
 

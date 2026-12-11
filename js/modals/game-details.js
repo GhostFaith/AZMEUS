@@ -199,10 +199,11 @@ GameLinkerApp.prototype.openModal = async function(id, explicitGame = null) {
     if (savesSection) {
       savesSection.classList.remove('hidden');
       const instForSaves = this.getGameInLibrary(game);
+      const effectiveSaveGameId = instForSaves?.id || game.id;
       const wd = instForSaves?.working_dir || '';
       const ep = instForSaves?.executable_path || '';
       this.activeModalSavePath = '';
-      apiFetch(`/api/saves/detect?title=${encodeURIComponent(game.title)}&gameId=${encodeURIComponent(game.id)}&workingDir=${encodeURIComponent(wd)}&exePath=${encodeURIComponent(ep)}`)
+      apiFetch(`/api/saves/detect?title=${encodeURIComponent(game.title)}&gameId=${encodeURIComponent(effectiveSaveGameId)}&workingDir=${encodeURIComponent(wd)}&exePath=${encodeURIComponent(ep)}`)
         .then(r => r.json())
         .then(data => {
           const pathEl = document.getElementById('saves-detected-path');
@@ -228,7 +229,7 @@ GameLinkerApp.prototype.openModal = async function(id, explicitGame = null) {
             }
           }
         }).catch(() => {});
-      this.refreshSavesList(game.id);
+      this.refreshSavesList(effectiveSaveGameId);
     }
 
     // Carregar Conquistas do Jogo em Tempo Real (Agente 4)
@@ -1170,11 +1171,14 @@ GameLinkerApp.prototype.loadModalGameAchievements = async function(game) {
     if (achBadge) { achBadge.classList.add('hidden'); achBadge.textContent = '0'; }
 
     try {
+      const inst = this.getGameInLibrary ? this.getGameInLibrary(game) : null;
       const q = new URLSearchParams({
         title: game.title || '',
-        appId: game.steam_appid || game.appId || '',
-        executablePath: game.executable_path || '',
-        workingDir: game.working_dir || '',
+        gameId: inst?.id || game.id || '',
+        appId: inst?.steam_appid || game.steam_appid || game.appId || '',
+        executablePath: inst?.executable_path || game.executable_path || '',
+        workingDir: inst?.working_dir || game.working_dir || '',
+        platform: inst?.platform || game.platform || '',
         lang: this.currentLang || 'pt-BR'
       });
 
@@ -1230,10 +1234,8 @@ GameLinkerApp.prototype.loadModalGameAchievements = async function(game) {
           btn.onclick = () => {
             pillsWrap.querySelectorAll('.game-ach-pill-btn').forEach(b => b.classList.remove('active'));
             btn.classList.add('active');
-            this.modalAchievementsFilter = btn.dataset.filter;
-            this.modalAchievementsFilter = 'all';
-      this.modalAchievementsQuery = '';
-      this.renderModalGameAchievementsGrid();
+            this.modalAchievementsFilter = btn.dataset.filter || 'all';
+            this.renderModalGameAchievementsGrid();
           };
         });
       }
@@ -1242,9 +1244,7 @@ GameLinkerApp.prototype.loadModalGameAchievements = async function(game) {
         searchInput.value = '';
         searchInput.oninput = (e) => {
           this.modalAchievementsQuery = e.target.value.toLowerCase().trim();
-          this.modalAchievementsFilter = 'all';
-      this.modalAchievementsQuery = '';
-      this.renderModalGameAchievementsGrid();
+          this.renderModalGameAchievementsGrid();
         };
       }
 
@@ -1285,11 +1285,12 @@ GameLinkerApp.prototype.loadModalGameAchievements = async function(game) {
       const isUnlocked = !!a.unlocked;
       const isSecret = !!a.hidden && !isUnlocked;
       const rarityClass = a.rarity ? `rarity-${a.rarity}` : 'rarity-comum';
-      const rarityLabel = a.globalUnlockPercentage !== null 
+      const rarityLabel = typeof a.globalUnlockPercentage === 'number'
         ? `${a.globalUnlockPercentage}% ${isEn ? 'OF PLAYERS' : 'DOS JOGADORES'}`
         : (a.rarity ? a.rarity.toUpperCase() : (isEn ? 'COMMON' : 'COMUM'));
 
       const iconSrc = isUnlocked ? a.icon : (a.icongray || a.icon);
+      const hasValidImg = typeof iconSrc === 'string' && /^(https?:\/\/|data:|\/)/i.test(iconSrc.trim());
       const displayTitle = isSecret ? `${azIcon('lock', 12)} ${isEn ? 'Hidden Achievement' : 'Conquista Oculta'}` : this.escapeHtml(a.displayName || a.title || (isEn ? 'Achievement' : 'Conquista'));
       const displayDesc = isSecret 
         ? (isEn ? 'Achievement details remain hidden until unlocked.' : 'Os detalhes desta conquista permanecem em segredo até serem desbloqueados.')
@@ -1301,8 +1302,8 @@ GameLinkerApp.prototype.loadModalGameAchievements = async function(game) {
       html += `
         <div class="game-achievement-card ${isUnlocked ? 'unlocked' : 'locked'} ${isSecret ? 'is-secret' : ''}">
           <div class="game-achievement-icon-wrap">
-            <img class="game-achievement-icon-img" src="${this.escapeHtml(iconSrc)}" alt="${this.escapeHtml(a.displayName || 'Conquista')}" loading="lazy" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" />
-            <div class="game-achievement-icon-fallback" style="display:none;">${isUnlocked ? azIcon('trophy', 18) : azIcon('lock', 18)}</div>
+            ${hasValidImg ? `<img class="game-achievement-icon-img" src="${this.escapeHtml(iconSrc)}" alt="${this.escapeHtml(a.displayName || 'Conquista')}" loading="lazy" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" />` : ''}
+            <div class="game-achievement-icon-fallback" style="display:${hasValidImg ? 'none' : 'flex'};">${isUnlocked ? azIcon('trophy', 18) : azIcon('lock', 18)}</div>
           </div>
           <div class="game-achievement-meta">
             <div class="game-achievement-top">

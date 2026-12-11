@@ -571,11 +571,12 @@ GameLinkerApp.prototype.renderProfileOverviewUI = function() {
     if (editAvatarEl && document.activeElement !== editAvatarEl) editAvatarEl.value = active?.avatarUrl || active?.avatar || '';
 
     const xp = active?.xp || 0;
-    const percent = Math.min(100, Math.floor((xp % 1000) / 10));
+    const xpPerLevel = 250;
+    const percent = Math.min(100, Math.floor(((xp % xpPerLevel) / xpPerLevel) * 100));
     if (oXpFill) oXpFill.style.width = `${percent}%`;
-    if (oXpText) oXpText.textContent = `${xp % 1000} / 1000 XP`;
+    if (oXpText) oXpText.textContent = `${xp % xpPerLevel} / ${xpPerLevel} XP`;
 
-    const totalSecs = active?.totalPlayTimeSeconds || (this.library || []).reduce((s, g) => s + (Number(g.total_play_time_seconds) || 0), 0);
+    const totalSecs = active?.totalPlaytimeSeconds || active?.totalPlayTimeSeconds || (this.library || []).reduce((s, g) => s + (Number(g.total_play_time_seconds) || 0), 0);
     const hrs = Math.floor(totalSecs / 3600);
     const mins = Math.floor((totalSecs % 3600) / 60);
     const pTime = document.getElementById('stat-playtime');
@@ -1138,6 +1139,12 @@ GameLinkerApp.prototype.renderAchievementsList = async function(options = {}) {
       const data = await res.json();
       
       this.profileGamesList = data.games || [];
+      this._achSummaryByTitle = new Map();
+      for (const g of this.profileGamesList) {
+        if (!g?.title) continue;
+        const cleanKey = this.cleanGameTitle ? this.cleanGameTitle(g.title).toLowerCase().trim() : g.title.toLowerCase().trim();
+        if (cleanKey) this._achSummaryByTitle.set(cleanKey, g);
+      }
       this.profileAllAchievements = data.achievements || [];
       if (Array.isArray(data.detectedEmulators)) this.profileDetectedEmulators = data.detectedEmulators;
       this.profileSelectedGameAppId = this.profileSelectedGameAppId || 'all';
@@ -1326,11 +1333,12 @@ GameLinkerApp.prototype.renderProfileWeeklyAnalytics = function(achData) {
     list.forEach(a => {
       const isUnlocked = !!a.unlocked;
       const rarityClass = a.rarity ? `rarity-${a.rarity}` : 'rarity-comum';
-      const rarityLabel = a.globalUnlockPercentage !== null 
+      const rarityLabel = typeof a.globalUnlockPercentage === 'number'
         ? `${a.globalUnlockPercentage}% DOS JOGADORES`
         : (a.rarity ? a.rarity.toUpperCase() : 'COMUM');
 
       const iconSrc = isUnlocked ? a.icon : (a.icongray || a.icon);
+      const hasValidImg = typeof iconSrc === 'string' && /^(https?:\/\/|data:|\/)/i.test(iconSrc.trim());
       const sourceTag = a.source ? `<span class="game-achievement-source-pill">${this.escapeHtml(a.source)}</span>` : '';
       const dateStr = a.unlockDate ? `${this.escapeHtml(a.unlockDate)}` : (isUnlocked ? 'Unlocked' : 'Locked');
       const isHiddenMasked = !isUnlocked && !this.profileRevealSecret && (a.hidden === 1 || a.hidden === true);
@@ -1340,8 +1348,8 @@ GameLinkerApp.prototype.renderProfileWeeklyAnalytics = function(achData) {
       html += `
         <div class="achievement-card ${isUnlocked ? 'unlocked' : 'locked'}">
           <div class="achievement-icon-wrap">
-            <img class="achievement-icon-img" src="${this.escapeHtml(iconSrc)}" alt="${this.escapeHtml(a.displayName || 'Conquista')}" loading="lazy" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" />
-            <div class="achievement-icon" style="display:none;">${isUnlocked ? azIcon('trophy', 20) : azIcon('lock', 18)}</div>
+            ${hasValidImg ? `<img class="achievement-icon-img" src="${this.escapeHtml(iconSrc)}" alt="${this.escapeHtml(a.displayName || 'Conquista')}" loading="lazy" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" />` : ''}
+            <div class="achievement-icon" style="display:${hasValidImg ? 'none' : 'flex'};">${isUnlocked ? azIcon('trophy', 20) : azIcon('lock', 18)}</div>
           </div>
           <div class="achievement-meta">
             <div style="display: flex; align-items: center; justify-content: space-between; gap: 0.5rem;">
@@ -1406,7 +1414,7 @@ GameLinkerApp.prototype.triggerAchievement = async function(achievementId) {
         body: JSON.stringify({ achievementId })
       });
       const data = await res.json();
-      if (data.success && data.unlocked) {
+      if (data.success && (data.newlyUnlocked || data.unlocked)) {
         this.playAchievementChime();
         this.showToast(`Conquista Desbloqueada: ${data.achievement.title}! (+${data.achievement.xp} XP)`, 'success');
         this.renderAchievementsList();
@@ -1431,8 +1439,15 @@ GameLinkerApp.prototype.refreshSavesList = async function(gameId) {
       } catch {}
     }
 
+    const isStillActiveGame = () => {
+      if (!this.activeModalGame) return false;
+      const instId = this.getGameInLibrary ? this.getGameInLibrary(this.activeModalGame)?.id : null;
+      return String(this.activeModalGame.id) === String(gameId) || (instId && String(instId) === String(gameId));
+    };
+
     try {
       const res = await apiFetch(`/api/saves/list?id=${encodeURIComponent(gameId)}`);
+      if (!isStillActiveGame()) return;
       if (res.ok) {
         const data = await res.json();
         const snapshots = data.snapshots || [];
@@ -1455,6 +1470,7 @@ GameLinkerApp.prototype.refreshSavesList = async function(gameId) {
                 </div>
                 <div class="snapshot-item-actions">
                   <span style="font-family: var(--font-mono); color: var(--accent-cyan); font-size: 0.7rem;">${sz}</span>
+                  <button type="button" class="btn btn-xs btn-secondary" data-restore-file="${this.escapeHtml(s.file)}" title="Restaurar este snapshot">${azIcon('refresh', 11)}</button>
                   <button type="button" class="snapshot-pin-btn ${s.pinned ? 'pinned' : ''}" data-pin-file="${this.escapeHtml(s.file)}" data-pinned="${s.pinned ? '1' : '0'}" title="${s.pinned ? 'Desafixar' : 'Fixar marco (protegido da rotação)'}">${azIcon('star', 12)}</button>
                 </div>
               </div>
@@ -1481,14 +1497,16 @@ GameLinkerApp.prototype.refreshSavesList = async function(gameId) {
       const chosenAcc = document.getElementById('select-game-cloud-account')?.value || '';
       const gameTitle = this.activeModalGame?.title || gameId;
       const cfRes = await apiFetch(`/api/saves/cloud/files?id=${encodeURIComponent(gameId)}&title=${encodeURIComponent(gameTitle)}${chosenAcc && chosenAcc !== 'default' ? `&accountId=${encodeURIComponent(chosenAcc)}` : ''}`);
+      if (!isStillActiveGame()) return;
       if (cfRes.ok) {
         const cfData = await cfRes.json();
-        const container = document.getElementById('modal-saves-list') || document.getElementById('saves-snapshots-container');
-        if (container && cfData.success && cfData.connected) {
+        const cloudContainer = document.getElementById('modal-saves-list') || document.getElementById('saves-snapshots-container');
+        if (cloudContainer && cfData.success && cfData.connected) {
+          cloudContainer.querySelectorAll('.cloud-saves-files-block').forEach(el => el.remove());
           const files = Array.isArray(cfData.files) ? cfData.files : [];
           const cleanTitle = this.activeModalGame?.title || gameId;
           let cloudHtml = `
-            <div style="margin-top: 0.85rem; padding-top: 0.75rem; border-top: 1px dashed rgba(255,255,255,0.12);">
+            <div class="cloud-saves-files-block" style="margin-top: 0.85rem; padding-top: 0.75rem; border-top: 1px dashed rgba(255,255,255,0.12);">
               <div style="display:flex; justify-content:space-between; align-items:center; gap:0.5rem; margin-bottom:0.55rem; flex-wrap:wrap;">
                 <span style="font-size:0.78rem; font-weight:700; color:var(--accent-cyan); display:inline-flex; align-items:center; gap:0.35rem;">${azIcon('cloud', 13)} Saves no Google Drive (${this.escapeHtml(cleanTitle)})</span>
                 ${files.length > 0 ? `<button type="button" class="btn btn-xs btn-outline-cyan" id="btn-restore-from-cloud-files">${azIcon('download', 12)} Restaurar da Nuvem</button>` : ''}
@@ -1555,11 +1573,7 @@ GameLinkerApp.prototype.refreshSavesList = async function(gameId) {
             });
           }
           cloudHtml += `</div>`;
-          container.insertAdjacentHTML('beforeend', cloudHtml);
-          const restoreBtn = document.getElementById('btn-restore-from-cloud-files');
-          if (restoreBtn) {
-            restoreBtn.onclick = () => document.getElementById('btn-sync-save-cloud')?.click();
-          }
+          cloudContainer.insertAdjacentHTML('beforeend', cloudHtml);
         }
       }
     } catch {}
@@ -1639,6 +1653,7 @@ GameLinkerApp.prototype.refreshSavesList = async function(gameId) {
     }
 
     const syncCloudBtn = document.getElementById('btn-sync-save-cloud');
+    let performSyncFn = null;
     if (syncCloudBtn) {
       const performSync = async (resolution = 'auto') => {
         const orig = syncCloudBtn.innerHTML;
@@ -1691,46 +1706,67 @@ GameLinkerApp.prototype.refreshSavesList = async function(gameId) {
           setTimeout(() => { if (progBox) progBox.classList.add('hidden'); }, 1500);
         }
       };
+      performSyncFn = performSync;
       syncCloudBtn.onclick = () => performSync('auto');
     }
 
+    const restoreCloudBtn = document.getElementById('btn-restore-from-cloud-files');
+    if (restoreCloudBtn && performSyncFn) {
+      restoreCloudBtn.onclick = async () => {
+        const ok = await this.showConfirmModal({
+          title: 'Restaurar Save da Nuvem',
+          message: 'Deseja transferir e aplicar o save do Google Drive nesta máquina? Será criado um snapshot de segurança local antes de substituir.',
+          confirmText: 'Sim, restaurar da nuvem',
+          cancelText: 'Cancelar',
+          iconName: 'cloud'
+        });
+        if (ok) await performSyncFn('use_cloud');
+      };
+    }
+
+    const restoreSnapshotFile = async (backupFile) => {
+      if (this.runningSessions && this.runningSessions.has(gameId)) {
+        this.showToast('Encerre o jogo antes de restaurar o save.', 'warning');
+        return;
+      }
+      if (!backupFile) {
+        this.showToast('Nenhum snapshot disponível para restaurar.', 'warning');
+        return;
+      }
+      const targetPath = await resolveSavePath(false);
+      if (!targetPath) return;
+      const okRestore = await this.showConfirmModal({
+        title: 'Restaurar Snapshot de Save',
+        message: `Deseja restaurar o snapshot "${backupFile}"? Um backup de segurança do estado atual (pre_restore) será criado automaticamente antes.`,
+        confirmText: 'Sim, restaurar',
+        cancelText: 'Não',
+        iconName: 'refresh'
+      });
+      if (!okRestore) return;
+      try {
+        const res = await apiFetch('/api/saves/restore', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ id: gameId, backupFile, targetPath })
+        });
+        const data = await res.json();
+        if (data.success) {
+          this.showToast(data.safetyBackup ? `Save restaurado! Backup de segurança: ${data.safetyBackup}` : 'Save restaurado com sucesso!', 'success');
+          this.refreshSavesList(gameId);
+        } else {
+          this.showToast(data.error || 'Nenhum snapshot para restaurar', 'error');
+        }
+      } catch (err) {
+        this.showToast(`Erro ao restaurar: ${err.message}`, 'error');
+      }
+    };
+
+    container.querySelectorAll('[data-restore-file]').forEach(btn => {
+      btn.onclick = () => restoreSnapshotFile(btn.dataset.restoreFile);
+    });
+
     const restoreBtn = document.getElementById('btn-restore-save-snapshot');
     if (restoreBtn) {
-      restoreBtn.onclick = async () => {
-        if (this.runningSessions && this.runningSessions.has(gameId)) {
-          this.showToast('Encerre o jogo antes de restaurar o save.', 'warning');
-          return;
-        }
-        if (!latestSnapshot || !latestSnapshot.file) {
-          this.showToast('Nenhum snapshot disponível para restaurar.', 'warning');
-          return;
-        }
-        const targetPath = await resolveSavePath(false);
-        if (!targetPath) return;
-        const okRestore = await this.showConfirmModal({
-          title: 'Restaurar Snapshot de Save',
-          message: 'Deseja restaurar o snapshot mais recente? Um backup de segurança do estado atual (pre_restore) será criado automaticamente antes.',
-          confirmText: 'Sim, restaurar',
-          cancelText: 'Não',
-          iconName: 'refresh'
-        });
-        if (!okRestore) return;
-        try {
-          const res = await apiFetch('/api/saves/restore', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ id: gameId, backupFile: latestSnapshot.file, targetPath })
-          });
-          const data = await res.json();
-          if (data.success) {
-            this.showToast(data.safetyBackup ? `Save restaurado! Backup de segurança: ${data.safetyBackup}` : 'Save restaurado com sucesso!', 'success');
-            this.refreshSavesList(gameId);
-          } else {
-            this.showToast(data.error || 'Nenhum snapshot para restaurar', 'error');
-          }
-        } catch (err) {
-          this.showToast(`Erro ao restaurar: ${err.message}`, 'error');
-        }
-      };
+      restoreBtn.onclick = () => restoreSnapshotFile(latestSnapshot?.file || null);
     }
   }

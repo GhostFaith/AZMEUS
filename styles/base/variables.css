@@ -211,3 +211,54 @@ body[data-theme="neon-violet"] {
   --bp-card-focus-bg: #1b122e;
   --bp-hints-bg: #07040d;
 }
+
+/* ==========================================================================
+   AZMEUS Default (Pure Black #000000 + Purple Accents + White/Light Text)
+   ========================================================================== */
+body[data-theme="azmeus-default"] {
+  --bg-app: #000000;
+  --bg-titlebar: #000000;
+  --bg-sidebar: #050408;
+  --bg-sidebar-hover: #100b1a;
+  --bg-topbar: rgba(0, 0, 0, 0.92);
+  --bg-card: #08070d;
+  --bg-card-hover: #120e1e;
+  --bg-elevated: #140f22;
+  --bg-modal: #050408;
+  --bg-input: #0a0810;
+  --bg-input-focus: #120e1d;
+
+  --bg-surface-1: #09070f;
+  --bg-surface-2: #120e1c;
+  --bg-cyan-tint: #23103a;
+  --bg-purple-tint: #261445;
+
+  --border-subtle: rgba(168, 85, 247, 0.16);
+  --border-medium: rgba(168, 85, 247, 0.28);
+  --border-hover: rgba(168, 85, 247, 0.55);
+  --border-hairline: #1c1529;
+  --border-cyan: rgba(168, 85, 247, 0.65);
+  --border-glow: 0 0 18px rgba(168, 85, 247, 0.28);
+
+  --text-white: #ffffff;
+  --text-primary: #ffffff;
+  --text-secondary: #e2e8f0;
+  --text-muted: #9ca3af;
+  --text-dark: #000000;
+
+  --accent-cyan: #a855f7;
+  --accent-cyan-rgb: 168, 85, 247;
+  --accent-blue: #9333ea;
+  --accent-ice: #c084fc;
+  --accent-purple: #8b5cf6;
+
+  --shadow-card: 0 6px 22px rgba(0, 0, 0, 0.75);
+  --shadow-card-hover: 0 12px 32px rgba(0, 0, 0, 0.9), 0 0 22px rgba(168, 85, 247, 0.22);
+  --shadow-modal: 0 24px 60px rgba(0, 0, 0, 0.96), 0 0 34px rgba(168, 85, 247, 0.14);
+
+  --bp-bg: #000000;
+  --bp-glow: #1b0a2e;
+  --bp-card-bg: #08070d;
+  --bp-card-focus-bg: #140e24;
+  --bp-hints-bg: #030206;
+}

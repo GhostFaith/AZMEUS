@@ -7,9 +7,9 @@
   display: none !important;
 }
 
-body[data-theme="first-design"] #settings-modal.fullpage-view .modal-footer,
-body[data-theme="obsidian"] #settings-modal.fullpage-view .modal-footer,
-body[data-theme="neon-violet"] #settings-modal.fullpage-view .modal-footer {
+body[data-theme="first-design"] #settings-modal.fullpage-view .modal-footer:not(.hidden),
+body[data-theme="obsidian"] #settings-modal.fullpage-view .modal-footer:not(.hidden),
+body[data-theme="neon-violet"] #settings-modal.fullpage-view .modal-footer:not(.hidden) {
   display: flex !important;
 }
 

@@ -213,17 +213,29 @@ GameLinkerApp.prototype.loadLibrary = async function() {
     } catch {}
 
     let localItems = [];
+    let prevStored = null;
     try {
-      const stored = localStorage.getItem('gamelinker_local_library');
-      localItems = stored ? JSON.parse(stored) : [];
+      prevStored = localStorage.getItem('gamelinker_local_library');
+      localItems = prevStored ? JSON.parse(prevStored) : [];
     } catch {}
 
     const merged = [...tauriItems];
+    const byId = new Map();
+    const byTitle = new Map();
+    for (const m of merged) {
+      if (!m) continue;
+      if (m.id) byId.set(m.id, m);
+      if (m.title) byTitle.set(m.title.toLowerCase().trim(), m);
+    }
+
     for (const item of [...serverItems, ...localItems]) {
       if (!item || !item.title) continue;
-      const existing = merged.find(m => m.id === item.id || (m.title && item.title && m.title.toLowerCase().trim() === item.title.toLowerCase().trim()));
+      const tKey = item.title.toLowerCase().trim();
+      const existing = (item.id && byId.get(item.id)) || byTitle.get(tKey);
       if (!existing) {
         merged.push(item);
+        if (item.id) byId.set(item.id, item);
+        byTitle.set(tKey, item);
         if (window.__TAURI__ && window.__TAURI__.core) {
           try {
             await window.__TAURI__.core.invoke('save_installation', { installation: item });
@@ -240,7 +252,10 @@ GameLinkerApp.prototype.loadLibrary = async function() {
     this.applyClientArtOverrides?.();
     this.rebuildLibraryIndex();
     try {
-      localStorage.setItem('gamelinker_local_library', JSON.stringify(this.library));
+      const nextSerialized = JSON.stringify(this.library);
+      if (nextSerialized !== prevStored) {
+        localStorage.setItem('gamelinker_local_library', nextSerialized);
+      }
     } catch {}
     this.updateLibraryBadge();
     this.renderSidebarLibraryList?.();

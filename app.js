@@ -1,8 +1,12 @@
 /**
  * AZMEUS - Multi-Source Desktop Launcher
  * Compiled Modular Bundle (Built from js/ architecture)
- * Generated at: 2026-12-07T02:02:29.868Z
+ * Generated at: 2026-12-11T23:35:26.346Z
  */
+
+// Module: src/main.ts (TypeScript IPC bridge)
+"use strict";(()=>{function v(){let r=window.__TAURI__?.core;if(!r)throw new Error("Tauri IPC runtime is unavailable");return r}async function e(r,u){return v().invoke(r,u)}async function w(r,u){let c=window.__TAURI__?.event;return c?c.listen(r,t=>u(t.payload)):()=>{}}function n(r,u=200){let c=u>=200&&u<300;return{ok:c,status:u,statusText:c?"OK":"Error",json:async()=>r,text:async()=>typeof r=="string"?r:JSON.stringify(r)}}function y(r){if(!r)return{};try{return JSON.parse(r)}catch{return{}}}var f={config:{get:()=>e("get_config"),update:r=>e("update_config",{patch:r}),testSteamgrid:r=>e("test_steamgrid_key",{key:r})},library:{getAll:()=>e("get_library"),save:r=>e("save_installation",{installation:r}),remove:r=>e("delete_installation",{id:r}),scan:r=>e("scan_installed_games",{customFolder:r??null}),launch:r=>e("launch_game",r),kill:r=>e("kill_game",{sessionId:r}),runningStatus:()=>e("get_running_games")},catalog:{listSources:()=>e("list_sources"),addRemote:(r,u)=>e("add_remote_source",{url:r,name:u??r}),importLocal:(r,u)=>e("import_local_source",{rawJson:r,name:u??"Local Source",urlHint:null}),toggle:r=>e("toggle_source",{id:r}),sync:r=>e("sync_source",{id:r}),refreshAll:()=>e("refresh_all_sources"),remove:r=>e("delete_source",{id:r}),removeAll:()=>e("delete_all_sources"),query:r=>e("query_catalog",r)},downloads:{start:r=>e("start_download",r),pause:r=>e("pause_download",{id:r}),resume:r=>e("resume_download",{id:r}),cancel:r=>e("cancel_download",{id:r}),list:()=>e("get_active_downloads")},achievements:{get:r=>e("get_game_achievements",r),summary:()=>e("get_achievements_summary"),scan:()=>e("scan_game_achievements")},system:{diskSpace:()=>e("get_disk_space"),diagnostics:()=>e("get_system_diagnostics"),logs:()=>e("get_recent_logs"),openExternalUrl:r=>e("app_open_url",{url:r}),setDiscordPresence:r=>e("set_discord_presence",r)}};async function d(r,u={}){let c=(u.method||"GET").toUpperCase(),t=y(u.body),_=new URL(r,"https://azmeus.ipc"),a=_.pathname,s=_.searchParams;try{if(a==="/api/config"&&c==="GET")return n(await e("get_config"));if(a==="/api/config"&&c==="POST")return n(await e("update_config",{patch:t}));if(a==="/api/config/test")return n(await e("test_steamgrid_key",{key:String(t.apiKey||t.key||t.steamgridApiKey||"")}));if(a==="/api/companion/config")return c==="POST"&&await e("set_companion_mode",{enabled:!!t.enabled}),n(await e("get_companion_status"));if(a==="/api/open-external-url")return await e("app_open_url",{url:String(t.url||"")}),n({success:!0});if(a==="/api/discord/presence")return await e("set_discord_presence",{active:t.active!==!1,title:t.title??null,platform:t.platform??null}),n({success:!0});if(a==="/api/disk-space")return n(await e("get_disk_space"));if(a==="/api/emulators/detect")return n(await e("detect_emulators"));if(a==="/api/dialog/pick-file"){let i=s.get("filters"),l=await e("pick_file",{title:s.get("title"),filter:i});return n({path:l,canceled:!l})}if(a==="/api/dialog/pick-folder"){let i=await e("pick_directory",{title:s.get("title")});return n({path:i,canceled:!i})}if(a==="/api/dialog/save-file"){let i=await e("save_file_dialog",{defaultName:s.get("defaultName"),title:s.get("title")});return n({path:i,canceled:!i})}if(a==="/api/backup/export-to-path")return await e("export_json_to_path",{filePath:String(t.path||t.filePath||""),content:t.data??t.content??t}),n({success:!0});if(a==="/api/library"&&c==="GET")return n(await e("get_library"));if(a==="/api/library/save")return n(await e("save_installation",{installation:t}));if(a.startsWith("/api/library/")&&c==="DELETE"){let i=decodeURIComponent(a.slice(13));return await e("delete_installation",{id:i}),n({success:!0})}if(a==="/api/library/launch")return n(await e("launch_game",{id:String(t.id||""),emulatorPath:t.emulatorPath??t.emulator_path??null,emulatorArgs:t.emulatorArgs??t.emulator_args??null}));if(a==="/api/library/kill")return n(await e("kill_game",{sessionId:String(t.sessionId||t.id||"")}));if(a==="/api/library/running-status"){let i=await e("get_running_games");return n({success:!0,running:Array.isArray(i)?i:[]})}if(a==="/api/games/scan"){let i=await e("scan_installed_games",{customFolder:s.get("customFolder")});return n({success:!0,games:Array.isArray(i)?i:[]})}if(a==="/api/sources"&&c==="GET")return n(await e("list_sources"));if(a==="/api/sources"&&c==="POST")return n(await e("add_remote_source",{url:String(t.url||""),name:String(t.name||t.url||"Source")}));if(a==="/api/sources"&&c==="DELETE")return await e("delete_all_sources"),n({success:!0});if(a==="/api/sources/import"){let i=typeof t.jsonText=="string"?t.jsonText:typeof t.data=="string"?t.data:JSON.stringify(t.data??t);return n(await e("import_local_source",{rawJson:i,name:String(t.name||"Local Source"),urlHint:t.url??null}))}if(a==="/api/sources/detect-downloads")return n(await e("detect_downloaded_source",{url:s.get("url")||t.url||null,name:String(s.get("name")||t.name||"")}));if(a.startsWith("/api/sources/")&&a.endsWith("/toggle")){let i=decodeURIComponent(a.slice(13,-7)),l=await e("toggle_source",{id:i});return n({success:!0,enabled:l})}if(a.startsWith("/api/sources/")&&a.endsWith("/sync")){let i=decodeURIComponent(a.slice(13,-5)),l=await e("sync_source",{id:i});return n({success:!0,totalGames:l,message:`Fonte sincronizada (${l} jogos).`})}if(a.startsWith("/api/sources/")&&c==="DELETE"){let i=decodeURIComponent(a.slice(13));return await e("delete_source",{id:i}),n({success:!0})}if(a==="/api/refresh"){let i=await e("refresh_all_sources");return n({success:!0,totalGames:i,message:`Sincroniza\xE7\xE3o conclu\xEDda (${i} jogos).`})}if(a==="/api/download/start")return n(await e("start_download",{task:t}));if(a==="/api/download/list"){let i=await e("get_active_downloads"),l=(Array.isArray(i)?i:[]).map(p=>{let o=Number(p.bytes_downloaded??p.downloaded_bytes??0),g=Number(p.total_bytes??0),h=g>0?Math.min(100,Math.round(o/g*1e3)/10):0,m=String(p.dest_path??p.file_path??""),k=m.split(/[\\/]/).pop()||String(p.title||"download");return{...p,downloaded_bytes:o,total_bytes:g,progress_percent:h,speed_bytes_per_sec:Number(p.speed_bps??p.speed_bytes_per_sec??0),file_path:m,file_name:String(p.file_name??k),error_message:p.error??p.error_message??null}});return n({success:!0,downloads:l})}if(a==="/api/download/pause")return await e("pause_download",{id:String(t.id||"")}),n({success:!0});if(a==="/api/download/resume")return await e("resume_download",{id:String(t.id||"")}),n({success:!0});if(a==="/api/download/cancel")return await e("cancel_download",{id:String(t.id||"")}),n({success:!0});if(a==="/api/post-download/inspect")return n(await e("inspect_post_download",{path:String(t.path||t.targetPath||"")}));if(a==="/api/post-download/extract")return n(await e("extract_archive",{archivePath:String(t.archivePath||t.path||""),destDir:String(t.destDir||"")}));if(a==="/api/post-download/mount-iso")return n(await e("mount_iso",{isoPath:String(t.isoPath||t.path||""),mount:t.mount!==!1}));if(a==="/api/post-download/run-installer")return n(await e("run_installer",{installerPath:String(t.installerPath||t.exePath||t.path||""),silent:t.silent??null}));if(a==="/api/torrent/list")return n(await e("list_torrents"));if(a==="/api/torrent/start")return n(await e("start_torrent",{magnet:String(t.magnet||"")}));if(a==="/api/torrent/pause")return n(await e("pause_torrent",{infoHash:String(t.infoHash||"")}));if(a==="/api/torrent/resume")return n(await e("resume_torrent",{infoHash:String(t.infoHash||"")}));if(a==="/api/torrent/stop-seeding")return n(await e("stop_seeding",{infoHash:String(t.infoHash||"")}));if(a==="/api/torrent/cancel")return n(await e("cancel_torrent",{infoHash:String(t.infoHash||"")}));if(a==="/api/saves/detect"){let i=await e("detect_save_paths",{title:s.get("title")||"",gameId:s.get("gameId"),workingDir:s.get("workingDir"),exePath:s.get("exePath")}),l=Array.isArray(i)?i:[];return n({success:!0,detected:l.length>0,primarySavePath:l[0]?.path||"",paths:l})}if(a==="/api/saves/backup"){let i=await e("backup_save_snapshot",{id:String(t.gameId||t.id||""),title:String(t.title||""),savePath:String(t.savePath||"")});return n({success:!0,snapshots:Array.isArray(i)?i:[]})}if(a==="/api/saves/snapshots"){let i=await e("list_save_snapshots",{id:s.get("gameId")||s.get("id")||""});return n({success:!0,snapshots:Array.isArray(i)?i:[]})}if(a==="/api/saves/pin")return await e("pin_save_snapshot",{id:String(t.gameId||t.id||""),backupFile:String(t.backupFile||t.filename||""),pinned:!!t.pinned}),n({success:!0});if(a==="/api/saves/restore")return n(await e("restore_save_snapshot",{id:String(t.gameId||t.id||""),backupFile:String(t.backupFile||t.filename||""),targetPath:String(t.targetPath||t.targetSavePath||t.savePath||"")}));if(a==="/api/cloud/accounts"&&c==="GET")return n(await e("get_cloud_accounts"));if(a==="/api/cloud/accounts/local")return n(await e("add_local_cloud_account",{label:String(t.label||"Local Sync"),syncFolder:String(t.syncFolder||"")}));if(a.startsWith("/api/cloud/accounts/")&&c==="DELETE"){let i=decodeURIComponent(a.slice(20));return n(await e("delete_cloud_account",{accountId:i}))}if(a==="/api/cloud/oauth/config")return n(await e("save_cloud_oauth_config",{clientId:String(t.clientId||""),clientSecret:t.clientSecret??null}));if(a==="/api/cloud/settings")return n(await e("save_cloud_settings",{settings:t}));if(a==="/api/cloud/game-account")return n(await e("set_game_cloud_account",{gameId:String(t.gameId||""),accountId:t.accountId??null}));if(a==="/api/cloud/gdrive/oauth/start")return n(await e("start_gdrive_oauth",{purpose:t.purpose??null}));if(a==="/api/cloud/gdrive/oauth/poll")return n(await e("poll_gdrive_oauth",{stateToken:s.get("state")||""}));if(a==="/api/saves/cloud/sync")return n(await e("sync_cloud_save",{id:String(t.gameId||t.id||""),title:String(t.title||""),savePath:t.savePath??null,resolution:t.resolution??null}));if(a==="/api/cloud/files")return n(await e("list_cloud_save_files",{gameId:s.get("gameId")||""}));if(a==="/api/cloud/status"||a==="/api/saves/cloud/status")return n(await e("get_cloud_status"));if(a==="/api/cloud/queue/flush")return n(await e("flush_cloud_queue"));if(a==="/api/game-achievements")return n(await e("get_game_achievements",{title:s.get("title")||"",appId:s.get("appId"),workingDir:s.get("workingDir"),executablePath:s.get("exePath")||s.get("executablePath"),platform:s.get("platform")}));if(a==="/api/game-achievements/summary")return n(await e("get_achievements_summary"));if(a==="/api/game-achievements/scan")return n(await e("scan_game_achievements"));if(a==="/api/game-achievements/check-recent")return n(await e("check_recent_achievements",{title:s.get("title")||"",appId:s.get("appId"),workingDir:s.get("workingDir"),exePath:s.get("exePath")}));if(a==="/api/game-achievements/unlock")return n(await e("unlock_game_achievement",{appId:String(t.appId||""),apiName:String(t.apiName||"")}));if(a==="/api/launcher-achievements"&&c==="GET")return n(await e("get_launcher_achievements"));if(a==="/api/launcher-achievements/unlock"||a==="/api/achievements/unlock")return n(await e("unlock_launcher_achievement",{id:String(t.id||"")}));if(a==="/api/profiles"&&c==="GET")return n(await e("get_profiles"));if(a==="/api/profiles"&&c==="POST")return n(await e("create_profile",{name:String(t.name||"Player"),avatar:t.avatar??null}));if(a.startsWith("/api/profiles/")&&a.endsWith("/activate")){let i=decodeURIComponent(a.slice(14,-9));return n(await e("set_active_profile",{profileId:i}))}if(a.startsWith("/api/profiles/")&&c==="PUT"){let i=decodeURIComponent(a.slice(14));return n(await e("update_profile",{profileId:i,name:t.name??null,avatar:t.avatar??null,level:t.level??null,xp:t.xp??null}))}if(a.startsWith("/api/profiles/")&&c==="DELETE"){let i=decodeURIComponent(a.slice(14));return n(await e("delete_profile",{profileId:i}))}if(a==="/api/auth/current")return n(await e("get_active_account"));if(a==="/api/auth/register")return n(await e("register_account",{username:String(t.username||""),email:String(t.email||""),password:String(t.password||"")}));if(a==="/api/auth/login")return n(await e("login_account",{email:String(t.email||t.username||""),password:String(t.password||"")}));if(a==="/api/auth/switch")return n(await e("switch_account",{accountId:String(t.accountId||"")}));if(a==="/api/auth/logout")return n(await e("logout_account"));if(a==="/api/auth/accounts"&&c==="GET")return n(await e("list_accounts"));if(a.startsWith("/api/auth/accounts/")&&c==="DELETE"){let i=decodeURIComponent(a.slice(19));return n(await e("delete_account",{accountId:i}))}if(a==="/api/auth/google/sync")return n(await e("sync_google_profile",{email:String(t.email||""),name:t.name??null,avatar:t.avatar??null}));if(a==="/api/auth/google/account-data"&&c==="DELETE")return n(await e("delete_google_account_data"));if(a==="/api/covers/cache"){let i=await e("get_art_cache",{kind:"cover"});return n({success:!0,cache:i})}if(a==="/api/heroes/cache"){let i=await e("get_art_cache",{kind:"hero"});return n({success:!0,cache:i})}if(a==="/api/logos/cache"){let i=await e("get_art_cache",{kind:"logo"});return n({success:!0,cache:i})}if(a==="/api/cover"){let i=await e("fetch_game_cover",{title:s.get("title")||""});return n({success:!!i,url:i})}if(a==="/api/hero"){let i=await e("fetch_game_art",{kind:"hero",title:s.get("title")||""});return n({success:!!i,url:i})}if(a==="/api/logo"){let i=await e("fetch_game_art",{kind:"logo",title:s.get("title")||""});return n({success:!!i,url:i})}if(a==="/api/game-icon"){let i=await e("fetch_game_icon",{title:s.get("title")||""});return n({success:!!i,url:i})}if(a==="/api/steamgrid/assets")return n(await e("search_steamgrid_assets",{title:s.get("title")||""}));if(a==="/api/steamgrid/select")return await e("select_game_art",{kind:String(t.kind||"cover"),title:String(t.title||""),url:String(t.url||"")}),n({success:!0});if(a==="/api/screenshots"){let i=await e("fetch_game_screenshots",{title:s.get("title")||""});return n({success:!0,screenshots:Array.isArray(i)?i:[]})}if(a==="/api/hltb"){let i=await e("fetch_hltb",{title:s.get("title")||""});return n({success:!!i,hltb:i})}if(a==="/api/pkg/inspect")return n(await e("inspect_pkg",{pkgPath:String(t.pkgPath||t.path||"")}));if(a==="/api/pkg/unpack")return n(await e("unpack_pkg",{pkgPath:String(t.pkgPath||t.path||"")}));if(a==="/api/pkg/status")return n(await e("get_pkg_status",{taskId:s.get("taskId")||""}));if(a==="/api/recomp/detect-rom")return n(await e("detect_recomp_rom",{title:s.get("title")||""}));if(a==="/api/recomp/setup")return n(await e("setup_recomp",{gameId:String(t.gameId||""),title:String(t.title||""),installDir:t.installDir??null}));if(a==="/api/recomp/status")return n(await e("get_recomp_status",{gameId:s.get("gameId")||"",installDir:s.get("installDir")}));if(a==="/rt_ps.json"){let[i,l]=await Promise.all([e("list_sources"),e("query_catalog",{search:null,sourceId:null,platform:null,limit:5e4,offset:0})]),p=(Array.isArray(l)?l:[]).map(o=>({id:o.id,title:o.title,uris:Array.isArray(o.uris)?o.uris:[],fileSize:o.fileSize??o.file_size??null,uploadDate:o.timestamp?new Date(Number(o.timestamp)*1e3).toISOString():null,platform:o.platform??"pc",sourceId:o.sourceId??o.source_id??"",sourceName:o.sourceName??o.source_name??"",is_recomp:!!(o.isRecomp??o.is_recomp),has_recomp:!!(o.hasRecomp??o.has_recomp),cover_url:o.coverUrl??o.cover_url??null,banner_url:o.bannerUrl??o.banner_url??null,logo_url:o.logoUrl??o.logo_url??null,tags:Array.isArray(o.tags)?o.tags:[],year:o.year??null,rating:o.rating??null,genre:o.genre??null}));return n({success:!0,sources:Array.isArray(i)?i:[],downloads:p})}if(a.endsWith(".json")){let i=await fetch(a),l=await i.json().catch(()=>({}));return n(l,i.status)}return n({error:`Unmapped IPC route: ${c} ${a}`},404)}catch(i){let l=i&&typeof i=="object"&&"message"in i?String(i.message):String(i);return n({error:l,success:!1},500)}}var S={ipc:f,invoke:e,listen:w,fetch:d};window.azmeusIpc=S;window.__azmeusIpcFetch=d;})();
+
 
 // ==========================================================================
 // Module: js/constants/platforms.js
@@ -12,20 +16,15 @@
  * Suporte a Capas Online (SteamGridDB / Steam Store), Multi-Mirrors e Fontes
  */
 
-const API_BASE = (typeof window !== 'undefined' && window.location.port === '3000') ? '' : 'http://localhost:3000';
-function apiFetch(endpoint, options = {}) {
-  const url = endpoint.startsWith('http') ? endpoint : `${API_BASE}${endpoint}`;
-  const opts = options ? { ...options } : {};
-  const timeoutMs = opts.timeoutMs !== undefined ? opts.timeoutMs : 15000;
-  delete opts.timeoutMs;
-
-  if (!opts.signal && timeoutMs > 0 && typeof AbortController !== 'undefined') {
-    const controller = new AbortController();
-    const timer = setTimeout(() => controller.abort(new Error(`Timeout (${timeoutMs}ms): ${endpoint}`)), timeoutMs);
-    opts.signal = controller.signal;
-    return fetch(url, opts).finally(() => clearTimeout(timer));
+const API_BASE = '';
+/** Routes all internal API calls to native Tauri IPC commands (no HTTP server). */
+async function apiFetch(endpoint, options = {}) {
+  if (typeof endpoint === 'string' && /^https?:\/\//i.test(endpoint)) {
+    const opts = { ...(options || {}) }; delete opts.timeoutMs; delete opts.startupRetries;
+    return fetch(endpoint, opts);
   }
-  return fetch(url, opts);
+  if (typeof window.__azmeusIpcFetch !== 'function') throw new Error('AZMEUS IPC bridge not loaded');
+  return window.__azmeusIpcFetch(endpoint, options || {});
 }
 
 const PLATFORM_CONFIG = {
@@ -803,9 +802,9 @@ GameLinkerApp.prototype.init = async function() {
         this.preloadCoversCache(),
         this.loadLibrary(),
         this.loadConfig(),
-        this.loadSourcesList()
+        this.loadSourcesList(),
+        this.loadData().catch(err => console.warn('[Boot] loadData warning:', err))
       ]);
-      await this.loadData().catch(err => console.warn('[Boot] loadData warning:', err));
       this.renderSidebarLibraryList?.();
       this.refreshDiskSpaceWidget?.();
       if (this.clientCoverCache.size === 0 && this.clientHeroCache.size === 0 && this.clientLogoCache.size === 0) {
@@ -2855,6 +2854,7 @@ GameLinkerApp.prototype.launchGame = async function(installationId) {
 
     const notifyLaunchSuccess = () => {
       this.startAchievementMonitor(inst);
+      this.startRunningSessionsMonitor?.();
       apiFetch('/api/discord/presence', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -2951,14 +2951,17 @@ GameLinkerApp.prototype.killGame = async function(installationId) {
   };
 
   GameLinkerApp.prototype.startAchievementMonitor = function(inst) {
-    this.stopAchievementMonitor();
+    this.stopAchievementMonitor(false);
     if (!inst) return;
 
     const poll = async () => {
       try {
         const q = new URLSearchParams({
+          title: inst.title || '',
           appId: inst.steam_appid || inst.appId || '',
-          workingDir: inst.working_dir || ''
+          executablePath: inst.executable_path || '',
+          workingDir: inst.working_dir || '',
+          platform: inst.platform || ''
         });
         const res = await apiFetch(`/api/game-achievements/check-recent?${q.toString()}`);
         if (res.ok) {
@@ -3067,7 +3070,7 @@ GameLinkerApp.prototype.killGame = async function(installationId) {
       const accRes = await apiFetch('/api/cloud/accounts', { timeoutMs: 3000 });
       if (!accRes.ok) return;
       const accData = await accRes.json();
-      if (accData.settings?.autoSyncOnExit === false || !Array.isArray(accData.accounts) || accData.accounts.length === 0) return;
+      if (accData.settings?.checkBeforeLaunch === false || !Array.isArray(accData.accounts) || accData.accounts.length === 0) return;
 
       let savePath = '';
       try {
@@ -3145,11 +3148,12 @@ GameLinkerApp.prototype.killGame = async function(installationId) {
     } catch {}
   };
 
-  GameLinkerApp.prototype.stopAchievementMonitor = async function() {
+  GameLinkerApp.prototype.stopAchievementMonitor = async function(runFinalScan = true) {
     if (this.achievementPollInterval) {
       clearInterval(this.achievementPollInterval);
       this.achievementPollInterval = null;
     }
+    if (!runFinalScan) return;
     try {
       const res = await apiFetch('/api/game-achievements/scan', { method: 'POST' });
       const data = await res.json();
@@ -3175,6 +3179,7 @@ GameLinkerApp.prototype.openFolder = async function(path) {
   }
 
 GameLinkerApp.prototype.startRunningSessionsMonitor = function() {
+    if (this._runningMonitorTimer) clearTimeout(this._runningMonitorTimer);
     if (this._runningMonitorInterval) clearInterval(this._runningMonitorInterval);
     if (!this.runningSessions) this.runningSessions = new Map();
 
@@ -3244,8 +3249,20 @@ GameLinkerApp.prototype.startRunningSessionsMonitor = function() {
       } catch (err) {}
     };
 
-    this._runningMonitorInterval = setInterval(checkStatus, 2500);
-    checkStatus();
+    const scheduleNext = () => {
+      const hasActive = (this.runningSessions && this.runningSessions.size > 0);
+      if (!hasActive && !this.activeModalGame) {
+        this._runningMonitorTimer = null;
+        return; // Dorme sem polling quando não há jogos em execução; reativa ao lançar jogo
+      }
+      const delay = hasActive ? 2500 : 12000;
+      this._runningMonitorTimer = setTimeout(async () => {
+        await checkStatus();
+        scheduleNext();
+      }, delay);
+    };
+
+    checkStatus().then(() => scheduleNext());
   }
 
 GameLinkerApp.prototype.refreshDiskSpaceWidget = async function() {
@@ -3269,7 +3286,7 @@ GameLinkerApp.prototype.refreshDiskSpaceWidget = async function() {
   }
 
 GameLinkerApp.prototype.applyTheme = function(themeName) {
-    const allowed = new Set(['azmeus-v2', 'first-design', 'obsidian', 'neon-violet']);
+    const allowed = new Set(['azmeus-v2', 'azmeus-default', 'first-design', 'obsidian', 'neon-violet']);
     // Migrate legacy 'oled' default to the new principal design ('azmeus-v2')
     const normalized = themeName === 'oled' ? 'azmeus-v2' : themeName;
     const chosen = allowed.has(normalized) ? normalized : 'azmeus-v2';
@@ -4093,49 +4110,78 @@ GameLinkerApp.prototype.loadCoverForElement = async function(title, imgEl, wrapE
       return;
     }
 
-    try {
-      const resp = await apiFetch(`/api/cover?title=${encodeURIComponent(title)}`);
-      if (resp.ok) {
-        const json = await resp.json();
-        const coverUrl = json.url || json.coverUrl || (json.data && json.data.url);
-        if (json.success && coverUrl) {
-          this.clientCoverCache.set(clean, coverUrl);
-          this.clientCoverCache.set(cleanGame, coverUrl);
-          applyCover(coverUrl);
-          return;
-        }
+    const setBoundedCache = (map, key, val, maxEntries = 2500) => {
+      if (!map || !key || !val) return;
+      if (map.size >= maxEntries && !map.has(key)) {
+        const oldest = map.keys().next().value;
+        if (oldest !== undefined) map.delete(oldest);
       }
-    } catch (e) {
-      // Fallback nativo Rust se o servidor auxiliar estiver offline
-    }
+      map.set(key, val);
+    };
 
-    if (window.__TAURI__ && window.__TAURI__.core) {
+    const runCoverQueued = (fn) => {
+      this._coverQueue = this._coverQueue || { active: 0, pending: [] };
+      const q = this._coverQueue;
+      return new Promise((resolve) => {
+        const exec = async () => {
+          q.active++;
+          try { await fn(); } finally {
+            q.active--;
+            if (q.pending.length > 0) q.pending.shift()();
+            resolve();
+          }
+        };
+        if (q.active < 6) exec();
+        else q.pending.push(exec);
+      });
+    };
+
+    await runCoverQueued(async () => {
       try {
-        const rustCover = await window.__TAURI__.core.invoke('fetch_game_cover', {
-          title,
-          apiKey: this.settings?.steamgridApiKey || null
-        });
-        if (rustCover) {
-          this.clientCoverCache.set(clean, rustCover);
-          this.clientCoverCache.set(cleanGame, rustCover);
-          applyCover(rustCover);
+        const resp = await apiFetch(`/api/cover?title=${encodeURIComponent(title)}`);
+        if (resp.ok) {
+          const json = await resp.json();
+          const coverUrl = json.url || json.coverUrl || (json.data && json.data.url);
+          if (json.success && coverUrl) {
+            setBoundedCache(this.clientCoverCache, clean, coverUrl);
+            if (cleanGame && cleanGame !== clean) setBoundedCache(this.clientCoverCache, cleanGame, coverUrl);
+            applyCover(coverUrl);
+            return;
+          }
         }
-      } catch {}
-    }
+      } catch (e) {
+        // Fallback nativo Rust se o servidor auxiliar estiver offline
+      }
+
+      if (window.__TAURI__ && window.__TAURI__.core) {
+        try {
+          const rustCover = await window.__TAURI__.core.invoke('fetch_game_cover', {
+            title,
+            apiKey: this.settings?.steamgridApiKey || null
+          });
+          if (rustCover) {
+            setBoundedCache(this.clientCoverCache, clean, rustCover);
+            if (cleanGame && cleanGame !== clean) setBoundedCache(this.clientCoverCache, cleanGame, rustCover);
+            applyCover(rustCover);
+          }
+        } catch {}
+      }
+    });
   }
 
 GameLinkerApp.prototype.preloadCoversCache = async function() {
-    const populateMapFromCacheObj = (targetMap, cacheObj) => {
+    const populateMapFromCacheObj = (targetMap, cacheObj, maxEntries = 3000) => {
       if (!targetMap || !cacheObj) return;
       for (const [k, v] of Object.entries(cacheObj)) {
+        if (targetMap.size >= maxEntries) break;
         const url = typeof v === 'string' ? v : (v && v.url ? v.url : '');
         if (!url) continue;
         const rawKey = k.toLowerCase().trim();
-        const cleanKey = this.cleanGameTitle ? this.cleanGameTitle(k).toLowerCase().trim() : rawKey;
-        const canonKey = this.canonicalGameTitle ? this.canonicalGameTitle(k).toLowerCase().trim() : cleanKey;
         if (rawKey) targetMap.set(rawKey, url);
-        if (cleanKey) targetMap.set(cleanKey, url);
-        if (canonKey) targetMap.set(canonKey, url);
+        const cleanKey = this.cleanGameTitle ? this.cleanGameTitle(k).toLowerCase().trim() : rawKey;
+        if (cleanKey && cleanKey !== rawKey) targetMap.set(cleanKey, url);
+        const canonKey = this.canonicalGameTitle ? this.canonicalGameTitle(k).toLowerCase().trim() : cleanKey;
+        if (canonKey && canonKey !== cleanKey && canonKey !== rawKey) targetMap.set(canonKey, url);
       }
     };
 
@@ -4268,7 +4314,7 @@ GameLinkerApp.prototype.startDirectDownloadPolling = function() {
     const scheduleNext = () => {
       const hasActive = (this.downloads || []).some(d => d.status === 'downloading' || d.status === 'queued' || d.status === 'connecting' || d.status === 'paused');
       const isViewVisible = this.currentView === 'downloads' || !document.getElementById('downloads-modal')?.classList.contains('hidden');
-      const delay = (hasActive || isViewVisible) ? 1000 : (document.hidden ? 15000 : 3000);
+      const delay = (hasActive || isViewVisible) ? 1000 : (document.hidden ? 30000 : 20000);
       this.directDownloadPollTimer = setTimeout(async () => {
         if (!document.hidden || hasActive || isViewVisible) {
           await this.pollDirectDownloads();
@@ -4478,7 +4524,7 @@ GameLinkerApp.prototype.startTorrentPolling = function() {
     const scheduleNext = () => {
       const hasActive = (this.torrentTasks || []).some(t => t.status === 'downloading' || t.status === 'seeding' || t.status === 'queued' || t.status === 'paused' || t.status === 'connecting');
       const isViewVisible = this.currentView === 'downloads' || !document.getElementById('downloads-modal')?.classList.contains('hidden');
-      const delay = (hasActive || isViewVisible) ? 1000 : (document.hidden ? 15000 : 3000);
+      const delay = (hasActive || isViewVisible) ? 1000 : (document.hidden ? 30000 : 20000);
       this.torrentPollTimer = setTimeout(async () => {
         if (!document.hidden || hasActive || isViewVisible) {
           await this.pollTorrents();
@@ -5068,17 +5114,29 @@ GameLinkerApp.prototype.loadLibrary = async function() {
     } catch {}
 
     let localItems = [];
+    let prevStored = null;
     try {
-      const stored = localStorage.getItem('gamelinker_local_library');
-      localItems = stored ? JSON.parse(stored) : [];
+      prevStored = localStorage.getItem('gamelinker_local_library');
+      localItems = prevStored ? JSON.parse(prevStored) : [];
     } catch {}
 
     const merged = [...tauriItems];
+    const byId = new Map();
+    const byTitle = new Map();
+    for (const m of merged) {
+      if (!m) continue;
+      if (m.id) byId.set(m.id, m);
+      if (m.title) byTitle.set(m.title.toLowerCase().trim(), m);
+    }
+
     for (const item of [...serverItems, ...localItems]) {
       if (!item || !item.title) continue;
-      const existing = merged.find(m => m.id === item.id || (m.title && item.title && m.title.toLowerCase().trim() === item.title.toLowerCase().trim()));
+      const tKey = item.title.toLowerCase().trim();
+      const existing = (item.id && byId.get(item.id)) || byTitle.get(tKey);
       if (!existing) {
         merged.push(item);
+        if (item.id) byId.set(item.id, item);
+        byTitle.set(tKey, item);
         if (window.__TAURI__ && window.__TAURI__.core) {
           try {
             await window.__TAURI__.core.invoke('save_installation', { installation: item });
@@ -5095,7 +5153,10 @@ GameLinkerApp.prototype.loadLibrary = async function() {
     this.applyClientArtOverrides?.();
     this.rebuildLibraryIndex();
     try {
-      localStorage.setItem('gamelinker_local_library', JSON.stringify(this.library));
+      const nextSerialized = JSON.stringify(this.library);
+      if (nextSerialized !== prevStored) {
+        localStorage.setItem('gamelinker_local_library', nextSerialized);
+      }
     } catch {}
     this.updateLibraryBadge();
     this.renderSidebarLibraryList?.();
@@ -5578,6 +5639,9 @@ GameLinkerApp.prototype.startGamepadLoop = function() {
         const btnLB = gp.buttons[4]?.pressed; // Prev Tab
         const btnRB = gp.buttons[5]?.pressed; // Next Tab
 
+        // Short-circuit idle frames BEFORE querying DOM / getBoundingClientRect()
+        const hasInput = dUp || dDown || dLeft || dRight || btnA || btnB || btnX || btnY || btnLB || btnRB;
+        if (hasInput) {
         // SE O MODO BIG PICTURE ESTIVER ATIVO:
         if (this.bigPictureActive) {
           // 1. Navegação no Teclado Virtual (OSK):
@@ -5613,7 +5677,7 @@ GameLinkerApp.prototype.startGamepadLoop = function() {
 
           // 2. Navegação dentro de Páginas / Modais abertos no Big Picture:
           if (this.isAnyModalOpenInBigPicture && this.isAnyModalOpenInBigPicture()) {
-            const activeModal = document.querySelector('.modal-backdrop.in-bigpicture:not(.hidden), #sources-modal:not(.hidden), #recomp-setup-modal:not(.hidden), #cloudflare-challenge-modal:not(.hidden)');
+            const activeModal = document.querySelector('.modal-backdrop.in-bigpicture:not(.hidden), #sources-modal:not(.hidden), #recomp-setup-modal:not(.hidden), #cloudflare-challenge-modal:not(.hidden), #add-game-modal:not(.hidden), #scan-games-modal:not(.hidden)');
             if (activeModal) {
               const focusables = Array.from(activeModal.querySelectorAll(
                 '.btn-back, .btn, .tab-btn, .profile-tab-btn, .platform-tab, .btn-multi-dropdown, .modal-platform-group-header, .game-ach-filter-pill, .profile-ach-game-pill, .source-switch-toggle input, button:not([disabled]), .form-input, .custom-select, input[type="checkbox"], [tabindex="0"]'
@@ -5691,11 +5755,13 @@ GameLinkerApp.prototype.startGamepadLoop = function() {
             this.openOSK();
           } else if (btnLB || btnRB) {
             this._lastGamepadAction = now + 200;
-            const cats = ['home', 'hot', 'library', 'recomp', 'all', 'downloads'];
-            const curIdx = cats.indexOf(this.bigPictureCategory);
-            const nextIdx = btnRB ? (curIdx + 1) % cats.length : (curIdx - 1 + cats.length) % cats.length;
-            const targetBtn = document.querySelector(`.bp-cat-btn[data-cat="${cats[nextIdx]}"]`);
-            if (targetBtn) targetBtn.click();
+            const cats = Array.from(document.querySelectorAll('.bp-cat-btn')).map(b => b.dataset.cat).filter(Boolean);
+            if (cats.length > 0) {
+              const curIdx = Math.max(0, cats.indexOf(this.bigPictureCategory));
+              const nextIdx = btnRB ? (curIdx + 1) % cats.length : (curIdx - 1 + cats.length) % cats.length;
+              const targetBtn = document.querySelector(`.bp-cat-btn[data-cat="${cats[nextIdx]}"]`);
+              if (targetBtn) targetBtn.click();
+            }
           }
         } else {
           // NAVEGAÇÃO NORMAL DO LAUNCHER DESKTOP:
@@ -5744,6 +5810,7 @@ GameLinkerApp.prototype.startGamepadLoop = function() {
             const nextIdx = btnRB ? (curIdx + 1) % tabs.length : (curIdx - 1 + tabs.length) % tabs.length;
             this.switchView(tabs[nextIdx]);
           }
+        }
         }
       }
 
@@ -5926,7 +5993,8 @@ GameLinkerApp.prototype.renderGridView = function(items) {
       const rawTitle = (game.title || '').toLowerCase().trim();
       const heroCached = game.bannerUrl || this.clientHeroCache.get(cleanTitle) || this.clientHeroCache.get(rawTitle);
       const portraitCached = game.coverUrl || this.clientCoverCache.get(cleanTitle) || this.clientCoverCache.get(rawTitle);
-      const isV2 = !document.body.getAttribute('data-theme') || document.body.getAttribute('data-theme') === 'azmeus-v2';
+      const tAttr = document.body.getAttribute('data-theme');
+      const isV2 = !tAttr || tAttr === 'azmeus-v2' || tAttr === 'azmeus-default';
       // Penpot 02 · Catalogue (Grid 2:3) prefers portrait SteamGridDB 2:3 poster
       const cachedCover = portraitCached || heroCached;
       const hasPreloadedCover = !!cachedCover;
@@ -5953,7 +6021,7 @@ GameLinkerApp.prototype.renderGridView = function(items) {
               <div class="card-cover-placeholder">
                 <span class="placeholder-mono-label">${this.escapeHtml((game.title || '').toUpperCase().slice(0, 22))}</span>
               </div>
-              <img class="card-cover-img ${hasPreloadedCover ? 'loaded' : ''}" ${hasPreloadedCover ? `src="${this.escapeHtml(cachedCover)}" data-loaded="true"` : ''} alt="${this.escapeHtml(game.title)}" loading="lazy" onload="this.classList.add('loaded'); this.dataset.loaded='true';" onerror="this.classList.remove('loaded'); delete this.dataset.loaded;">
+              <img class="card-cover-img ${hasPreloadedCover ? 'loaded' : ''}" ${hasPreloadedCover ? `src="${this.escapeHtml(cachedCover)}" data-loaded="true"` : ''} alt="${this.escapeHtml(game.title)}" loading="lazy" decoding="async" onload="this.classList.add('loaded'); this.dataset.loaded='true';" onerror="this.classList.remove('loaded'); delete this.dataset.loaded;">
               <div class="card-badges-overlay">
                 <span class="card-platform-badge ${this.escapeHtml(game.platform || 'pc')}">${this.escapeHtml(platLabel)}</span>
                 ${isInstalled ? `<span class="card-installed-pill">${isEn ? 'READY' : 'PRONTO'}</span>` : (hltbBadge || (inLibrary ? `<span class="card-installed-pill" style="background: var(--bg-purple-tint); color: var(--accent-purple);">${isEn ? 'IN LIBRARY' : 'NA BIBLIOTECA'}</span>` : ''))}
@@ -5984,7 +6052,7 @@ GameLinkerApp.prototype.renderGridView = function(items) {
             <div class="card-cover-placeholder">
               <span>${azIcon('gamepad', 24)}</span>
             </div>
-            <img class="card-cover-img ${hasPreloadedCover ? 'loaded' : ''}" ${hasPreloadedCover ? `src="${this.escapeHtml(cachedCover)}" data-loaded="true"` : ''} alt="${this.escapeHtml(game.title)}" loading="lazy" onload="this.classList.add('loaded'); this.dataset.loaded='true';" onerror="this.classList.remove('loaded'); delete this.dataset.loaded;">
+            <img class="card-cover-img ${hasPreloadedCover ? 'loaded' : ''}" ${hasPreloadedCover ? `src="${this.escapeHtml(cachedCover)}" data-loaded="true"` : ''} alt="${this.escapeHtml(game.title)}" loading="lazy" decoding="async" onload="this.classList.add('loaded'); this.dataset.loaded='true';" onerror="this.classList.remove('loaded'); delete this.dataset.loaded;">
           </div>
 
           <div class="card-content-body">
@@ -6055,6 +6123,7 @@ GameLinkerApp.prototype.renderGridView = function(items) {
 
     // Conectar observador de capas para carregar conforme aparecem na tela
     if (this.coverObserver) {
+      this.coverObserver.disconnect();
       this.dom.container.querySelectorAll('.card-cover-wrap').forEach(wrap => {
         this.coverObserver.observe(wrap);
       });
@@ -6130,7 +6199,7 @@ GameLinkerApp.prototype.renderListView = function(items) {
               <div class="card-cover-placeholder">
                 <span>${azIcon('gamepad', 20)}</span>
               </div>
-              <img class="card-cover-img ${hasPreloadedCover ? 'loaded' : ''}" ${hasPreloadedCover ? `src="${this.escapeHtml(cachedCover)}" data-loaded="true"` : ''} alt="${this.escapeHtml(game.title)}" loading="lazy" onload="this.classList.add('loaded'); this.dataset.loaded='true';" onerror="this.classList.remove('loaded'); delete this.dataset.loaded;">
+              <img class="card-cover-img ${hasPreloadedCover ? 'loaded' : ''}" ${hasPreloadedCover ? `src="${this.escapeHtml(cachedCover)}" data-loaded="true"` : ''} alt="${this.escapeHtml(game.title)}" loading="lazy" decoding="async" onload="this.classList.add('loaded'); this.dataset.loaded='true';" onerror="this.classList.remove('loaded'); delete this.dataset.loaded;">
             </div>
           </td>
           <td class="col-title" style="vertical-align: middle;">
@@ -6589,13 +6658,7 @@ GameLinkerApp.prototype.renderHomeView = function() {
 
         const ts = g.timestamp || 0;
         if (ts > 0) {
-          if (recentCandidates.length < 64) {
-            recentCandidates.push(g);
-          } else if (ts > (recentCandidates[recentCandidates.length - 1].timestamp || 0)) {
-            recentCandidates.push(g);
-            recentCandidates.sort((a, b) => (b.timestamp || 0) - (a.timestamp || 0));
-            recentCandidates.length = 64;
-          }
+          recentCandidates.push(g);
         }
       }
 
@@ -6843,7 +6906,7 @@ GameLinkerApp.prototype.renderHomeInstalledCard = function(inst) {
             <div class="card-cover-placeholder">
               <span class="placeholder-mono-label">92:43 HERO</span>
             </div>
-            <img ${hasPreloadedCover ? `src="${this.escapeHtml(cachedCover)}" data-loaded="true"` : ''} alt="${this.escapeHtml(inst.title || '')}" class="card-cover-img ${hasPreloadedCover ? 'loaded' : ''}" loading="lazy" onload="this.classList.add('loaded'); this.dataset.loaded='true';" onerror="this.classList.remove('loaded'); delete this.dataset.loaded;">
+            <img ${hasPreloadedCover ? `src="${this.escapeHtml(cachedCover)}" data-loaded="true"` : ''} alt="${this.escapeHtml(inst.title || '')}" class="card-cover-img ${hasPreloadedCover ? 'loaded' : ''}" loading="lazy" decoding="async" onload="this.classList.add('loaded'); this.dataset.loaded='true';" onerror="this.classList.remove('loaded'); delete this.dataset.loaded;">
           </div>
           <div class="card-content">
             <div class="card-info-main">
@@ -6877,7 +6940,7 @@ GameLinkerApp.prototype.renderHomeInstalledCard = function(inst) {
           <div class="card-cover-placeholder">
             <span class="placeholder-mono-label">${this.escapeHtml((inst.title || '').toUpperCase().slice(0, 22))}</span>
           </div>
-          <img ${hasPreloadedCover ? `src="${this.escapeHtml(cachedCover)}" data-loaded="true"` : ''} alt="${this.escapeHtml(inst.title || '')}" class="card-cover-img ${hasPreloadedCover ? 'loaded' : ''}" loading="lazy" onload="this.classList.add('loaded'); this.dataset.loaded='true';" onerror="this.classList.remove('loaded'); delete this.dataset.loaded;">
+          <img ${hasPreloadedCover ? `src="${this.escapeHtml(cachedCover)}" data-loaded="true"` : ''} alt="${this.escapeHtml(inst.title || '')}" class="card-cover-img ${hasPreloadedCover ? 'loaded' : ''}" loading="lazy" decoding="async" onload="this.classList.add('loaded'); this.dataset.loaded='true';" onerror="this.classList.remove('loaded'); delete this.dataset.loaded;">
           <div class="card-badges-overlay">
             <span class="card-platform-badge ${this.escapeHtml(inst.platform || 'pc')}">${this.escapeHtml(plat)}</span>
             <span class="card-installed-pill">${isRunning ? (isEn ? 'RUNNING' : 'ATIVO') : (isEn ? 'INSTALLED' : 'INSTALADO')}</span>
@@ -6919,7 +6982,8 @@ GameLinkerApp.prototype.renderHomeCard = function(game) {
     const rawTitle = (game.title || '').toLowerCase().trim();
     const heroCached = game.bannerUrl || this.clientHeroCache.get(cleanTitle) || this.clientHeroCache.get(rawTitle);
     const portraitCached = game.coverUrl || this.clientCoverCache.get(cleanTitle) || this.clientCoverCache.get(rawTitle);
-    const isV2 = !document.body.getAttribute('data-theme') || document.body.getAttribute('data-theme') === 'azmeus-v2';
+    const tAttr = document.body.getAttribute('data-theme');
+    const isV2 = !tAttr || tAttr === 'azmeus-v2' || tAttr === 'azmeus-default';
     // Penpot spec: Grid = 2:3 portrait cover, Compact List = 92:43 horizontal hero cover
     const cachedCover = this.viewMode === 'list'
       ? (heroCached || portraitCached)
@@ -6947,7 +7011,7 @@ GameLinkerApp.prototype.renderHomeCard = function(game) {
             <div class="card-cover-placeholder">
               <span class="placeholder-mono-label">${this.escapeHtml((game.title || '').toUpperCase().slice(0, 22))}</span>
             </div>
-            <img ${hasPreloadedCover ? `src="${this.escapeHtml(cachedCover)}" data-loaded="true"` : ''} alt="${this.escapeHtml(game.title)}" class="card-cover-img ${hasPreloadedCover ? 'loaded' : ''}" loading="lazy" onload="this.classList.add('loaded'); this.dataset.loaded='true';" onerror="this.classList.remove('loaded'); delete this.dataset.loaded;">
+            <img ${hasPreloadedCover ? `src="${this.escapeHtml(cachedCover)}" data-loaded="true"` : ''} alt="${this.escapeHtml(game.title)}" class="card-cover-img ${hasPreloadedCover ? 'loaded' : ''}" loading="lazy" decoding="async" onload="this.classList.add('loaded'); this.dataset.loaded='true';" onerror="this.classList.remove('loaded'); delete this.dataset.loaded;">
             <div class="card-badges-overlay">
               <span class="card-platform-badge ${this.escapeHtml(game.platform || 'pc')}">${this.escapeHtml(shortPlatform)}</span>
               ${isInstalled ? `<span class="card-installed-pill">${isEn ? 'READY' : 'PRONTO'}</span>` : ''}
@@ -7004,7 +7068,7 @@ GameLinkerApp.prototype.renderHomeCard = function(game) {
           <div class="card-cover-placeholder">
             <div class="placeholder-icon">${azIcon('gamepad', 26)}</div>
           </div>
-          <img ${hasPreloadedCover ? `src="${this.escapeHtml(cachedCover)}" data-loaded="true"` : ''} alt="${this.escapeHtml(game.title)}" class="card-cover-img ${hasPreloadedCover ? 'loaded' : ''}" loading="lazy" onload="this.classList.add('loaded'); this.dataset.loaded='true';" onerror="this.classList.remove('loaded'); delete this.dataset.loaded;">
+          <img ${hasPreloadedCover ? `src="${this.escapeHtml(cachedCover)}" data-loaded="true"` : ''} alt="${this.escapeHtml(game.title)}" class="card-cover-img ${hasPreloadedCover ? 'loaded' : ''}" loading="lazy" decoding="async" onload="this.classList.add('loaded'); this.dataset.loaded='true';" onerror="this.classList.remove('loaded'); delete this.dataset.loaded;">
           <div class="card-badges-overlay">
             <span class="card-platform-badge ${game.platform}">
               <span>${this.escapeHtml(shortPlatform)}</span>
@@ -7415,7 +7479,7 @@ GameLinkerApp.prototype.renderLibraryView = function() {
               <div class="card-cover-placeholder">
                 <span>${azIcon('gamepad', 26)}</span>
               </div>
-              <img class="card-cover-img ${hasCover ? 'loaded' : ''}" ${hasCover ? `src="${this.escapeHtml(resolvedCover)}" data-loaded="true"` : ''} alt="${this.escapeHtml(item.title)}" loading="lazy" onload="this.classList.add('loaded'); this.dataset.loaded='true';" onerror="this.classList.remove('loaded'); delete this.dataset.loaded;">
+              <img class="card-cover-img ${hasCover ? 'loaded' : ''}" ${hasCover ? `src="${this.escapeHtml(resolvedCover)}" data-loaded="true"` : ''} alt="${this.escapeHtml(item.title)}" loading="lazy" decoding="async" onload="this.classList.add('loaded'); this.dataset.loaded='true';" onerror="this.classList.remove('loaded'); delete this.dataset.loaded;">
             </div>
 
             <div class="card-content-body">
@@ -7602,23 +7666,34 @@ GameLinkerApp.prototype.renderSidebarLibraryList = function() {
     listEl.innerHTML = html;
 
     if (missingIconItems.length > 0) {
-      missingIconItems.slice(0, 15).forEach(async ({ clean, title }) => {
-        this._iconFetchingSet.add(clean);
-        try {
-          const res = await apiFetch(`/api/game-icon?title=${encodeURIComponent(title)}`);
-          if (!res.ok) return;
-          const data = await res.json();
-          if (data?.success && data.iconUrl) {
-            this.clientIconCache.set(clean, data.iconUrl);
-            listEl.querySelectorAll('.sidebar-lib-item').forEach(btn => {
-              if (btn.dataset.sidebarClean === clean) {
-                const img = btn.querySelector('.sidebar-lib-thumb');
-                if (img) img.src = data.iconUrl;
+      const batch = missingIconItems.slice(0, 12);
+      const workers = Array.from({ length: Math.min(4, batch.length) }, async () => {
+        while (batch.length > 0) {
+          const entry = batch.shift();
+          if (!entry) break;
+          const { clean, title } = entry;
+          this._iconFetchingSet.add(clean);
+          try {
+            const res = await apiFetch(`/api/game-icon?title=${encodeURIComponent(title)}`);
+            if (!res.ok) continue;
+            const data = await res.json();
+            if (data?.success && data.iconUrl) {
+              if (this.clientIconCache.size >= 500 && !this.clientIconCache.has(clean)) {
+                const oldest = this.clientIconCache.keys().next().value;
+                if (oldest !== undefined) this.clientIconCache.delete(oldest);
               }
-            });
-          }
-        } catch {}
+              this.clientIconCache.set(clean, data.iconUrl);
+              listEl.querySelectorAll('.sidebar-lib-item').forEach(btn => {
+                if (btn.dataset.sidebarClean === clean) {
+                  const img = btn.querySelector('.sidebar-lib-thumb');
+                  if (img) img.src = data.iconUrl;
+                }
+              });
+            }
+          } catch {}
+        }
       });
+      Promise.allSettled(workers);
     }
 
     listEl.querySelectorAll('.sidebar-lib-item').forEach(btn => {
@@ -7717,16 +7792,20 @@ GameLinkerApp.prototype.updateLiveNetworkMetrics = function(pushSample = false) 
   };
 
 GameLinkerApp.prototype.startGlobalLiveSpeedLoop = function() {
-    if (this._liveSpeedTimer) clearInterval(this._liveSpeedTimer);
-    this._liveSpeedTimer = setInterval(() => {
+    if (this._liveSpeedTimer) clearTimeout(this._liveSpeedTimer);
+    const tick = () => {
       const hasActive = (this.downloads || []).some(d => d.status === 'downloading' || d.status === 'queued' || d.status === 'connecting') ||
                         (this.torrentTasks || []).some(t => t.status === 'downloading' || t.status === 'queued' || t.status === 'connecting');
       const isViewVisible = this.currentView === 'downloads' || !document.getElementById('downloads-modal')?.classList.contains('hidden');
       const hasNonZeroHistory = Array.isArray(this._speedHistory) && this._speedHistory[this._speedHistory.length - 1] > 0;
       if (hasActive || isViewVisible || hasNonZeroHistory) {
         this.updateLiveNetworkMetrics(true);
+        this._liveSpeedTimer = setTimeout(tick, 1000);
+      } else {
+        this._liveSpeedTimer = setTimeout(tick, 8000);
       }
-    }, 1000);
+    };
+    this._liveSpeedTimer = setTimeout(tick, 1000);
   };
 
 GameLinkerApp.prototype.renderDownloadsView = function(targetContainer) {
@@ -8429,12 +8508,30 @@ GameLinkerApp.prototype.initBigPicture = function() {
         if (e.key === 'Escape') {
           e.preventDefault();
           this.closeOSK();
+        } else if (e.key === 'ArrowUp') {
+          e.preventDefault();
+          this.navigateOSK('up');
+        } else if (e.key === 'ArrowDown') {
+          e.preventDefault();
+          this.navigateOSK('down');
+        } else if (e.key === 'ArrowLeft') {
+          e.preventDefault();
+          this.navigateOSK('left');
+        } else if (e.key === 'ArrowRight') {
+          e.preventDefault();
+          this.navigateOSK('right');
+        } else if (e.key === 'Enter') {
+          e.preventDefault();
+          this.pressCurrentOSKKey();
+        } else if (e.key === 'Backspace') {
+          e.preventDefault();
+          this.handleOSKKeyInput('backspace');
         }
         return;
       }
 
       const ae = document.activeElement;
-      const isTyping = ae && (ae.tagName === 'INPUT' || ae.tagName === 'TEXTAREA');
+      const isTyping = ae && (ae.tagName === 'INPUT' || ae.tagName === 'TEXTAREA' || ae.tagName === 'SELECT');
 
       if (e.key === 'Escape' || (e.key === 'Backspace' && !isTyping)) {
         e.preventDefault();
@@ -8444,6 +8541,7 @@ GameLinkerApp.prototype.initBigPicture = function() {
           this.backBigPictureZone();
         }
       } else if (!isTyping && !this.isAnyModalOpenInBigPicture()) {
+        const lowerKey = (e.key || '').toLowerCase();
         if (e.key === 'ArrowLeft') {
           e.preventDefault();
           this.navigateBigPictureZone('left');
@@ -8459,13 +8557,13 @@ GameLinkerApp.prototype.initBigPicture = function() {
         } else if (e.key === 'Enter' || e.key === ' ') {
           e.preventDefault();
           this.activateBigPictureFocusedElement();
-        } else if (e.key === 'KeyF' || e.key === 'f') {
+        } else if (lowerKey === 'f') {
           e.preventDefault();
           this.toggleFavoriteBigPictureFocusedGame();
-        } else if (e.key === 'KeyI' || e.key === 'i') {
+        } else if (lowerKey === 'i') {
           e.preventDefault();
           this.openModalForBigPictureFocusedGame();
-        } else if (e.key === 'KeyY' || e.key === 'y') {
+        } else if (lowerKey === 'y') {
           e.preventDefault();
           this.openOSK();
         }
@@ -8483,15 +8581,14 @@ GameLinkerApp.prototype.initBigPicture = function() {
       }, 90);
     });
 
-    // Relógio do Big Picture (só atualiza quando ativo para zero overhead em segundo plano)
-    const updateBpClock = () => {
+    // Relógio do Big Picture (iniciado apenas ao entrar no Big Picture para zero overhead em segundo plano)
+    this._updateBpClock = () => {
       if (!this.bigPictureActive) return;
       const clockEl = document.getElementById('bp-clock');
       if (clockEl) {
         clockEl.textContent = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
       }
     };
-    setInterval(updateBpClock, 15000);
   }
 
 GameLinkerApp.prototype.setFullscreen = async function(enable) {
@@ -8521,6 +8618,9 @@ GameLinkerApp.prototype.openBigPicture = async function(category = 'home') {
     if (!overlay) return;
 
     this.bigPictureActive = true;
+    this._updateBpClock?.();
+    if (this._bpClockInterval) clearInterval(this._bpClockInterval);
+    this._bpClockInterval = setInterval(() => this._updateBpClock?.(), 15000);
 
     // 1. Ativa Fullscreen Nativo
     await this.setFullscreen(true);
@@ -8643,6 +8743,10 @@ GameLinkerApp.prototype.recenterVisibleBigPictureTracks = function() {
   }
 
 GameLinkerApp.prototype.closeBigPicture = async function() {
+    if (this._bpClockInterval) {
+      clearInterval(this._bpClockInterval);
+      this._bpClockInterval = null;
+    }
     this.closeOSK();
     this.closeAllBigPictureModals();
     await this.setFullscreen(false);
@@ -8755,14 +8859,17 @@ GameLinkerApp.prototype.filterBigPictureCategory = function(cat) {
       list = this.applyBigPictureFilters((this.allGames || []).filter(g => this.favorites && this.favorites.has(g.id))).slice(0, 40);
     } else if (cat === 'recent') {
       const libSorted = (this.library || []).slice().sort((a, b) => (b.last_played_at ? new Date(b.last_played_at).getTime() : 0) - (a.last_played_at ? new Date(a.last_played_at).getTime() : 0));
-      list = libSorted.map(inst => this.getGameById(inst.game_id) || { id: inst.game_id || inst.id, title: inst.title, platform: inst.platform || 'pc', coverUrl: inst.cover_url, bannerUrl: inst.banner_url, rating: 5.0, genre: 'Recent', year: 2024 }).slice(0, 30);
+      list = this.applyBigPictureFilters(libSorted.map(inst => this.getGameById(inst.game_id) || { id: inst.game_id || inst.id, title: inst.title, platform: inst.platform || 'pc', coverUrl: inst.cover_url, bannerUrl: inst.banner_url, rating: 5.0, genre: 'Recent', year: 2024 })).slice(0, 30);
     } else if (cat === 'all') {
       list = this.applyBigPictureFilters(this.allGames || [], 60);
     } else if (cat === 'downloads') {
       const isEn = this.currentLang === 'en-US';
       const torrents = (this.torrentTasks || []).map(t => {
         const full = t.game_id ? this.getGameById(t.game_id) : null;
-        return full || {
+        if (full) {
+          return { ...full, isDownloadItem: true, downloadType: 'torrent', taskData: t };
+        }
+        return {
           id: t.id || t.infoHash,
           title: t.title || 'Download Torrent',
           platform: 'pc',
@@ -8778,7 +8885,10 @@ GameLinkerApp.prototype.filterBigPictureCategory = function(cat) {
       });
       const directs = (this.downloads || []).map(d => {
         const full = d.game_id ? this.getGameById(d.game_id) : null;
-        return full || {
+        if (full) {
+          return { ...full, isDownloadItem: true, downloadType: 'direct', taskData: d };
+        }
+        return {
           id: d.id,
           title: d.title || d.file_name || 'Download Direto',
           platform: 'pc',
@@ -8809,7 +8919,7 @@ GameLinkerApp.prototype.filterBigPictureCategory = function(cat) {
         }];
       }
     } else {
-      // Hot: Populares + Biblioteca combinados
+      // Fallback: Populares + Biblioteca combinados
       const hot = this.applyBigPictureFilters(this.allGames || [], 30);
       const lib = (this.library || []).slice(0, 6).map(inst => this.getGameById(inst.game_id)).filter(Boolean);
       const combined = [...lib, ...hot];
@@ -8821,8 +8931,26 @@ GameLinkerApp.prototype.filterBigPictureCategory = function(cat) {
       });
     }
 
-    if (list.length === 0 && cat !== 'downloads' && this.allGames && this.allGames.length > 0 && this.bpFilterPlatform === 'all' && this.bpFilterType === 'all') {
-      list = this.allGames.slice(0, 24);
+    if (list.length === 0 && cat !== 'downloads') {
+      const isEn = this.currentLang === 'en-US';
+      const emptyLabels = {
+        library: isEn ? ['No Installed Games', 'Add or install games to see them in your Library.'] : ['Sem Jogos na Biblioteca', 'Adicione ou instale jogos para os ver na Biblioteca.'],
+        favorites: isEn ? ['No Favorite Games', 'Press X on any game to mark it as a favorite.'] : ['Sem Favoritos', 'Prima X em qualquer jogo para o adicionar aos favoritos.'],
+        recent: isEn ? ['No Recently Played Games', 'Launch a game from your library to track recent sessions.'] : ['Sem Jogos Recentes', 'Inicie um jogo da sua biblioteca para registar sessões recentes.'],
+        recomp: isEn ? ['No Recomp Games Found', 'Enable the RecompLauncher Hub source or adjust filters.'] : ['Sem Jogos Recomp', 'Ative a fonte RecompLauncher Hub ou ajuste os filtros.']
+      };
+      const [emptyTitle, emptyDesc] = emptyLabels[cat] || (isEn ? ['No Results', 'No games match your current filters.'] : ['Sem Resultados', 'Nenhum jogo corresponde aos filtros atuais.']);
+      list = [{
+        id: `bp_empty_${cat}`,
+        title: emptyTitle,
+        platform: 'pc',
+        coverUrl: 'icons/icon.png',
+        rating: 5.0,
+        genre: isEn ? 'Empty' : 'Vazio',
+        year: 2025,
+        description: emptyDesc,
+        isEmptyState: true
+      }];
     }
 
     this.bigPictureGames = list;
@@ -9033,7 +9161,7 @@ GameLinkerApp.prototype.clearBigPictureSearch = function(refilter = true) {
     if (oskPreview) oskPreview.textContent = this.currentLang === 'en-US' ? 'Type to search catalog...' : 'Digite para pesquisar no catálogo...';
 
     if (refilter) {
-      this.filterBigPictureCategory(this.bigPictureCategory || 'hot');
+      this.filterBigPictureCategory(this.bigPictureCategory || 'home');
     }
   }
 
@@ -9108,8 +9236,13 @@ GameLinkerApp.prototype.closeOSK = function() {
     overlay.classList.add('hidden');
     document.querySelectorAll('.bp-osk-key.focused').forEach(k => k.classList.remove('focused', 'gamepad-focused'));
 
-    // Foco de volta ao carrossel
-    this.focusBigPictureGame(this.bigPictureIndex || 0);
+    // Foco de volta à zona ativa do Big Picture
+    if (this.bpFocusZone === 'shelf-my' && this.bpHomeMyGames?.length > 0) {
+      this.focusBigPictureHomeCard('my', this.bpHomeMyIndex || 0);
+    } else {
+      this.bpFocusZone = 'cards';
+      this.focusBigPictureGame(this.bigPictureIndex || 0);
+    }
   }
 
 GameLinkerApp.prototype.updateOSKFocus = function() {
@@ -9400,9 +9533,12 @@ GameLinkerApp.prototype.updateBigPictureSpotlight = function(game) {
       const achTrack = document.getElementById('bp-spot-ach-track');
       const achFill = document.getElementById('bp-spot-ach-fill');
       if (achTrack && achFill) {
-        if (isInstalled) {
+        const cleanTitle = this.cleanGameTitle ? this.cleanGameTitle(game.title || '').toLowerCase().trim() : (game.title || '').toLowerCase().trim();
+        const achInfo = this._achSummaryByTitle?.get(cleanTitle) || null;
+        if (isInstalled && achInfo && achInfo.totalCount > 0) {
+          const pct = Math.max(0, Math.min(100, Math.round((achInfo.unlockedCount / achInfo.totalCount) * 100)));
           achTrack.classList.remove('hidden');
-          achFill.style.width = '45%';
+          achFill.style.width = `${pct}%`;
         } else {
           achTrack.classList.add('hidden');
         }
@@ -9449,7 +9585,8 @@ GameLinkerApp.prototype.getBigPictureZoneElements = function(zone) {
 
 GameLinkerApp.prototype.getBigPictureZonesOrder = function() {
     const isHome = this.bigPictureCategory === 'home' && !this.bigPictureSearchQuery;
-    return isHome
+    const hasMyGames = Array.isArray(this.bpHomeMyGames) && this.bpHomeMyGames.length > 0;
+    return (isHome && hasMyGames)
       ? ['topbar', 'categories', 'filters', 'shelf-my', 'cards', 'actions']
       : ['topbar', 'categories', 'filters', 'cards', 'actions'];
   }
@@ -9608,7 +9745,9 @@ GameLinkerApp.prototype.toggleFavoriteBigPictureFocusedGame = function() {
     if (!game || game.isEmptyState) return;
     const isFav = this.toggleFavorite(game.id);
     const favIcon = document.getElementById('bp-spot-fav-icon');
-    if (favIcon) favIcon.innerHTML = `<svg width="16" height="16" viewBox="0 0 24 24" fill="${isFav ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="1.8"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>`;
+    if (favIcon) favIcon.innerHTML = isFav
+      ? '<svg width="15" height="15" viewBox="0 0 24 24" fill="var(--accent-cyan)" stroke="var(--accent-cyan)" stroke-width="2"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>'
+      : '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>';
     this.showToast(isFav ? `"${game.title}" adicionado aos favoritos!` : `"${game.title}" removido dos favoritos!`, 'info');
   }
 
@@ -9816,10 +9955,11 @@ GameLinkerApp.prototype.openModal = async function(id, explicitGame = null) {
     if (savesSection) {
       savesSection.classList.remove('hidden');
       const instForSaves = this.getGameInLibrary(game);
+      const effectiveSaveGameId = instForSaves?.id || game.id;
       const wd = instForSaves?.working_dir || '';
       const ep = instForSaves?.executable_path || '';
       this.activeModalSavePath = '';
-      apiFetch(`/api/saves/detect?title=${encodeURIComponent(game.title)}&gameId=${encodeURIComponent(game.id)}&workingDir=${encodeURIComponent(wd)}&exePath=${encodeURIComponent(ep)}`)
+      apiFetch(`/api/saves/detect?title=${encodeURIComponent(game.title)}&gameId=${encodeURIComponent(effectiveSaveGameId)}&workingDir=${encodeURIComponent(wd)}&exePath=${encodeURIComponent(ep)}`)
         .then(r => r.json())
         .then(data => {
           const pathEl = document.getElementById('saves-detected-path');
@@ -9845,7 +9985,7 @@ GameLinkerApp.prototype.openModal = async function(id, explicitGame = null) {
             }
           }
         }).catch(() => {});
-      this.refreshSavesList(game.id);
+      this.refreshSavesList(effectiveSaveGameId);
     }
 
     // Carregar Conquistas do Jogo em Tempo Real (Agente 4)
@@ -10787,11 +10927,14 @@ GameLinkerApp.prototype.loadModalGameAchievements = async function(game) {
     if (achBadge) { achBadge.classList.add('hidden'); achBadge.textContent = '0'; }
 
     try {
+      const inst = this.getGameInLibrary ? this.getGameInLibrary(game) : null;
       const q = new URLSearchParams({
         title: game.title || '',
-        appId: game.steam_appid || game.appId || '',
-        executablePath: game.executable_path || '',
-        workingDir: game.working_dir || '',
+        gameId: inst?.id || game.id || '',
+        appId: inst?.steam_appid || game.steam_appid || game.appId || '',
+        executablePath: inst?.executable_path || game.executable_path || '',
+        workingDir: inst?.working_dir || game.working_dir || '',
+        platform: inst?.platform || game.platform || '',
         lang: this.currentLang || 'pt-BR'
       });
 
@@ -10847,10 +10990,8 @@ GameLinkerApp.prototype.loadModalGameAchievements = async function(game) {
           btn.onclick = () => {
             pillsWrap.querySelectorAll('.game-ach-pill-btn').forEach(b => b.classList.remove('active'));
             btn.classList.add('active');
-            this.modalAchievementsFilter = btn.dataset.filter;
-            this.modalAchievementsFilter = 'all';
-      this.modalAchievementsQuery = '';
-      this.renderModalGameAchievementsGrid();
+            this.modalAchievementsFilter = btn.dataset.filter || 'all';
+            this.renderModalGameAchievementsGrid();
           };
         });
       }
@@ -10859,9 +11000,7 @@ GameLinkerApp.prototype.loadModalGameAchievements = async function(game) {
         searchInput.value = '';
         searchInput.oninput = (e) => {
           this.modalAchievementsQuery = e.target.value.toLowerCase().trim();
-          this.modalAchievementsFilter = 'all';
-      this.modalAchievementsQuery = '';
-      this.renderModalGameAchievementsGrid();
+          this.renderModalGameAchievementsGrid();
         };
       }
 
@@ -10902,11 +11041,12 @@ GameLinkerApp.prototype.loadModalGameAchievements = async function(game) {
       const isUnlocked = !!a.unlocked;
       const isSecret = !!a.hidden && !isUnlocked;
       const rarityClass = a.rarity ? `rarity-${a.rarity}` : 'rarity-comum';
-      const rarityLabel = a.globalUnlockPercentage !== null 
+      const rarityLabel = typeof a.globalUnlockPercentage === 'number'
         ? `${a.globalUnlockPercentage}% ${isEn ? 'OF PLAYERS' : 'DOS JOGADORES'}`
         : (a.rarity ? a.rarity.toUpperCase() : (isEn ? 'COMMON' : 'COMUM'));
 
       const iconSrc = isUnlocked ? a.icon : (a.icongray || a.icon);
+      const hasValidImg = typeof iconSrc === 'string' && /^(https?:\/\/|data:|\/)/i.test(iconSrc.trim());
       const displayTitle = isSecret ? `${azIcon('lock', 12)} ${isEn ? 'Hidden Achievement' : 'Conquista Oculta'}` : this.escapeHtml(a.displayName || a.title || (isEn ? 'Achievement' : 'Conquista'));
       const displayDesc = isSecret 
         ? (isEn ? 'Achievement details remain hidden until unlocked.' : 'Os detalhes desta conquista permanecem em segredo até serem desbloqueados.')
@@ -10918,8 +11058,8 @@ GameLinkerApp.prototype.loadModalGameAchievements = async function(game) {
       html += `
         <div class="game-achievement-card ${isUnlocked ? 'unlocked' : 'locked'} ${isSecret ? 'is-secret' : ''}">
           <div class="game-achievement-icon-wrap">
-            <img class="game-achievement-icon-img" src="${this.escapeHtml(iconSrc)}" alt="${this.escapeHtml(a.displayName || 'Conquista')}" loading="lazy" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" />
-            <div class="game-achievement-icon-fallback" style="display:none;">${isUnlocked ? azIcon('trophy', 18) : azIcon('lock', 18)}</div>
+            ${hasValidImg ? `<img class="game-achievement-icon-img" src="${this.escapeHtml(iconSrc)}" alt="${this.escapeHtml(a.displayName || 'Conquista')}" loading="lazy" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" />` : ''}
+            <div class="game-achievement-icon-fallback" style="display:${hasValidImg ? 'none' : 'flex'};">${isUnlocked ? azIcon('trophy', 18) : azIcon('lock', 18)}</div>
           </div>
           <div class="game-achievement-meta">
             <div class="game-achievement-top">
@@ -11927,6 +12067,7 @@ GameLinkerApp.prototype.handleAddSourceByUrl = async function(url, name, suggest
       statusEl.textContent = isEn ? 'Monitoring Downloads folder... (0s)' : 'A monitorizar a pasta Downloads... (0s)';
     }
 
+    modal.classList.toggle('in-bigpicture', !!this.bigPictureActive);
     modal.classList.remove('hidden');
   }
 
@@ -12021,7 +12162,10 @@ GameLinkerApp.prototype.handleAddSourceByUrl = async function(url, name, suggest
 
   GameLinkerApp.prototype.closeCloudflareChallengeModal = function() {
     const modal = document.getElementById('cloudflare-challenge-modal');
-    if (modal) modal.classList.add('hidden');
+    if (modal) {
+      modal.classList.add('hidden');
+      modal.classList.remove('in-bigpicture');
+    }
     if (this.activeCloudflareChallenge && this.activeCloudflareChallenge.pollInterval) {
       clearInterval(this.activeCloudflareChallenge.pollInterval);
       this.activeCloudflareChallenge.pollInterval = null;
@@ -12892,11 +13036,12 @@ GameLinkerApp.prototype.renderProfileOverviewUI = function() {
     if (editAvatarEl && document.activeElement !== editAvatarEl) editAvatarEl.value = active?.avatarUrl || active?.avatar || '';
 
     const xp = active?.xp || 0;
-    const percent = Math.min(100, Math.floor((xp % 1000) / 10));
+    const xpPerLevel = 250;
+    const percent = Math.min(100, Math.floor(((xp % xpPerLevel) / xpPerLevel) * 100));
     if (oXpFill) oXpFill.style.width = `${percent}%`;
-    if (oXpText) oXpText.textContent = `${xp % 1000} / 1000 XP`;
+    if (oXpText) oXpText.textContent = `${xp % xpPerLevel} / ${xpPerLevel} XP`;
 
-    const totalSecs = active?.totalPlayTimeSeconds || (this.library || []).reduce((s, g) => s + (Number(g.total_play_time_seconds) || 0), 0);
+    const totalSecs = active?.totalPlaytimeSeconds || active?.totalPlayTimeSeconds || (this.library || []).reduce((s, g) => s + (Number(g.total_play_time_seconds) || 0), 0);
     const hrs = Math.floor(totalSecs / 3600);
     const mins = Math.floor((totalSecs % 3600) / 60);
     const pTime = document.getElementById('stat-playtime');
@@ -13459,6 +13604,12 @@ GameLinkerApp.prototype.renderAchievementsList = async function(options = {}) {
       const data = await res.json();
       
       this.profileGamesList = data.games || [];
+      this._achSummaryByTitle = new Map();
+      for (const g of this.profileGamesList) {
+        if (!g?.title) continue;
+        const cleanKey = this.cleanGameTitle ? this.cleanGameTitle(g.title).toLowerCase().trim() : g.title.toLowerCase().trim();
+        if (cleanKey) this._achSummaryByTitle.set(cleanKey, g);
+      }
       this.profileAllAchievements = data.achievements || [];
       if (Array.isArray(data.detectedEmulators)) this.profileDetectedEmulators = data.detectedEmulators;
       this.profileSelectedGameAppId = this.profileSelectedGameAppId || 'all';
@@ -13647,11 +13798,12 @@ GameLinkerApp.prototype.renderProfileWeeklyAnalytics = function(achData) {
     list.forEach(a => {
       const isUnlocked = !!a.unlocked;
       const rarityClass = a.rarity ? `rarity-${a.rarity}` : 'rarity-comum';
-      const rarityLabel = a.globalUnlockPercentage !== null 
+      const rarityLabel = typeof a.globalUnlockPercentage === 'number'
         ? `${a.globalUnlockPercentage}% DOS JOGADORES`
         : (a.rarity ? a.rarity.toUpperCase() : 'COMUM');
 
       const iconSrc = isUnlocked ? a.icon : (a.icongray || a.icon);
+      const hasValidImg = typeof iconSrc === 'string' && /^(https?:\/\/|data:|\/)/i.test(iconSrc.trim());
       const sourceTag = a.source ? `<span class="game-achievement-source-pill">${this.escapeHtml(a.source)}</span>` : '';
       const dateStr = a.unlockDate ? `${this.escapeHtml(a.unlockDate)}` : (isUnlocked ? 'Unlocked' : 'Locked');
       const isHiddenMasked = !isUnlocked && !this.profileRevealSecret && (a.hidden === 1 || a.hidden === true);
@@ -13661,8 +13813,8 @@ GameLinkerApp.prototype.renderProfileWeeklyAnalytics = function(achData) {
       html += `
         <div class="achievement-card ${isUnlocked ? 'unlocked' : 'locked'}">
           <div class="achievement-icon-wrap">
-            <img class="achievement-icon-img" src="${this.escapeHtml(iconSrc)}" alt="${this.escapeHtml(a.displayName || 'Conquista')}" loading="lazy" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" />
-            <div class="achievement-icon" style="display:none;">${isUnlocked ? azIcon('trophy', 20) : azIcon('lock', 18)}</div>
+            ${hasValidImg ? `<img class="achievement-icon-img" src="${this.escapeHtml(iconSrc)}" alt="${this.escapeHtml(a.displayName || 'Conquista')}" loading="lazy" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" />` : ''}
+            <div class="achievement-icon" style="display:${hasValidImg ? 'none' : 'flex'};">${isUnlocked ? azIcon('trophy', 20) : azIcon('lock', 18)}</div>
           </div>
           <div class="achievement-meta">
             <div style="display: flex; align-items: center; justify-content: space-between; gap: 0.5rem;">
@@ -13727,7 +13879,7 @@ GameLinkerApp.prototype.triggerAchievement = async function(achievementId) {
         body: JSON.stringify({ achievementId })
       });
       const data = await res.json();
-      if (data.success && data.unlocked) {
+      if (data.success && (data.newlyUnlocked || data.unlocked)) {
         this.playAchievementChime();
         this.showToast(`Conquista Desbloqueada: ${data.achievement.title}! (+${data.achievement.xp} XP)`, 'success');
         this.renderAchievementsList();
@@ -13752,8 +13904,15 @@ GameLinkerApp.prototype.refreshSavesList = async function(gameId) {
       } catch {}
     }
 
+    const isStillActiveGame = () => {
+      if (!this.activeModalGame) return false;
+      const instId = this.getGameInLibrary ? this.getGameInLibrary(this.activeModalGame)?.id : null;
+      return String(this.activeModalGame.id) === String(gameId) || (instId && String(instId) === String(gameId));
+    };
+
     try {
       const res = await apiFetch(`/api/saves/list?id=${encodeURIComponent(gameId)}`);
+      if (!isStillActiveGame()) return;
       if (res.ok) {
         const data = await res.json();
         const snapshots = data.snapshots || [];
@@ -13776,6 +13935,7 @@ GameLinkerApp.prototype.refreshSavesList = async function(gameId) {
                 </div>
                 <div class="snapshot-item-actions">
                   <span style="font-family: var(--font-mono); color: var(--accent-cyan); font-size: 0.7rem;">${sz}</span>
+                  <button type="button" class="btn btn-xs btn-secondary" data-restore-file="${this.escapeHtml(s.file)}" title="Restaurar este snapshot">${azIcon('refresh', 11)}</button>
                   <button type="button" class="snapshot-pin-btn ${s.pinned ? 'pinned' : ''}" data-pin-file="${this.escapeHtml(s.file)}" data-pinned="${s.pinned ? '1' : '0'}" title="${s.pinned ? 'Desafixar' : 'Fixar marco (protegido da rotação)'}">${azIcon('star', 12)}</button>
                 </div>
               </div>
@@ -13802,14 +13962,16 @@ GameLinkerApp.prototype.refreshSavesList = async function(gameId) {
       const chosenAcc = document.getElementById('select-game-cloud-account')?.value || '';
       const gameTitle = this.activeModalGame?.title || gameId;
       const cfRes = await apiFetch(`/api/saves/cloud/files?id=${encodeURIComponent(gameId)}&title=${encodeURIComponent(gameTitle)}${chosenAcc && chosenAcc !== 'default' ? `&accountId=${encodeURIComponent(chosenAcc)}` : ''}`);
+      if (!isStillActiveGame()) return;
       if (cfRes.ok) {
         const cfData = await cfRes.json();
-        const container = document.getElementById('modal-saves-list') || document.getElementById('saves-snapshots-container');
-        if (container && cfData.success && cfData.connected) {
+        const cloudContainer = document.getElementById('modal-saves-list') || document.getElementById('saves-snapshots-container');
+        if (cloudContainer && cfData.success && cfData.connected) {
+          cloudContainer.querySelectorAll('.cloud-saves-files-block').forEach(el => el.remove());
           const files = Array.isArray(cfData.files) ? cfData.files : [];
           const cleanTitle = this.activeModalGame?.title || gameId;
           let cloudHtml = `
-            <div style="margin-top: 0.85rem; padding-top: 0.75rem; border-top: 1px dashed rgba(255,255,255,0.12);">
+            <div class="cloud-saves-files-block" style="margin-top: 0.85rem; padding-top: 0.75rem; border-top: 1px dashed rgba(255,255,255,0.12);">
               <div style="display:flex; justify-content:space-between; align-items:center; gap:0.5rem; margin-bottom:0.55rem; flex-wrap:wrap;">
                 <span style="font-size:0.78rem; font-weight:700; color:var(--accent-cyan); display:inline-flex; align-items:center; gap:0.35rem;">${azIcon('cloud', 13)} Saves no Google Drive (${this.escapeHtml(cleanTitle)})</span>
                 ${files.length > 0 ? `<button type="button" class="btn btn-xs btn-outline-cyan" id="btn-restore-from-cloud-files">${azIcon('download', 12)} Restaurar da Nuvem</button>` : ''}
@@ -13876,11 +14038,7 @@ GameLinkerApp.prototype.refreshSavesList = async function(gameId) {
             });
           }
           cloudHtml += `</div>`;
-          container.insertAdjacentHTML('beforeend', cloudHtml);
-          const restoreBtn = document.getElementById('btn-restore-from-cloud-files');
-          if (restoreBtn) {
-            restoreBtn.onclick = () => document.getElementById('btn-sync-save-cloud')?.click();
-          }
+          cloudContainer.insertAdjacentHTML('beforeend', cloudHtml);
         }
       }
     } catch {}
@@ -13960,6 +14118,7 @@ GameLinkerApp.prototype.refreshSavesList = async function(gameId) {
     }
 
     const syncCloudBtn = document.getElementById('btn-sync-save-cloud');
+    let performSyncFn = null;
     if (syncCloudBtn) {
       const performSync = async (resolution = 'auto') => {
         const orig = syncCloudBtn.innerHTML;
@@ -14012,47 +14171,68 @@ GameLinkerApp.prototype.refreshSavesList = async function(gameId) {
           setTimeout(() => { if (progBox) progBox.classList.add('hidden'); }, 1500);
         }
       };
+      performSyncFn = performSync;
       syncCloudBtn.onclick = () => performSync('auto');
     }
 
+    const restoreCloudBtn = document.getElementById('btn-restore-from-cloud-files');
+    if (restoreCloudBtn && performSyncFn) {
+      restoreCloudBtn.onclick = async () => {
+        const ok = await this.showConfirmModal({
+          title: 'Restaurar Save da Nuvem',
+          message: 'Deseja transferir e aplicar o save do Google Drive nesta máquina? Será criado um snapshot de segurança local antes de substituir.',
+          confirmText: 'Sim, restaurar da nuvem',
+          cancelText: 'Cancelar',
+          iconName: 'cloud'
+        });
+        if (ok) await performSyncFn('use_cloud');
+      };
+    }
+
+    const restoreSnapshotFile = async (backupFile) => {
+      if (this.runningSessions && this.runningSessions.has(gameId)) {
+        this.showToast('Encerre o jogo antes de restaurar o save.', 'warning');
+        return;
+      }
+      if (!backupFile) {
+        this.showToast('Nenhum snapshot disponível para restaurar.', 'warning');
+        return;
+      }
+      const targetPath = await resolveSavePath(false);
+      if (!targetPath) return;
+      const okRestore = await this.showConfirmModal({
+        title: 'Restaurar Snapshot de Save',
+        message: `Deseja restaurar o snapshot "${backupFile}"? Um backup de segurança do estado atual (pre_restore) será criado automaticamente antes.`,
+        confirmText: 'Sim, restaurar',
+        cancelText: 'Não',
+        iconName: 'refresh'
+      });
+      if (!okRestore) return;
+      try {
+        const res = await apiFetch('/api/saves/restore', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ id: gameId, backupFile, targetPath })
+        });
+        const data = await res.json();
+        if (data.success) {
+          this.showToast(data.safetyBackup ? `Save restaurado! Backup de segurança: ${data.safetyBackup}` : 'Save restaurado com sucesso!', 'success');
+          this.refreshSavesList(gameId);
+        } else {
+          this.showToast(data.error || 'Nenhum snapshot para restaurar', 'error');
+        }
+      } catch (err) {
+        this.showToast(`Erro ao restaurar: ${err.message}`, 'error');
+      }
+    };
+
+    container.querySelectorAll('[data-restore-file]').forEach(btn => {
+      btn.onclick = () => restoreSnapshotFile(btn.dataset.restoreFile);
+    });
+
     const restoreBtn = document.getElementById('btn-restore-save-snapshot');
     if (restoreBtn) {
-      restoreBtn.onclick = async () => {
-        if (this.runningSessions && this.runningSessions.has(gameId)) {
-          this.showToast('Encerre o jogo antes de restaurar o save.', 'warning');
-          return;
-        }
-        if (!latestSnapshot || !latestSnapshot.file) {
-          this.showToast('Nenhum snapshot disponível para restaurar.', 'warning');
-          return;
-        }
-        const targetPath = await resolveSavePath(false);
-        if (!targetPath) return;
-        const okRestore = await this.showConfirmModal({
-          title: 'Restaurar Snapshot de Save',
-          message: 'Deseja restaurar o snapshot mais recente? Um backup de segurança do estado atual (pre_restore) será criado automaticamente antes.',
-          confirmText: 'Sim, restaurar',
-          cancelText: 'Não',
-          iconName: 'refresh'
-        });
-        if (!okRestore) return;
-        try {
-          const res = await apiFetch('/api/saves/restore', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ id: gameId, backupFile: latestSnapshot.file, targetPath })
-          });
-          const data = await res.json();
-          if (data.success) {
-            this.showToast(data.safetyBackup ? `Save restaurado! Backup de segurança: ${data.safetyBackup}` : 'Save restaurado com sucesso!', 'success');
-            this.refreshSavesList(gameId);
-          } else {
-            this.showToast(data.error || 'Nenhum snapshot para restaurar', 'error');
-          }
-        } catch (err) {
-          this.showToast(`Erro ao restaurar: ${err.message}`, 'error');
-        }
-      };
+      restoreBtn.onclick = () => restoreSnapshotFile(latestSnapshot?.file || null);
     }
   }
 
@@ -14807,9 +14987,8 @@ GameLinkerApp.prototype.pickFile = async function(title = 'Select executable or 
     }
 
     try {
-      const apiBase = (window.location && window.location.port === '3000') ? '' : 'http://localhost:3000';
-      const url = `${apiBase}/api/dialog/pick-file?title=${encodeURIComponent(title)}${filter ? `&filter=${encodeURIComponent(filter)}` : ''}`;
-      const resp = await fetch(url);
+      const url = `/api/dialog/pick-file?title=${encodeURIComponent(title)}${filter ? `&filter=${encodeURIComponent(filter)}` : ''}`;
+      const resp = await apiFetch(url);
       if (resp.ok) {
         const json = await resp.json();
         if (json.success && json.path && !json.canceled) {
@@ -14859,8 +15038,7 @@ GameLinkerApp.prototype.pickFolder = async function(title = 'Select folder') {
     }
 
     try {
-      const apiBase = (window.location && window.location.port === '3000') ? '' : 'http://localhost:3000';
-      const resp = await fetch(`${apiBase}/api/dialog/pick-folder?title=${encodeURIComponent(title)}`);
+      const resp = await apiFetch(`/api/dialog/pick-folder?title=${encodeURIComponent(title)}`);
       if (resp.ok) {
         const json = await resp.json();
         if (json.success && json.path && !json.canceled) {

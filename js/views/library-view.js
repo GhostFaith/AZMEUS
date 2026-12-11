@@ -359,7 +359,7 @@ GameLinkerApp.prototype.renderLibraryView = function() {
               <div class="card-cover-placeholder">
                 <span>${azIcon('gamepad', 26)}</span>
               </div>
-              <img class="card-cover-img ${hasCover ? 'loaded' : ''}" ${hasCover ? `src="${this.escapeHtml(resolvedCover)}" data-loaded="true"` : ''} alt="${this.escapeHtml(item.title)}" loading="lazy" onload="this.classList.add('loaded'); this.dataset.loaded='true';" onerror="this.classList.remove('loaded'); delete this.dataset.loaded;">
+              <img class="card-cover-img ${hasCover ? 'loaded' : ''}" ${hasCover ? `src="${this.escapeHtml(resolvedCover)}" data-loaded="true"` : ''} alt="${this.escapeHtml(item.title)}" loading="lazy" decoding="async" onload="this.classList.add('loaded'); this.dataset.loaded='true';" onerror="this.classList.remove('loaded'); delete this.dataset.loaded;">
             </div>
 
             <div class="card-content-body">
@@ -546,23 +546,34 @@ GameLinkerApp.prototype.renderSidebarLibraryList = function() {
     listEl.innerHTML = html;
 
     if (missingIconItems.length > 0) {
-      missingIconItems.slice(0, 15).forEach(async ({ clean, title }) => {
-        this._iconFetchingSet.add(clean);
-        try {
-          const res = await apiFetch(`/api/game-icon?title=${encodeURIComponent(title)}`);
-          if (!res.ok) return;
-          const data = await res.json();
-          if (data?.success && data.iconUrl) {
-            this.clientIconCache.set(clean, data.iconUrl);
-            listEl.querySelectorAll('.sidebar-lib-item').forEach(btn => {
-              if (btn.dataset.sidebarClean === clean) {
-                const img = btn.querySelector('.sidebar-lib-thumb');
-                if (img) img.src = data.iconUrl;
+      const batch = missingIconItems.slice(0, 12);
+      const workers = Array.from({ length: Math.min(4, batch.length) }, async () => {
+        while (batch.length > 0) {
+          const entry = batch.shift();
+          if (!entry) break;
+          const { clean, title } = entry;
+          this._iconFetchingSet.add(clean);
+          try {
+            const res = await apiFetch(`/api/game-icon?title=${encodeURIComponent(title)}`);
+            if (!res.ok) continue;
+            const data = await res.json();
+            if (data?.success && data.iconUrl) {
+              if (this.clientIconCache.size >= 500 && !this.clientIconCache.has(clean)) {
+                const oldest = this.clientIconCache.keys().next().value;
+                if (oldest !== undefined) this.clientIconCache.delete(oldest);
               }
-            });
-          }
-        } catch {}
+              this.clientIconCache.set(clean, data.iconUrl);
+              listEl.querySelectorAll('.sidebar-lib-item').forEach(btn => {
+                if (btn.dataset.sidebarClean === clean) {
+                  const img = btn.querySelector('.sidebar-lib-thumb');
+                  if (img) img.src = data.iconUrl;
+                }
+              });
+            }
+          } catch {}
+        }
       });
+      Promise.allSettled(workers);
     }
 
     listEl.querySelectorAll('.sidebar-lib-item').forEach(btn => {

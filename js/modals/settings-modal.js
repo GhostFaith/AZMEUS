@@ -552,6 +552,7 @@ GameLinkerApp.prototype.handleAddSourceByUrl = async function(url, name, suggest
       statusEl.textContent = isEn ? 'Monitoring Downloads folder... (0s)' : 'A monitorizar a pasta Downloads... (0s)';
     }
 
+    modal.classList.toggle('in-bigpicture', !!this.bigPictureActive);
     modal.classList.remove('hidden');
   }
 
@@ -646,7 +647,10 @@ GameLinkerApp.prototype.handleAddSourceByUrl = async function(url, name, suggest
 
   GameLinkerApp.prototype.closeCloudflareChallengeModal = function() {
     const modal = document.getElementById('cloudflare-challenge-modal');
-    if (modal) modal.classList.add('hidden');
+    if (modal) {
+      modal.classList.add('hidden');
+      modal.classList.remove('in-bigpicture');
+    }
     if (this.activeCloudflareChallenge && this.activeCloudflareChallenge.pollInterval) {
       clearInterval(this.activeCloudflareChallenge.pollInterval);
       this.activeCloudflareChallenge.pollInterval = null;
